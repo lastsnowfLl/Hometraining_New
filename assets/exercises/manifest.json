@@ -1,0 +1,42 @@
+[
+  {
+    "id": "bench-dip",
+    "name_ko": "벤치 딥스",
+    "path": "assets/exercises/bench-dip.webp",
+    "equipment": "bench",
+    "primary_muscle": "triceps",
+    "asset_type": "generated_static_sample",
+    "review": "pending_anatomy_and_pose_review",
+    "home_equipment": true
+  },
+  {
+    "id": "lying-ez-triceps-extension",
+    "name_ko": "라잉 EZ바 트라이셉스 익스텐션",
+    "path": "assets/exercises/lying-ez-triceps-extension.webp",
+    "equipment": "ez-bar",
+    "primary_muscle": "triceps",
+    "asset_type": "generated_static_sample",
+    "review": "pending_anatomy_and_pose_review",
+    "home_equipment": true
+  },
+  {
+    "id": "cable-pushdown",
+    "name_ko": "케이블 푸시다운",
+    "path": "assets/exercises/cable-pushdown.webp",
+    "equipment": "cable",
+    "primary_muscle": "triceps",
+    "asset_type": "generated_static_sample",
+    "review": "pending_anatomy_and_pose_review",
+    "home_equipment": false
+  },
+  {
+    "id": "assisted-dip",
+    "name_ko": "어시스트 딥스",
+    "path": "assets/exercises/assisted-dip.webp",
+    "equipment": "machine",
+    "primary_muscle": "triceps",
+    "asset_type": "generated_static_sample",
+    "review": "pending_anatomy_and_pose_review",
+    "home_equipment": false
+  }
+]

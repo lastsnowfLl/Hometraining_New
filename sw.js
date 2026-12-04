@@ -1,12 +1,16 @@
 // 홈트 앱 오프라인 캐시. 앱을 고친 뒤에는 VERSION 숫자를 올려야 휴대폰에 새 버전이 반영돼요.
-const VERSION = 'hometraining-v3';
+const VERSION = 'hometraining-v4';
+const EX_IMG = ['bench-dip', 'lying-ez-triceps-extension', 'cable-pushdown', 'assisted-dip'];
 const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  // 운동 라이브러리 이미지(오프라인에서도 보이도록 미리 저장)
+  ...EX_IMG.map((id) => './assets/exercises/thumbs/' + id + '.webp'),
+  ...EX_IMG.map((id) => './assets/exercises/' + id + '.webp')
 ];
 
 self.addEventListener('install', (e) => {

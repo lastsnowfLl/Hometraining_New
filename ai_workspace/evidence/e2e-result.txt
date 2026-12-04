@@ -1,0 +1,43 @@
+PASS 구버전에서 기록 생성 — log=1 inbody=1
+PASS 구버전 서비스워커 캐시 v3 설치 — hometraining-v3
+PASS SW 업데이트: v4 활성화, v3 캐시 삭제 — hometraining-v4
+PASS SW 프리캐시에 운동 이미지 8개(썸네일+원본) — 8
+PASS 새 버전 UI 로드(라이브러리 탭 존재)
+PASS 기존 운동 기록 보존
+PASS 기존 인바디 보존
+PASS 기존 무게 선택·시작일 보존
+PASS 진행 중 세션(세트 체크) 보존 — {"b1":[0]}
+PASS favorites 필드는 메모리에 추가만 됨(저장값은 사용 전까지 그대로) — []
+PASS 업그레이드 전 원본 자동 백업(롤백용)
+PASS 주간 탭: 기존 기록 표시
+PASS 인바디 탭: 기존 측정값 표시
+PASS 오늘 탭: 진행 중 세트 체크 복원(b1 1세트)
+PASS 세트 완료 → 휴식 타이머 시작/감소 — 1:00 → 0:58
+PASS 타이머 +15초 — 1:13
+PASS 타이머 종료
+PASS 라이브러리: 전체 22개
+PASS 라이브러리: 실제 이미지 4개 로드 — assets/exercises/thumbs/bench-dip.webp assets/exercises/thumbs/lying-ez-triceps-extension.webp assets/exercises/thumbs/cable-pushdown.webp assets/exercises/thumbs/assisted-dip.webp
+PASS 이미지 없는 운동 "이미지 준비 중" 18개
+PASS 부위 필터(팔) → 4개 — 팔 운동총 4개
+PASS 장비 필터(헬스장) → 2개
+PASS 검색 "삼두" — 6
+PASS 검색 "힙 쓰러스트" → 1개
+PASS 검색 결과 없음 안내
+PASS 즐겨찾기 필터 → 2개
+PASS 즐겨찾기 새로고침 후 유지
+PASS 상세: 이미지가 시트 안에 맞게 표시(잘림 없음)
+PASS 상세: 원본 이미지 + 주의 문구
+PASS 상세(루틴 운동): 이미지 준비 중 + 루틴 정보
+PASS 상세 → 루틴 A로 이동
+PASS 기록 복사(백업)에 log/inbody/favorites 포함
+PASS 초기화: 기록 삭제, 즐겨찾기 유지
+PASS 기록 가져오기(복원): log/inbody/favorites 복원
+PASS 구버전 형식 백업 가져오기 호환
+PASS 오프라인: 앱 열림 + 운동 이미지 표시
+PASS 롤백: 구버전이 새 데이터(favorites 포함)로 정상 동작
+PASS 360px: 가로 스크롤 없음
+PASS 360px: 하단 탭 5개 텍스트 잘림 없음
+PASS CSP 위반 없음
+PASS 콘솔/페이지 오류 없음
+
+41/41 passed
