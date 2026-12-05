@@ -71,3 +71,49 @@ DEFAULT_EQUIP의 db,band,bench,bar,ball,bike,ezbar는 사용자 확인과 일치
 
 ## 다음 작업
 Claude: R01-A/B 우선, R01-C 및 R04/R07/R11/R13 수정, 신규 회귀 테스트, HANDOFF/TASKS 갱신. R12 및 HT-010~013 범위 관리. ChatGPT: HT-008 20종 실파일 확보 및 자세 검수, manifest 항목 전달. Claude HT-015: 썸네일·LIB·SW 반영 및 검증. 사용자 HT-016: 실기기 테스트 방법 승인. 전 항목 통과 및 사용자 최종 승인 전 main 병합·배포 금지.
+
+---
+
+# 3차 재검수 — 2026-12-05
+- 대상: dev/lyfta-upgrade @ 8ebdf775fc1e9c58599997682041dd510d276c4e
+- PR: Draft #1
+- 종합 판정: **REVISION_REQUIRED**
+- 다음 담당: Claude Code(R01-A 추가 수정 및 회귀 검증), ChatGPT(HT-008), 사용자(HT-016)
+- main 병합 및 운영 배포 금지.
+
+## 검수 범위
+- 직접 확인: PR HEAD 및 Draft 상태, HANDOFF.md, REVIEW.md 1·2차 원문, IMAGE_REQUEST.md, index.html 관련 코드, E2E 결과 원문, 화면 캡처 21장.
+- 기록 확인: Claude Chromium/Playwright localhost E2E 117/117 PASS, R01-A/B/C 회귀 테스트 16건.
+- 미실시: ChatGPT 독립 E2E 실행, Galaxy/iOS 실기기, HTTPS 배포 환경, 신규 이미지 해부학 검증.
+
+## 판정표
+| ID | 심각도 | 판정 및 재현 | 수정·승인 조건 |
+|---|---|---|---|
+| R01-A | High | 기존 복수 pending 문제 해결. 단, isLogged가 동일 날짜·루틴의 log 존재만 검사. 일부 저장 후 추가 세트 체크, 미저장 상태로 익일 접속 시 추가 진행분 유실 가능. | 저장 이후 변경된 세션을 구분하여 보존. 일부 저장 후 추가 체크, 자정 경과, 재접속 회귀 테스트 추가. |
+| R01-B | High | 조건 충족. ensureToday, dayChanged 및 날짜 갱신 이벤트 확인. | 실기기 검증 유지. |
+| R01-C | Medium | 조건 충족. sessWeight 스냅샷 및 당시 중량 미확인 처리 확인. | 세트별 중량은 HT-010 범위 유지. |
+| R02 | High | 기존 조건 충족 유지, redirect 방어 강화는 테스트 기록 확인. | HT-016 실배포 검증. |
+| R03 | High | 이미지 미완료. | HT-008 및 HT-015 완료 후 실제 에셋·자세·근육·캐시 검증. |
+| R04 | High | 조건 충족. SAFETY, FIT_NOTE, 개별 경고 및 이미지 상단 배치 확인. | 기본 루틴 위험 운동 제외 유지. |
+| R05 | Medium | 조건 충족. 복수 장비, variants, b5 고정점 확인. | 실제 장비 조건 유지. |
+| R06 | Medium | 조건 충족. 루틴 우선 및 기본 장비 7종. | 기본값 유지. |
+| R07 | Medium | 조건 충족. LIB와 IMAGE_REQUEST 18행 일치. a8 골반 후방경사 안내 적절. | 신규 이미지에서 자세와 근육 강조 일치 검증. |
+| R08 | Medium | 조건 충족 유지. 포커스 복원 개선 기록 확인. | 접근성 회귀 테스트 유지. |
+| R09 | Medium | 미검증. | HT-016 실기기·HTTPS 검증 필요. |
+| R10 | Medium | 후속 태스크 유지. | HT-010~013 별도 진행. |
+| R11 | Medium | 조건 충족. 화면 캡처 21장 직접 검수. 이미지 로딩·실패·준비 상태 명확. | 신규 이미지 추가 후 동일 테스트 반복. |
+| R12 | Medium | 기본 이미지 구조 승인. 다만 대체 이미지가 없으면 원래 운동 SVG 호출 가능. | HT-015에서 대체 동작과 그림 불일치 제거. 검수 이미지 활성화 조건 명확화. |
+| R13 | Low | HANDOFF 및 E2E 117/117 일치. 전체 작업 문서·PR 본문 독립 대조 미실시. | 최종 수치 일치 확인. |
+
+## 이미지 제작 상태
+- HT-008: 신규 18종 및 재제작 2종, 총 20종 미납품. 실제 파일 없는 manifest 항목 추가 금지.
+- HT-015: 이미지 확보 후 썸네일 생성, LIB 매핑, SW 버전 갱신, 오늘 탭 적용 및 테스트.
+
+## 다음 단계
+1. Claude Code: R01-A 추가 진행분 유실 가능성 수정 및 회귀 테스트.
+2. Claude Code: R12 대체 동작 이미지 fallback 보완.
+3. ChatGPT: HT-008 운동 이미지 제작·검수 및 manifest 전달.
+4. Claude Code: HT-015 반영 및 회귀 테스트.
+5. 사용자: HT-016 실기기·HTTPS 검증 방식 승인 및 검증.
+6. ChatGPT: 최종 재검수.
+7. 사용자 최종 승인 전 main 병합 및 운영 배포 금지.

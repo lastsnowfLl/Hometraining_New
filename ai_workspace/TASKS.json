@@ -62,7 +62,7 @@
  {
   "id": "HT-018",
   "owner": "Claude",
-  "status": "READY_FOR_HANDOFF",
+  "status": "DONE",
   "dependsOn": [
    "HT-014"
   ],
@@ -72,11 +72,31 @@
  {
   "id": "HT-017",
   "owner": "ChatGPT",
-  "status": "TODO",
+  "status": "DONE",
   "dependsOn": [
    "HT-018"
   ],
-  "description": "3차 검수 (HANDOFF.md 7절)"
+  "description": "3차 검수 — REVISION_REQUIRED (R01-A 저장 후 추가 진행분, R12 대체 동작 그림)",
+  "evidence": "ai_workspace/REVIEW.md 3차"
+ },
+ {
+  "id": "HT-019",
+  "owner": "Claude",
+  "status": "READY_FOR_HANDOFF",
+  "dependsOn": [
+   "HT-017"
+  ],
+  "description": "3차 검수 조치: R01-A 저장 후 추가 진행분 보존(savedSig), R12 대체 동작 그림 없을 때 원래 SVG 미사용·활성화 조건 명시, R13 수치",
+  "evidence": "tests/e2e-lyfta.test.js 129/129 PASS (117 + 3차 신규 12), ai_workspace/evidence/ (캡처 23장)"
+ },
+ {
+  "id": "HT-020",
+  "owner": "ChatGPT",
+  "status": "TODO",
+  "dependsOn": [
+   "HT-019"
+  ],
+  "description": "4차 검수 (HANDOFF.md 0절)"
  },
  {
   "id": "HT-008",
@@ -131,7 +151,7 @@
   "owner": "User",
   "status": "TODO",
   "dependsOn": [
-   "HT-017",
+   "HT-020",
    "HT-008",
    "HT-015",
    "HT-016"

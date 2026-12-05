@@ -404,6 +404,52 @@ const shot = async (pg, file, opts = {}) => {
   ok('R01-A: 재접속 후에도 남은 건 보존', JSON.stringify(pk) === JSON.stringify([y1 + '|C']), pk.join(','));
   await u.click(`[data-pdrop="${y1}|C"]`); await u.click('#pendDropOk');
 
+  // ---- R01-A (3차): 일부 저장 후 추가 체크한 진행분 보존 ----
+  const finish = async (pg) => { await pg.click('#finish'); await pg.evaluate(() => hideModal()); };
+  const tap = async (pg, ex, i) => { await pg.click(`.set[data-ex="${ex}"][data-set="${i}"]`); await pg.click('#tStop').catch(() => {}); };
+  await seed(`x.log=[];x.pendings={};x.parked={};x.session=null;x.weights={a1:0};`, null);
+  await u.click('#routinePick button:nth-child(1)');
+  await tap(u, 'a1', 0); await tap(u, 'a1', 1); await finish(u);
+  st = await store();
+  ok('R01-A3: 완료 기록 시 저장 시점 서명(savedSig) 보관, 오늘 탭 "저장됨" 표시', st.log.length === 1 && st.log[0].done === 2 && typeof st.session.savedSig === 'string' && (await u.textContent('#todayBody')).includes('오늘 기록 저장됨'));
+  await tap(u, 'a1', 2);
+  ok('R01-A3: 저장 후 추가 체크 → "다시 저장" 안내', (await u.textContent('#todayBody')).includes('추가로 체크한 내용') && (await u.textContent('#finish')).includes('다시 저장'));
+  // 다음 날 접속(세션·기록 날짜를 하루 전으로 옮겨 재현)
+  await seed(`const d=a;x.session.date=d;x.log.forEach(l=>l.date=d);`, y1);
+  st = await store();
+  pk = await u.$$eval('[data-pk]', a => a.map(e => e.dataset.pk));
+  ok('R01-A3: 일부 저장 후 추가 진행분이 있으면 다음 날 pendings로 보존', JSON.stringify(pk) === JSON.stringify([y1 + '|A']) && st.pendings[y1 + '|A'].sets.a1.length === 3, pk.join(','));
+  ok('R01-A3: 카드에 "이미 저장한 기록(2세트)" 안내', (await u.textContent(`[data-pk="${y1}|A"]`)).includes('이미 저장한 기록(2세트)'));
+  await u.reload(); await u.waitForSelector('#todayBody .card');
+  ok('R01-A3: 재접속 후에도 추가 진행분 유지', (await u.$(`[data-pk="${y1}|A"]`)) !== null);
+  await u.click(`[data-pdrop="${y1}|A"]`); await u.click('#pendDropOk');
+  st = await store();
+  ok('R01-A3: 추가 진행분을 버려도 이미 저장한 기록(2세트)은 유지', st.log.length === 1 && st.log[0].done === 2 && !st.pendings[y1 + '|A']);
+  await seed(`x.log=[{date:a,key:'A',done:2,tot:28,detail:[]}];x.pendings={};x.parked={};x.session={date:a,key:'A',warm:[],cool:[],sets:{a1:[0,1,2]}};`, y1);
+  await u.click(`[data-psave="${y1}|A"]`);
+  st = await store();
+  ok('R01-A3: 이전 버전 세션(savedSig 없음)도 기록보다 세트가 많으면 보존 → 저장 시 그날 기록 1건을 3세트로 갱신', st.log.filter(l => l.date === y1 && l.key === 'A').length === 1 && st.log[0].done === 3);
+  await seed(`x.log=[{date:a,key:'A',done:3,tot:28,detail:[]}];x.pendings={};x.parked={};x.session={date:a,key:'A',warm:[],cool:[],sets:{a1:[0,1,2]}};`, y1);
+  ok('R01-A3: 저장 후 변경 없는 세션은 다음 날 미완료로 띄우지 않음', !(await u.$('#pendingCard')) && Object.keys((await store()).pendings).length === 0);
+  // 자정 경과(가상 시계): 23:50 저장 → 23:55 추가 체크 → 자정 후 화면 복귀 → 재접속
+  {
+    const cc = await browser.newContext({ viewport: { width: 412, height: 915 }, locale: 'ko-KR' });
+    const v = await cc.newPage(); v.on('pageerror', e => errors.push('r01a3 ' + e.message));
+    const d0 = new Date(); d0.setDate(d0.getDate() + 20); d0.setHours(23, 50, 0, 0);
+    await v.clock.install({ time: d0 });
+    await v.goto(URL + 'index.html#today'); await v.waitForSelector('#todayBody .card');
+    await v.click('#routinePick button:nth-child(2)');
+    await tap(v, 'b1', 0); await finish(v); await tap(v, 'b1', 1);
+    const d1 = new Date(d0); d1.setDate(d1.getDate() + 1); d1.setHours(0, 5, 0, 0);
+    await v.clock.setSystemTime(d1);
+    await v.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await v.reload(); await v.waitForSelector('#todayBody .card');
+    const sv = await v.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY), k1 = isoOf(d0) + '|B';
+    ok('R01-A3: 저장 후 추가 체크 → 자정 경과 → 재접속해도 추가 진행분 보존', sv.pendings[k1] && sv.pendings[k1].sets.b1.length === 2 && sv.log.find(l => l.date === isoOf(d0)).done === 1 && (await v.$(`[data-pk="${k1}"]`)) !== null, JSON.stringify(Object.keys(sv.pendings)));
+    await v.screenshot({ path: S + '/shots/412-r01a3-saved-then-more.png', animations: 'disabled' });
+    await cc.close();
+  }
+
   // ---- R01-C: 세션별 중량 스냅샷 ----
   await seed(`x.log=[];x.parked={};x.session=null;x.weights={a1:0,b1:0};x.pendings=a;`, { [y1 + '|A']: sess(y1, 'A', { a1: [0, 1] }, { a1: 1 }), [y2 + '|B']: sess(y2, 'B', { b1: [0] }) });
   ok('R01-C: 스냅샷 없는 지난 세션 → "당시 중량 미확인" 안내', (await u.textContent(`[data-pk="${y2}|B"]`)).includes('당시 중량 미확인'));
@@ -523,14 +569,20 @@ const shot = async (pg, file, opts = {}) => {
   await u.goto(URL + 'index.html#today'); await u.waitForSelector('#todayBody .card');
   const noImgNow = await u.evaluate(() => { curKey = 'A'; renderToday(); return document.querySelectorAll('#todayBody .exPic').length; });
   ok('R12: 현재(이미지 미확보) 오늘 탭은 기존 개념도 유지, 다른 운동 이미지로 대체 없음', noImgNow === 0);
-  await u.evaluate(() => { LIB.find(x => x.id === 'a1').img = 'bench-dip'; curKey = 'A'; renderToday(); });  // 가상 매핑(테스트 전용)
+  await u.evaluate(() => { LIB.find(x => x.id === 'a1').img = 'cable-pushdown'; curKey = 'A'; renderToday(); });  // 가상 매핑(테스트 전용)
   await u.waitForFunction(() => { const i = document.querySelector('.exPic[data-img] img'); return i && i.classList.contains('ok'); });
   ok('R12: 검수 이미지가 등록되면 오늘 탭에 표시(개념도 대신)', !(await u.$('#todayBody [data-anim="a1"]')) && (await u.$('#todayBody .exPic img.ok')) !== null);
   await u.evaluate(() => { LIB.find(x => x.id === 'b1').img = 'assisted-dip'; mem.weights.b1 = 2; curKey = 'B'; renderToday(); }); // 가상 매핑 + 플로어 프레스 선택
-  const vb = await u.evaluate(() => { const ex = document.querySelector('[data-ex="b1"]').closest('.ex'); return { tag: (ex.querySelector('.varTag') || {}).textContent || '', pic: !!ex.querySelector('.exPic'), anim: !!ex.querySelector('[data-anim="b1"]') }; });
-  ok('R12: 대체 동작(플로어 프레스) 선택 시 원래 운동 이미지를 쓰지 않고 구분 표시', /플로어 프레스/.test(vb.tag) && !vb.pic && vb.anim, JSON.stringify(vb));
+  const vb = await u.evaluate(() => { const ex = document.querySelector('[data-ex="b1"]').closest('.ex'); return { tag: (ex.querySelector('.varTag') || {}).textContent || '', img: !!ex.querySelector('.exPic img'), txt: (ex.querySelector('.exPic') || {}).textContent || '', anim: !!ex.querySelector('[data-anim="b1"]') }; });
+  ok('R12: 대체 동작(플로어 프레스) 선택 시 원래 운동 이미지를 쓰지 않고 구분 표시', /플로어 프레스/.test(vb.tag) && !vb.img && !vb.anim && /대체 동작 그림 준비 중/.test(vb.txt), JSON.stringify(vb));
+  ok('R12(3차): 대체 동작 그림이 없으면 원래 운동 개념도(SVG)도 쓰지 않음', !vb.anim);
   await u.selectOption('select[data-w="b1"]', '0');
-  ok('R12: 원래 동작으로 바꾸면 그 이미지 표시', (await u.$('[data-ex="b1"]')) && await u.evaluate(() => !!document.querySelector('[data-ex="b1"]').closest('.ex').querySelector('.exPic')));
+  ok('R12: 원래 동작으로 바꾸면 그 이미지 표시', (await u.$('[data-ex="b1"]')) && await u.evaluate(() => !!document.querySelector('[data-ex="b1"]').closest('.ex').querySelector('.exPic img')));
+  await u.evaluate(() => { mem.weights.a3 = 1; curKey = 'A'; renderToday(); });
+  const va3 = await u.evaluate(() => { const ex = document.querySelector('[data-ex="a3"]').closest('.ex'); return { tag: (ex.querySelector('.varTag') || {}).textContent || '', anim: !!ex.querySelector('[data-anim="a3"]') }; });
+  ok('R12(3차): a3 박스 스쿼트 선택 시 벽 스쿼트 그림 대신 "대체 동작" 표시', /벤치 박스 스쿼트/.test(va3.tag) && !va3.anim, JSON.stringify(va3));
+  await u.evaluate(() => { LIB.find(x => x.id === 'a1').img = 'bench-dip'; mem.weights.a3 = 0; curKey = 'A'; renderToday(); });
+  ok('R12(3차): 활성화 조건 — 재제작 요청(remake_requested) 이미지는 오늘 탭에 쓰지 않고 개념도 유지', !(await u.$('#todayBody .exPic[data-img]')) && (await u.$('#todayBody [data-anim="a1"]')) !== null);
   await c3.close();
 
   // ---- R11: 이미지 로딩/실패 상태(서비스워커 우회, 네트워크 지연·실패 재현) ----
@@ -563,6 +615,9 @@ const shot = async (pg, file, opts = {}) => {
     const z = await cs.newPage();
     await z.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, [KEY, JSON.stringify({ log: [{ date: dayAgo(1), key: 'A', done: 20, tot: 28, detail: [] }, { date: dayAgo(2), key: 'C', done: 1, tot: 1, detail: [] }], weights: {}, inbody: [{ date: dayAgo(30), w: 70, m: 30, f: 25, r: 0.9, l: 2 }, { date: dayAgo(2), w: 70.2, m: 30.6, f: 23.8, r: 0.88, l: 2 }], session: null, start: dayAgo(40) })]);
     for (const v of ['week', 'body', 'guide']) { await z.goto(URL + 'index.html#' + v); await z.waitForSelector('#v-' + v + '.on'); await shot(z, S + `/shots/412-${v === 'body' ? 'inbody-sample' : v}.png`); }
+    await z.goto(URL + 'index.html#today'); await z.waitForSelector('#todayBody .card');
+    await z.evaluate(() => { mem.weights.b1 = 2; curKey = 'B'; renderToday(); document.querySelector('[data-ex="b1"]').closest('.ex').scrollIntoView({ block: 'start' }); });
+    await shot(z, S + '/shots/412-r12-variant.png');
     await cs.close();
   }
 

@@ -127,6 +127,7 @@ nav.tabs button.on{color:var(--acc);font-weight:700}
 .lcard .pic,#modalCard .hero,.exPic{position:relative}
 .lcard .pic img,#modalCard .hero img,.exPic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;opacity:0;transition:opacity .2s}
 .lcard .pic img.ok,#modalCard .hero img.ok,.exPic img.ok{opacity:1}
+.exPic.noimg{aspect-ratio:auto;height:110px;max-width:none;background:none}
 .prep.loading{border-style:solid;border-color:transparent;animation:pulse 1.2s ease-in-out infinite}
 .prep.failed{border-color:#6a4a2a;color:var(--warn)}
 @keyframes pulse{50%{opacity:.45}}
@@ -676,7 +677,12 @@ function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','
 //   (이전 개발 버전의 단일 mem.pending 은 첫 실행 때 pendings 로 옮김)
 const validSess=x=>x&&typeof x==='object'&&DATE_RE.test(x.date)&&R[x.key]&&Array.isArray(x.warm)&&Array.isArray(x.cool)&&x.sets&&typeof x.sets==='object';
 const hasProgress=x=>validSess(x)&&(x.warm.length>0||x.cool.length>0||Object.values(x.sets).some(a=>Array.isArray(a)&&a.length>0));
-const isLogged=x=>mem.log.some(l=>l.date===x.date&&l.key===x.key);
+// 세션 내용 서명(세트·준비/마무리·중량 스냅샷). 저장할 때 x.savedSig 로 남겨, 저장 후 추가로 바뀐 진행분을 구분
+const sessSig=x=>JSON.stringify([[...x.warm].sort(),[...x.cool].sort(),Object.keys(x.sets).sort().filter(k=>(x.sets[k]||[]).length).map(k=>[k,[...x.sets[k]].sort()]),Object.keys(x.w||{}).sort().map(k=>[k,x.w[k]])]);
+const doneCount=x=>Object.values(x.sets).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0);
+const logOf=x=>mem.log.find(l=>l.date===x.date&&l.key===x.key);
+// '저장 완료' = 기록이 있고, 저장한 뒤 바뀐 것이 없음. (savedSig 없는 이전 버전 세션은 기록된 세트 수와 비교)
+const isLogged=x=>{const l=logOf(x);if(!l)return false;return typeof x.savedSig==='string'?x.savedSig===sessSig(x):doneCount(x)<=l.done};
 const PKEY=x=>x.date+'|'+x.key;
 function addPending(x){
   if(!hasProgress(x)||isLogged(x)||x.date>=todayIso)return;
@@ -741,9 +747,12 @@ function sessWeight(e,x){
 // 해당 이미지가 없으면 기존 동작 개념도(SVG). 다른 동작의 이미지를 대신 보여주지 않음.
 function todayPic(e,sel){
   const L=LIB.find(x=>x.rt===e.id);const v=L&&L.variants&&L.variants.find(z=>(z.opts||[]).includes(+sel));
-  const img=v?v.img:L&&L.img;const label=v?`<div class="varTag">대체 동작: ${esc(v.n)}</div>`:'';
-  if(img)return `${label}<div class="exPic" data-img="${esc(img)}">${imgHtml(img,v?v.n:e.n,false,(L.p||[])[0])}</div>`;
-  return `${label}<div class="anim" data-anim="${e.id}"></div>`;
+  const cand=v?v.img:L&&L.img;const img=cand&&!IMG_REMAKE.includes(cand)?cand:null;   // 활성화 조건: LIB(또는 variant)에 img 지정 + 재제작 요청이 아님(manifest 일치는 테스트로 검사)
+  if(v){const label=`<div class="varTag">대체 동작: ${esc(v.n)}</div>`;
+    if(img)return `${label}<div class="exPic" data-img="${esc(img)}">${imgHtml(img,v.n,false,(L.p||[])[0])}</div>`;
+    return `${label}<div class="exPic noimg"><div class="prep"><b>대체 동작 그림 준비 중</b><span>${esc(v.n)}${v.note?' · '+esc(v.note):''}</span></div></div>`;}  // 원래 동작 그림을 쓰지 않음
+  if(img)return `<div class="exPic" data-img="${esc(img)}">${imgHtml(img,e.n,false,(L.p||[])[0])}</div>`;
+  return `<div class="anim" data-anim="${e.id}"></div>`;
 }
 function summarize(key,x){
   let tot=0,done=0;const detail=[];
@@ -758,6 +767,7 @@ function pendingCard(){
     ${list.map(x=>{const {done,tot,detail}=summarize(x.key,x);const d=new Date(x.date+'T00:00:00');const unk=detail.some(t=>t.d>0&&t.wUnknown);
       return `<div class="pend" data-pk="${esc(PKEY(x))}"><b>${d.getMonth()+1}월 ${d.getDate()}일 (${DAYS[d.getDay()]}) · ${esc(R[x.key].name)}</b>
       <div class="muted">${done}/${tot} 세트 체크${detail.filter(t=>t.d>0).map(t=>` · ${esc(t.n)} ${t.d}세트(${esc(t.w)})`).join('')}</div>
+      ${logOf(x)?`<div class="muted" style="color:var(--warn)">이 날짜에 이미 저장한 기록(${logOf(x).done}세트)이 있고, 저장한 뒤 추가로 체크한 내용이 있어요. 저장하면 그날 기록을 지금 내용으로 바꿔요. 버리면 이미 저장한 기록은 그대로예요.</div>`:''}
       ${unk?'<div class="muted" style="color:var(--warn)">일부 운동은 그날 중량 정보가 없어 "당시 중량 미확인"으로 저장돼요.</div>':''}
       <div class="row" style="margin-top:6px"><button class="btn sm" data-psave="${esc(PKEY(x))}" style="flex:1">그날 기록으로 저장</button><button class="btn ghost sm" data-pdrop="${esc(PKEY(x))}" style="flex:1">버리기</button></div></div>`}).join('')}</div>`;
 }
@@ -815,7 +825,8 @@ function renderToday(){
   });
   h+=`</div>`;
   h+=`<div class="card"><h2>마무리 · 5~10분</h2>${chkList(COOLDOWN,s.cool,'cool')}</div>`;
-  h+=`<div class="card"><button class="btn" id="finish">운동 완료 기록하기</button>
+  const lg=logOf(s),dirty=lg&&!isLogged(s);
+  h+=`<div class="card">${lg?`<div class="${dirty?'note':'muted'}" style="margin:0 0 10px">${dirty?`저장한 기록(${lg.done}세트) 이후 추가로 체크한 내용이 있어요. 다시 눌러 저장해 주세요.`:`오늘 기록 저장됨 (${lg.done}세트)`}</div>`:''}<button class="btn" id="finish">${lg?'운동 기록 다시 저장하기':'운동 완료 기록하기'}</button>
       <div class="note">${esc(SAFETY)}</div></div>`;
   $('#todayBody').innerHTML=pendingCard()+h;
   document.querySelectorAll('#todayBody [data-anim]').forEach(el=>mountAnim(el,el.dataset.anim));
@@ -847,7 +858,7 @@ function finishWorkout(){
   const {tot,done,detail}=summarize(curKey,s);
   if(done===0){showModal('<h2>아직 기록할 세트가 없어요</h2><p class="muted">세트 번호를 눌러 완료한 세트를 표시해 주세요.</p><button class="btn" onclick="hideModal()">확인</button>');return}
   mem.log=mem.log.filter(l=>!(l.date===todayIso&&l.key===curKey));
-  mem.log.unshift({date:todayIso,key:curKey,done,tot,detail});mem.log=mem.log.slice(0,120);save();
+  mem.log.unshift({date:todayIso,key:curKey,done,tot,detail});mem.log=mem.log.slice(0,120);s.savedSig=sessSig(s);save();renderToday();
   const full=detail.filter(d=>d.d===d.s&&d.s>1).map(d=>d.n);
   showModal(`<h2>수고하셨어요 💪</h2><p>${r.name} · ${done}/${tot} 세트 기록 완료</p>
    ${full.length&&weekNo()>4?`<div class="good">모든 세트를 끝낸 운동: ${full.map(esc).join(', ')}<br>다음에도 횟수 상단을 다 채우면 무게를 한 단계 올려보세요.</div>`:''}

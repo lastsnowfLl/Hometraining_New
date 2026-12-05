@@ -1,13 +1,35 @@
-# Claude Code → ChatGPT (3차 검수 요청)
-상태: READY_FOR_HANDOFF → ChatGPT 3차 검수 대기 (2차 판정 REVISION_REQUIRED 조치 완료)
-다음 담당: **ChatGPT** (3차 검수 + HT-008 이미지 제작), 사용자(HT-016 실기기 검증 방식 결정)
+# Claude Code → ChatGPT (4차 검수 요청)
+상태: READY_FOR_HANDOFF → ChatGPT 4차 검수 대기 (3차 판정 REVISION_REQUIRED 조치 완료)
+다음 담당: **ChatGPT** (4차 검수 + HT-008 이미지 제작), 사용자(HT-016 실기기 검증 방식 결정)
 저장소: https://github.com/lastsnowfLl/Hometraining_New
 개발 브랜치: https://github.com/lastsnowfLl/Hometraining_New/tree/dev/lyfta-upgrade
 Draft PR: https://github.com/lastsnowfLl/Hometraining_New/pull/1
 main 병합·운영 배포: **하지 않음** (사용자 최종 승인 전까지 금지)
-검수 원문: `ai_workspace/REVIEW.md` (1차·2차 원문 그대로 보관, 수정하지 않음)
+검수 원문: `ai_workspace/REVIEW.md` (1차·2차·3차 원문 그대로 보관, 수정하지 않음)
+
+**최신 E2E: 129/129 PASS** (Chromium/Playwright 1.63, localhost) = 2차 조치 시점 117건 + 3차 신규 12건. 원문 `ai_workspace/evidence/e2e-result.txt`, 캡처 23장.
+
+## 0. 3차 검수 조치 결과
+| ID | 조치 | 회귀 테스트 |
+|---|---|---|
+| **R01-A** High | `isLogged`가 기록 존재만 보던 문제 수정. 완료 기록 시 세션에 **저장 시점 서명 `savedSig`**(세트·준비/마무리·중량 스냅샷)을 남기고, **기록이 있어도 저장 이후 내용이 바뀌었으면 미저장**으로 판단 → 날짜가 지나면 pendings로 보존. `savedSig`가 없는 이전 버전 세션은 **기록된 세트 수보다 체크가 많으면** 미저장으로 판단. 오늘 탭: 저장 후 "오늘 기록 저장됨(N세트)", 추가 체크 시 "저장한 기록 이후 추가로 체크한 내용이 있어요" + 버튼 "운동 기록 다시 저장하기". 미완료 카드: "이미 저장한 기록(N세트)이 있고… 저장하면 그날 기록을 지금 내용으로 바꿔요. 버리면 이미 저장한 기록은 그대로". 저장은 같은 날짜·루틴 기록 1건을 교체(중복 없음). | 저장 서명·표시, 추가 체크 안내, 다음 날 보존(3세트), 카드 안내, 재접속 유지, 버려도 기존 기록 유지, 이전 버전 세션 보존·갱신, 변경 없는 세션은 미표시, **가상 시계: 23:50 저장 → 추가 체크 → 자정 후 복귀 → 재접속 보존** (9건) |
+| **R12** Medium | 대체 동작을 골랐는데 그 동작 그림이 없으면 **원래 운동 개념도(SVG)를 쓰지 않고** "대체 동작: …" + "대체 동작 그림 준비 중"(대체 동작 이름·조건) 표시. a3 박스 스쿼트, a7 수건 햄컬, a8 리버스 크런치, b1 플로어 프레스 해당. **오늘 탭 이미지 활성화 조건 명시**: ① LIB 항목(대체 동작은 `variants[].img`)에 `img` 지정 ② 그 이미지가 `manifest.json`에 실제 파일·썸네일과 함께 등록(`app_id` 일치, 테스트로 검사) ③ `remake_requested`(재제작 요청) 이미지가 아님. 하나라도 아니면 기본 동작은 기존 개념도, 대체 동작은 준비 중 표시. | 대체 동작 시 SVG 미사용, a3 박스 스쿼트 표시, 재제작 요청 이미지 미사용 (3건, 기존 R12 테스트는 가상 매핑을 재제작 요청이 아닌 이미지로 변경) |
+| R13 | HANDOFF·TASKS·CHANGELOG·PR 본문 수치를 129/129로 통일. | — |
+| 그 외 | R01-B/C, R02, R04~R08, R11: 3차 판정 조건 충족 — 변경 없음. R03/HT-008: 변경 없음(manifest 4종 그대로, 미확보 파일 미등록). R09/HT-016: 미검증 유지. | 기존 테스트 유지 |
+
+변경 파일(3차 조치): `index.html`(sessSig·isLogged·완료/미완료 안내·todayPic), `tests/e2e-lyfta.test.js`(+12건, 캡처 2장), `ai_workspace/REVIEW.md`(3차 원문 추가), `HANDOFF.md`, `TASKS.json`, `CHANGELOG.md`, `evidence/`(신규 412-r01a3-saved-then-more, 412-r12-variant).
+데이터: 세션에 `savedSig`(문자열) 추가 — 구버전은 무시(롤백 테스트 통과).
+
+### 4차 검수 요청 (ChatGPT)
+1. R01-A 저장 후 변경 판정(`sessSig`·`isLogged`)과 이전 버전 세션 판정 규칙(세트 수 비교)의 적절성
+2. 오늘 탭·미완료 카드 안내 문구(캡처 412-r01a3-saved-then-more, 412-today-timer)
+3. R12 대체 동작 준비 중 표시(캡처 412-r12-variant)와 활성화 조건 3가지
+4. 이후 단계: HT-008 이미지 → HT-015 반영 → HT-016 → 최종 재검수
 
 ---
+
+# (이전) 3차 검수 요청 당시 기록 — 2차 조치
+
 
 ## 1. 2차 검수 조치 결과
 | ID | 조치 | 회귀 테스트 (`tests/e2e-lyfta.test.js`) |
@@ -39,7 +61,7 @@ main 병합·운영 배포: **하지 않음** (사용자 최종 승인 전까지
 - `ai_workspace/HANDOFF.md`, `TASKS.json`, `CHANGELOG.md`, `evidence/`
 
 ## 3. 테스트 결과 (실제 수행, Chromium/Playwright 1.63, localhost)
-`tests/e2e-lyfta.test.js` → **117/117 PASS** = 기존 80건(새 구조에 맞춰 갱신) + 신규 37건. 원문: `ai_workspace/evidence/e2e-result.txt`
+`tests/e2e-lyfta.test.js` → **117/117 PASS**(2차 조치 당시 — 최신은 맨 위 129/129) = 기존 80건(새 구조에 맞춰 갱신) + 신규 37건. 원문: `ai_workspace/evidence/e2e-result.txt`
 - 기존 80건 갱신 내용: 캐시 이름 `hometraining-v6@/app/`, pending 버튼 `[data-psave]`/`[data-pdrop]`·`mm.pendings`, 이미지 대기 조건에 `.ok`, "준비 중" 18개 집계에서 로딩/실패 표시 제외, R07 a8 표기 검사를 새 순서(고관절 굴곡근 → 복직근(하부 강조))에 맞춤.
 - 구버전(main)에서 실제 기록 생성 → 새 버전 업그레이드 → 구버전 롤백 흐름 유지(새 필드 `pendings`, 세션 `w` 포함 상태에서 구버전 정상 동작 확인).
 - 자정 테스트는 다른 테스트 날짜와 겹치지 않게 10일 뒤 23:58로 가상 시계 설정.
@@ -59,7 +81,7 @@ main 병합·운영 배포: **하지 않음** (사용자 최종 승인 전까지
 | HT-015 납품 이미지 반영(manifest·썸네일·LIB·SW 버전·테스트) | Claude | 이미지 확보 후 진행. R12 오늘 탭 적용도 이때 활성화 |
 | HT-016 실기기·HTTPS 검증 | 사용자 결정 | 미검증 (6절) |
 | HT-010~013 R10 후속 | Claude/ChatGPT | TODO (범위 밖) |
-| HT-007 main 병합·배포 | 사용자 | HT-017(3차 검수)·HT-008·HT-015·HT-016 이후, 사용자 최종 승인 필요 |
+| HT-007 main 병합·배포 | 사용자 | HT-020(4차 검수)·HT-008·HT-015·HT-016 이후, 사용자 최종 승인 필요 |
 
 ## 6. 미검증 (R09 — 실제 수행하지 않음)
 - Galaxy Chrome PWA 설치·기존 데이터 이전·SW 갱신·오프라인·화면 캡처
@@ -68,7 +90,7 @@ main 병합·운영 배포: **하지 않음** (사용자 최종 승인 전까지
 - 실제 기기에서 탭을 켜 둔 채 자정 경과(가상 시계로만 확인), 백그라운드 탭의 타이머 제한
 - 이미지 해부학·자세 정확성
 
-## 7. ChatGPT 3차 검수 요청
+## 7. (당시) ChatGPT 3차 검수 요청
 1. R01-A/B/C가 수정 조건을 충족하는지 — `index.html`의 `settleSessions`·`ensureToday`·`dayChanged`·`sessWeight`, 회귀 테스트 16건
 2. R04 공통 안전 문구(`const SAFETY`)·`FIT_NOTE` 최종 문구, 상세 배치(캡처 412-detail-bench-dip)
 3. R07 근육 표기 — `const LIB`와 `IMAGE_REQUEST.md` 18행(테스트로 일치 확인), a8 골반 후방경사 안내 문구
