@@ -505,7 +505,7 @@ const MUSCLES=[['all','전체'],['chest','가슴'],['back','등'],['shoulder','�
 const EQUIP={db:'덤벨',band:'밴드',bench:'벤치',bar:'철봉·암 슬링',ball:'소도구(볼)',bike:'실내자전거',ezbar:'EZ바',cable:'케이블',machine:'머신'};
 const GYM=['cable','machine'];
 const EQ_CHIPS=[['all','전체 장비'],['body','맨몸'],['db','덤벨'],['band','밴드'],['bench','벤치'],['bar','철봉·슬링'],['bike','실내자전거'],['ezbar','EZ바'],['gym','헬스장']];
-const DEFAULT_EQUIP=['db','band','bench','bar','ball','bike']; // 기존 12주 루틴이 쓰는 장비 = 보유로 가정(설정에서 변경)
+const DEFAULT_EQUIP=['db','band','bench','bar','ball','bike','ezbar']; // 기존 12주 루틴 장비 + EZ바(사용자 확인 2026-12-05). 설정에서 변경 가능
 // m:부위, eq:필요 장비, opt:선택 장비, p:주동근, s:보조근, goal:목적·효과(근육이 아닌 것), rt:기존 루틴 운동 id, img:매니페스트 id, warn:안전 안내
 const LIB=[
  {id:'a1',m:'legs',eq:['db','bench'],opt:['ball'],p:['둔근'],s:['햄스트링','코어'],rt:'a1'},
@@ -531,7 +531,7 @@ const LIB=[
   warn:'어깨가 깊게 뒤로 젖혀지는 동작이라 어깨 찝힘이 있으면 하지 마세요. 하다가 어깨·손목·손가락에 통증이나 찝히는 느낌이 생기면 바로 멈추세요. 기본 루틴에는 넣지 않았어요.'},
  {id:'lying-ez-triceps-extension',n:'라잉 EZ바 트라이셉스 익스텐션',m:'arm',eq:['ezbar','bench'],p:['삼두'],s:[],img:'lying-ez-triceps-extension',
   c:'벤치에 누워 위팔을 세워 고정하고, 팔꿈치만 굽혀 바를 이마 근처로 내렸다 펴기.',
-  warn:'EZ바가 있어야 해요(장비 설정에서 선택). 바를 쥐어야 해서 손가락 부상이 있으면 피하세요. 가벼운 무게로 하고, 팔꿈치·손가락에 통증이 생기면 바로 멈추세요. 기본 루틴에는 넣지 않았어요.'},
+  warn:'EZ바가 필요해요. 바를 쥐어야 해서 손가락 부상이 있으면 피하세요. 가벼운 무게로 하고, 팔꿈치·손가락에 통증이 생기면 바로 멈추세요. 기본 루틴에는 넣지 않았어요.'},
  {id:'cable-pushdown',n:'케이블 푸시다운',m:'arm',eq:['cable'],p:['삼두'],s:[],img:'cable-pushdown',home:false,
   c:'팔꿈치를 옆구리에 고정하고 손잡이를 아래로 밀어 팔 펴기. 손목은 곧게.',
   warn:'헬스장 케이블 장비 운동이에요. 손목은 곧게(중립) 유지하고, 손목·손가락에 통증이 생기면 바로 멈추세요. 홈트 루틴에는 넣지 않았어요.'},

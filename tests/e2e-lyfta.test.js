@@ -103,7 +103,7 @@ const noMine = async (pg) => { if (await pg.$('#libMine.on')) await pg.click('#l
   // ---------- 3. 라이브러리 ----------
   await page.click('#tabs button[data-v="lib"]');
   const defCount = (await page.$$('#libGrid .lcard')).length;
-  ok('R06: 기본 "내 장비로 가능" 필터 켜짐 → 19개(헬스장·EZ바 제외)', defCount === 19 && await page.$('#libMine.on'), defCount);
+  ok('R06: 기본 "내 장비로 가능" 필터 켜짐 → 20개(헬스장 2종 제외, EZ바 보유)', defCount === 20 && await page.$('#libMine.on'), defCount);
   const firstIds = await page.$$eval('#libGrid .lcard', a => a.map(c => c.dataset.card));
   ok('R06: 추천순 1순위 = 내 루틴(루틴 순서), 이미지 운동은 후순위', firstIds[0] === 'a1' && firstIds.slice(0, 18).every(id => /^[abc]\d$/.test(id)), firstIds.slice(0, 3).join(',') + '…' + firstIds.slice(-1));
   await noMine(page);
@@ -334,13 +334,15 @@ const noMine = async (pg) => { if (await pg.$('#libMine.on')) await pg.click('#l
   if (!(await q.$('#libMine.on'))) await q.click('#libMine');
   await q.click('#libMuscle .chip[data-m="arm"]');
   const armBefore = (await q.$$('#libGrid .lcard')).length;
-  await q.click('#libEqSet'); await q.check('#eq-ezbar'); await q.click('#eqSave');
+  await q.click('#libEqSet'); await q.uncheck('#eq-ezbar'); await q.click('#eqSave');
   const armAfter = (await q.$$('#libGrid .lcard')).length;
   await q.reload(); await q.waitForSelector('#libGrid .lcard'); await q.click('#libMuscle .chip[data-m="arm"]');
   const armReload = (await q.$$('#libGrid .lcard')).length;
-  ok('R05: 장비 설정(EZ바 보유) → 내 장비 필터에 EZ바 운동 추가, 새로고침 후 유지', armBefore === 1 && armAfter === 2 && armReload === 2, `${armBefore}→${armAfter}→${armReload}`);
+  ok('R05: 기본 EZ바 보유(팔 2개) → 설정에서 EZ바 해제 시 1개, 새로고침 후 유지', armBefore === 2 && armAfter === 1 && armReload === 1, `${armBefore}→${armAfter}→${armReload}`);
   await q.screenshot({ path: S + '/shots/412-r05-arm-mine.png' });
-  await q.click('#libEqSet'); await q.screenshot({ path: S + '/shots/412-r05-equip-settings.png' }); await q.click('#eqReset'); await q.click('#eqSave');
+  await q.click('#libEqSet'); await q.click('#eqReset'); await q.screenshot({ path: S + '/shots/412-r05-equip-settings.png' }); await q.click('#eqSave');
+  await q.click('#libMuscle .chip[data-m="arm"]');
+  ok('R05: 장비 "기본값" 복원 → EZ바 포함, 팔 2개', (await q.$$('#libGrid .lcard')).length === 2 && (await q.evaluate(() => owned().includes('ezbar'))));
 
   // ---- R08: 접근성 / 키보드 ----
   await q.click('#libMuscle .chip[data-m="all"]');

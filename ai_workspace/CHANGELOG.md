@@ -4,3 +4,4 @@
 2026-12-04 (Claude Code): 원격 push 403(GitHub App 접근 권한 없음)으로 브랜치/PR 미생성 — 로컬 커밋·번들로 전달.
 2026-12-05 (Claude Code): GitHub App 권한 해결 후 dev/lyfta-upgrade push, Draft PR #1 생성. 다음 담당 ChatGPT.
 2026-12-05 (Claude Code): ChatGPT 1차 검수(REVISION_REQUIRED) 조치 — R01 진행 중 세션 보존(루틴 전환 보관·자정 넘김 저장 안내), R02 SW 캐시 범위·응답 검사(v5), R03 manifest 기반 이미지 구조·썸네일 스크립트, R04 안전 안내, R05 복수 장비·보유 장비 설정, R06 추천순·기본 홈트 필터, R07 근육/목적 분리, R08 카드 버튼 분리. R09 미검증 명시, R10 후속 태스크 등록. E2E 79/79.
+2026-12-05 (Claude Code): 사용자 확인에 따라 EZ바를 기본 보유 장비에 추가(라이브러리 기본 필터 20개). 기본 루틴에는 미포함 유지. E2E 80/80.

@@ -16,8 +16,8 @@ PASS 오늘 탭: 진행 중 세트 체크 복원(c1 1세트)
 PASS 세트 완료 → 휴식 타이머 시작/감소 — 1:00 → 0:58
 PASS 타이머 +15초 — 1:13
 PASS 타이머 종료
-PASS R06: 기본 "내 장비로 가능" 필터 켜짐 → 19개(헬스장·EZ바 제외) — 19
-PASS R06: 추천순 1순위 = 내 루틴(루틴 순서), 이미지 운동은 후순위 — a1,a2,a3…bench-dip
+PASS R06: 기본 "내 장비로 가능" 필터 켜짐 → 20개(헬스장 2종 제외, EZ바 보유) — 20
+PASS R06: 추천순 1순위 = 내 루틴(루틴 순서), 이미지 운동은 후순위 — a1,a2,a3…lying-ez-triceps-extension
 PASS 라이브러리: 전체 22개
 PASS R06: 필터 해제 시에도 헬스장 운동은 홈트 루틴 뒤
 PASS 라이브러리: 실제 이미지 4개 로드 — assets/exercises/thumbs/bench-dip.webp assets/exercises/thumbs/lying-ez-triceps-extension.webp assets/exercises/thumbs/cable-pushdown.webp assets/exercises/thumbs/assisted-dip.webp
@@ -69,7 +69,8 @@ PASS R07: 복직근(하부 강조) 표기
 PASS R07: SLR 주동근=고관절 굴곡근, 대퇴사두=무릎 편 채 유지, 목적 분리
 PASS R07: 실내자전거 "심폐"는 근육이 아닌 목적·효과 필드
 PASS R07: 상세에 목적·효과 표시
-PASS R05: 장비 설정(EZ바 보유) → 내 장비 필터에 EZ바 운동 추가, 새로고침 후 유지 — 1→2→2
+PASS R05: 기본 EZ바 보유(팔 2개) → 설정에서 EZ바 해제 시 1개, 새로고침 후 유지 — 2→1→1
+PASS R05: 장비 "기본값" 복원 → EZ바 포함, 팔 2개
 PASS R08: 카드 안에 중첩된 버튼·role=button 없음
 PASS R08: 즐겨찾기 버튼 Enter → 즐겨찾기만 토글, 상세 안 열림, 포커스 유지 — {"fav":true,"modal":false,"focus":"b3"}
 PASS R08: 즐겨찾기 버튼 Space → 해제, 상세 안 열림
@@ -78,4 +79,4 @@ PASS R08: 카드 열기·즐겨찾기 버튼에 접근성 이름 있음
 PASS CSP 위반 없음
 PASS 콘솔/페이지 오류 없음
 
-79/79 passed
+80/80 passed
