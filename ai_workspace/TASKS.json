@@ -183,7 +183,7 @@
    "HT-021"
   ],
   "description": "미완료 이미지 3종: towel-hamstring-curl(신규), dumbbell-floor-press(신규), bench-dip(재제작 — HT-021 시안 불합격)",
-  "note": "차단 원인: 이 환경에서 고해상도 이미지 생성·다운로드 경로 없음(Canva MCP 미리보기 160×199만 수신, canva.com 다운로드 프록시 차단). 해결안은 HANDOFF.md HT-022 절 — 사용자 결정 필요(유료 API는 승인 전 미사용)",
+  "note": "Canva로 시안 3종 생성(MAHc2IQ6s5w 수건 햄컬, MAHc2Iwel1Y 플로어 프레스, MAHc2Ido3Bw 벤치 딥스) — 미리보기만 확인, 원본 다운로드 불가(export-download.canva.com 허용 거절). 사용자 첨부 또는 호스트 허용 시 반영. 상세 HANDOFF.md 4절",
   "acceptance": "파일 없으면 manifest 미등록·앱 '준비 중' 유지(테스트로 검사)"
  },
  {

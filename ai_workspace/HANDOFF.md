@@ -40,6 +40,17 @@ manifest(23항목): HT-021 반영 5종 `asset_type: remake`(box-squat은 신규)
 | dumbbell-floor-press (b1 대체) | 동일 | 동일 |
 | bench-dip 재제작 | v2 유지, 재제작 요청 표시, 오늘 탭 비활성 | HT-021 시안 불합격 |
 
+**2차 시도 (Canva 생성, 2026-12-05)** — 시안은 만들었지만 원본을 받지 못해 **여전히 미반영**
+| 이미지 | Canva 미디어 | 원본 크기 | 미리보기(160px) 1차 판단 |
+|---|---|---|---|
+| towel-hamstring-curl | `MAHc2IQ6s5w` (https://www.canva.com/M/MAHc2IQ6s5w) | 1824×2272 | 후보: 등 대고 누워 골반 들기, 발뒤꿈치 아래 수건, 햄스트링 주동·둔근 보조. 수건 형태와 발 접촉은 원본 확인 필요 |
+| dumbbell-floor-press | `MAHc2Iwel1Y` (https://www.canva.com/M/MAHc2Iwel1Y) | — | 후보: 바닥에 누워 무릎 세움, 덤벨 2개, 대흉근 주동·삼두 보조. 뉴트럴 그립과 팔꿈치 각도는 원본 확인 필요 |
+| bench-dip | `MAHc2Ido3Bw` (https://www.canva.com/M/MAHc2Ido3Bw) | — | 후보: 엉덩이가 벤치 앞에 떠 있고 손은 벤치, 팔꿈치 굽힘, 삼두·어깨 강조. 첫 생성 `MAHc2EvybWQ`는 선 자세라 불합격 |
+
+- 배경: Canva 생성물은 흰 배경 JPG. 배경 제거 기능은 Canva 유료 플랜 필요 → 받으면 로컬에서 배경 제거 후 윤곽 검사
+- 다운로드 경로: 환경 허용 호스트에 `media.canva.com`은 추가됨(사용자 승인). 그러나 원본 크기 파일은 디자인 내보내기(`export-design`, 디자인 `DAHc2CMTN6E`) 링크의 호스트 `export-download.canva.com`에서만 받을 수 있고, 이 호스트 추가는 **사용자가 거절** → 받지 못함. 미리보기 URL의 크기 값을 바꾸는 방식은 서명 URL 변조라 하지 않음
+- 반영 방법(둘 중 하나): ① 사용자가 위 Canva 링크에서 PNG를 내려받아 첨부 → Claude가 배경 제거·1122×1402 변환·검수·반영 ② `export-download.canva.com` 허용 후 Claude가 직접 처리
+
 **해결안 (사용자 선택 필요)**
 1. 네트워크 허용 목록에 Canva 내보내기 다운로드 호스트 추가 → Canva 생성 원본 받기 + 배경 제거(Canva `remove-background` 또는 로컬) — 추가 비용 없음(현재 Canva 계정 범위). 투명 배경 품질은 다시 검사.
 2. 이미지 생성 API(예: OpenAI 이미지, Stability 등) 키 등록 — **유료, 사용자 승인 필요**. 키는 `request_credential`로 환경 비밀값에 저장(저장소에 기록 금지).
