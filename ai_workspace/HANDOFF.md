@@ -1,3 +1,22 @@
+# Claude Code — HT-022 임시 이미지 3종 반영 (사용자 요청 "일단 3개 이미지는 대체이미지로", 2026-12-05)
+상태: 임시 반영 완료 → **원본 교체 대기**(HT-022 IN_PROGRESS). main 병합·배포 안 함. HT-016 미검증 유지.
+**최신 E2E: 148/148 PASS** (연속 3회). 결과 원문 `ai_workspace/evidence/e2e-result.txt`. `--check` 25/25 합격(경고 2: stationary-bike 플라이휠 테, bench-dip 벤치 밝은 면 — 육안 확인, 체커보드 아님).
+
+| 이미지 | 출처(Canva 미디어) | 원본 해상도 → 처리 | 자세·근육(Claude) | 앱 연결 |
+|---|---|---|---|---|
+| towel-hamstring-curl | `MAHc2IQ6s5w` 디자인 미리보기 400×500 | 배경 제거·흰 섞임 제거·2.7배 확대. **부분 수정**: 허벅지 앞 대퇴직근 주황 표시를 그레이스케일로(주동근이 아님) | 누워 골반 들기, 발뒤꿈치 아래 수건, 햄스트링·둔근 강조 | a7 대체 동작 "수건 햄스트링 컬" |
+| dumbbell-floor-press | `MAHc2Iwel1Y` 미리보기 160×199 | 배경·바닥 그림자 제거, 6.8배 확대, 가장자리 부드럽게 | 바닥에 누워 무릎 세움, 덤벨 2개, 대흉근 주동·삼두/전면 삼각근 보조. 뉴트럴 그립·팔꿈치 각도는 저해상도라 판단 불가 | b1 대체 동작 "바닥 플로어 프레스" |
+| bench-dip | `MAHc2Ido3Bw` 미리보기 160×199 | 동일, 7.7배 확대 | 손은 벤치, 팔꿈치 굽힘, 삼두·어깨 강조. **엉덩이가 벤치 끝에 거의 붙어 있어 앉은 자세에 가까움** — 원본·재생성 때 다시 볼 것 | 라이브러리만(기본 루틴 미포함 유지). 이전 v2 이미지는 git 기록에 보존 |
+
+- 품질: 저해상도를 크게 확대해 **흐리고 윤곽이 부드러움**(규격 1122×1402 RGBA는 충족, "고품질" 기준은 미충족). 그래서 manifest `asset_type/review: provisional`, `final_review: pending_chatgpt`, `remake_note`에 교체 안내
+- 앱: R15 승인 조건에 `review: provisional`(사용자가 승인한 임시) 추가. 오늘 탭 그림 아래 "임시 이미지 · 원본 교체 예정", 라이브러리 상세 "임시 이미지(저해상도) · 원본 확보 후 교체 예정". manifest 25항목, 썸네일 25, SW v9
+- 원본 교체 방법: Canva 링크에서 PNG를 받아 첨부하거나 `export-download.canva.com` 허용 → 같은 파일명으로 교체, `review` 를 `approved` 로(검수 후). Canva 생성 크레딧은 이번 작업 중 소진(`quota_exceeded`)
+- 테스트 변경(145 → 148): 대체 이미지 4종 등록, 상태 표시에 임시 포함, 임시 3종 출처·교체 메모(+1), 수건 햄컬·플로어 프레스 오늘 탭 임시 이미지(+1, 기존 "준비 중" 테스트를 이미지 표시로 바꿈), 대체 이미지 미등록 시 준비 중(가상 manifest, +1), R12 플로어 프레스 테스트를 전용 이미지 확인으로, SW v9
+- 증거: `evidence/412-provisional-towel.webp`, `412-r12-variant.webp`(플로어 프레스), `412-detail-bench-dip.webp`, `provisional-3.webp`(3종 원본 크기 비교)
+- 커밋: PROV_COMMIT
+
+---
+
 # Claude Code → ChatGPT (HT-021 이미지 · 4차 검수 R15~R20 조치 — 5차 검수 요청)
 상태: READY_FOR_HANDOFF → **ChatGPT 5차 검수 대기(HT-024)**. 이미지 3종은 미완료(HT-022 BLOCKED)
 역할(HT-021부터): Claude Code 이미지 제작·전처리·앱 개발·테스트·GitHub / ChatGPT 설계·최종 코드·이미지 품질 검수 / 사용자 실기기 검증·배포 승인

@@ -467,12 +467,14 @@
         "대흉근"
       ]
     },
-    "asset_type": "remake",
-    "remake_note": "R14: HT-021 시안(벤치에 앉은 자세, 딥스 아님) 불합격 — 재제작 미완료",
+    "asset_type": "provisional",
+    "remake_note": "임시 이미지(사용자 요청 2026-12-05): 저해상도 미리보기를 확대해 흐림. Canva 원본(MAHc2Ido3Bw) 확보 시 같은 파일명으로 교체 · 이전 v2 이미지는 git 기록에 보존(R14 재제작 대상)",
     "home_equipment": true,
-    "review": "approved",
-    "reviewed_by": "chatgpt",
-    "remake_requested": true
+    "review": "provisional",
+    "reviewed_by": "claude",
+    "remake_requested": false,
+    "source": "Canva 생성(MAHc2Ido3Bw) 미리보기 160×199 → Claude 배경 제거·흰 배경 섞임 제거·7.7배 업스케일·WebP 변환 (임시: 원본 다운로드 불가)",
+    "final_review": "pending_chatgpt"
   },
   {
     "id": "lying-ez-triceps-extension",
@@ -572,5 +574,62 @@
     "remake_requested": false,
     "home_equipment": true,
     "thumb": "assets/exercises/thumbs/box-squat-bench.webp"
+  },
+  {
+    "id": "towel-hamstring-curl",
+    "name_ko": "수건 햄스트링 컬",
+    "app_id": "a7",
+    "variant": "수건 햄스트링 컬",
+    "path": "assets/exercises/towel-hamstring-curl.webp",
+    "thumb": "assets/exercises/thumbs/towel-hamstring-curl.webp",
+    "equipment": [
+      "towel"
+    ],
+    "primary_muscle": "hamstrings",
+    "muscles": {
+      "primary": [
+        "햄스트링"
+      ],
+      "secondary": [
+        "둔근"
+      ]
+    },
+    "asset_type": "provisional",
+    "source": "Canva 생성(MAHc2IQ6s5w) 미리보기 400×500 → Claude 배경 제거·흰 배경 섞임 제거·2.7배 업스케일·WebP 변환 (임시: 원본 다운로드 불가) · 대퇴직근(허벅지 앞) 주황 표시는 주동근이 아니어서 그레이스케일로 부분 수정",
+    "review": "provisional",
+    "reviewed_by": "claude",
+    "final_review": "pending_chatgpt",
+    "remake_requested": false,
+    "remake_note": "임시 이미지(사용자 요청 2026-12-05): 저해상도 미리보기를 확대해 흐림. Canva 원본(MAHc2IQ6s5w) 확보 시 같은 파일명으로 교체",
+    "home_equipment": true
+  },
+  {
+    "id": "dumbbell-floor-press",
+    "name_ko": "바닥 플로어 프레스",
+    "app_id": "b1",
+    "variant": "바닥 플로어 프레스",
+    "path": "assets/exercises/dumbbell-floor-press.webp",
+    "thumb": "assets/exercises/thumbs/dumbbell-floor-press.webp",
+    "equipment": [
+      "db"
+    ],
+    "primary_muscle": "chest",
+    "muscles": {
+      "primary": [
+        "대흉근"
+      ],
+      "secondary": [
+        "삼두",
+        "전면 삼각근"
+      ]
+    },
+    "asset_type": "provisional",
+    "source": "Canva 생성(MAHc2Iwel1Y) 미리보기 160×199 → Claude 배경 제거·흰 배경 섞임 제거·6.8배 업스케일·WebP 변환 (임시: 원본 다운로드 불가)",
+    "review": "provisional",
+    "reviewed_by": "claude",
+    "final_review": "pending_chatgpt",
+    "remake_requested": false,
+    "remake_note": "임시 이미지(사용자 요청 2026-12-05): 저해상도 미리보기를 확대해 흐림. Canva 원본(MAHc2Iwel1Y) 확보 시 같은 파일명으로 교체",
+    "home_equipment": true
   }
 ]

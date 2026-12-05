@@ -178,13 +178,14 @@
  {
   "id": "HT-022",
   "owner": "Claude",
-  "status": "BLOCKED",
+  "status": "IN_PROGRESS",
   "dependsOn": [
    "HT-021"
   ],
   "description": "미완료 이미지 3종: towel-hamstring-curl(신규), dumbbell-floor-press(신규), bench-dip(재제작 — HT-021 시안 불합격)",
-  "note": "Canva로 시안 3종 생성(MAHc2IQ6s5w 수건 햄컬, MAHc2Iwel1Y 플로어 프레스, MAHc2Ido3Bw 벤치 딥스) — 미리보기만 확인, 원본 다운로드 불가(export-download.canva.com 허용 거절). 사용자 첨부 또는 호스트 허용 시 반영. 상세 HANDOFF.md 4절",
-  "acceptance": "파일 없으면 manifest 미등록·앱 '준비 중' 유지(테스트로 검사)"
+  "note": "임시 이미지 3종 반영(사용자 요청, review: provisional, Canva 미리보기 400/160px 확대). 남은 일: Canva 원본(MAHc2IQ6s5w, MAHc2Iwel1Y, MAHc2Ido3Bw) 확보 후 교체·검수, bench-dip 자세(앉은 자세에 가까움) 재확인. 상세 HANDOFF.md 상단",
+  "acceptance": "파일 없으면 manifest 미등록·앱 '준비 중' 유지(테스트로 검사)",
+  "evidence": "E2E 148/148, --check 25/25"
  },
  {
   "id": "HT-023",
@@ -204,6 +205,6 @@
    "HT-021",
    "HT-023"
   ],
-  "description": "5차 검수: HT-021 이미지 최종 품질(manifest final_review: pending_chatgpt) 및 R15~R20 코드 검수"
+  "description": "5차 검수: HT-021 이미지 최종 품질(manifest final_review: pending_chatgpt) 및 R15~R20 코드 검수 · 임시 이미지 3종(provisional) 표시 허용 여부"
  }
 ]

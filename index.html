@@ -134,6 +134,7 @@ nav.tabs button.on{color:var(--acc);font-weight:700}
 @media (prefers-reduced-motion:reduce){.prep.loading{animation:none}}
 .exPic{aspect-ratio:4/5;max-height:300px;margin:8px auto 6px;background:radial-gradient(ellipse at 50% 40%,#2e2e33,#161618 75%);border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .varTag{font-size:12px;color:var(--warn);font-weight:700;margin-top:4px}
+.provTag{font-size:11px;color:var(--mute);margin-top:4px;text-align:center}
 .lcard .info{padding:9px 10px 11px}
 .lcard .info b{display:block;font-size:14px;line-height:1.3;word-break:keep-all}
 .lcard .info span{display:block;font-size:12px;color:var(--mute);margin-top:2px}
@@ -519,12 +520,13 @@ document.querySelectorAll('[data-safety]').forEach(el=>el.textContent=SAFETY);
 // 새 이미지 추가 절차: tools/make-thumbs.py 상단 설명 참고
 const IMG_BASE='assets/exercises/';
 // R15: 이미지 승인 상태는 assets/exercises/manifest.json 을 읽어 판단(코드에 따로 적지 않음).
-// 승인 = manifest 에 등록 + review==='approved' + remake_requested 아님. 읽기 전·실패 시에는 승인 없음(오늘 탭은 개념도).
+// 승인 = manifest 에 등록 + review가 'approved' 또는 'provisional'(사용자가 승인한 임시 이미지, 2026-12-05) + remake_requested 아님. 읽기 전·실패 시에는 승인 없음(오늘 탭은 개념도).
 let IMG_META=null;
 const imgMeta=id=>IMG_META&&IMG_META[id]||null;
-const imgApproved=id=>{const m=imgMeta(id);return !!m&&m.review==='approved'&&!m.remake_requested};
+const imgApproved=id=>{const m=imgMeta(id);return !!m&&(m.review==='approved'||m.review==='provisional')&&!m.remake_requested};
+const imgProvisional=id=>{const m=imgMeta(id);return !!m&&m.review==='provisional'};
 const imgStatus=id=>{const m=imgMeta(id);if(!IMG_META)return '검수 상태 확인 중';if(!m)return '등록되지 않은 이미지';
-  return (m.review==='approved'?'생성 이미지 · 자세/근육 표시 검수 완료':'생성 정적 샘플 이미지 · 동작/근육 표시 검수 대기')+(m.remake_requested?' · 재제작 요청됨':'')};
+  return (m.review==='approved'?'생성 이미지 · 자세/근육 표시 검수 완료':m.review==='provisional'?'임시 이미지(저해상도) · 원본 확보 후 교체 예정':'생성 정적 샘플 이미지 · 동작/근육 표시 검수 대기')+(m.remake_requested?' · 재제작 요청됨':'')};
 function loadImgMeta(){
   return fetch(IMG_BASE+'manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status))
     .then(list=>{const m={};(Array.isArray(list)?list:[]).forEach(x=>{if(x&&x.id)m[x.id]=x});IMG_META=m})
@@ -545,10 +547,10 @@ const LIB=[
  {id:'a4',m:'legs',eq:['band'],p:['중둔근'],s:[],goal:'골반·고관절 안정',img:'band-clamshell',rt:'a4'},
  {id:'a5',m:'legs',eq:['band'],p:['중둔근'],s:['대퇴근막장근'],goal:'골반·고관절 안정',img:'band-side-lying-leg-raise',rt:'a5'},
  {id:'a6',m:'legs',eq:[],opt:['band'],p:['고관절 굴곡근(다리 들기)'],s:['대퇴사두(무릎을 편 채 유지)'],goal:'무릎을 굽히지 않고 허벅지 앞(대퇴사두) 근력 유지·강화 — 무릎 재활용',img:'straight-leg-raise',rt:'a6'},
- {id:'a7',m:'legs',eq:['db','bench'],p:['햄스트링'],s:[],img:'dumbbell-lying-leg-curl',rt:'a7',variants:[{n:'수건 햄스트링 컬',eq:[],note:'수건만 필요 · 무릎이 아플 때',opts:[1],p:['햄스트링'],s:['둔근'],c:'바닥에 누워 양발 아래 수건을 깔고, 골반을 들어 올린 채 발뒤꿈치를 엉덩이 쪽으로 당겼다가 천천히 밀어내기. 허리가 꺾이지 않게 배에 힘',yt:'수건 햄스트링 컬 슬라이드'}]},
+ {id:'a7',m:'legs',eq:['db','bench'],p:['햄스트링'],s:[],img:'dumbbell-lying-leg-curl',rt:'a7',variants:[{n:'수건 햄스트링 컬',img:'towel-hamstring-curl',eq:[],note:'수건만 필요 · 무릎이 아플 때',opts:[1],p:['햄스트링'],s:['둔근'],c:'바닥에 누워 양발 아래 수건을 깔고, 골반을 들어 올린 채 발뒤꿈치를 엉덩이 쪽으로 당겼다가 천천히 밀어내기. 허리가 꺾이지 않게 배에 힘',yt:'수건 햄스트링 컬 슬라이드'}]},
  {id:'a8',m:'core',eq:['bar'],p:['고관절 굴곡근','복직근(하부 강조)'],s:[],goal:'무릎만 들어 올리면 고관절 굴곡근 위주예요. 복근을 쓰려면 무릎을 든 뒤 골반을 살짝 말아 올리세요(골반 후방경사).',img:'hanging-knee-raise-arm-sling',rt:'a8',variants:[{n:'바닥 리버스 크런치',img:'reverse-crunch',eq:[],note:'어깨가 찝히면 이것으로',opts:[2],p:['복직근(하부 강조)'],s:[],c:'팔은 몸 옆 바닥에, 무릎 굽힌 채 골반을 말아(후방경사) 엉덩이를 바닥에서 살짝 들어 올리기. 반동 없이 천천히 내리기',yt:'리버스 크런치 자세'}]},
  {id:'a9',m:'core',eq:[],opt:['ball'],p:['복횡근','복직근'],s:[],goal:'허리 중립 유지(코어 안정)',img:'dead-bug',rt:'a9'},
- {id:'b1',m:'chest',eq:['db','bench'],p:['대흉근'],s:['삼두','전면 삼각근'],img:'dumbbell-neutral-grip-bench-press',rt:'b1',variants:[{n:'바닥 플로어 프레스',eq:['db'],note:'벤치 없이 · 어깨가 찝히면 이것으로',opts:[2,3],p:['대흉근'],s:['삼두','전면 삼각근'],c:'바닥에 누워 무릎을 세우고, 손바닥이 마주보게(뉴트럴 그립) 덤벨을 밀어 올리기. 팔꿈치는 몸통에서 30~45도, 위팔이 바닥에 살짝 닿으면 멈췄다가 올리기',yt:'덤벨 플로어 프레스 뉴트럴 그립'}]},
+ {id:'b1',m:'chest',eq:['db','bench'],p:['대흉근'],s:['삼두','전면 삼각근'],img:'dumbbell-neutral-grip-bench-press',rt:'b1',variants:[{n:'바닥 플로어 프레스',img:'dumbbell-floor-press',eq:['db'],note:'벤치 없이 · 어깨가 찝히면 이것으로',opts:[2,3],p:['대흉근'],s:['삼두','전면 삼각근'],c:'바닥에 누워 무릎을 세우고, 손바닥이 마주보게(뉴트럴 그립) 덤벨을 밀어 올리기. 팔꿈치는 몸통에서 30~45도, 위팔이 바닥에 살짝 닿으면 멈췄다가 올리기',yt:'덤벨 플로어 프레스 뉴트럴 그립'}]},
  {id:'b2',m:'chest',eq:['db'],p:['대흉근'],s:['전면 삼각근'],img:'dumbbell-floor-fly',rt:'b2'},
  {id:'b3',m:'chest',eq:[],p:['대흉근'],s:['삼두','코어'],img:'knee-push-up',rt:'b3'},
  {id:'b4',m:'shoulder',eq:['bench'],opt:['ball'],p:['후면 삼각근','중·하부 승모근'],s:['능형근'],goal:'날개뼈 안정성 훈련',img:'prone-t-w-raise',rt:'b4'},
@@ -764,11 +766,11 @@ function sessWeight(e,x){
 function selVariant(id,sel){const L=LIB.find(x=>x.rt===id);return L&&L.variants&&L.variants.find(z=>(z.opts||[]).includes(+sel))||null}
 function todayPic(e,sel){
   const L=LIB.find(x=>x.rt===e.id);const v=selVariant(e.id,sel);
-  const cand=v?v.img:L&&L.img;const img=imgApproved(cand)?cand:null;   // 활성화 조건(R15): LIB(또는 variant)에 img 지정 + manifest 등록 + review approved + 재제작 요청 아님
+  const cand=v?v.img:L&&L.img;const img=imgApproved(cand)?cand:null;   // 활성화 조건(R15): LIB(또는 variant)에 img 지정 + manifest 등록 + review approved/provisional + 재제작 요청 아님
   if(v){const label=`<div class="varTag">대체 동작: ${esc(v.n)}</div>`;
-    if(img)return `${label}<div class="exPic" data-img="${esc(img)}">${imgHtml(img,v.n,false,(L.p||[])[0])}</div>`;
+    if(img)return `${label}<div class="exPic" data-img="${esc(img)}">${imgHtml(img,v.n,false,(L.p||[])[0])}</div>${imgProvisional(img)?'<div class="provTag">임시 이미지 · 원본 교체 예정</div>':''}`;
     return `${label}<div class="exPic noimg"><div class="prep"><b>대체 동작 그림 준비 중</b><span>${esc(v.n)}${v.note?' · '+esc(v.note):''}</span></div></div>`;}  // 원래 동작 그림을 쓰지 않음
-  if(img)return `<div class="exPic" data-img="${esc(img)}">${imgHtml(img,e.n,false,(L.p||[])[0])}</div>`;
+  if(img)return `<div class="exPic" data-img="${esc(img)}">${imgHtml(img,e.n,false,(L.p||[])[0])}</div>${imgProvisional(img)?'<div class="provTag">임시 이미지 · 원본 교체 예정</div>':''}`;
   return `<div class="anim" data-anim="${e.id}"></div>`;
 }
 function summarize(key,x){
