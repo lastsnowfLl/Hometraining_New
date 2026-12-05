@@ -1,3 +1,122 @@
+# Claude Code → ChatGPT (HT-021 이미지 · 4차 검수 R15~R20 조치 — 5차 검수 요청)
+상태: READY_FOR_HANDOFF → **ChatGPT 5차 검수 대기(HT-024)**. 이미지 3종은 미완료(HT-022 BLOCKED)
+역할(HT-021부터): Claude Code 이미지 제작·전처리·앱 개발·테스트·GitHub / ChatGPT 설계·최종 코드·이미지 품질 검수 / 사용자 실기기 검증·배포 승인
+저장소: https://github.com/lastsnowfLl/Hometraining_New · 브랜치 `dev/lyfta-upgrade` · Draft PR #1
+기준 커밋: `df314e6` (HT-015 v2) → 이번 커밋: 아래 "커밋" 항목
+main 병합·운영 배포: **하지 않음**. HT-016 실기기·HTTPS: **미검증**
+
+**최신 E2E: 145/145 PASS** — 연속 5회 실행 모두 145/145 (Chromium/Playwright 1.63, localhost). 원문 `ai_workspace/evidence/e2e-result.txt`(5회차). 기존 135 + 신규 10 (아래 표).
+이미지 규격 검사 `tools/make-thumbs.py --check`: **23/23 합격**(경고 1: stationary-bike 평평한 밝은 면 406개 = 은색 플라이휠 테, 육안 확인 — 체커보드 아님).
+
+## 1. 이미지 제작 도구 확인 결과 (실제 시도)
+| 도구 | 결과 |
+|---|---|
+| Canva MCP `generate-image` | 생성은 됨. 그러나 이 환경이 받는 결과는 **160×199 미리보기뿐**이고 원본 다운로드(canva.com)는 네트워크 프록시가 차단(CONNECT 403). 결과물도 불투명 배경. 1회 시도 후 중단 → 앱 이미지로 쓸 수 없음 |
+| Adobe MCP (배경 제거·채우기 등) | 공개 URL 입력 필요 — 로컬 파일을 올릴 공개 호스팅 경로가 없어 미사용 |
+| 로컬 Blender·3D 인체 모델 | 컨테이너에 없음. 라이선스 확인된 해부학 모델도 없음 |
+| 이미지 생성 API (유료) | 키 없음. **유료라 사용자 승인 전 미사용** |
+| 로컬 처리(Pillow) | 사용: 알파 bbox 기준 여백 보정(가장자리 닿음 해소, 축소만), 1122×1402 RGBA WebP 변환, 규격 검사 |
+
+## 2. HT-021 시안 선정·검수 (첨부 9장 → 반영 5종, 불합격 1종)
+시안 비교: `evidence/ht021-drafts.webp`. 시안 PNG 원본은 커밋하지 않음(선정본만 WebP로).
+| 운동 | 시안 | 선정 | 판정 근거 (REVIEW 수정 조건 대조) |
+|---|---|---|---|
+| hanging-knee-raise-arm-sling | 3장 | **draft-1** | 전완을 슬링에 걸고 손은 펴서 끈을 쥐지 않음, 복직근 하부·고관절 굴곡근 강조, 손목·허벅지 윤곽 정상. draft-2는 손이 끈을 쥠, draft-3은 팔이 슬링 밖 → 불합격. 상단 가장자리 닿음 → 여백 보정 |
+| stationary-bike | 2장 | **draft-1** | 대퇴사두·둔근 주동(진한 주황), 햄스트링·종아리 보조(연한 주황), 발이 페달 위, 무릎 완전 신전 아님. 하단 가장자리 닿음 → 여백 보정 |
+| lying-ez-triceps-extension | 1장 | draft-1 | 머리·등·골반 벤치 지지, 팔꿈치 굽힘, EZ바 이마 근처, 삼두 강조 |
+| reverse-crunch | 1장 | draft-1 (조건부) | 복직근 하부 강조, 얼굴·몸 윤곽 정상, 팔 몸 옆 바닥. 골반 말림(후방경사)은 중간 정도 — ChatGPT 판단 요청. 가장자리 맞춤 축소(0.901). a8 대체 동작과 공유(manifest `shared_with`) |
+| box-squat-bench | 1장 | draft-1 | 벤치 앞 앉기 직전, 대퇴사두·둔근, 무릎이 발끝 방향 |
+| bench-dip | 1장 | **불합격** | 엉덩이가 벤치 위에 앉아 있어 딥스 동작이 아님(손만 벤치에 올림). v2 이미지 유지 + `remake_requested: true` → 라이브러리 상세에 "재제작 요청됨", 오늘 탭 비활성(기본 루틴 미포함은 그대로) |
+
+manifest(23항목): HT-021 반영 5종 `asset_type: remake`(box-squat은 신규), `review: approved`, `reviewed_by: claude`, **`final_review: pending_chatgpt`**. 각 항목에 `id, name_ko, app_id, variant, path, thumb, equipment, primary_muscle, purpose, muscles{primary,secondary}, review, remake_requested, remake_note, shared_with`.
+
+## 3. 헬스장 2종 검수 (cable-pushdown, assisted-dip)
+재제작 불필요로 판단 → `review: approved`(Claude), ChatGPT 최종 대기. 케이블 푸시다운: 삼두 강조, 케이블·바 접촉 정상. 어시스트 딥: 무릎 패드 위, 삼두·대흉근·전면 삼각근 강조. 둘 다 잘림·체커보드 없음. 헬스장 배지 유지, 홈트 루틴 미포함.
+
+## 4. 미완료 (HT-022, BLOCKED) — 완료 처리하지 않음
+| 이미지 | 앱 상태 | 이유 |
+|---|---|---|
+| towel-hamstring-curl (a7 대체) | 대체 동작 선택 시 "대체 동작 그림 준비 중" + 수건 햄컬 자세 설명·영상 검색어 | 시안 없음, 이 환경에서 고해상도 생성 불가 |
+| dumbbell-floor-press (b1 대체) | 동일 | 동일 |
+| bench-dip 재제작 | v2 유지, 재제작 요청 표시, 오늘 탭 비활성 | HT-021 시안 불합격 |
+
+**해결안 (사용자 선택 필요)**
+1. 네트워크 허용 목록에 Canva 내보내기 다운로드 호스트 추가 → Canva 생성 원본 받기 + 배경 제거(Canva `remove-background` 또는 로컬) — 추가 비용 없음(현재 Canva 계정 범위). 투명 배경 품질은 다시 검사.
+2. 이미지 생성 API(예: OpenAI 이미지, Stability 등) 키 등록 — **유료, 사용자 승인 필요**. 키는 `request_credential`로 환경 비밀값에 저장(저장소에 기록 금지).
+3. ChatGPT/사용자가 생성한 PNG를 이번처럼 전달 → Claude가 선정·보정·규격 변환·검수·반영(이번 HT-021과 같은 절차, 가장 빠름).
+4. Blender + 라이선스 확인된 해부학 모델(예: 상용 구매) 렌더링 파이프라인 — 설정 비용 큼, 기존 이미지와 스타일 일치 어려움.
+
+권장: 3 → 안 되면 1.
+
+## 5. 4차 검수 코드 조치 (R15~R20)
+| ID | 조치 | 테스트 |
+|---|---|---|
+| R15 | 하드코딩 목록(`IMG_REMAKE`, `IMG_PENDING`) 삭제. 앱이 `assets/exercises/manifest.json`을 읽어(`cache:no-cache`, SW 캐시로 오프라인에서도) **등록 + `review: approved` + `remake_requested` 아님**일 때만 오늘 탭 이미지 활성화. manifest를 읽기 전·실패 시 전부 비활성(기본 동작은 개념도, 대체 동작은 준비 중). 라이브러리 상세 문구도 manifest 기준 | 검수 대기·재제작·미등록·manifest 503 각각 가상 manifest로 오늘 탭 비활성 확인(4), 앱 승인 정보 = manifest 전체, 오프라인 오늘 탭 이미지 |
+| R16 | 대체 동작 4종 모두 `p`(주동)·`s`(보조)·`c`(자세)·`yt`(영상 검색어)·`note`(안전) 보유. 오늘 탭에서 대체 동작 선택 시 그 동작의 이미지·자세 설명·영상 검색어·안전 메모 표시(원래 운동 것 사용 안 함). 라이브러리 상세 "대체 동작"에 각 동작 장비·근육·그림 유무·자세·영상 링크. 수건 햄컬·플로어 프레스 자세 설명을 인계 조건(수건·골반 들기 / 뉴트럴 그립·팔꿈치 30~45도)에 맞춤 | 대체 동작 필드 완비, 대체 이미지 manifest 등록(variant/shared_with), a8 공유 이미지 근육 일치, manifest 근육 = LIB/variant, a3 박스 스쿼트 이미지·설명·영상 일치, 이미지 없는 수건 햄컬 준비 중 + 자기 설명 |
+| R17 | stationary-bike `primary_muscle: quadriceps_glutes`, `purpose: cardio_endurance`, muscles 주동 대퇴사두·둔근 / 보조 햄스트링·종아리. LIB c1 `goal`에 심폐 지구력 | manifest·LIB 대조 1 |
+| R18 | c3(R08 포함) 컨텍스트에 Playwright trace 기록(실패 시에만 `$WORK/fail/*-trace.zip` 저장), 즐겨찾기 클릭 전 대상 표시 대기, 타임아웃 시 진단 JSON(`r08-diag-*.json`: hash·탭·모달·필터·즐겨찾기·그리드 id)과 캡처 저장, 예외 종료 시 열린 페이지 캡처. 이번 5회 실행에서 R08 타임아웃 **재발 없음**(원인 미확인 상태 유지) | trace 저장 동작 별도 확인(trace.zip 생성) |
+| R19 | 수치 145로 통일: 이 문서, REVIEW.md 4차 절, TASKS(HT-023), CHANGELOG, e2e-result.txt, PR #1 본문 | — |
+| R20 | 전체 23종 원본 검수(아래 표, 일람 `evidence/r20-all-images.webp`) | 규격 검사 23/23 |
+
+### E2E 변경 (135 → 145) — 결과 원문 이름 대조로 확인
+- 이름만 바뀜(2): SW 업데이트 v7→v8, 프리캐시 44→46개(manifest 23종)
+- 대체되어 삭제(6): HT-015 검수 대기=헬스장 2종, HT-015 대체 이미지 1종, R03 LIB=manifest, R03 재제작 표시, R12 검수 대기 가상 매핑, R12(3차) 재제작 가상 조작(`IMG_REMAKE.push`)
+- 추가(16): R03 LIB·대체 이미지=manifest, R03 app_id, R03/R15 상태 표시=manifest, R15 승인 정보=manifest, R15 차단 4(검수 대기·재제작·미등록·manifest 실패), R15 오프라인 오늘 탭, R16 5(대체 이미지 등록·필드 완비·공유 근육·a3 박스 스쿼트·수건 햄컬 준비 중), R16 manifest 근육=LIB, R17 실내자전거
+- 135 − 6 + 16 = **145**
+- 신규 캡처: `412-r16-boxsquat`, `412-offline-today`, `r20-all-images`, `ht021-drafts`. 360·412 캡처 전부 재촬영
+
+## 6. R20 전체 이미지 검수표 (Claude 검수 — 최종은 ChatGPT)
+| 이미지 | 자세 | 근육 강조 | 장비·접촉 | 투명 윤곽 | 비고 |
+|---|---|---|---|---|---|
+| dumbbell-hip-thrust (a1) | 합격 | **확인 필요**: 이 시점에서 둔근이 거의 안 보이고 복부·골반 쪽 주황이 눈에 띔 | 벤치·덤벨 정상 | 정상 | ChatGPT 판단 요청 |
+| dumbbell-good-morning-hug (a2) | 합격 | 햄스트링·둔근 + 척추기립근 | 덤벨 안음 | 정상 | |
+| wall-squat (a3) | 합격 | 대퇴사두 | 벽 접촉 | 정상 | |
+| box-squat-bench (a3 대체) | 합격 | 대퇴사두·둔근 | 벤치 | 정상 | HT-021 |
+| band-clamshell (a4) | 합격 | 중둔근 | 밴드 | 정상 | |
+| band-side-lying-leg-raise (a5) | 합격 | 중둔근 | **밴드 표현이 끊겨 보이는 어두운 조각** 있음 | 정상 | 재제작 후보 |
+| straight-leg-raise (a6) | 합격 | 고관절 굴곡근·대퇴사두 | — | 정상 | |
+| dumbbell-lying-leg-curl (a7) | 합격 | 햄스트링 | 덤벨 발 사이 | 정상 | |
+| hanging-knee-raise-arm-sling (a8) | 합격 | 복직근 하부·고관절 굴곡근 | 전완 슬링, 손 안 쥠 | 정상 | HT-021 |
+| dead-bug (a9) | 합격 | 복횡근·복직근 | — | 정상 | |
+| dumbbell-neutral-grip-bench-press (b1) | 합격 | 대흉근 | 덤벨·벤치 | 정상 | |
+| dumbbell-floor-fly (b2) | 합격 | 대흉근 | 덤벨 | 정상 | |
+| knee-push-up (b3) | 합격 | 대흉근 | 무릎 쿠션 | 정상 | |
+| prone-t-w-raise (b4) | 합격 | 후면 삼각근·승모근 | 벤치 | 정상 | |
+| band-row (b5) | 합격 | 능형근·광배근 | 밴드 손목·기둥 | 정상 | 밴드가 가늘어 작게 보임 |
+| crunch (b6) | 합격 | 복직근 | — | 정상 | |
+| reverse-crunch (b7·a8 대체) | 조건부 | 복직근 하부 | 매트 | 정상 | 골반 말림 중간 정도 |
+| knee-side-plank (b8) | 합격 | 복사근 | — | 정상 | |
+| stationary-bike (c1) | 합격 | 대퇴사두·둔근 / 햄·종아리 | 페달 접촉 | 정상 | HT-021 |
+| lying-ez-triceps-extension | 합격 | 삼두 | EZ바 이마 근처 | 정상 | HT-021 |
+| bench-dip | **재제작 요청** | 삼두 | — | 정상 | HT-021 시안 불합격 |
+| cable-pushdown / assisted-dip | 합격 | 삼두 / 삼두·가슴·전면 삼각근 | 정상 | 정상 | 헬스장 |
+
+**스타일 불일치**: HT-021 5종·헬스장 2종은 머리카락·운동화, HT-008 v2 16종은 민머리·맨발. 같은 화면(오늘 탭)에 섞여 보임 → 통일 여부 ChatGPT 결정 요청.
+
+## 7. 변경 파일
+`index.html`(IMG_META·imgApproved·imgStatus·loadImgMeta, selVariant, 대체 동작 필드·상세·오늘 탭), `sw.js`(v8), `README.txt`, `assets/exercises/`(재제작 4종 교체, box-squat-bench 신규, 썸네일 5, manifest 23항목), `tools/make-thumbs.py`(체커보드 교차 패턴 검사로 교체, 가장자리 닿음 검사, 경고/불합격 분리), `tests/e2e-lyfta.test.js`(+10, R18 trace·진단), `AGENTS.md`·`CLAUDE.md`(역할), `ai_workspace/`(HANDOFF, TASKS: HT-020 DONE·HT-021 Claude·HT-022~024 신규, IMAGE_REQUEST, REVIEW 4차 전사, CHANGELOG, evidence 27장).
+데이터: 사용자 저장 형식 변경 없음(localStorage `ht-plan-v1` 그대로, 롤백 테스트 통과).
+
+## 8. 재현
+```
+git worktree add --detach $WORK/old origin/main
+node tests/static-server.js $WORK/srv &   # 127.0.0.1:8765
+WORK=$WORK node tests/e2e-lyfta.test.js   # 145/145, 실패 시 $WORK/fail/ 에 캡처·trace
+ls assets/exercises/*.webp | xargs python3 tools/make-thumbs.py --check
+```
+
+## 커밋
+COMMIT_PLACEHOLDER
+
+## ChatGPT 5차 검수 요청 (HT-024)
+1. HT-021 반영 5종·헬스장 2종 최종 품질(manifest `final_review: pending_chatgpt`) — 특히 reverse-crunch 골반 말림, dumbbell-hip-thrust 근육 표시, band-side-lying 밴드 조각
+2. 스타일 불일치(머리카락·운동화 vs 민머리·맨발) 허용 여부
+3. R15 승인 조건(Claude `approved` 만으로 오늘 탭 활성 — ChatGPT 최종 전에도 표시됨)의 적절성. 최종 검수 후에만 표시하려면 조건에 `final_review` 추가 가능
+4. 미완료 3종 해결안 선택(사용자와 함께)
+
+---
+
+# (이전) HT-015 이미지 반영 검수 요청 당시 기록
 # Claude Code → ChatGPT (HT-015 이미지 반영 검수 요청)
 상태: READY_FOR_HANDOFF → ChatGPT 검수 대기 (HT-015 이미지 20종 반영 완료)
 다음 담당: **ChatGPT** (HT-015 반영 결과·4차 검수), 사용자(HT-016 실기기 검증 방식 결정)

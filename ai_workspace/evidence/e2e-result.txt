@@ -1,8 +1,8 @@
 PASS 구버전에서 기록 생성 — log=1 inbody=1
 PASS 구버전 서비스워커 캐시 v3 설치 — hometraining-v3
-PASS SW 업데이트: v7 활성화, 이 앱의 v3 캐시 삭제 — other-app-v1,hometraining-v2,hometraining-v7@/app/
-PASS R02: 같은 origin 다른 앱 캐시(other-app-v1, /hometraining/의 hometraining-v2) 보존 — other-app-v1,hometraining-v2,hometraining-v7@/app/
-PASS SW 프리캐시에 운동 이미지 44개(manifest 22종 썸네일+원본) — 44
+PASS SW 업데이트: v8 활성화, 이 앱의 v3 캐시 삭제 — other-app-v1,hometraining-v2,hometraining-v8@/app/
+PASS R02: 같은 origin 다른 앱 캐시(other-app-v1, /hometraining/의 hometraining-v2) 보존 — other-app-v1,hometraining-v2,hometraining-v8@/app/
+PASS SW 프리캐시에 운동 이미지 46개(manifest 23종 썸네일+원본) — 46
 PASS 새 버전 UI 로드(라이브러리 탭 존재)
 PASS 기존 운동 기록 보존
 PASS 기존 인바디 보존
@@ -38,6 +38,7 @@ PASS 초기화: 기록 삭제, 즐겨찾기 유지
 PASS 기록 가져오기(복원): log/inbody/favorites 복원
 PASS 구버전 형식 백업 가져오기 호환
 PASS 오프라인: 앱 열림 + 운동 이미지 표시
+PASS R15/오프라인: manifest 승인 정보·오늘 탭 이미지도 캐시에서 표시
 PASS 롤백: 구버전이 새 데이터(favorites 포함)로 정상 동작
 PASS 360px: 가로 스크롤 없음
 PASS 360px: 하단 탭 5개 텍스트 잘림 없음
@@ -56,10 +57,15 @@ PASS R02: 앱 캐시에는 이 앱 경로(scope) 항목만 저장
 PASS HT-015: manifest 원본은 모두 납품 규격 1122×1402 (RGBA·투명은 tools/make-thumbs.py가 검사) — []
 PASS HT-015: 요청 목록 중 실제 파일이 없는 이미지는 manifest에 등록되지 않음 — 22
 PASS R03: manifest의 원본·썸네일 파일 모두 존재
-PASS R03: LIB 이미지 = manifest 목록(app_id 일치), 없는 이미지 참조 없음
-PASS HT-015: 검수 대기 표시 = manifest review≠approved (헬스장 2종)
-PASS HT-015: 대체 동작 이미지는 manifest에 있는 파일만 참조(a8 리버스 크런치 = b7 같은 동작) — reverse-crunch
-PASS R03: 재제작 요청 표시 = manifest remake_requested
+PASS R03: LIB·대체 동작 이미지 = manifest 목록, 없는 이미지 참조 없음 — assisted-dip,band-clamshell,band-row,band-side-lying-leg-raise,bench-dip,box-squat-bench,cable-pushdown,crunch,dead-bug,dumbbell-floor-fly,dumbbell-good-morning-hug,dumbbell-hip-thrust,dumbbell-lying-leg-curl,dumbbell-neutral-grip-bench-press,hanging-knee-raise-arm-sling,knee-push-up,knee-side-plank,lying-ez-triceps-extension,prone-t-w-raise,reverse-crunch,stationary-bike,straight-leg-raise,wall-squat
+PASS R03: 운동 이미지의 app_id = LIB 운동
+PASS R16: 대체 동작 이미지는 manifest에 그 대체 동작으로 등록(variant) 또는 공유(shared_with) 명시 — ["벤치 박스 스쿼트:box-squat-bench","수건 햄스트링 컬:null","바닥 리버스 크런치:reverse-crunch","바닥 플로어 프레스:null"]
+PASS R16: 모든 대체 동작에 자세 설명·주동근·영상 검색어·안전 메모 — ["벤치 박스 스쿼트","수건 햄스트링 컬","바닥 리버스 크런치","바닥 플로어 프레스"]
+PASS R16: 이미지 공유 대체 동작(a8 바닥 리버스 크런치)의 근육 = 원 운동(b7) 근육
+PASS R16/HT-021: manifest 근육 정보 = LIB(대체 동작은 variant) 주동근·보조근
+PASS R15: 앱이 읽은 승인 정보 = manifest 전체 항목
+PASS R03/R15: 재제작 요청·검수 상태 표시 = manifest (bench-dip 재제작 요청) — "생성 이미지 · 자세/근육 표시 검수 완료 · 재제작 요청됨"
+PASS R17: 실내자전거 주동근 = 대퇴사두·둔근, 심폐 지구력은 목적 필드
 PASS R03: SW가 manifest의 모든 이미지를 자동 프리캐시
 PASS HT-015: 이미지 없는 라이브러리 운동 0종
 PASS R04: 어시스트 딥스 — 통증·찝힘 시 즉시 중단 + 전문가 평가
@@ -126,12 +132,16 @@ PASS R12(3차): 대체 동작 그림이 없으면 원래 운동 개념도(SVG)�
 PASS R12: 원래 동작으로 바꾸면 그 이미지 표시
 PASS R12(3차): a3 박스 스쿼트 선택 시 벽 스쿼트 그림 대신 "대체 동작" 표시 — {"tag":"대체 동작: 벤치 박스 스쿼트","anim":false}
 PASS HT-015/R12: a8 대체 동작(바닥 리버스 크런치) 선택 → 같은 동작 이미지(reverse-crunch) + 대체 동작 표시, 행잉 이미지 미사용 — {"tag":"대체 동작: 바닥 리버스 크런치","img":"reverse-crunch","anim":false}
-PASS R12: 활성화 조건 — 검수 대기(review≠approved) 이미지는 오늘 탭에 쓰지 않고 개념도 유지
-PASS R12(3차): 활성화 조건 — 재제작 요청(remake_requested) 이미지는 오늘 탭에 쓰지 않고 개념도 유지
+PASS R16/HT-021: a3 박스 스쿼트 선택 → 박스 스쿼트 이미지·자세 설명·영상 검색어가 모두 그 동작 것 — {"img":"box-squat-bench","cue":"벤치(쿠션 올림) 앞에 서서 엉덩이를 뒤로 빼며 살짝 앉았다가 바로 일어나기. 무릎은 발끝 방향으로, 안쪽으로 모이지 않게. 털썩 주저앉지 않기","yt":"https://www.youtube.com/results?search_query=벤치 박스 스쿼트 자세"}
+PASS R16: 이미지 없는 대체 동작(수건 햄컬) → 그림 준비 중 + 그 동작의 자세 설명·영상 검색어(원래 운동 것 아님) — {"cue":"바닥에 누워 양발 아래 수건을 깔고, 골반을 들어 올린","yt":"query=수건 햄스트링 컬 슬라이드"}
+PASS R15: manifest review가 approved가 아니면 오늘 탭 비활성(개념도), 다른 운동은 그대로 — {"a1pic":false,"a1anim":true,"a2pic":true,"pe":[]}
+PASS R15: remake_requested 이미지는 오늘 탭 비활성 — {"a1pic":false,"a1anim":true,"a2pic":true,"pe":[]}
+PASS R15: manifest에 등록되지 않은 이미지는 오늘 탭 비활성 — {"a1pic":false,"a1anim":true,"a2pic":true,"pe":[]}
+PASS R15: manifest를 읽지 못하면 오늘 탭 이미지 전부 비활성(개념도), 앱 오류 없음 — {"a1pic":false,"a1anim":true,"a2pic":false,"pe":[]}
 PASS R11: 느린 네트워크 — 빈 칸 대신 "이미지 불러오는 중" 표시 — {"loaders":4,"visibleBlank":false}
 PASS R11: 로드 완료 후 이미지 표시·로딩 표시 제거
 PASS R11: 로드 실패 — "이미지를 불러오지 못했어요" 명시
 PASS CSP 위반 없음
 PASS 콘솔/페이지 오류 없음
 
-135/135 passed
+145/145 passed

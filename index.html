@@ -518,10 +518,19 @@ document.querySelectorAll('[data-safety]').forEach(el=>el.textContent=SAFETY);
 // 이미지는 assets/exercises/manifest.json 의 id와 1:1 명시 매핑(x.img). 없는 운동은 "이미지 준비 중"(임의 대체 금지)
 // 새 이미지 추가 절차: tools/make-thumbs.py 상단 설명 참고
 const IMG_BASE='assets/exercises/';
-const IMG_REMAKE=[]; // manifest.json remake_requested:true 와 같아야 함(테스트로 검사). HT-015에서 bench-dip·lying-ez 재제작본 반영
-const IMG_PENDING=['cable-pushdown','assisted-dip']; // manifest.json review 가 'approved' 가 아닌 이미지(테스트로 검사)
-// 검수 완료 이미지 = 재제작 요청도 검수 대기도 아님. 오늘 탭은 검수 완료 이미지만 사용
-const imgApproved=id=>!!id&&!IMG_REMAKE.includes(id)&&!IMG_PENDING.includes(id);
+// R15: 이미지 승인 상태는 assets/exercises/manifest.json 을 읽어 판단(코드에 따로 적지 않음).
+// 승인 = manifest 에 등록 + review==='approved' + remake_requested 아님. 읽기 전·실패 시에는 승인 없음(오늘 탭은 개념도).
+let IMG_META=null;
+const imgMeta=id=>IMG_META&&IMG_META[id]||null;
+const imgApproved=id=>{const m=imgMeta(id);return !!m&&m.review==='approved'&&!m.remake_requested};
+const imgStatus=id=>{const m=imgMeta(id);if(!IMG_META)return '검수 상태 확인 중';if(!m)return '등록되지 않은 이미지';
+  return (m.review==='approved'?'생성 이미지 · 자세/근육 표시 검수 완료':'생성 정적 샘플 이미지 · 동작/근육 표시 검수 대기')+(m.remake_requested?' · 재제작 요청됨':'')};
+function loadImgMeta(){
+  return fetch(IMG_BASE+'manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status))
+    .then(list=>{const m={};(Array.isArray(list)?list:[]).forEach(x=>{if(x&&x.id)m[x.id]=x});IMG_META=m})
+    .catch(()=>{IMG_META={}})
+    .then(()=>{if(document.querySelector('#tabs button.on[data-v="today"]'))renderToday()});
+}
 const MUSCLES=[['all','전체'],['chest','가슴'],['back','등'],['shoulder','어깨'],['arm','팔'],['core','복부'],['legs','하체'],['cardio','유산소']];
 // 장비: 운동마다 필요한 장비 배열(eq, 모두 있어야 가능)과 선택 장비(opt). 빈 배열 = 맨몸
 const EQUIP={db:'덤벨',band:'밴드',bench:'벤치',bar:'철봉·암 슬링',ball:'소도구(볼)',bike:'실내자전거',ezbar:'EZ바',cable:'케이블',machine:'머신'};
@@ -532,14 +541,14 @@ const DEFAULT_EQUIP=['db','band','bench','bar','ball','bike','ezbar']; // 기존
 const LIB=[
  {id:'a1',m:'legs',eq:['db','bench'],opt:['ball'],p:['둔근'],s:['햄스트링','코어'],img:'dumbbell-hip-thrust',rt:'a1'},
  {id:'a2',m:'legs',eq:['db'],p:['햄스트링','둔근'],s:['척추기립근'],img:'dumbbell-good-morning-hug',rt:'a2'},
- {id:'a3',m:'legs',eq:[],opt:['bench'],p:['대퇴사두'],s:['둔근'],img:'wall-squat',rt:'a3',variants:[{n:'벤치 박스 스쿼트',eq:['bench'],note:'무릎 통증이 없을 때만',opts:[1,2]}]},
+ {id:'a3',m:'legs',eq:[],opt:['bench'],p:['대퇴사두'],s:['둔근'],img:'wall-squat',rt:'a3',variants:[{n:'벤치 박스 스쿼트',img:'box-squat-bench',eq:['bench'],note:'무릎 통증이 없을 때만',opts:[1,2],p:['대퇴사두','둔근'],s:['햄스트링','코어'],c:'벤치(쿠션 올림) 앞에 서서 엉덩이를 뒤로 빼며 살짝 앉았다가 바로 일어나기. 무릎은 발끝 방향으로, 안쪽으로 모이지 않게. 털썩 주저앉지 않기',yt:'벤치 박스 스쿼트 자세'}]},
  {id:'a4',m:'legs',eq:['band'],p:['중둔근'],s:[],goal:'골반·고관절 안정',img:'band-clamshell',rt:'a4'},
  {id:'a5',m:'legs',eq:['band'],p:['중둔근'],s:['대퇴근막장근'],goal:'골반·고관절 안정',img:'band-side-lying-leg-raise',rt:'a5'},
  {id:'a6',m:'legs',eq:[],opt:['band'],p:['고관절 굴곡근(다리 들기)'],s:['대퇴사두(무릎을 편 채 유지)'],goal:'무릎을 굽히지 않고 허벅지 앞(대퇴사두) 근력 유지·강화 — 무릎 재활용',img:'straight-leg-raise',rt:'a6'},
- {id:'a7',m:'legs',eq:['db','bench'],p:['햄스트링'],s:[],img:'dumbbell-lying-leg-curl',rt:'a7',variants:[{n:'수건 햄스트링 컬',eq:[],note:'수건만 필요 · 무릎이 아플 때',opts:[1]}]},
- {id:'a8',m:'core',eq:['bar'],p:['고관절 굴곡근','복직근(하부 강조)'],s:[],goal:'무릎만 들어 올리면 고관절 굴곡근 위주예요. 복근을 쓰려면 무릎을 든 뒤 골반을 살짝 말아 올리세요(골반 후방경사).',img:'hanging-knee-raise-arm-sling',rt:'a8',variants:[{n:'바닥 리버스 크런치',img:'reverse-crunch',eq:[],note:'어깨가 찝히면 이것으로',opts:[2]}]},
+ {id:'a7',m:'legs',eq:['db','bench'],p:['햄스트링'],s:[],img:'dumbbell-lying-leg-curl',rt:'a7',variants:[{n:'수건 햄스트링 컬',eq:[],note:'수건만 필요 · 무릎이 아플 때',opts:[1],p:['햄스트링'],s:['둔근'],c:'바닥에 누워 양발 아래 수건을 깔고, 골반을 들어 올린 채 발뒤꿈치를 엉덩이 쪽으로 당겼다가 천천히 밀어내기. 허리가 꺾이지 않게 배에 힘',yt:'수건 햄스트링 컬 슬라이드'}]},
+ {id:'a8',m:'core',eq:['bar'],p:['고관절 굴곡근','복직근(하부 강조)'],s:[],goal:'무릎만 들어 올리면 고관절 굴곡근 위주예요. 복근을 쓰려면 무릎을 든 뒤 골반을 살짝 말아 올리세요(골반 후방경사).',img:'hanging-knee-raise-arm-sling',rt:'a8',variants:[{n:'바닥 리버스 크런치',img:'reverse-crunch',eq:[],note:'어깨가 찝히면 이것으로',opts:[2],p:['복직근(하부 강조)'],s:[],c:'팔은 몸 옆 바닥에, 무릎 굽힌 채 골반을 말아(후방경사) 엉덩이를 바닥에서 살짝 들어 올리기. 반동 없이 천천히 내리기',yt:'리버스 크런치 자세'}]},
  {id:'a9',m:'core',eq:[],opt:['ball'],p:['복횡근','복직근'],s:[],goal:'허리 중립 유지(코어 안정)',img:'dead-bug',rt:'a9'},
- {id:'b1',m:'chest',eq:['db','bench'],p:['대흉근'],s:['삼두','전면 삼각근'],img:'dumbbell-neutral-grip-bench-press',rt:'b1',variants:[{n:'바닥 플로어 프레스',eq:['db'],note:'벤치 없이 · 어깨가 찝히면 이것으로',opts:[2,3]}]},
+ {id:'b1',m:'chest',eq:['db','bench'],p:['대흉근'],s:['삼두','전면 삼각근'],img:'dumbbell-neutral-grip-bench-press',rt:'b1',variants:[{n:'바닥 플로어 프레스',eq:['db'],note:'벤치 없이 · 어깨가 찝히면 이것으로',opts:[2,3],p:['대흉근'],s:['삼두','전면 삼각근'],c:'바닥에 누워 무릎을 세우고, 손바닥이 마주보게(뉴트럴 그립) 덤벨을 밀어 올리기. 팔꿈치는 몸통에서 30~45도, 위팔이 바닥에 살짝 닿으면 멈췄다가 올리기',yt:'덤벨 플로어 프레스 뉴트럴 그립'}]},
  {id:'b2',m:'chest',eq:['db'],p:['대흉근'],s:['전면 삼각근'],img:'dumbbell-floor-fly',rt:'b2'},
  {id:'b3',m:'chest',eq:[],p:['대흉근'],s:['삼두','코어'],img:'knee-push-up',rt:'b3'},
  {id:'b4',m:'shoulder',eq:['bench'],opt:['ball'],p:['후면 삼각근','중·하부 승모근'],s:['능형근'],goal:'날개뼈 안정성 훈련',img:'prone-t-w-raise',rt:'b4'},
@@ -649,10 +658,13 @@ function openLib(id){
     <div class="muted" style="font-size:11px">주황 = 주동근, 연한 색 = 보조근</div>
     ${x.goal?`<h3 style="margin:10px 0 4px">목적·효과</h3><div style="font-size:14px">${esc(x.goal)}</div>`:''}
     ${x.need?`<div class="muted" style="color:var(--warn)">${esc(x.need)}</div>`:''}
-    ${x.variants?`<h3 style="margin:10px 0 4px">대체 동작</h3>${x.variants.map(v=>`<div style="font-size:14px">· ${esc(v.n)} — 장비: ${esc(v.eq.length?v.eq.map(q=>EQUIP[q]).join('·'):'맨몸')}${v.note?` <span class="muted">(${esc(v.note)})</span>`:''}</div>`).join('')}`:''}
+    ${x.variants?`<h3 style="margin:10px 0 4px">대체 동작</h3>${x.variants.map(v=>`<div class="variant" data-variant="${esc(v.n)}" style="font-size:14px;margin:6px 0 10px"><b>· ${esc(v.n)}</b> — 장비: ${esc(v.eq.length?v.eq.map(q=>EQUIP[q]).join('·'):'맨몸')}${v.note?` <span class="muted">(${esc(v.note)})</span>`:''}
+      <div class="muted" style="font-size:12px">주동근: ${esc(v.p.join('·'))}${v.s.length?` · 보조근: ${esc(v.s.join('·'))}`:''} · 그림: ${v.img&&imgApproved(v.img)?'있음':'준비 중'}</div>
+      <div style="font-size:13px">${esc(v.c)}</div>
+      <a class="vlink" style="font-size:12px" href="https://www.youtube.com/results?search_query=${encodeURIComponent(v.yt)}" target="_blank" rel="noopener noreferrer">▶ 영상 찾기: ${esc(v.n)}</a></div>`).join('')}`:''}
     ${e?`<div class="good">내 루틴: ${esc(R[rk].name)} · ${e.s>1?e.s+'세트 × ':''}${esc(e.r)}${e.rest?` · 휴식 ${e.rest}초`:''}</div>`:''}
     <h3 style="margin:12px 0 4px">자세</h3><div style="font-size:14px">${esc(x.c||'')}</div>
-    ${x.img?`<div class="muted" style="margin-top:6px;font-size:11px">${imgApproved(x.img)?'생성 이미지 · 자세/근육 표시 검수 완료':'생성 정적 샘플 이미지 · 동작/근육 표시 검수 대기'}${IMG_REMAKE.includes(x.img)?' · 재제작 요청됨':''}</div>`:''}
+    ${x.img?`<div class="muted" style="margin-top:6px;font-size:11px">${esc(imgStatus(x.img))}</div>`:''}
     <div class="row" style="margin-top:12px">${x.rt?`<a class="btn ghost sm" style="text-decoration:none;text-align:center;flex:1" href="https://www.youtube.com/results?search_query=${encodeURIComponent(ytQuery[x.rt]||x.n)}" target="_blank" rel="noopener noreferrer">▶ 영상 찾기</a>`:''}
       ${rk?`<button class="btn sm" style="flex:1" id="dGo">${esc(R[rk].name)}로 이동</button>`:''}<button class="btn ghost sm" style="flex:1" onclick="hideModal()">닫기</button></div>`,()=>{
     $('#modal').classList.add('sheetmode');bindImgFallback($('#modalCard'));
@@ -748,9 +760,11 @@ function sessWeight(e,x){
 }
 // 오늘 탭 동작 그림: 라이브러리에 검수된 이미지가 있으면 그 이미지, 대체 동작(무게 옵션)을 고르면 그 동작 이미지.
 // 해당 이미지가 없으면 기존 동작 개념도(SVG). 다른 동작의 이미지를 대신 보여주지 않음.
+// 선택한 무게 옵션이 대체 동작이면 그 variant (그림·자세 설명·영상 검색어를 모두 그 동작 것으로 — R16)
+function selVariant(id,sel){const L=LIB.find(x=>x.rt===id);return L&&L.variants&&L.variants.find(z=>(z.opts||[]).includes(+sel))||null}
 function todayPic(e,sel){
-  const L=LIB.find(x=>x.rt===e.id);const v=L&&L.variants&&L.variants.find(z=>(z.opts||[]).includes(+sel));
-  const cand=v?v.img:L&&L.img;const img=imgApproved(cand)?cand:null;   // 활성화 조건: LIB(또는 variant)에 img 지정 + manifest 등록(테스트로 검사) + 검수 완료(재제작 요청·검수 대기 아님)
+  const L=LIB.find(x=>x.rt===e.id);const v=selVariant(e.id,sel);
+  const cand=v?v.img:L&&L.img;const img=imgApproved(cand)?cand:null;   // 활성화 조건(R15): LIB(또는 variant)에 img 지정 + manifest 등록 + review approved + 재제작 요청 아님
   if(v){const label=`<div class="varTag">대체 동작: ${esc(v.n)}</div>`;
     if(img)return `${label}<div class="exPic" data-img="${esc(img)}">${imgHtml(img,v.n,false,(L.p||[])[0])}</div>`;
     return `${label}<div class="exPic noimg"><div class="prep"><b>대체 동작 그림 준비 중</b><span>${esc(v.n)}${v.note?' · '+esc(v.note):''}</span></div></div>`;}  // 원래 동작 그림을 쓰지 않음
@@ -815,12 +829,12 @@ function renderToday(){
   if(curKey!=='C') h+=`<div class="card"><h2>준비운동 · 5분</h2>${chkList(warm,s.warm,'warm')}</div>`;
   h+=`<div class="card"><h2>${curKey==='C'?'유산소':'본운동'}</h2>`;
   r.ex.forEach((e,idx)=>{
-    const sel=mem.weights[e.id]??0; const sd=s.sets[e.id]||[];
+    const sel=mem.weights[e.id]??0; const sd=s.sets[e.id]||[]; const sv=selVariant(e.id,sel);
     h+=`<div class="ex"><div class="row between"><div class="name">${idx+1}. ${esc(e.n)}</div></div>
       <div class="meta">${e.s>1?e.s+'세트 × ':''}${esc(e.r)}${e.rest?` · 휴식 ${e.rest}초`:''}</div>
       ${todayPic(e,sel)}
-      <div class="cue">${esc(e.c)}</div>
-      <div style="margin:-4px 0 10px"><a class="vlink" href="https://www.youtube.com/results?search_query=${encodeURIComponent(ytQuery[e.id]||e.n)}" target="_blank" rel="noopener noreferrer">▶ 유튜브에서 영상 찾아보기</a></div>
+      <div class="cue">${esc(sv?sv.c:e.c)}</div>${sv&&sv.note?`<div class="muted" style="margin:-6px 0 8px;font-size:12px">${esc(sv.note)}</div>`:''}
+      <div style="margin:-4px 0 10px"><a class="vlink" href="https://www.youtube.com/results?search_query=${encodeURIComponent(sv?sv.yt:(ytQuery[e.id]||e.n))}" target="_blank" rel="noopener noreferrer">▶ 유튜브에서 영상 찾아보기</a></div>
       <div class="row between" style="flex-wrap:wrap;gap:10px">
         <div class="sets">${Array.from({length:e.s},(_,i)=>`<button class="set ${sd.includes(i)?'done':''}" data-ex="${e.id}" data-set="${i}" data-rest="${e.rest}">${e.s>1?i+1:'✓'}</button>`).join('')}</div>
         ${e.w.length>1?`<select data-w="${e.id}">${e.w.map((w,i)=>`<option value="${i}" ${i==sel?'selected':''}>${esc(w)}</option>`).join('')}</select>`:`<span class="muted">${esc(e.w[0])}</span>`}
@@ -955,6 +969,7 @@ const VIEWS=['today','lib','week','body','guide'];
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h))go(h)});
 function renderAll(){renderWeek();renderBody();const h=location.hash.slice(1);go(VIEWS.includes(h)?h:'today')}
+loadImgMeta();   // R15: 이미지 승인 상태(manifest) 읽은 뒤 오늘 탭 다시 그림
 renderAll();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>

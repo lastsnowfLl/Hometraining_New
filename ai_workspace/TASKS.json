@@ -92,11 +92,12 @@
  {
   "id": "HT-020",
   "owner": "ChatGPT",
-  "status": "TODO",
+  "status": "DONE",
   "dependsOn": [
    "HT-019"
   ],
-  "description": "4차 검수 (HANDOFF.md 0절)"
+  "description": "4차 검수 (HANDOFF.md 0절)",
+  "note": "4차 검수 결과(R14~R20)는 2026-12-05 사용자 인계 메시지로 전달됨 → REVIEW.md 4차 절(전사)"
  },
  {
   "id": "HT-008",
@@ -110,12 +111,12 @@
  {
   "id": "HT-015",
   "owner": "Claude",
-  "status": "READY_FOR_HANDOFF",
+  "status": "DONE",
   "dependsOn": [
    "HT-008"
   ],
   "description": "납품 이미지 반영: manifest·tools/make-thumbs.py·LIB img·SW VERSION·오늘 탭 이미지(R12 구조 활성화), 테스트 — 실제 이미지 확보 후 진행",
-  "note": "a8 대체 동작은 b7 reverse-crunch 이미지 사용. 대체 동작 3종은 준비 중 유지",
+  "note": "a8 대체 동작은 b7 reverse-crunch 이미지 사용. 대체 동작 3종은 준비 중 유지 / HT-021에서 manifest 기반 승인(R15)으로 대체, 23항목·SW v8",
   "evidence": "assets/exercises/ 22항목, SW v7, E2E 135/135"
  },
  {
@@ -156,17 +157,53 @@
   "dependsOn": [
    "HT-020",
    "HT-015",
-   "HT-016"
+   "HT-016",
+   "HT-022",
+   "HT-024"
   ],
   "description": "최종 승인 후 main 병합·배포 — 이미지(HT-008/015) 미완료 상태 승인 금지, 후속 태스크 완료 전 전체 앱 완성 판정 금지"
  },
  {
   "id": "HT-021",
-  "owner": "ChatGPT",
-  "status": "TODO",
+  "owner": "Claude",
+  "status": "READY_FOR_HANDOFF",
   "dependsOn": [
    "HT-015"
   ],
-  "description": "[선택] 대체 동작 이미지 3종(box-squat-bench, towel-hamstring-curl, dumbbell-floor-press), 헬스장 2종(cable-pushdown, assisted-dip) 검수"
+  "description": "HT-021 이미지(재제작 5·신규 3·헬스장 2 검수) — ChatGPT에서 Claude로 이관(2026-12-05)",
+  "acceptance": "1122×1402 RGBA WebP 실제 알파, 체커보드·가장자리 잘림 없음(--check), 자세·근육·장비 접촉 검수 통과, manifest·썸네일·LIB·SW 반영",
+  "evidence": "반영 6종: hanging-knee-raise-arm-sling·stationary-bike·lying-ez-triceps-extension·reverse-crunch(재제작) + box-squat-bench(신규) + 헬스장 2종 검수 승인. --check 23/23 합격. HANDOFF.md HT-021 절",
+  "note": "미완료 3종은 HT-022(BLOCKED). 최종 품질 검수는 ChatGPT(HT-024)"
+ },
+ {
+  "id": "HT-022",
+  "owner": "Claude",
+  "status": "BLOCKED",
+  "dependsOn": [
+   "HT-021"
+  ],
+  "description": "미완료 이미지 3종: towel-hamstring-curl(신규), dumbbell-floor-press(신규), bench-dip(재제작 — HT-021 시안 불합격)",
+  "note": "차단 원인: 이 환경에서 고해상도 이미지 생성·다운로드 경로 없음(Canva MCP 미리보기 160×199만 수신, canva.com 다운로드 프록시 차단). 해결안은 HANDOFF.md HT-022 절 — 사용자 결정 필요(유료 API는 승인 전 미사용)",
+  "acceptance": "파일 없으면 manifest 미등록·앱 '준비 중' 유지(테스트로 검사)"
+ },
+ {
+  "id": "HT-023",
+  "owner": "Claude",
+  "status": "READY_FOR_HANDOFF",
+  "dependsOn": [
+   "HT-020"
+  ],
+  "description": "4차 검수 코드 조치 R15(manifest 승인 조건)·R16(대체 동작 이미지/설명/근육/안전/영상 일치)·R17(실내자전거 근육·목적 분리)·R18(R08 진단 로그·trace·실패 캡처)·R19(수치 일치)·R20(전체 이미지 검수표)",
+  "evidence": "E2E 145/145 (HANDOFF.md, ai_workspace/evidence/e2e-result.txt)"
+ },
+ {
+  "id": "HT-024",
+  "owner": "ChatGPT",
+  "status": "TODO",
+  "dependsOn": [
+   "HT-021",
+   "HT-023"
+  ],
+  "description": "5차 검수: HT-021 이미지 최종 품질(manifest final_review: pending_chatgpt) 및 R15~R20 코드 검수"
  }
 ]

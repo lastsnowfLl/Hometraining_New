@@ -17,38 +17,75 @@ MAN = os.path.join(ROOT, 'assets/exercises/manifest.json')
 SPEC = (1122, 1402)
 items = json.load(open(MAN, encoding='utf-8'))
 
-def check(path):
-    """납품 규격: 1122×1402, RGBA WebP, 배경 투명(네 모서리 알파 ≤8, 압축 잡음 허용), 체커보드 잔여물 없음. 맞지 않으면 사유 문자열."""
-    im = Image.open(path)
-    if im.format != 'WEBP': return f'WebP 아님({im.format})'
-    if im.size != SPEC: return f'크기 {im.size[0]}×{im.size[1]} (필요 {SPEC[0]}×{SPEC[1]})'
-    if im.mode != 'RGBA': return f'모드 {im.mode} (필요 RGBA)'
-    w, h = im.size
-    if any(im.getpixel(p)[3] > 8 for p in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]): return '배경이 투명하지 않음(모서리 알파>8)'
-    # '가짜 투명' 체커보드 무늬가 불투명 픽셀로 남은 경우(HT-008 1차 납품에서 발견).
-    # 실제 렌더는 음영이 있어 완전히 평평한 밝은 무채색 면이 거의 없음 → 평평한 흰/밝은 회색 면 표본 수로 판단(휴리스틱)
-    px = im.load(); flat = 0
+def _flat_count(im):
+    """평평한 흰/밝은 회색 면 표본 수(실제 렌더는 음영이 있어 거의 0)."""
+    px = im.load(); w, h = im.size; n = 0
     for y in range(4, h - 4, 2):
         for x in range(4, w - 4, 2):
             r, g, b, a = px[x, y]
             if a < 230 or max(r, g, b) - min(r, g, b) > 3 or r < 180: continue
             if all(q[3] >= 230 and abs(q[0] - r) <= 1 and abs(q[1] - g) <= 1 and abs(q[2] - b) <= 1
-                   for q in (px[x + dx, y + dy] for dx, dy in ((3, 0), (-3, 0), (0, 3), (0, -3), (3, 3), (-3, -3)))): flat += 1
-    if flat > 50: return f'체커보드(가짜 투명 배경) 잔여물 의심 — 평평한 흰/회색 면 표본 {flat}개(기준 50 이하), 어두운·원색 배경 위에서 직접 확인'
-    return None
+                   for q in (px[x + dx, y + dy] for dx, dy in ((3, 0), (-3, 0), (0, 3), (0, -3), (3, 3), (-3, -3)))): n += 1
+    return n
+
+def _checker_count(im):
+    """평평한 흰 칸과 회색 칸이 일정 간격으로 번갈아 나타나는 지점 수(체커보드의 직접 증거)."""
+    px = im.load(); w, h = im.size
+    def flat(x, y):
+        if x < 4 or y < 4 or x >= w - 4 or y >= h - 4: return None
+        r, g, b, a = px[x, y]
+        if a < 230 or max(r, g, b) - min(r, g, b) > 3 or r < 170: return None
+        for dx, dy in ((2, 0), (-2, 0), (0, 2), (0, -2)):
+            q = px[x + dx, y + dy]
+            if q[3] < 230 or abs(q[0] - r) > 1 or abs(q[1] - g) > 1 or abs(q[2] - b) > 1: return None
+        return r
+    n = 0
+    for y in range(6, h - 6, 3):
+        for x in range(6, w - 6, 3):
+            t = flat(x, y)
+            if t is None: continue
+            hit = False
+            for d in (6, 8, 10, 12, 16, 20, 24):
+                for dx, dy in ((d, 0), (0, d)):
+                    t1, t2 = flat(x + dx, y + dy), flat(x + 2 * dx, y + 2 * dy)
+                    if t1 is not None and t2 is not None and abs(t1 - t) >= 20 and abs(t2 - t) <= 2: hit = True; break
+                if hit: break
+            n += hit
+    return n
+
+def check(path):
+    """납품 규격 검사. (불합격 사유 또는 None, 경고 또는 None)
+    - 1122×1402, RGBA WebP, 배경 투명(네 모서리 알파 ≤8, 압축 잡음 허용)
+    - 체커보드(가짜 투명 배경) 잔여물: 흰/회색 칸이 번갈아 나타나면 불합격(≥5),
+      평평한 밝은 면만 많으면(>50) 경고 — 금속 테두리 등 실제 평면일 수 있어 어두운·원색 배경 위에서 눈으로 확인
+    자세·해부학 검수는 이 검사와 별개(HANDOFF의 이미지 검수표)."""
+    im = Image.open(path)
+    if im.format != 'WEBP': return f'WebP 아님({im.format})', None
+    if im.size != SPEC: return f'크기 {im.size[0]}×{im.size[1]} (필요 {SPEC[0]}×{SPEC[1]})', None
+    if im.mode != 'RGBA': return f'모드 {im.mode} (필요 RGBA)', None
+    w, h = im.size
+    if any(im.getpixel(p)[3] > 8 for p in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]): return '배경이 투명하지 않음(모서리 알파>8)', None
+    a = im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()
+    if a and (a[0] == 0 or a[1] == 0 or a[2] == w or a[3] == h): return f'인체·장비가 캔버스 가장자리에 닿음(잘림 의심) bbox={a}', None
+    c = _checker_count(im)
+    if c >= 5: return f'체커보드(가짜 투명 배경) 잔여물 — 흰/회색 교차 {c}곳', None
+    f = _flat_count(im)
+    return None, (f'평평한 밝은 면 {f}개 — 체커보드 잔여물인지 눈으로 확인' if f > 50 else None)
 
 if '--check' in sys.argv:   # 등록 전 검사만: python3 tools/make-thumbs.py --check 파일...
     bad = 0
     for f in [a for a in sys.argv[1:] if a != '--check']:
-        r = check(f); bad += bool(r); print(('불합격 ' if r else '합격 ') + f + (f' — {r}' if r else ''))
+        r, warn = check(f); bad += bool(r)
+        print(('불합격 ' if r else '합격 ') + f + (f' — {r}' if r else '') + (f' [경고: {warn}]' if warn else ''))
     sys.exit(1 if bad else 0)
 
 for x in items:
     src = os.path.join(ROOT, x['path'])
     if not os.path.isfile(src):
         sys.exit(f"없는 파일: {x['path']} — 실제 파일이 없는 항목은 manifest 에 등록하지 않는다")
-    r = check(src)
+    r, warn = check(src)
     if r: sys.exit(f"규격 불합격: {x['path']} — {r}")
+    if warn: print(f"경고: {x['path']} — {warn}")
     thumb = f"assets/exercises/thumbs/{x['id']}.webp"
     im = Image.open(src)
     w = 480; h = round(im.height * w / im.width)

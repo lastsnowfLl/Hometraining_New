@@ -1,4 +1,24 @@
-# 추가 운동 이미지 요청 (Claude Code → ChatGPT) — 총 20종 (신규 18 + 재제작 2), ChatGPT 제작 담당
+# 운동 이미지 요청·제작 현황 — **HT-021부터 제작 담당: Claude Code** (최종 품질 검수: ChatGPT)
+
+> **HT-021 상태 (2026-12-05, Claude)** — 파일 규격 검사(`tools/make-thumbs.py --check`)와 자세·해부학 검수를 따로 기록. manifest의 `review`가 `approved`이고 `remake_requested`가 아닌 이미지만 오늘 탭에 표시(R15).
+>
+> | 파일명 | 구분 | 상태 | 규격 검사 | 자세·근육 검수(Claude) | ChatGPT 최종 |
+> |---|---|---|---|---|---|
+> | hanging-knee-raise-arm-sling | 재제작 | **반영** (HT-021 draft-1) | 합격 | 합격: 전완을 슬링에 걸고 손은 펴서 끈을 쥐지 않음, 복직근 하부·고관절 굴곡근 | 대기 |
+> | stationary-bike | 재제작 | **반영** (draft-1) | 합격(평평한 밝은 면 경고 = 은색 플라이휠 테, 육안 확인) | 합격: 대퇴사두·둔근 주동, 햄스트링·종아리 보조, 발이 페달 위, 무릎 완전 신전 아님 | 대기 |
+> | lying-ez-triceps-extension | 재제작 | **반영** (draft-1) | 합격 | 합격: 머리·등·골반 벤치 지지, 팔꿈치 굽힘, EZ바 이마 근처, 삼두 강조 | 대기 |
+> | reverse-crunch (a8 공유) | 재제작 | **반영** (draft-1) | 합격 | 조건부 합격: 복직근 하부 강조·얼굴 윤곽 정상, 골반 말림은 중간 정도 | 대기 |
+> | box-squat-bench (a3 대체) | 신규 | **반영** (draft-1) | 합격 | 합격: 벤치 앞 앉기 직전, 대퇴사두·둔근, 무릎이 발끝 방향 | 대기 |
+> | bench-dip | 재제작 | **미완료** (v2 유지, `remake_requested`) | — | HT-021 시안 불합격: 벤치에 앉은 자세로 딥스 동작이 아님 | — |
+> | towel-hamstring-curl (a7 대체) | 신규 | **미완료** — 앱 "준비 중" | — | 시안 없음 | — |
+> | dumbbell-floor-press (b1 대체) | 신규 | **미완료** — 앱 "준비 중" | — | 시안 없음 | — |
+> | cable-pushdown, assisted-dip | 헬스장 검수 | **승인**(재제작 불필요) | 합격 | 합격: 삼두(어시스트 딥은 삼두·대흉근·전면 삼각근) 강조, 잘림·잔여물 없음 | 대기 |
+>
+> 미완료 3종의 차단 원인·해결안: `HANDOFF.md` HT-022 절. 스타일 차이: HT-021·헬스장 이미지는 머리카락·운동화가 있고 HT-008 v2 18종은 민머리·맨발 — 통일 여부는 ChatGPT 최종 검수에서 결정.
+
+---
+
+# (이전 기록) 추가 운동 이미지 요청 (Claude Code → ChatGPT) — 총 20종 (신규 18 + 재제작 2), ChatGPT 제작 담당
 
 > **납품 상태 (2026-12-05, HT-015 반영 완료)**: 신규 18종 + 재제작 2종 = 20종 **반영 완료**(`HT-008_exercise_images_20_webp_final_v2.zip`). 1차 납품본(v1)은 체커보드(가짜 투명 배경) 잔여물로 반영하지 않음.
 > 남은 선택 항목: 아래 "대체 동작 이미지" 중 box-squat-bench, towel-hamstring-curl, dumbbell-floor-press (floor-reverse-crunch는 b7 reverse-crunch와 같은 동작이라 그 이미지를 사용).

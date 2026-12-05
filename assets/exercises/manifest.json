@@ -2,332 +2,575 @@
   {
     "id": "dumbbell-hip-thrust",
     "name_ko": "덤벨 힙 쓰러스트",
+    "app_id": "a1",
     "path": "assets/exercises/dumbbell-hip-thrust.webp",
+    "thumb": "assets/exercises/thumbs/dumbbell-hip-thrust.webp",
     "equipment": [
       "bench",
       "dumbbell"
     ],
     "primary_muscle": "glutes",
+    "muscles": {
+      "primary": [
+        "둔근"
+      ],
+      "secondary": [
+        "햄스트링",
+        "코어"
+      ]
+    },
     "asset_type": "new",
     "review": "approved",
-    "home_equipment": true,
-    "app_id": "a1",
+    "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "thumb": "assets/exercises/thumbs/dumbbell-hip-thrust.webp"
+    "home_equipment": true
   },
   {
     "id": "dumbbell-good-morning-hug",
     "name_ko": "덤벨 굿모닝 (가슴에 안고)",
+    "app_id": "a2",
     "path": "assets/exercises/dumbbell-good-morning-hug.webp",
+    "thumb": "assets/exercises/thumbs/dumbbell-good-morning-hug.webp",
     "equipment": [
       "dumbbell"
     ],
     "primary_muscle": "hamstrings_glutes",
+    "muscles": {
+      "primary": [
+        "햄스트링",
+        "둔근"
+      ],
+      "secondary": [
+        "척추기립근"
+      ]
+    },
     "asset_type": "new",
     "review": "approved",
-    "home_equipment": true,
-    "app_id": "a2",
+    "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "thumb": "assets/exercises/thumbs/dumbbell-good-morning-hug.webp"
+    "home_equipment": true
   },
   {
     "id": "wall-squat",
     "name_ko": "벽 스쿼트 → 벤치 박스 스쿼트",
+    "app_id": "a3",
     "path": "assets/exercises/wall-squat.webp",
+    "thumb": "assets/exercises/thumbs/wall-squat.webp",
     "equipment": [
       "bodyweight"
     ],
     "primary_muscle": "quadriceps",
+    "muscles": {
+      "primary": [
+        "대퇴사두"
+      ],
+      "secondary": [
+        "둔근"
+      ]
+    },
     "asset_type": "new",
     "review": "approved",
-    "home_equipment": true,
-    "app_id": "a3",
+    "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "thumb": "assets/exercises/thumbs/wall-squat.webp"
+    "home_equipment": true
   },
   {
     "id": "band-clamshell",
     "name_ko": "밴드 클램쉘",
+    "app_id": "a4",
     "path": "assets/exercises/band-clamshell.webp",
+    "thumb": "assets/exercises/thumbs/band-clamshell.webp",
     "equipment": [
       "mini_band"
     ],
     "primary_muscle": "gluteus_medius",
+    "muscles": {
+      "primary": [
+        "중둔근"
+      ],
+      "secondary": []
+    },
     "asset_type": "new",
     "review": "approved",
-    "home_equipment": true,
-    "app_id": "a4",
+    "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "thumb": "assets/exercises/thumbs/band-clamshell.webp"
+    "home_equipment": true
   },
   {
     "id": "band-side-lying-leg-raise",
     "name_ko": "밴드 옆으로 누워 다리 들기",
+    "app_id": "a5",
     "path": "assets/exercises/band-side-lying-leg-raise.webp",
+    "thumb": "assets/exercises/thumbs/band-side-lying-leg-raise.webp",
     "equipment": [
       "mini_band"
     ],
     "primary_muscle": "gluteus_medius",
+    "muscles": {
+      "primary": [
+        "중둔근"
+      ],
+      "secondary": [
+        "대퇴근막장근"
+      ]
+    },
     "asset_type": "new",
     "review": "approved",
-    "home_equipment": true,
-    "app_id": "a5",
+    "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "thumb": "assets/exercises/thumbs/band-side-lying-leg-raise.webp"
+    "home_equipment": true
   },
   {
     "id": "straight-leg-raise",
     "name_ko": "누워서 다리 들기 (SLR)",
+    "app_id": "a6",
     "path": "assets/exercises/straight-leg-raise.webp",
+    "thumb": "assets/exercises/thumbs/straight-leg-raise.webp",
     "equipment": [
       "bodyweight"
     ],
     "primary_muscle": "hip_flexors",
+    "muscles": {
+      "primary": [
+        "고관절 굴곡근(다리 들기)"
+      ],
+      "secondary": [
+        "대퇴사두(무릎을 편 채 유지)"
+      ]
+    },
     "asset_type": "new",
     "review": "approved",
-    "home_equipment": true,
-    "app_id": "a6",
+    "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "thumb": "assets/exercises/thumbs/straight-leg-raise.webp"
+    "home_equipment": true
   },
   {
     "id": "dumbbell-lying-leg-curl",
     "name_ko": "덤벨 레그컬 (벤치에 엎드려)",
+    "app_id": "a7",
     "path": "assets/exercises/dumbbell-lying-leg-curl.webp",
+    "thumb": "assets/exercises/thumbs/dumbbell-lying-leg-curl.webp",
     "equipment": [
       "bench",
       "dumbbell"
     ],
     "primary_muscle": "hamstrings",
+    "muscles": {
+      "primary": [
+        "햄스트링"
+      ],
+      "secondary": []
+    },
     "asset_type": "new",
     "review": "approved",
-    "home_equipment": true,
-    "app_id": "a7",
+    "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "thumb": "assets/exercises/thumbs/dumbbell-lying-leg-curl.webp"
+    "home_equipment": true
   },
   {
     "id": "hanging-knee-raise-arm-sling",
     "name_ko": "행잉 니·레그레이즈 (암 슬링)",
+    "app_id": "a8",
     "path": "assets/exercises/hanging-knee-raise-arm-sling.webp",
+    "thumb": "assets/exercises/thumbs/hanging-knee-raise-arm-sling.webp",
     "equipment": [
       "pullup_bar",
       "arm_sling"
     ],
     "primary_muscle": "hip_flexors_lower_abs",
-    "asset_type": "new",
+    "muscles": {
+      "primary": [
+        "고관절 굴곡근",
+        "복직근(하부 강조)"
+      ],
+      "secondary": []
+    },
+    "asset_type": "remake",
+    "source": "HT-021 draft-1 (ChatGPT 생성 시안) → Claude 선정·가장자리 여백 보정·WebP 변환",
     "review": "approved",
-    "home_equipment": true,
-    "app_id": "a8",
+    "reviewed_by": "claude",
+    "final_review": "pending_chatgpt",
     "remake_requested": false,
-    "thumb": "assets/exercises/thumbs/hanging-knee-raise-arm-sling.webp"
+    "home_equipment": true
   },
   {
     "id": "dead-bug",
     "name_ko": "데드버그",
+    "app_id": "a9",
     "path": "assets/exercises/dead-bug.webp",
+    "thumb": "assets/exercises/thumbs/dead-bug.webp",
     "equipment": [
       "bodyweight"
     ],
     "primary_muscle": "transverse_rectus_abdominis",
+    "muscles": {
+      "primary": [
+        "복횡근",
+        "복직근"
+      ],
+      "secondary": []
+    },
     "asset_type": "new",
     "review": "approved",
-    "home_equipment": true,
-    "app_id": "a9",
+    "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "thumb": "assets/exercises/thumbs/dead-bug.webp"
+    "home_equipment": true
   },
   {
     "id": "dumbbell-neutral-grip-bench-press",
     "name_ko": "덤벨 벤치프레스 (뉴트럴 그립)",
+    "app_id": "b1",
     "path": "assets/exercises/dumbbell-neutral-grip-bench-press.webp",
+    "thumb": "assets/exercises/thumbs/dumbbell-neutral-grip-bench-press.webp",
     "equipment": [
       "bench",
       "dumbbell"
     ],
     "primary_muscle": "pectoralis_major",
+    "muscles": {
+      "primary": [
+        "대흉근"
+      ],
+      "secondary": [
+        "삼두",
+        "전면 삼각근"
+      ]
+    },
     "asset_type": "new",
     "review": "approved",
-    "home_equipment": true,
-    "app_id": "b1",
+    "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "thumb": "assets/exercises/thumbs/dumbbell-neutral-grip-bench-press.webp"
+    "home_equipment": true
   },
   {
     "id": "dumbbell-floor-fly",
     "name_ko": "덤벨 플로어 플라이 (바닥)",
+    "app_id": "b2",
     "path": "assets/exercises/dumbbell-floor-fly.webp",
+    "thumb": "assets/exercises/thumbs/dumbbell-floor-fly.webp",
     "equipment": [
       "dumbbell"
     ],
     "primary_muscle": "pectoralis_major",
+    "muscles": {
+      "primary": [
+        "대흉근"
+      ],
+      "secondary": [
+        "전면 삼각근"
+      ]
+    },
     "asset_type": "new",
     "review": "approved",
-    "home_equipment": true,
-    "app_id": "b2",
+    "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "thumb": "assets/exercises/thumbs/dumbbell-floor-fly.webp"
+    "home_equipment": true
   },
   {
     "id": "knee-push-up",
     "name_ko": "무릎 푸시업",
+    "app_id": "b3",
     "path": "assets/exercises/knee-push-up.webp",
+    "thumb": "assets/exercises/thumbs/knee-push-up.webp",
     "equipment": [
       "bodyweight"
     ],
     "primary_muscle": "pectoralis_major",
+    "muscles": {
+      "primary": [
+        "대흉근"
+      ],
+      "secondary": [
+        "삼두",
+        "코어"
+      ]
+    },
     "asset_type": "new",
     "review": "approved",
-    "home_equipment": true,
-    "app_id": "b3",
+    "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "thumb": "assets/exercises/thumbs/knee-push-up.webp"
+    "home_equipment": true
   },
   {
     "id": "prone-t-w-raise",
     "name_ko": "엎드려 T·W 레이즈 (벤치)",
+    "app_id": "b4",
     "path": "assets/exercises/prone-t-w-raise.webp",
+    "thumb": "assets/exercises/thumbs/prone-t-w-raise.webp",
     "equipment": [
       "bench"
     ],
     "primary_muscle": "posterior_deltoid_trapezius",
+    "muscles": {
+      "primary": [
+        "후면 삼각근",
+        "중·하부 승모근"
+      ],
+      "secondary": [
+        "능형근"
+      ]
+    },
     "asset_type": "new",
     "review": "approved",
-    "home_equipment": true,
-    "app_id": "b4",
+    "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "thumb": "assets/exercises/thumbs/prone-t-w-raise.webp"
+    "home_equipment": true
   },
   {
     "id": "band-row",
     "name_ko": "세라밴드 로우",
+    "app_id": "b5",
     "path": "assets/exercises/band-row.webp",
+    "thumb": "assets/exercises/thumbs/band-row.webp",
     "equipment": [
       "theraband"
     ],
     "primary_muscle": "rhomboids_latissimus_dorsi",
+    "muscles": {
+      "primary": [
+        "능형근",
+        "광배근"
+      ],
+      "secondary": [
+        "후면 삼각근",
+        "팔꿈치 굴곡근(이두·상완근)"
+      ]
+    },
     "asset_type": "new",
     "review": "approved",
-    "home_equipment": true,
-    "app_id": "b5",
+    "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "thumb": "assets/exercises/thumbs/band-row.webp"
+    "home_equipment": true
   },
   {
     "id": "crunch",
     "name_ko": "크런치",
+    "app_id": "b6",
     "path": "assets/exercises/crunch.webp",
+    "thumb": "assets/exercises/thumbs/crunch.webp",
     "equipment": [
       "bodyweight"
     ],
     "primary_muscle": "rectus_abdominis",
+    "muscles": {
+      "primary": [
+        "복직근"
+      ],
+      "secondary": []
+    },
     "asset_type": "new",
     "review": "approved",
-    "home_equipment": true,
-    "app_id": "b6",
+    "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "thumb": "assets/exercises/thumbs/crunch.webp"
+    "home_equipment": true
   },
   {
     "id": "reverse-crunch",
     "name_ko": "리버스 크런치 (바닥)",
+    "app_id": "b7",
     "path": "assets/exercises/reverse-crunch.webp",
+    "thumb": "assets/exercises/thumbs/reverse-crunch.webp",
     "equipment": [
       "bodyweight"
     ],
     "primary_muscle": "rectus_abdominis_lower",
-    "asset_type": "new",
+    "muscles": {
+      "primary": [
+        "복직근(하부 강조)"
+      ],
+      "secondary": []
+    },
+    "asset_type": "remake",
+    "source": "HT-021 draft-1 (ChatGPT 생성 시안) → Claude 선정·가장자리 여백 보정·WebP 변환",
     "review": "approved",
-    "home_equipment": true,
-    "app_id": "b7",
+    "reviewed_by": "claude",
+    "final_review": "pending_chatgpt",
     "remake_requested": false,
-    "thumb": "assets/exercises/thumbs/reverse-crunch.webp"
+    "shared_with": [
+      {
+        "app_id": "a8",
+        "variant": "바닥 리버스 크런치"
+      }
+    ],
+    "home_equipment": true
   },
   {
     "id": "knee-side-plank",
     "name_ko": "무릎 대고 사이드 플랭크",
+    "app_id": "b8",
     "path": "assets/exercises/knee-side-plank.webp",
+    "thumb": "assets/exercises/thumbs/knee-side-plank.webp",
     "equipment": [
       "bodyweight"
     ],
     "primary_muscle": "obliques",
+    "muscles": {
+      "primary": [
+        "복사근"
+      ],
+      "secondary": [
+        "중둔근",
+        "어깨 안정근"
+      ]
+    },
     "asset_type": "new",
     "review": "approved",
-    "home_equipment": true,
-    "app_id": "b8",
+    "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "thumb": "assets/exercises/thumbs/knee-side-plank.webp"
+    "home_equipment": true
   },
   {
     "id": "stationary-bike",
     "name_ko": "실내자전거",
+    "app_id": "c1",
     "path": "assets/exercises/stationary-bike.webp",
+    "thumb": "assets/exercises/thumbs/stationary-bike.webp",
     "equipment": [
       "stationary_bike"
     ],
-    "primary_muscle": "cardio_endurance",
-    "asset_type": "new",
+    "primary_muscle": "quadriceps_glutes",
+    "purpose": "cardio_endurance",
+    "muscles": {
+      "primary": [
+        "대퇴사두",
+        "둔근"
+      ],
+      "secondary": [
+        "햄스트링",
+        "종아리"
+      ]
+    },
+    "asset_type": "remake",
+    "source": "HT-021 draft-1 (ChatGPT 생성 시안) → Claude 선정·가장자리 여백 보정·WebP 변환",
     "review": "approved",
-    "home_equipment": true,
-    "app_id": "c1",
+    "reviewed_by": "claude",
+    "final_review": "pending_chatgpt",
     "remake_requested": false,
-    "thumb": "assets/exercises/thumbs/stationary-bike.webp"
+    "home_equipment": true
   },
   {
     "id": "bench-dip",
     "name_ko": "벤치 딥스",
+    "app_id": "bench-dip",
     "path": "assets/exercises/bench-dip.webp",
+    "thumb": "assets/exercises/thumbs/bench-dip.webp",
     "equipment": [
       "bench"
     ],
     "primary_muscle": "triceps",
+    "muscles": {
+      "primary": [
+        "삼두"
+      ],
+      "secondary": [
+        "전면 삼각근",
+        "대흉근"
+      ]
+    },
     "asset_type": "remake",
-    "review": "approved",
+    "remake_note": "R14: HT-021 시안(벤치에 앉은 자세, 딥스 아님) 불합격 — 재제작 미완료",
     "home_equipment": true,
-    "app_id": "bench-dip",
-    "remake_requested": false,
-    "thumb": "assets/exercises/thumbs/bench-dip.webp"
+    "review": "approved",
+    "reviewed_by": "chatgpt",
+    "remake_requested": true
   },
   {
     "id": "lying-ez-triceps-extension",
     "name_ko": "라잉 EZ바 트라이셉스 익스텐션",
+    "app_id": "lying-ez-triceps-extension",
     "path": "assets/exercises/lying-ez-triceps-extension.webp",
+    "thumb": "assets/exercises/thumbs/lying-ez-triceps-extension.webp",
     "equipment": [
       "bench",
       "ez_bar"
     ],
     "primary_muscle": "triceps",
+    "muscles": {
+      "primary": [
+        "삼두"
+      ],
+      "secondary": []
+    },
     "asset_type": "remake",
+    "source": "HT-021 draft-1 (ChatGPT 생성 시안) → Claude 선정·가장자리 여백 보정·WebP 변환",
     "review": "approved",
-    "home_equipment": true,
-    "app_id": "lying-ez-triceps-extension",
+    "reviewed_by": "claude",
+    "final_review": "pending_chatgpt",
     "remake_requested": false,
-    "thumb": "assets/exercises/thumbs/lying-ez-triceps-extension.webp"
+    "home_equipment": true
   },
   {
     "id": "cable-pushdown",
     "name_ko": "케이블 푸시다운",
+    "app_id": "cable-pushdown",
     "path": "assets/exercises/cable-pushdown.webp",
+    "thumb": "assets/exercises/thumbs/cable-pushdown.webp",
     "equipment": "cable",
     "primary_muscle": "triceps",
+    "muscles": {
+      "primary": [
+        "삼두"
+      ],
+      "secondary": []
+    },
     "asset_type": "generated_static_sample",
-    "review": "pending_anatomy_and_pose_review",
-    "home_equipment": false,
-    "app_id": "cable-pushdown",
+    "review": "approved",
+    "reviewed_by": "claude",
+    "final_review": "pending_chatgpt",
     "remake_requested": false,
-    "thumb": "assets/exercises/thumbs/cable-pushdown.webp"
+    "home_equipment": false
   },
   {
     "id": "assisted-dip",
     "name_ko": "어시스트 딥스",
+    "app_id": "assisted-dip",
     "path": "assets/exercises/assisted-dip.webp",
+    "thumb": "assets/exercises/thumbs/assisted-dip.webp",
     "equipment": "machine",
     "primary_muscle": "triceps",
+    "muscles": {
+      "primary": [
+        "삼두"
+      ],
+      "secondary": [
+        "대흉근",
+        "전면 삼각근"
+      ]
+    },
     "asset_type": "generated_static_sample",
-    "review": "pending_anatomy_and_pose_review",
-    "home_equipment": false,
-    "app_id": "assisted-dip",
+    "review": "approved",
+    "reviewed_by": "claude",
+    "final_review": "pending_chatgpt",
     "remake_requested": false,
-    "thumb": "assets/exercises/thumbs/assisted-dip.webp"
+    "home_equipment": false
+  },
+  {
+    "id": "box-squat-bench",
+    "name_ko": "벤치 박스 스쿼트",
+    "app_id": "a3",
+    "variant": "벤치 박스 스쿼트",
+    "path": "assets/exercises/box-squat-bench.webp",
+    "equipment": [
+      "bench"
+    ],
+    "primary_muscle": "quadriceps_glutes",
+    "muscles": {
+      "primary": [
+        "대퇴사두",
+        "둔근"
+      ],
+      "secondary": [
+        "햄스트링",
+        "코어"
+      ]
+    },
+    "asset_type": "new",
+    "source": "HT-021 draft-1 (ChatGPT 생성 시안) → Claude 선정·가장자리 여백 보정·WebP 변환",
+    "review": "approved",
+    "reviewed_by": "claude",
+    "final_review": "pending_chatgpt",
+    "remake_requested": false,
+    "home_equipment": true,
+    "thumb": "assets/exercises/thumbs/box-squat-bench.webp"
   }
 ]

@@ -15,3 +15,5 @@ node tests/e2e-lyfta.test.js                          # Playwright(Chromium) 필
 - 테스트 서버 플래그: `$WORK/srv/FAIL_INDEX`(index.html 500), `$WORK/srv/REDIRECT_INDEX`(index.html → robots.txt 302) — 테스트가 직접 만들고 지움.
 - 자정 경과(R01-B)는 Playwright `page.clock` 가상 시계, 이미지 지연/실패(R11)는 서비스워커를 끈 컨텍스트에서 `route`로 재현.
 - 캡처는 `shot()`이 이미지 로드·decode 완료를 기다린 뒤 저장(로딩 상태 캡처 1장 제외).
+- manifest 승인 조건(R15)은 `route`로 `assets/exercises/manifest.json`을 바꿔(검수 대기·재제작·미등록·503) 오늘 탭 비활성 여부를 검사.
+- 실패 증거(R18): R08 즐겨찾기 클릭 타임아웃 시 `$WORK/r08-diag-*.json`·`r08-fail-*.png`, 실패·예외 시 `$WORK/fail/`에 열린 페이지 캡처와 Playwright trace(`*-trace.zip`, `npx playwright show-trace`로 열기). 통과하면 trace는 저장하지 않음.
