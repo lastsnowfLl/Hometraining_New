@@ -2,7 +2,8 @@
 """assets/exercises/manifest.json 에 있는 원본 WebP로 카드용 480px 썸네일을 만들고 thumb 경로를 채운다.
 
 새 이미지 추가 순서 (ai_workspace/IMAGE_REQUEST.md 참고):
- 1. 원본을 assets/exercises/<id>.webp 로 넣고 manifest.json 에 항목 추가(id, app_id, path, ...)
+ 0. 규격 검사: python3 tools/make-thumbs.py --check <파일...>  (1122×1402 RGBA WebP, 투명 배경)
+ 1. 합격한 원본만 assets/exercises/<id>.webp 로 넣고 manifest.json 에 항목 추가(id, app_id, path, ...)
  2. python3 tools/make-thumbs.py
  3. index.html 의 LIB 에서 app_id 운동에 img:'<id>' 추가
  4. sw.js 의 VERSION 올리기 (이미지 목록은 manifest.json 에서 자동으로 읽음)
@@ -13,11 +14,31 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAN = os.path.join(ROOT, 'assets/exercises/manifest.json')
+SPEC = (1122, 1402)
 items = json.load(open(MAN, encoding='utf-8'))
+
+def check(path):
+    """납품 규격: 1122×1402, RGBA WebP, 배경 투명(네 모서리 알파 ≤8, 압축 잡음 허용). 맞지 않으면 사유 문자열."""
+    im = Image.open(path)
+    if im.format != 'WEBP': return f'WebP 아님({im.format})'
+    if im.size != SPEC: return f'크기 {im.size[0]}×{im.size[1]} (필요 {SPEC[0]}×{SPEC[1]})'
+    if im.mode != 'RGBA': return f'모드 {im.mode} (필요 RGBA)'
+    w, h = im.size
+    if any(im.getpixel(p)[3] > 8 for p in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]): return '배경이 투명하지 않음(모서리 알파>8)'
+    return None
+
+if '--check' in sys.argv:   # 등록 전 검사만: python3 tools/make-thumbs.py --check 파일...
+    bad = 0
+    for f in [a for a in sys.argv[1:] if a != '--check']:
+        r = check(f); bad += bool(r); print(('불합격 ' if r else '합격 ') + f + (f' — {r}' if r else ''))
+    sys.exit(1 if bad else 0)
+
 for x in items:
     src = os.path.join(ROOT, x['path'])
     if not os.path.isfile(src):
-        sys.exit(f"없는 파일: {x['path']}")
+        sys.exit(f"없는 파일: {x['path']} — 실제 파일이 없는 항목은 manifest 에 등록하지 않는다")
+    r = check(src)
+    if r: sys.exit(f"규격 불합격: {x['path']} — {r}")
     thumb = f"assets/exercises/thumbs/{x['id']}.webp"
     im = Image.open(src)
     w = 480; h = round(im.height * w / im.width)

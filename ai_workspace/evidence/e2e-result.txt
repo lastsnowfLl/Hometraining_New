@@ -53,6 +53,8 @@ PASS R02: index.html 500 응답은 캐시하지 않음 — 500
 PASS R02: 앱 문서가 아닌 페이지는 index로 저장하지 않음
 PASS R02: 실패 응답 이후에도 오프라인 앱 정상
 PASS R02: 앱 캐시에는 이 앱 경로(scope) 항목만 저장
+PASS HT-015: manifest 원본은 모두 납품 규격 1122×1402 (RGBA·투명은 tools/make-thumbs.py가 검사) — []
+PASS HT-015: 요청 목록 중 실제 파일이 없는 이미지는 manifest에 등록되지 않음 — 22
 PASS R03: manifest의 원본·썸네일 파일 모두 존재
 PASS R03: LIB 이미지 = manifest 목록(app_id 일치), 없는 이미지 참조 없음
 PASS R03: 재제작 요청 표시 = manifest remake_requested
@@ -128,4 +130,4 @@ PASS R11: 로드 실패 — "이미지를 불러오지 못했어요" 명시
 PASS CSP 위반 없음
 PASS 콘솔/페이지 오류 없음
 
-129/129 passed
+131/131 passed

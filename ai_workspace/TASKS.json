@@ -87,7 +87,7 @@
    "HT-017"
   ],
   "description": "3차 검수 조치: R01-A 저장 후 추가 진행분 보존(savedSig), R12 대체 동작 그림 없을 때 원래 SVG 미사용·활성화 조건 명시, R13 수치",
-  "evidence": "tests/e2e-lyfta.test.js 129/129 PASS (117 + 3차 신규 12), ai_workspace/evidence/ (캡처 23장)"
+  "evidence": "tests/e2e-lyfta.test.js 131/131 PASS (117 + 3차 신규 12 + HT-015 준비 2), ai_workspace/evidence/ (캡처 23장)"
  },
  {
   "id": "HT-020",
@@ -104,16 +104,18 @@
   "status": "TODO",
   "description": "운동 이미지 20종 제작(신규 18 + bench-dip·lying-ez 재제작)",
   "evidence": "ai_workspace/IMAGE_REQUEST.md",
-  "acceptance": "투명 WebP 1122×1402, 자세·근육 검수 통과, 미납 항목은 준비 중 유지"
+  "acceptance": "투명 WebP 1122×1402, 자세·근육 검수 통과, 미납 항목은 준비 중 유지",
+  "note": "Claude 측에서 납품 파일 미확인(2026-12-05) — 파일 자체를 저장소 커밋 또는 업로드로 전달 필요"
  },
  {
   "id": "HT-015",
   "owner": "Claude",
-  "status": "TODO",
+  "status": "BLOCKED",
   "dependsOn": [
    "HT-008"
   ],
-  "description": "납품 이미지 반영: manifest·tools/make-thumbs.py·LIB img·SW VERSION·오늘 탭 이미지(R12 구조 활성화), 테스트 — 실제 이미지 확보 후 진행"
+  "description": "납품 이미지 반영: manifest·tools/make-thumbs.py·LIB img·SW VERSION·오늘 탭 이미지(R12 구조 활성화), 테스트 — 실제 이미지 확보 후 진행",
+  "note": "2026-12-05: 반영 요청을 받았으나 20종 파일이 저장소·업로드에 없음 → manifest 미변경. 규격 검사(tools/make-thumbs.py --check)와 E2E 검사만 준비. 파일 수령 즉시 진행"
  },
  {
   "id": "HT-016",

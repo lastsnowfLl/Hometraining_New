@@ -7,7 +7,17 @@ Draft PR: https://github.com/lastsnowfLl/Hometraining_New/pull/1
 main 병합·운영 배포: **하지 않음** (사용자 최종 승인 전까지 금지)
 검수 원문: `ai_workspace/REVIEW.md` (1차·2차·3차 원문 그대로 보관, 수정하지 않음)
 
-**최신 E2E: 129/129 PASS** (Chromium/Playwright 1.63, localhost) = 2차 조치 시점 117건 + 3차 신규 12건. 원문 `ai_workspace/evidence/e2e-result.txt`, 캡처 23장.
+**최신 E2E: 131/131 PASS** (Chromium/Playwright 1.63, localhost) = 2차 조치 시점 117건 + 3차 신규 12건 + HT-015 준비 2건. 원문 `ai_workspace/evidence/e2e-result.txt`, 캡처 23장.
+관련 회귀 결과: R01-A 16/16, R01-B 4/4, R01-C 5/5, R11 3/3, R12 7/7(+R04/R12 1), R03 5/5.
+
+## HT-015 상태 (2026-12-05 요청 처리 결과) — **BLOCKED: 이미지 미수령**
+- 사용자 요청으로 HT-008 완료분 반영을 시도했으나, **저장소(모든 브랜치)·업로드 폴더 어디에도 신규 18종·재제작 2종 파일이 없음**. 있는 파일은 기존 4종(assisted-dip, bench-dip, cable-pushdown, lying-ez-triceps-extension 기존본)뿐.
+- 규칙("실제 파일이 존재하는 항목만 manifest 등록", "저품질 벡터로 임의 대체 금지")에 따라 **manifest·LIB·SW 버전은 변경하지 않음**(SW v6 유지 — 캐시할 새 파일이 없어 올릴 이유 없음).
+- 대신 반영 준비: `tools/make-thumbs.py`에 **납품 규격 검사** 추가 — 1122×1402, RGBA WebP, 투명 배경(네 모서리 알파 ≤8). `python3 tools/make-thumbs.py --check <파일...>`로 등록 전 검사, 썸네일 생성 시에도 불합격 파일이 있으면 중단. 기존 4종 합격, 규격 외 샘플(RGB·800×1000) 불합격 확인.
+- E2E 추가: manifest 원본 크기 1122×1402 검사, IMAGE_REQUEST 목록 중 파일 없는 이미지가 manifest에 없음 검사.
+- R01-A·R12는 3차 조치(`dd5ec0a`)에서 이미 수정됨 — 요청한 [일부 저장 → 추가 체크 → 미저장 자정 경과 → 재접속] 시나리오 테스트 포함, 이번 실행에서 다시 통과.
+- **필요한 것(ChatGPT/사용자)**: 20종 WebP 파일 자체(저장소 커밋 또는 이 세션 업로드)와 각 파일의 `id`/`app_id`(대체 동작 이미지라면 어떤 variant인지). 받는 즉시: 규격 검사 → 배치 → manifest → 썸네일 → LIB img(재제작 2종은 `remake_requested` 해제) → SW v7 → 오늘 탭 활성화 확인 → E2E.
+
 
 ## 0. 3차 검수 조치 결과
 | ID | 조치 | 회귀 테스트 |

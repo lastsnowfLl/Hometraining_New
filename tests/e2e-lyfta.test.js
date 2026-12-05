@@ -302,6 +302,10 @@ const shot = async (pg, file, opts = {}) => {
   // ---- R03: manifest · 파일 · LIB · SW 일치 ----
   const libImgs = await q.evaluate(() => ({ img: LIB.filter(x => x.img).map(x => ({ id: x.id, img: x.img })), remake: IMG_REMAKE }));
   const manIds = MANIFEST.map(x => x.id).sort();
+  const dims = await q.evaluate(async (paths) => Promise.all(paths.map(p => new Promise(r => { const i = new Image(); i.onload = () => r([p, i.naturalWidth, i.naturalHeight]); i.onerror = () => r([p, 0, 0]); i.src = p; }))), MANIFEST.map(x => x.path));
+  ok('HT-015: manifest 원본은 모두 납품 규격 1122×1402 (RGBA·투명은 tools/make-thumbs.py가 검사)', dims.every(([, w, h]) => w === 1122 && h === 1402), JSON.stringify(dims.filter(([, w, h]) => w !== 1122 || h !== 1402)));
+  const reqIds = [...fs.readFileSync(path.join(NEW, 'ai_workspace/IMAGE_REQUEST.md'), 'utf8').matchAll(/\| ([\w-]+)\.webp \|/g)].map(m => m[1]);
+  ok('HT-015: 요청 목록 중 실제 파일이 없는 이미지는 manifest에 등록되지 않음', reqIds.every(id => fs.existsSync(path.join(NEW, 'assets/exercises', id + '.webp')) || !MANIFEST.some(m => m.id === id)) && reqIds.length >= 18, reqIds.length);
   ok('R03: manifest의 원본·썸네일 파일 모두 존재', MANIFEST.every(x => fs.existsSync(path.join(NEW, x.path)) && x.thumb && fs.existsSync(path.join(NEW, x.thumb))));
   ok('R03: LIB 이미지 = manifest 목록(app_id 일치), 없는 이미지 참조 없음', JSON.stringify(libImgs.img.map(x => x.img).sort()) === JSON.stringify(manIds) && libImgs.img.every(x => MANIFEST.find(m => m.id === x.img).app_id === x.id));
   ok('R03: 재제작 요청 표시 = manifest remake_requested', JSON.stringify([...libImgs.remake].sort()) === JSON.stringify(MANIFEST.filter(x => x.remake_requested).map(x => x.id).sort()));
