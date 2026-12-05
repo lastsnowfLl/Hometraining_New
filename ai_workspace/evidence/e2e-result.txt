@@ -1,8 +1,8 @@
 PASS 구버전에서 기록 생성 — log=1 inbody=1
 PASS 구버전 서비스워커 캐시 v3 설치 — hometraining-v3
-PASS SW 업데이트: v6 활성화, 이 앱의 v3 캐시 삭제 — other-app-v1,hometraining-v2,hometraining-v6@/app/
-PASS R02: 같은 origin 다른 앱 캐시(other-app-v1, /hometraining/의 hometraining-v2) 보존 — other-app-v1,hometraining-v2,hometraining-v6@/app/
-PASS SW 프리캐시에 운동 이미지 8개(썸네일+원본) — 8
+PASS SW 업데이트: v7 활성화, 이 앱의 v3 캐시 삭제 — other-app-v1,hometraining-v2,hometraining-v7@/app/
+PASS R02: 같은 origin 다른 앱 캐시(other-app-v1, /hometraining/의 hometraining-v2) 보존 — other-app-v1,hometraining-v2,hometraining-v7@/app/
+PASS SW 프리캐시에 운동 이미지 44개(manifest 22종 썸네일+원본) — 44
 PASS 새 버전 UI 로드(라이브러리 탭 존재)
 PASS 기존 운동 기록 보존
 PASS 기존 인바디 보존
@@ -20,8 +20,8 @@ PASS R06: 기본 "내 장비로 가능" 필터 켜짐 → 20개(헬스장 2종 �
 PASS R06: 추천순 1순위 = 내 루틴(루틴 순서), 이미지 운동은 후순위 — a1,a2,a3…lying-ez-triceps-extension
 PASS 라이브러리: 전체 22개
 PASS R06: 필터 해제 시에도 헬스장 운동은 홈트 루틴 뒤
-PASS 라이브러리: 실제 이미지 4개 로드 — assets/exercises/thumbs/bench-dip.webp assets/exercises/thumbs/lying-ez-triceps-extension.webp assets/exercises/thumbs/cable-pushdown.webp assets/exercises/thumbs/assisted-dip.webp
-PASS 이미지 없는 운동 "이미지 준비 중" 18개
+PASS HT-015: 라이브러리 22개 카드 모두 실제 이미지(썸네일 480px) 로드 — 22
+PASS HT-015: "이미지 준비 중" 카드 0개(18종 반영), 로딩·실패 표시 없음
 PASS 부위 필터(팔) → 4개 — 팔 운동총 4개
 PASS 장비 필터(헬스장) → 2개
 PASS 검색 "삼두" — 6
@@ -31,7 +31,7 @@ PASS 즐겨찾기 필터 → 2개
 PASS 즐겨찾기 새로고침 후 유지
 PASS 상세: 이미지가 시트 안에 맞게 표시(잘림 없음)
 PASS 상세: 원본 이미지 + 주의 문구
-PASS 상세(루틴 운동): 이미지 준비 중 + 루틴 정보
+PASS HT-015: 상세(루틴 운동) 원본 이미지 + 검수 완료 표시 + 루틴 정보
 PASS 상세 → 루틴 A로 이동
 PASS 기록 복사(백업)에 log/inbody/favorites/equipment 포함
 PASS 초기화: 기록 삭제, 즐겨찾기 유지
@@ -57,13 +57,15 @@ PASS HT-015: manifest 원본은 모두 납품 규격 1122×1402 (RGBA·투명은
 PASS HT-015: 요청 목록 중 실제 파일이 없는 이미지는 manifest에 등록되지 않음 — 22
 PASS R03: manifest의 원본·썸네일 파일 모두 존재
 PASS R03: LIB 이미지 = manifest 목록(app_id 일치), 없는 이미지 참조 없음
+PASS HT-015: 검수 대기 표시 = manifest review≠approved (헬스장 2종)
+PASS HT-015: 대체 동작 이미지는 manifest에 있는 파일만 참조(a8 리버스 크런치 = b7 같은 동작) — reverse-crunch
 PASS R03: 재제작 요청 표시 = manifest remake_requested
 PASS R03: SW가 manifest의 모든 이미지를 자동 프리캐시
-PASS R03: 이미지 미확보 18종은 준비 중 유지 — 18
+PASS HT-015: 이미지 없는 라이브러리 운동 0종
 PASS R04: 어시스트 딥스 — 통증·찝힘 시 즉시 중단 + 전문가 평가
 PASS R04: 케이블·EZ바 — 손가락/손목 통증 시 중단
 PASS R04: 벤치 딥스 — 통증 시 중단, 기본 루틴 제외
-PASS R04: 이미지 4종(딥스·EZ바·헬스장) 모두 기본 루틴 미포함
+PASS R04: 주의 운동 4종(딥스·EZ바·헬스장) 모두 기본 루틴 미포함 — bench-dip:false,lying-ez-triceps-extension:false,cable-pushdown:false,assisted-dip:false
 PASS R05: 벤치 필터에 덤벨+벤치 운동(a1·a7·b1) 포함 — a1,a3,a7,b1,b4,bench-dip,lying-ez-triceps-extension
 PASS R05: 덤벨 필터에도 a1·a7·b1 포함(복수 장비)
 PASS R05: 철봉·슬링=a8, 실내자전거=c1 (소도구 묶음 해제) — a8 / c1
@@ -117,12 +119,14 @@ PASS R07: b5 팔꿈치 굴곡근·b8 어깨 안정근 보조
 PASS R08: 즐겨찾기 필터에서 해제되어 버튼이 사라지면 다음 카드로 포커스 — {"gone":true,"focus":"b6"}
 PASS R08: 마지막 즐겨찾기 해제 → 목록 제목으로 포커스 — libTitle
 PASS R08: 상세 열면 포커스가 시트로, 닫으면 열었던 카드로 복원 — modalCard → b6
-PASS R12: 현재(이미지 미확보) 오늘 탭은 기존 개념도 유지, 다른 운동 이미지로 대체 없음
+PASS HT-015/R12: 오늘 탭 A·B·C 모든 운동에 그 운동의 검수 이미지 표시(개념도 대신) — {"A":{"ex":["a1","a2","a3","a4","a5","a6","a7","a8","a9"],"pics":["dumbbell-hip-thrust","dumbbell-good-morning-hug","wall-squat","band-clamshell","band-side-lying-leg-raise","straight-leg-raise","dumbbell-lying-leg-curl","hanging-knee-raise-arm-sling","dead-bug"],"anim":0},"B":{"ex":["b1","b2","b3","b4","b5","b6","b7","b8"],"pics":["dumbbell-neutral-grip-bench-press","dumbbell-floor-fly","knee-push-up","prone-t-w-raise","band-row","crunch","reverse-crunch","knee-side-plank"],"anim":0},"C":{"ex":["c1"],"pics":["stationary-bike"],"anim":0}}
 PASS R12: 검수 이미지가 등록되면 오늘 탭에 표시(개념도 대신)
 PASS R12: 대체 동작(플로어 프레스) 선택 시 원래 운동 이미지를 쓰지 않고 구분 표시 — {"tag":"대체 동작: 바닥 플로어 프레스","img":false,"txt":"대체 동작 그림 준비 중바닥 플로어 프레스 · 벤치 없이 · 어깨가 찝히면 이것으로","anim":false}
 PASS R12(3차): 대체 동작 그림이 없으면 원래 운동 개념도(SVG)도 쓰지 않음
 PASS R12: 원래 동작으로 바꾸면 그 이미지 표시
 PASS R12(3차): a3 박스 스쿼트 선택 시 벽 스쿼트 그림 대신 "대체 동작" 표시 — {"tag":"대체 동작: 벤치 박스 스쿼트","anim":false}
+PASS HT-015/R12: a8 대체 동작(바닥 리버스 크런치) 선택 → 같은 동작 이미지(reverse-crunch) + 대체 동작 표시, 행잉 이미지 미사용 — {"tag":"대체 동작: 바닥 리버스 크런치","img":"reverse-crunch","anim":false}
+PASS R12: 활성화 조건 — 검수 대기(review≠approved) 이미지는 오늘 탭에 쓰지 않고 개념도 유지
 PASS R12(3차): 활성화 조건 — 재제작 요청(remake_requested) 이미지는 오늘 탭에 쓰지 않고 개념도 유지
 PASS R11: 느린 네트워크 — 빈 칸 대신 "이미지 불러오는 중" 표시 — {"loaders":4,"visibleBlank":false}
 PASS R11: 로드 완료 후 이미지 표시·로딩 표시 제거
@@ -130,4 +134,4 @@ PASS R11: 로드 실패 — "이미지를 불러오지 못했어요" 명시
 PASS CSP 위반 없음
 PASS 콘솔/페이지 오류 없음
 
-131/131 passed
+135/135 passed

@@ -1,28 +1,307 @@
 [
   {
+    "id": "dumbbell-hip-thrust",
+    "name_ko": "덤벨 힙 쓰러스트",
+    "path": "assets/exercises/dumbbell-hip-thrust.webp",
+    "equipment": [
+      "bench",
+      "dumbbell"
+    ],
+    "primary_muscle": "glutes",
+    "asset_type": "new",
+    "review": "approved",
+    "home_equipment": true,
+    "app_id": "a1",
+    "remake_requested": false,
+    "thumb": "assets/exercises/thumbs/dumbbell-hip-thrust.webp"
+  },
+  {
+    "id": "dumbbell-good-morning-hug",
+    "name_ko": "덤벨 굿모닝 (가슴에 안고)",
+    "path": "assets/exercises/dumbbell-good-morning-hug.webp",
+    "equipment": [
+      "dumbbell"
+    ],
+    "primary_muscle": "hamstrings_glutes",
+    "asset_type": "new",
+    "review": "approved",
+    "home_equipment": true,
+    "app_id": "a2",
+    "remake_requested": false,
+    "thumb": "assets/exercises/thumbs/dumbbell-good-morning-hug.webp"
+  },
+  {
+    "id": "wall-squat",
+    "name_ko": "벽 스쿼트 → 벤치 박스 스쿼트",
+    "path": "assets/exercises/wall-squat.webp",
+    "equipment": [
+      "bodyweight"
+    ],
+    "primary_muscle": "quadriceps",
+    "asset_type": "new",
+    "review": "approved",
+    "home_equipment": true,
+    "app_id": "a3",
+    "remake_requested": false,
+    "thumb": "assets/exercises/thumbs/wall-squat.webp"
+  },
+  {
+    "id": "band-clamshell",
+    "name_ko": "밴드 클램쉘",
+    "path": "assets/exercises/band-clamshell.webp",
+    "equipment": [
+      "mini_band"
+    ],
+    "primary_muscle": "gluteus_medius",
+    "asset_type": "new",
+    "review": "approved",
+    "home_equipment": true,
+    "app_id": "a4",
+    "remake_requested": false,
+    "thumb": "assets/exercises/thumbs/band-clamshell.webp"
+  },
+  {
+    "id": "band-side-lying-leg-raise",
+    "name_ko": "밴드 옆으로 누워 다리 들기",
+    "path": "assets/exercises/band-side-lying-leg-raise.webp",
+    "equipment": [
+      "mini_band"
+    ],
+    "primary_muscle": "gluteus_medius",
+    "asset_type": "new",
+    "review": "approved",
+    "home_equipment": true,
+    "app_id": "a5",
+    "remake_requested": false,
+    "thumb": "assets/exercises/thumbs/band-side-lying-leg-raise.webp"
+  },
+  {
+    "id": "straight-leg-raise",
+    "name_ko": "누워서 다리 들기 (SLR)",
+    "path": "assets/exercises/straight-leg-raise.webp",
+    "equipment": [
+      "bodyweight"
+    ],
+    "primary_muscle": "hip_flexors",
+    "asset_type": "new",
+    "review": "approved",
+    "home_equipment": true,
+    "app_id": "a6",
+    "remake_requested": false,
+    "thumb": "assets/exercises/thumbs/straight-leg-raise.webp"
+  },
+  {
+    "id": "dumbbell-lying-leg-curl",
+    "name_ko": "덤벨 레그컬 (벤치에 엎드려)",
+    "path": "assets/exercises/dumbbell-lying-leg-curl.webp",
+    "equipment": [
+      "bench",
+      "dumbbell"
+    ],
+    "primary_muscle": "hamstrings",
+    "asset_type": "new",
+    "review": "approved",
+    "home_equipment": true,
+    "app_id": "a7",
+    "remake_requested": false,
+    "thumb": "assets/exercises/thumbs/dumbbell-lying-leg-curl.webp"
+  },
+  {
+    "id": "hanging-knee-raise-arm-sling",
+    "name_ko": "행잉 니·레그레이즈 (암 슬링)",
+    "path": "assets/exercises/hanging-knee-raise-arm-sling.webp",
+    "equipment": [
+      "pullup_bar",
+      "arm_sling"
+    ],
+    "primary_muscle": "hip_flexors_lower_abs",
+    "asset_type": "new",
+    "review": "approved",
+    "home_equipment": true,
+    "app_id": "a8",
+    "remake_requested": false,
+    "thumb": "assets/exercises/thumbs/hanging-knee-raise-arm-sling.webp"
+  },
+  {
+    "id": "dead-bug",
+    "name_ko": "데드버그",
+    "path": "assets/exercises/dead-bug.webp",
+    "equipment": [
+      "bodyweight"
+    ],
+    "primary_muscle": "transverse_rectus_abdominis",
+    "asset_type": "new",
+    "review": "approved",
+    "home_equipment": true,
+    "app_id": "a9",
+    "remake_requested": false,
+    "thumb": "assets/exercises/thumbs/dead-bug.webp"
+  },
+  {
+    "id": "dumbbell-neutral-grip-bench-press",
+    "name_ko": "덤벨 벤치프레스 (뉴트럴 그립)",
+    "path": "assets/exercises/dumbbell-neutral-grip-bench-press.webp",
+    "equipment": [
+      "bench",
+      "dumbbell"
+    ],
+    "primary_muscle": "pectoralis_major",
+    "asset_type": "new",
+    "review": "approved",
+    "home_equipment": true,
+    "app_id": "b1",
+    "remake_requested": false,
+    "thumb": "assets/exercises/thumbs/dumbbell-neutral-grip-bench-press.webp"
+  },
+  {
+    "id": "dumbbell-floor-fly",
+    "name_ko": "덤벨 플로어 플라이 (바닥)",
+    "path": "assets/exercises/dumbbell-floor-fly.webp",
+    "equipment": [
+      "dumbbell"
+    ],
+    "primary_muscle": "pectoralis_major",
+    "asset_type": "new",
+    "review": "approved",
+    "home_equipment": true,
+    "app_id": "b2",
+    "remake_requested": false,
+    "thumb": "assets/exercises/thumbs/dumbbell-floor-fly.webp"
+  },
+  {
+    "id": "knee-push-up",
+    "name_ko": "무릎 푸시업",
+    "path": "assets/exercises/knee-push-up.webp",
+    "equipment": [
+      "bodyweight"
+    ],
+    "primary_muscle": "pectoralis_major",
+    "asset_type": "new",
+    "review": "approved",
+    "home_equipment": true,
+    "app_id": "b3",
+    "remake_requested": false,
+    "thumb": "assets/exercises/thumbs/knee-push-up.webp"
+  },
+  {
+    "id": "prone-t-w-raise",
+    "name_ko": "엎드려 T·W 레이즈 (벤치)",
+    "path": "assets/exercises/prone-t-w-raise.webp",
+    "equipment": [
+      "bench"
+    ],
+    "primary_muscle": "posterior_deltoid_trapezius",
+    "asset_type": "new",
+    "review": "approved",
+    "home_equipment": true,
+    "app_id": "b4",
+    "remake_requested": false,
+    "thumb": "assets/exercises/thumbs/prone-t-w-raise.webp"
+  },
+  {
+    "id": "band-row",
+    "name_ko": "세라밴드 로우",
+    "path": "assets/exercises/band-row.webp",
+    "equipment": [
+      "theraband"
+    ],
+    "primary_muscle": "rhomboids_latissimus_dorsi",
+    "asset_type": "new",
+    "review": "approved",
+    "home_equipment": true,
+    "app_id": "b5",
+    "remake_requested": false,
+    "thumb": "assets/exercises/thumbs/band-row.webp"
+  },
+  {
+    "id": "crunch",
+    "name_ko": "크런치",
+    "path": "assets/exercises/crunch.webp",
+    "equipment": [
+      "bodyweight"
+    ],
+    "primary_muscle": "rectus_abdominis",
+    "asset_type": "new",
+    "review": "approved",
+    "home_equipment": true,
+    "app_id": "b6",
+    "remake_requested": false,
+    "thumb": "assets/exercises/thumbs/crunch.webp"
+  },
+  {
+    "id": "reverse-crunch",
+    "name_ko": "리버스 크런치 (바닥)",
+    "path": "assets/exercises/reverse-crunch.webp",
+    "equipment": [
+      "bodyweight"
+    ],
+    "primary_muscle": "rectus_abdominis_lower",
+    "asset_type": "new",
+    "review": "approved",
+    "home_equipment": true,
+    "app_id": "b7",
+    "remake_requested": false,
+    "thumb": "assets/exercises/thumbs/reverse-crunch.webp"
+  },
+  {
+    "id": "knee-side-plank",
+    "name_ko": "무릎 대고 사이드 플랭크",
+    "path": "assets/exercises/knee-side-plank.webp",
+    "equipment": [
+      "bodyweight"
+    ],
+    "primary_muscle": "obliques",
+    "asset_type": "new",
+    "review": "approved",
+    "home_equipment": true,
+    "app_id": "b8",
+    "remake_requested": false,
+    "thumb": "assets/exercises/thumbs/knee-side-plank.webp"
+  },
+  {
+    "id": "stationary-bike",
+    "name_ko": "실내자전거",
+    "path": "assets/exercises/stationary-bike.webp",
+    "equipment": [
+      "stationary_bike"
+    ],
+    "primary_muscle": "cardio_endurance",
+    "asset_type": "new",
+    "review": "approved",
+    "home_equipment": true,
+    "app_id": "c1",
+    "remake_requested": false,
+    "thumb": "assets/exercises/thumbs/stationary-bike.webp"
+  },
+  {
     "id": "bench-dip",
     "name_ko": "벤치 딥스",
     "path": "assets/exercises/bench-dip.webp",
-    "equipment": "bench",
+    "equipment": [
+      "bench"
+    ],
     "primary_muscle": "triceps",
-    "asset_type": "generated_static_sample",
-    "review": "pending_anatomy_and_pose_review",
+    "asset_type": "remake",
+    "review": "approved",
     "home_equipment": true,
     "app_id": "bench-dip",
-    "remake_requested": true,
+    "remake_requested": false,
     "thumb": "assets/exercises/thumbs/bench-dip.webp"
   },
   {
     "id": "lying-ez-triceps-extension",
     "name_ko": "라잉 EZ바 트라이셉스 익스텐션",
     "path": "assets/exercises/lying-ez-triceps-extension.webp",
-    "equipment": "ez-bar",
+    "equipment": [
+      "bench",
+      "ez_bar"
+    ],
     "primary_muscle": "triceps",
-    "asset_type": "generated_static_sample",
-    "review": "pending_anatomy_and_pose_review",
+    "asset_type": "remake",
+    "review": "approved",
     "home_equipment": true,
     "app_id": "lying-ez-triceps-extension",
-    "remake_requested": true,
+    "remake_requested": false,
     "thumb": "assets/exercises/thumbs/lying-ez-triceps-extension.webp"
   },
   {

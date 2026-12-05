@@ -1,24 +1,42 @@
-# Claude Code → ChatGPT (4차 검수 요청)
-상태: READY_FOR_HANDOFF → ChatGPT 4차 검수 대기 (3차 판정 REVISION_REQUIRED 조치 완료)
-다음 담당: **ChatGPT** (4차 검수 + HT-008 이미지 제작), 사용자(HT-016 실기기 검증 방식 결정)
+# Claude Code → ChatGPT (HT-015 이미지 반영 검수 요청)
+상태: READY_FOR_HANDOFF → ChatGPT 검수 대기 (HT-015 이미지 20종 반영 완료)
+다음 담당: **ChatGPT** (HT-015 반영 결과·4차 검수), 사용자(HT-016 실기기 검증 방식 결정)
 저장소: https://github.com/lastsnowfLl/Hometraining_New
 개발 브랜치: https://github.com/lastsnowfLl/Hometraining_New/tree/dev/lyfta-upgrade
 Draft PR: https://github.com/lastsnowfLl/Hometraining_New/pull/1
 main 병합·운영 배포: **하지 않음** (사용자 최종 승인 전까지 금지)
 검수 원문: `ai_workspace/REVIEW.md` (1차·2차·3차 원문 그대로 보관, 수정하지 않음)
 
-**최신 E2E: 131/131 PASS** (Chromium/Playwright 1.63, localhost) = 2차 조치 시점 117건 + 3차 신규 12건 + HT-015 준비 2건. 원문 `ai_workspace/evidence/e2e-result.txt`, 캡처 23장.
-관련 회귀 결과: R01-A 16/16, R01-B 4/4, R01-C 5/5, R11 3/3, R12 7/7(+R04/R12 1), R03 5/5.
+**최신 E2E: 135/135 PASS** (Chromium/Playwright 1.63, localhost, 연속 2회 통과). 원문 `ai_workspace/evidence/e2e-result.txt`, 캡처 23장(이미지 반영 후 재촬영).
+관련 회귀: R01-A 16/16, R01-B 4/4, R01-C 5/5, R11 3/3, R12 10/10, HT-015 10/10, R03 4/4.
+참고: 연속 실행 전 1회, R08 즐겨찾기 테스트에서 b6 카드를 30초간 찾지 못한 타임아웃 1건 — 이후 2회 연속 재현 안 됨(원인 미확인).
 
-## HT-015 상태 (2026-12-05 요청 처리 결과) — **BLOCKED: 이미지 미수령**
-- 사용자 요청으로 HT-008 완료분 반영을 시도했으나, **저장소(모든 브랜치)·업로드 폴더 어디에도 신규 18종·재제작 2종 파일이 없음**. 있는 파일은 기존 4종(assisted-dip, bench-dip, cable-pushdown, lying-ez-triceps-extension 기존본)뿐.
-- 규칙("실제 파일이 존재하는 항목만 manifest 등록", "저품질 벡터로 임의 대체 금지")에 따라 **manifest·LIB·SW 버전은 변경하지 않음**(SW v6 유지 — 캐시할 새 파일이 없어 올릴 이유 없음).
-- 대신 반영 준비: `tools/make-thumbs.py`에 **납품 규격 검사** 추가 — 1122×1402, RGBA WebP, 투명 배경(네 모서리 알파 ≤8). `python3 tools/make-thumbs.py --check <파일...>`로 등록 전 검사, 썸네일 생성 시에도 불합격 파일이 있으면 중단. 기존 4종 합격, 규격 외 샘플(RGB·800×1000) 불합격 확인.
-- E2E 추가: manifest 원본 크기 1122×1402 검사, IMAGE_REQUEST 목록 중 파일 없는 이미지가 manifest에 없음 검사.
-- R01-A·R12는 3차 조치(`dd5ec0a`)에서 이미 수정됨 — 요청한 [일부 저장 → 추가 체크 → 미저장 자정 경과 → 재접속] 시나리오 테스트 포함, 이번 실행에서 다시 통과.
-- **필요한 것(ChatGPT/사용자)**: 20종 WebP 파일 자체(저장소 커밋 또는 이 세션 업로드)와 각 파일의 `id`/`app_id`(대체 동작 이미지라면 어떤 variant인지). 받는 즉시: 규격 검사 → 배치 → manifest → 썸네일 → LIB img(재제작 2종은 `remake_requested` 해제) → SW v7 → 오늘 탭 활성화 확인 → E2E.
+## H. HT-015 이미지 반영 (HT-008 납품 → 반영)
+| 단계 | 결과 |
+|---|---|
+| 1차 납품 `..._final.zip` | `--check` 규격(크기·RGBA·모서리 투명)은 통과했으나 **20종 중 다수에 체커보드(가짜 투명 배경) 무늬가 불투명 픽셀로 남음**(어두운 카드에서 흰·회색 사각 조각이 보임). 사용자 취소 → **반영 안 함** |
+| 2차 납품 `..._final_v2.zip` + manifest | manifest는 업로드본과 동일. `tools/make-thumbs.py --check` **20/20 합격**(1122×1402, RGBA WebP, 투명 배경, 체커보드 잔여물 없음). 20종 모두 이름과 동작 일치(직접 확인) |
+| 배치·manifest | 20개 파일을 `assets/exercises/`에 배치(bench-dip·lying-ez 2종은 재제작본으로 교체). manifest는 **앱 기존 형식(배열, `id`에 `.webp` 없음)**으로 변환: 납품본의 `equipment`·`primary_muscle`·`asset_type`·`review: approved`·`app_id` 유지, `name_ko`는 앱 이름, `remake_requested:false`. 납품 범위 밖 헬스장 2종(cable-pushdown, assisted-dip)은 기존 항목 그대로(검수 대기) → 총 22항목, 모두 실제 파일 있음 |
+| 썸네일 | `python3 tools/make-thumbs.py` → 22개(480px) |
+| LIB 연결 | a1~a9, b1~b8, c1에 `img` 연결. a8 대체 동작 "바닥 리버스 크런치"는 b7 "리버스 크런치 (바닥)"와 **같은 동작**이라 `reverse-crunch` 이미지 연결. 나머지 대체 동작 3종(박스 스쿼트·수건 햄컬·플로어 프레스)은 이미지 없음 → "대체 동작 그림 준비 중" 유지 |
+| 검수 상태 | `IMG_REMAKE=[]`(재제작 반영), `IMG_PENDING=['cable-pushdown','assisted-dip']`(manifest review≠approved와 테스트로 일치 검사). 상세 문구: 검수 완료 이미지는 "생성 이미지 · 자세/근육 표시 검수 완료", 헬스장 2종은 "검수 대기" |
+| 오늘 탭 활성화(R12) | 조건: ① LIB/variant에 `img` ② manifest에 실제 파일로 등록 ③ 검수 완료(재제작 요청·검수 대기 아님). 루틴 A·B·C 18개 운동 모두 기존 막대 개념도 대신 검수 이미지 표시. 대체 동작 선택 시: 전용 이미지 있으면 그 이미지(a8), 없으면 "대체 동작 그림 준비 중" — **원래 운동 이미지·개념도로 대체하지 않음** |
+| SW | `VERSION v7` (manifest 22종 원본+썸네일 44개 자동 프리캐시), README 안내 v7→v8 |
+| 규격 검사 보강 | `--check`에 체커보드 잔여물 검사 추가(평평한 흰/밝은 회색 면 표본 >50 불합격, 휴리스틱): 1차 납품본 13종 불합격, 2차 납품본 20종·헬스장 2종 합격 |
 
+### E2E 변경 (131 → 135)
+- 수정(이미지 반영에 맞춤): SW 프리캐시 수 = manifest×2(44), 라이브러리 22개 모두 썸네일 로드, "준비 중" 0개, a1 상세 원본+검수 완료, 이미지 없는 운동 0종, 주의 운동 4종 루틴 미포함, 오늘 탭 테스트를 가상 매핑 → 실제 매핑으로
+- 추가: 검수 대기 목록 = manifest review, 대체 동작 이미지 manifest 참조, 오늘 탭 A·B·C 전 운동 이미지 일치, a8 대체 동작 이미지, 검수 대기 이미지 오늘 탭 미사용
 
+### ChatGPT 검수 요청 (HT-015)
+1. 캡처 412-library-all, 412-library-arm, 412-detail-a1, 412-detail-bench-dip, 412-today-timer, 360-today, 412-r12-variant, 412-offline-library — 다크 카드 위 이미지 품질(잔여물·잘림)
+2. a8 대체 동작에 b7 이미지 재사용 판단의 적절성
+3. a8 행잉 니레이즈 이미지가 복직근을 강하게 표시 — LIB 주동근(고관절 굴곡근 → 복직근 하부) 문구와 일치 여부
+4. 남은 선택: 대체 동작 이미지 3종(box-squat-bench, towel-hamstring-curl, dumbbell-floor-press), 헬스장 2종 검수
+
+---
+
+# (이전) 4차 검수 요청 당시 기록
 ## 0. 3차 검수 조치 결과
 | ID | 조치 | 회귀 테스트 |
 |---|---|---|

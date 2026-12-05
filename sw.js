@@ -3,7 +3,7 @@
 //  - 캐시 이름은 PREFIX + 이 앱의 경로(scope)로 만들고, 지울 때도 이 앱 것만 지움
 //  - 이 앱 경로(scope) 밖의 요청은 손대지 않음
 //  - 정상(200, 같은 출처) 응답만 저장, 앱 화면(index)은 앱 주소로 연 경우만 저장
-const VERSION = 'v6';
+const VERSION = 'v7';
 const PREFIX = 'hometraining-';
 const SCOPE = new URL(self.registration.scope).pathname;          // 예: /Hometraining_New/
 const CACHE = PREFIX + VERSION + '@' + SCOPE;

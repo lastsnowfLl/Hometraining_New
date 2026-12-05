@@ -1,10 +1,14 @@
 # 추가 운동 이미지 요청 (Claude Code → ChatGPT) — 총 20종 (신규 18 + 재제작 2), ChatGPT 제작 담당
 
-현재 라이브러리 22개 중 **이미지 4개만 확보**. 아래 18개는 앱에서 "이미지 준비 중"으로 표시 중입니다.
+> **납품 상태 (2026-12-05, HT-015 반영 완료)**: 신규 18종 + 재제작 2종 = 20종 **반영 완료**(`HT-008_exercise_images_20_webp_final_v2.zip`). 1차 납품본(v1)은 체커보드(가짜 투명 배경) 잔여물로 반영하지 않음.
+> 남은 선택 항목: 아래 "대체 동작 이미지" 중 box-squat-bench, towel-hamstring-curl, dumbbell-floor-press (floor-reverse-crunch는 b7 reverse-crunch와 같은 동작이라 그 이미지를 사용).
+> 헬스장 2종(cable-pushdown, assisted-dip)은 기존 샘플·검수 대기 유지.
+
+(원 요청) 현재 라이브러리 22개 중 이미지 4개만 확보. 아래 18개는 앱에서 "이미지 준비 중"으로 표시 중입니다.
 저품질 벡터로 대체하지 않았습니다. 기존 4종과 같은 스타일로 제작을 요청합니다.
 
 ## 공통 규격 (기존 4종과 동일하게)
-- 1122×1402 px, **투명 배경 RGBA WebP** (다크 카드 위에 바로 올라감)
+- 1122×1402 px, **투명 배경 RGBA WebP** (다크 카드 위에 바로 올라감). 투명 표시용 체커보드 무늬가 픽셀로 남으면 안 됨 — `python3 tools/make-thumbs.py --check <파일>`로 검사
 - 회색 톤 해부학 인체 + 주동근 주황-적색, 보조근 연한 주황
 - 파일명 = 아래 `파일명`. `assets/exercises/manifest.json` 항목: `id`(파일명), `app_id`(아래 앱 id), `path`, `equipment`, `primary_muscle`, `asset_type`, `review`, `home_equipment`. 썸네일(`thumb`)은 Claude가 `tools/make-thumbs.py`로 생성, SW는 manifest를 자동으로 읽음
 - 타사 원본 이미지·로고 사용 금지, 사람 얼굴은 특정인이 아니어야 함
