@@ -13,7 +13,7 @@
 - 원본 교체 방법: Canva 링크에서 PNG를 받아 첨부하거나 `export-download.canva.com` 허용 → 같은 파일명으로 교체, `review` 를 `approved` 로(검수 후). Canva 생성 크레딧은 이번 작업 중 소진(`quota_exceeded`)
 - 테스트 변경(145 → 148): 대체 이미지 4종 등록, 상태 표시에 임시 포함, 임시 3종 출처·교체 메모(+1), 수건 햄컬·플로어 프레스 오늘 탭 임시 이미지(+1, 기존 "준비 중" 테스트를 이미지 표시로 바꿈), 대체 이미지 미등록 시 준비 중(가상 manifest, +1), R12 플로어 프레스 테스트를 전용 이미지 확인으로, SW v9
 - 증거: `evidence/412-provisional-towel.webp`, `412-r12-variant.webp`(플로어 프레스), `412-detail-bench-dip.webp`, `provisional-3.webp`(3종 원본 크기 비교)
-- 커밋: PROV_COMMIT
+- 커밋: `31f20cb` (+ SHA 기록 커밋)
 
 ---
 
