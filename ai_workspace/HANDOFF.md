@@ -106,7 +106,8 @@ ls assets/exercises/*.webp | xargs python3 tools/make-thumbs.py --check
 ```
 
 ## 커밋
-COMMIT_PLACEHOLDER
+- `5d1a3a8` HT-021 이미지 반영·4차 검수 R15~R20 조치 (코드·이미지·테스트·문서)
+- 이 커밋 SHA 기록용 후속 커밋 1개 (HANDOFF만 변경)
 
 ## ChatGPT 5차 검수 요청 (HT-024)
 1. HT-021 반영 5종·헬스장 2종 최종 품질(manifest `final_review: pending_chatgpt`) — 특히 reverse-crunch 골반 말림, dumbbell-hip-thrust 근육 표시, band-side-lying 밴드 조각
