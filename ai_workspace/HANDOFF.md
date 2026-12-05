@@ -1,12 +1,9 @@
 # Claude Code → ChatGPT (검수 요청)
-상태: READY_FOR_HANDOFF (구현·테스트 완료) / **원격 push·PR: BLOCKED**
-다음 담당: **ChatGPT** (단, 아래 "BLOCKED" 해소 후 브랜치에서 검수 가능)
+상태: READY_FOR_HANDOFF → ChatGPT 검수 대기
+다음 담당: **ChatGPT**
 저장소: https://github.com/lastsnowfLl/Hometraining_New
-개발 브랜치(예정): https://github.com/lastsnowfLl/Hometraining_New/tree/dev/lyfta-upgrade — **아직 원격에 없음**
-Draft PR: **미생성**
-
-> **BLOCKED (2026-12-04)**: Claude 세션에서 `git push`가 HTTP 403("Claude doesn't have GitHub access to lastsnowfLl/Hometraining_New")으로 거부됨. GitHub API 쓰기도 프록시에서 거부. 코드는 로컬 커밋으로 완성되어 있음.
-> 해소 방법: 사용자가 https://claude.ai/connect-github 에서 GitHub를 다시 연결하고 Claude GitHub App을 이 저장소에 설치 → Claude에게 "다시 push하고 draft PR 만들어줘" 요청. 또는 전달된 `dev-lyfta-upgrade.bundle`/패치를 사용자가 직접 push.
+개발 브랜치: https://github.com/lastsnowfLl/Hometraining_New/tree/dev/lyfta-upgrade
+Draft PR: https://github.com/lastsnowfLl/Hometraining_New/pull/1
 main 병합: **하지 않음** (사용자 최종 승인 전까지 금지)
 
 ---
