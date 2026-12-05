@@ -3,7 +3,7 @@
 //  - 캐시 이름은 PREFIX + 이 앱의 경로(scope)로 만들고, 지울 때도 이 앱 것만 지움
 //  - 이 앱 경로(scope) 밖의 요청은 손대지 않음
 //  - 정상(200, 같은 출처) 응답만 저장, 앱 화면(index)은 앱 주소로 연 경우만 저장
-const VERSION = 'v5';
+const VERSION = 'v6';
 const PREFIX = 'hometraining-';
 const SCOPE = new URL(self.registration.scope).pathname;          // 예: /Hometraining_New/
 const CACHE = PREFIX + VERSION + '@' + SCOPE;
@@ -71,7 +71,10 @@ self.addEventListener('fetch', (e) => {
     e.respondWith((async () => {
       try {
         const res = await fetch(req);
-        if (isAppDoc(url) && okToStore(res)) { const c = await caches.open(CACHE); await c.put(INDEX, res.clone()); }
+        // 리다이렉트된 경우 최종 주소도 이 앱 문서여야 하고, HTML이어야 저장
+        const finalUrl = new URL(res.url || req.url);
+        const isHtml = (res.headers.get('content-type') || '').includes('text/html');
+        if (isAppDoc(url) && isAppDoc(finalUrl) && finalUrl.origin === self.location.origin && isHtml && okToStore(res)) { const c = await caches.open(CACHE); await c.put(INDEX, res.clone()); }
         return res;                                                    // 404/500은 저장하지 않고 그대로 보여줌
       } catch (err) {
         const c = await caches.open(CACHE);

@@ -33,3 +33,41 @@
 
 ## Claude 다음 작업
 R01–R09 수정 및 테스트, R10 후속 태스크 등록. IMAGE_REQUEST.md의 18종 신규 + 2종 수정 파일은 실제 검수된 에셋만 반영하고 없는 파일은 준비 중으로 유지. HANDOFF.md와 TASKS.json에 실제 실행 결과/미검증 항목 기록. Draft PR #1 갱신 후 ChatGPT 재검수 요청.
+
+---
+
+# 2차 재검수 — 2026-12-05
+- 대상: dev/lyfta-upgrade @ 537aa597cab73b59ab8317e94dceedc30c0c0d10 / Draft PR #1
+- 판정: **REVISION_REQUIRED** / 다음 담당: Claude Code(코드 수정), ChatGPT(HT-008 이미지), 사용자(HT-016 실기기 검증 방식 결정)
+- main 병합·배포 금지. 실제 건강 기록 커밋 금지.
+- 직접 확인: PR HEAD/상태, HANDOFF, REVIEW 원문, IMAGE_REQUEST, TASKS, E2E 기록, index.html 관련 소스, sw.js, manifest 및 화면 캡처 13장.
+- 기록 검토만: Claude Chromium/Playwright 80/80 PASS. 독립 E2E 실행, 실제 기기, HTTPS, 이미지 바이너리 해부학 전문가 검증은 미실시. PR 본문 및 TASKS HT-009의 79/79는 최신 기록 80/80과 불일치.
+
+## 2차 판정표
+| ID | 심각도 | 판정 / 재현 절차 | 수정·승인 조건 |
+|---|---|---|---|
+| R01 | High | 부분 충족. 같은 날 A/B 전환 및 단일 어제 세션 복원 테스트 기록 확인. 복수 이전 날짜 세션은 R01-A 참조. | R01-A/B/C 수정 및 회귀 테스트. |
+| R01-A | High | index.html 647–654: 전날 A와 B 각각 체크 후 완료 기록 없이 B 활성 상태로 다음 날 재접속. parked A와 session B가 단일 pending에 충돌. 여러 날짜도 동일 위험. | 날짜+루틴 키의 pending 컬렉션, 기존 단일 객체 마이그레이션, 각 항목 저장/폐기/취소 독립 동작, 재접속 보존. 2개 이상 루틴 및 연속 3일 테스트. |
+| R01-B | High | 632–633: today/todayIso는 로드 시 고정. 자정 전 앱을 열고 자정 후 체크 또는 완료하면 이전 날짜 사용 가능. | visibilitychange/pageshow 및 기록 변경 직전 날짜 갱신, 이전 세션 정리 및 새 날짜 생성. 열린 탭 자정 경과 테스트. |
+| R01-C | Medium | 667–670: 이전 날짜 pending 저장 전 해당 운동 중량을 바꾸면 summarize가 현재 mem.weights 참조. | 세션별 중량 스냅샷 또는 실제 당시 중량 미확인 표시. 과거 기록에 현재 설정을 묵시적으로 적용 금지. HT-010 연계. |
+| R02 | High | 조건 충족(정적/기록). scope별 캐시와 200 basic 응답 저장, 기존 캐시 경로 검사, 404/500/다른 앱 테스트 기록 확인. | 실배포 검증 R09 유지. 추가 방어로 redirect 최종 URL 및 문서 Content-Type 검증 권장. |
+| R03 | High | 부분 충족. manifest 4개 및 thumb/app_id/remake_requested, SW 자동 목록, 18개 준비 중 확인. 이미지 20개 미납. | 실제 파일만 추가; 1122×1402 RGBA WebP, 썸네일, LIB, manifest, SW 버전 및 오프라인 테스트. 자세/근육 검수 전 승인 금지. |
+| R04 | High | 부분 충족. 4종 개별 경고 개선. 공통 문구 및 오늘 탭은 3/10 기준만으로 통증 지속을 허용하는 듯 해석될 여지. | 날카로운 통증·찝힘·저림·증상 악화 시 즉시 중단, 지속 시 평가. 기본 루틴 제외 유지. 장비 보유와 적합성 구분. |
+| R05 | Medium | 조건 충족. eq 배열/opt, owned 설정, 7종 기본값 사용자 확인과 일치. a1/a7/b1 복수 장비 테스트 기록. | 변형 운동(a3 박스 스쿼트, a7 수건 햄컬, b1 플로어 프레스, a8 리버스 크런치)의 장비 조건은 별도 옵션으로 명시 권장. b5 고정점 필요 표시. |
+| R06 | Medium | 조건 충족. mine=true, 내 루틴/보유 장비 우선. 기본 20개, 팔 2개(EZ바 포함). | HANDOFF 표의 19개 문구 정정; 기본 루틴에 EZ바/딥스 추가 금지. |
+| R07 | Medium | 부분 충족. SLR 고관절 굴곡근/대퇴사두 역할, 복직근 하부 강조, c1 심폐 목적 분리. | IMAGE_REQUEST의 a6/c1 주동근을 LIB와 일치시키기. a8 골반 후방경사 없는 단순 무릎 들기는 고관절 굴곡근 강조; 그림/문구 일치. b5 팔꿈치 굴곡근 보조, b8 어깨 안정근 보조 고려. b4 예방 효과 단정 대신 안정성 훈련. |
+| R08 | Medium | 조건 충족. 상세/즐겨찾기 형제 버튼, 이름, pressed, 포커스 유지 및 Enter/Space 기록. | 즐겨찾기 필터에서 제거되어 버튼 사라지는 경우 대체 포커스, 모달 닫힘 포커스 복원 권장. |
+| R09 | Medium | 미검증. localhost Chromium 기록뿐. | 사용자 승인 범위의 별도 HTTPS 테스트 환경, 가상 데이터, Galaxy Chrome/PWA·iOS Safari, 업데이트/오프라인 검증. 운영 배포 금지. |
+| R10 | Medium | 등록 완료: HT-010 중량/횟수, HT-011 사용자 루틴, HT-012 근육 그림, HT-013 인바디 차트. | 별도 후속 범위 유지. HT-007 최종 승인 의존성에 HT-008/015 포함 또는 이미지 미완료 승인 금지 명시. |
+| R11 | Medium | 캡처 360-library-arm, 412-library-arm, 412-r05-arm-mine 일부 빈 이미지 영역. 412-offline-library는 4종 보임. | 이미지 decode/로드 완료 이후 캡처, 느린 네트워크/실패 시 명시적 placeholder. |
+| R12 | Medium | 360-today/412-today-timer 등 실제 운동 화면 기존 막대 SVG 유지, 상세 이미지가 세로 공간 과다 차지. | 신규 검수 에셋 확보 후 오늘 탭에도 적용(변형 운동 구분), 자세/주의 문구 접근성 개선. 가로 필터 스크롤 안내. |
+| R13 | Low | PR 본문·TASKS HT-009 79/79와 E2E 80/80 불일치, HANDOFF R06 19/20 불일치. | 증거와 문서 수치 일치. |
+
+## 화면 검수(직접 열어 본 13장)
+360-detail-ez, 360-library-all, 360-library-arm, 360-today, 412-detail-a1, 412-detail-bench-dip, 412-library-all, 412-library-arm, 412-offline-library, 412-r01-pending, 412-r05-arm-mine, 412-r05-equip-settings, 412-today-timer. 다크 테마·2열·하단 탭·장비 모달·pending 안내 양호. 주간/인바디/가이드 캡처는 없음. 일부 이미지 빈 영역, 상세 안전 문구 아래쪽, 오늘 탭 SVG 유지. 기존 벤치 딥스/라잉 EZ바 재제작 필요 유지.
+
+## 장비/안전 승인 범위
+DEFAULT_EQUIP의 db,band,bench,bar,ball,bike,ezbar는 사용자 확인과 일치. cable/machine 제외 적절. EZ바 익스텐션은 라이브러리 표시만, 기본 루틴 제외 유지. 운동 카드의 주의 표시 권장. 기구 보유는 의학적 적합성 판정이 아님.
+
+## 다음 작업
+Claude: R01-A/B 우선, R01-C 및 R04/R07/R11/R13 수정, 신규 회귀 테스트, HANDOFF/TASKS 갱신. R12 및 HT-010~013 범위 관리. ChatGPT: HT-008 20종 실파일 확보 및 자세 검수, manifest 항목 전달. Claude HT-015: 썸네일·LIB·SW 반영 및 검증. 사용자 HT-016: 실기기 테스트 방법 승인. 전 항목 통과 및 사용자 최종 승인 전 main 병합·배포 금지.

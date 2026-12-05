@@ -11,3 +11,7 @@ node tests/e2e-lyfta.test.js                          # Playwright(Chromium) 필
 ```
 
 캡처는 `$WORK/shots/`에 저장됩니다. 테스트 데이터는 가상의 값입니다.
+
+- 테스트 서버 플래그: `$WORK/srv/FAIL_INDEX`(index.html 500), `$WORK/srv/REDIRECT_INDEX`(index.html → robots.txt 302) — 테스트가 직접 만들고 지움.
+- 자정 경과(R01-B)는 Playwright `page.clock` 가상 시계, 이미지 지연/실패(R11)는 서비스워커를 끈 컨텍스트에서 `route`로 재현.
+- 캡처는 `shot()`이 이미지 로드·decode 완료를 기다린 뒤 저장(로딩 상태 캡처 1장 제외).

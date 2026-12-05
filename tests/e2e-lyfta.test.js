@@ -13,9 +13,15 @@ const results = [];
 const ok = (name, cond, info = '') => { results.push({ name, pass: !!cond, info: String(info) }); console.log((cond ? 'PASS ' : 'FAIL ') + name + (info ? ' — ' + info : '')); };
 const link = (target) => { fs.rmSync(S + '/srv/app', { force: true }); fs.symlinkSync(target, S + '/srv/app'); };
 const KEY = 'ht-plan-v1';
-const CACHE = 'hometraining-v5@/app/';
+const CACHE = 'hometraining-v6@/app/';
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(NEW, 'assets/exercises/manifest.json'), 'utf8'));
 const noMine = async (pg) => { if (await pg.$('#libMine.on')) await pg.click('#libMine'); };
+// R11: 캡처 전 화면의 이미지 로드·decode 완료(로딩 표시 없음)까지 기다리고, 페이드 전환은 끝난 상태로 캡처
+const shot = async (pg, file, opts = {}) => {
+  await pg.waitForFunction(() => !document.querySelector('.prep.loading') && [...document.querySelectorAll('img')].every(i => i.classList.contains('ok') || !i.dataset.fallback), null, { timeout: 8000 });
+  await pg.evaluate(() => Promise.all([...document.querySelectorAll('img')].map(i => i.decode().catch(() => {}))));
+  await pg.screenshot({ path: file, animations: 'disabled', ...opts });
+};
 
 (async () => {
   const browser = await chromium.launch();
@@ -63,7 +69,7 @@ const noMine = async (pg) => { if (await pg.$('#libMine.on')) await pg.click('#l
   await page.evaluate(async () => { for (let i = 0; i < 100; i++) { const k = await caches.keys(); if (k.includes('hometraining-v5@/app/') && !k.includes('hometraining-v3')) return; await new Promise(r => setTimeout(r, 150)); } });
   await page.reload();
   const keys = await page.evaluate(() => caches.keys());
-  ok('SW 업데이트: v5 활성화, 이 앱의 v3 캐시 삭제', keys.includes(CACHE) && !keys.includes('hometraining-v3'), keys.join(','));
+  ok('SW 업데이트: v6 활성화, 이 앱의 v3 캐시 삭제', keys.includes(CACHE) && !keys.includes('hometraining-v3'), keys.join(','));
   ok('R02: 같은 origin 다른 앱 캐시(other-app-v1, /hometraining/의 hometraining-v2) 보존', keys.includes('other-app-v1') && keys.includes('hometraining-v2'), keys.join(','));
   const cached = await page.evaluate(async (C) => (await (await caches.open(C)).keys()).map(r => new URL(r.url).pathname), CACHE);
   ok('SW 프리캐시에 운동 이미지 8개(썸네일+원본)', cached.filter(p => p.includes('/assets/exercises/') && p.endsWith('.webp')).length === 8, cached.filter(p => p.endsWith('.webp')).length);
@@ -84,7 +90,7 @@ const noMine = async (pg) => { if (await pg.$('#libMine.on')) await pg.click('#l
   ok('주간 탭: 기존 기록 표시', (await page.textContent('#history')).includes('루틴 A'));
   await page.click('#tabs button[data-v="body"]');
   ok('인바디 탭: 기존 측정값 표시', (await page.textContent('#ibTable')).includes('72.4'));
-  await page.screenshot({ path: S + '/shots/412-inbody.png' });
+  await shot(page, S + '/shots/412-inbody.png');
   await page.click('#tabs button[data-v="today"]');
   ok(`오늘 탭: 진행 중 세트 체크 복원(${firstEx} 1세트)`, !firstEx || await page.$(`.set.done[data-ex="${firstEx}"][data-set="0"]`));
   await page.click('#routinePick button:nth-child(1)');
@@ -96,7 +102,7 @@ const noMine = async (pg) => { if (await pg.$('#libMine.on')) await pg.click('#l
   const t2 = await page.textContent('#timerT');
   ok('세트 완료 → 휴식 타이머 시작/감소', tShown && t1 === '1:00' && t2 !== t1, `${t1} → ${t2}`);
   await page.click('#tPlus'); ok('타이머 +15초', (await page.textContent('#timerT')).startsWith('1:1'), await page.textContent('#timerT'));
-  await page.screenshot({ path: S + '/shots/412-today-timer.png' });
+  await shot(page, S + '/shots/412-today-timer.png');
   await page.click('#tStop');
   ok('타이머 종료', !(await page.$eval('#timer', e => e.classList.contains('show'))));
 
@@ -110,14 +116,14 @@ const noMine = async (pg) => { if (await pg.$('#libMine.on')) await pg.click('#l
   ok('라이브러리: 전체 22개', (await page.$$('#libGrid .lcard')).length === 22);
   const allIds = await page.$$eval('#libGrid .lcard', a => a.map(c => c.dataset.card));
   ok('R06: 필터 해제 시에도 헬스장 운동은 홈트 루틴 뒤', allIds.indexOf('cable-pushdown') > allIds.indexOf('c1') && allIds.indexOf('assisted-dip') > allIds.indexOf('c1'));
-  await page.waitForFunction(() => [...document.querySelectorAll('#libGrid img')].every(i => i.complete && i.naturalWidth > 0));
+  await page.waitForFunction(() => [...document.querySelectorAll('#libGrid img')].every(i => i.complete && i.naturalWidth > 0 && i.classList.contains('ok')));
   const imgs = await page.$$eval('#libGrid img', a => a.map(i => ({ src: i.getAttribute('src'), w: i.naturalWidth })));
   ok('라이브러리: 실제 이미지 4개 로드', imgs.length === 4 && imgs.every(i => i.w === 480), imgs.map(i => i.src).join(' '));
-  ok('이미지 없는 운동 "이미지 준비 중" 18개', (await page.$$('#libGrid .prep')).length === 18);
-  await page.screenshot({ path: S + '/shots/412-library-all.png' });
+  ok('이미지 없는 운동 "이미지 준비 중" 18개', (await page.$$('#libGrid .prep:not(.loading):not(.failed)')).length === 18 && (await page.$$('#libGrid .prep.loading, #libGrid .prep.failed')).length === 0);
+  await shot(page, S + '/shots/412-library-all.png');
   await page.click('#libMuscle .chip[data-m="arm"]');
   ok('부위 필터(팔) → 4개', (await page.$$('#libGrid .lcard')).length === 4, await page.textContent('#libTitle'));
-  await page.screenshot({ path: S + '/shots/412-library-arm.png' });
+  await shot(page, S + '/shots/412-library-arm.png');
   await page.click('#libEquip .chip[data-eq="gym"]');
   ok('장비 필터(헬스장) → 2개', (await page.$$('#libGrid .lcard')).length === 2);
   await page.click('#libEquip .chip[data-eq="all"]'); await page.click('#libMuscle .chip[data-m="all"]');
@@ -145,12 +151,12 @@ const noMine = async (pg) => { if (await pg.$('#libMine.on')) await pg.click('#l
   const fit = await page.evaluate(() => { const i = document.querySelector('#modalCard .hero img').getBoundingClientRect(), c = document.querySelector('#modalCard').getBoundingClientRect(); return i.width <= c.width && i.height <= window.innerHeight * 0.55 && i.left >= c.left; });
   ok('상세: 이미지가 시트 안에 맞게 표시(잘림 없음)', fit);
   ok('상세: 원본 이미지 + 주의 문구', (await page.textContent('#modalCard')).includes('어깨 찝힘'));
-  await page.screenshot({ path: S + '/shots/412-detail-bench-dip.png' });
+  await shot(page, S + '/shots/412-detail-bench-dip.png');
   await page.evaluate(() => hideModal());
   await page.click('#libMuscle .chip[data-m="legs"]');
   await page.click('.lopen[data-lib="a1"]');
   ok('상세(루틴 운동): 이미지 준비 중 + 루틴 정보', (await page.textContent('#modalCard')).includes('이미지 준비 중') && (await page.textContent('#modalCard')).includes('루틴 A'));
-  await page.screenshot({ path: S + '/shots/412-detail-a1.png' });
+  await shot(page, S + '/shots/412-detail-a1.png');
   await page.click('#dGo');
   ok('상세 → 루틴 A로 이동', (await page.textContent('#hdrTitle')).includes('루틴 A'));
 
@@ -178,9 +184,9 @@ const noMine = async (pg) => { if (await pg.$('#libMine.on')) await pg.click('#l
   await page.goto(URL + 'index.html#lib');
   await page.waitForSelector('#libGrid .lcard'); await noMine(page);
   await page.click('#libMuscle .chip[data-m="arm"]');
-  await page.waitForFunction(() => [...document.querySelectorAll('#libGrid img')].every(i => i.complete && i.naturalWidth > 0), null, { timeout: 5000 });
+  await page.waitForFunction(() => [...document.querySelectorAll('#libGrid img')].every(i => i.complete && i.naturalWidth > 0 && i.classList.contains('ok')), null, { timeout: 5000 });
   ok('오프라인: 앱 열림 + 운동 이미지 표시', (await page.$$('#libGrid img')).length === 4);
-  await page.screenshot({ path: S + '/shots/412-offline-library.png' });
+  await shot(page, S + '/shots/412-offline-library.png');
   await ctx.setOffline(false);
 
   // ---------- 6. 롤백(구버전으로 되돌려도 데이터 사용 가능) ----------
@@ -200,21 +206,21 @@ const noMine = async (pg) => { if (await pg.$('#libMine.on')) await pg.click('#l
     const p = await c.newPage(); p.on('pageerror', e => errors.push('360 ' + e.message));
     await p.goto(URL + 'index.html#lib');
     await p.waitForSelector('#libGrid .lcard');
-    await p.waitForFunction(() => [...document.querySelectorAll('#libGrid img')].every(i => i.complete && i.naturalWidth > 0));
+    await p.waitForFunction(() => [...document.querySelectorAll('#libGrid img')].every(i => i.complete && i.naturalWidth > 0 && i.classList.contains('ok')));
     const overflow = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     ok(`${w}px: 가로 스크롤 없음`, overflow <= 0, overflow);
     const navOk = await p.$$eval('#tabs button', bs => bs.every(b => b.scrollWidth <= b.clientWidth + 1));
     ok(`${w}px: 하단 탭 5개 텍스트 잘림 없음`, navOk);
-    await p.screenshot({ path: S + `/shots/${w}-library-all.png` });
+    await shot(p, S + `/shots/${w}-library-all.png`);
     await noMine(p); await p.click('#libMuscle .chip[data-m="arm"]');
-    await p.waitForFunction(() => [...document.querySelectorAll('#libGrid img')].every(i => i.complete && i.naturalWidth > 0));
-    await p.screenshot({ path: S + `/shots/${w}-library-arm.png` });
+    await p.waitForFunction(() => [...document.querySelectorAll('#libGrid img')].every(i => i.complete && i.naturalWidth > 0 && i.classList.contains('ok')));
+    await shot(p, S + `/shots/${w}-library-arm.png`);
     await p.click('.lopen[data-lib="lying-ez-triceps-extension"]');
     await p.waitForFunction(() => { const i = document.querySelector('#modalCard .hero img'); return i && i.complete && i.naturalWidth > 0; });
-    await p.screenshot({ path: S + `/shots/${w}-detail-ez.png` });
+    await shot(p, S + `/shots/${w}-detail-ez.png`);
     await p.evaluate(() => hideModal());
     await p.goto(URL + 'index.html#today'); await p.waitForSelector('#todayBody .card');
-    await p.screenshot({ path: S + `/shots/${w}-today.png` });
+    await shot(p, S + `/shots/${w}-today.png`);
     await c.close();
   }
 
@@ -251,20 +257,20 @@ const noMine = async (pg) => { if (await pg.$('#libMine.on')) await pg.click('#l
   const seedYesterday = async () => q.evaluate((k) => {
     const d = new Date(); d.setDate(d.getDate() - 1);
     const y = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    const x = JSON.parse(localStorage.getItem(k)); x.session = { date: y, key: 'A', warm: [0], cool: [], sets: { a1: [0, 1, 2] } }; x.parked = {}; delete x.pending;
+    const x = JSON.parse(localStorage.getItem(k)); x.session = { date: y, key: 'A', warm: [0], cool: [], sets: { a1: [0, 1, 2] } }; x.parked = {}; delete x.pending; x.pendings = {};
     x.log = x.log.filter(l => l.date !== y); localStorage.setItem(k, JSON.stringify(x)); return y;
   }, KEY);
   const yday = await seedYesterday();
   await q.reload(); await q.waitForSelector('#todayBody .card');
   ok('R01: 어제 미완료 세션 → 저장/버리기 안내 표시', (await q.textContent('#pendingCard')).includes('3/') , (await q.textContent('#pendingCard')).replace(/\s+/g, ' '));
-  await q.screenshot({ path: S + '/shots/412-r01-pending.png' });
-  await q.click('#pendSave');
+  await shot(q, S + '/shots/412-r01-pending.png');
+  await q.click('[data-psave]');
   let mm = await q.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
-  ok('R01: "그날 기록으로 저장" → 어제 날짜 기록 생성, 안내 사라짐', mm.log.some(l => l.date === yday && l.key === 'A' && l.done === 3) && !mm.pending && !(await q.$('#pendingCard')));
+  ok('R01: "그날 기록으로 저장" → 어제 날짜 기록 생성, 안내 사라짐', mm.log.some(l => l.date === yday && l.key === 'A' && l.done === 3) && Object.keys(mm.pendings || {}).length === 0 && !(await q.$('#pendingCard')));
   await seedYesterday(); await q.reload(); await q.waitForSelector('#pendingCard');
-  await q.click('#pendDrop'); await q.click('#pendDropOk');
+  await q.click('[data-pdrop]'); await q.click('#pendDropOk');
   mm = await q.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
-  ok('R01: "버리기" 확인 후 삭제', !mm.pending && !mm.log.some(l => l.date === yday) && !(await q.$('#pendingCard')));
+  ok('R01: "버리기" 확인 후 삭제', Object.keys(mm.pendings || {}).length === 0 && !mm.log.some(l => l.date === yday) && !(await q.$('#pendingCard')));
   // 구버전 롤백 호환(새 필드 parked/pending/equipment 포함)
   const rawNew = await q.evaluate(k => localStorage.getItem(k), KEY);
   const rb2 = await browser.newContext(); const rp2 = await rb2.newPage(); const e2 = [];
@@ -324,7 +330,7 @@ const noMine = async (pg) => { if (await pg.$('#libMine.on')) await pg.click('#l
   ok('R05: 철봉·슬링=a8, 실내자전거=c1 (소도구 묶음 해제)', JSON.stringify(barIds) === '["a8"]' && JSON.stringify(bikeIds) === '["c1"]', barIds + ' / ' + bikeIds);
   await q.click('#libEquip .chip[data-eq="all"]');
   const meta = await q.evaluate(() => { const g = id => LIB.find(x => x.id === id); return { a6: g('a6'), a8: g('a8'), b7: g('b7'), c1: g('c1') }; });
-  ok('R07: 복직근(하부 강조) 표기', meta.a8.p[0] === '복직근(하부 강조)' && meta.b7.p[0] === '복직근(하부 강조)');
+  ok('R07: 복직근(하부 강조) 표기(a8은 2차 검수에 따라 고관절 굴곡근 다음)', meta.a8.p.includes('복직근(하부 강조)') && meta.b7.p[0] === '복직근(하부 강조)');
   ok('R07: SLR 주동근=고관절 굴곡근, 대퇴사두=무릎 편 채 유지, 목적 분리', meta.a6.p[0].startsWith('고관절 굴곡근') && meta.a6.s[0].startsWith('대퇴사두') && /대퇴사두/.test(meta.a6.goal));
   ok('R07: 실내자전거 "심폐"는 근육이 아닌 목적·효과 필드', !meta.c1.p.concat(meta.c1.s).some(m => /심폐/.test(m)) && /심폐/.test(meta.c1.goal));
   await q.click('.lopen[data-lib="a6"]');
@@ -339,8 +345,8 @@ const noMine = async (pg) => { if (await pg.$('#libMine.on')) await pg.click('#l
   await q.reload(); await q.waitForSelector('#libGrid .lcard'); await q.click('#libMuscle .chip[data-m="arm"]');
   const armReload = (await q.$$('#libGrid .lcard')).length;
   ok('R05: 기본 EZ바 보유(팔 2개) → 설정에서 EZ바 해제 시 1개, 새로고침 후 유지', armBefore === 2 && armAfter === 1 && armReload === 1, `${armBefore}→${armAfter}→${armReload}`);
-  await q.screenshot({ path: S + '/shots/412-r05-arm-mine.png' });
-  await q.click('#libEqSet'); await q.click('#eqReset'); await q.screenshot({ path: S + '/shots/412-r05-equip-settings.png' }); await q.click('#eqSave');
+  await shot(q, S + '/shots/412-r05-arm-mine.png');
+  await q.click('#libEqSet'); await q.click('#eqReset'); await shot(q, S + '/shots/412-r05-equip-settings.png'); await q.click('#eqSave');
   await q.click('#libMuscle .chip[data-m="arm"]');
   ok('R05: 장비 "기본값" 복원 → EZ바 포함, 팔 2개', (await q.$$('#libGrid .lcard')).length === 2 && (await q.evaluate(() => owned().includes('ezbar'))));
 
@@ -360,6 +366,205 @@ const noMine = async (pg) => { if (await pg.$('#libMine.on')) await pg.click('#l
   const labels = await q.$$eval('#libGrid .lopen, #libGrid .favbtn', a => a.every(b => (b.getAttribute('aria-label') || '').length > 0));
   ok('R08: 카드 열기·즐겨찾기 버튼에 접근성 이름 있음', labels);
   await rc.close();
+
+  // ================= PR #1 2차 검수 회귀 테스트 =================
+  const isoOf = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const dayAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return isoOf(d); };
+  const sess = (date, key, sets, w) => ({ date, key, warm: [], cool: [], sets, ...(w ? { w } : {}) });
+  const c3 = await browser.newContext({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true, locale: 'ko-KR' });
+  const u = await c3.newPage();
+  u.on('pageerror', e => errors.push('r2 ' + e.message));
+  u.on('console', m => { if (m.type() === 'error') errors.push('r2 ' + m.text()); });
+  await u.goto(URL + 'index.html#today'); await u.waitForSelector('#todayBody .card');
+  const seed = async (fn, arg) => { await u.evaluate(([k, f, a]) => { const x = JSON.parse(localStorage.getItem(k) || '{}'); new Function('x', 'a', f)(x, a); localStorage.setItem(k, JSON.stringify(x)); }, [KEY, fn, arg]); await u.reload(); await u.waitForSelector('#todayBody .card'); };
+  const store = () => u.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+
+  // ---- R01-A: 여러 미완료 세션 ----
+  const y1 = dayAgo(1), y2 = dayAgo(2), y3 = dayAgo(3);
+  await seed(`x.log=[];x.pendings={};delete x.pending;x.session=a.B;x.parked={A:a.A};`, { B: sess(y1, 'B', { b1: [0] }), A: sess(y1, 'A', { a1: [0, 1] }) });
+  let pk = await u.$$eval('[data-pk]', a => a.map(e => e.dataset.pk));
+  ok('R01-A: 전날 A(보관)·B(활성) 둘 다 미완료 → 각각 따로 보관·표시', pk.includes(y1 + '|A') && pk.includes(y1 + '|B') && pk.length === 2, pk.join(','));
+  await shot(u, S + '/shots/412-r01a-multi-pending.png', { fullPage: false });
+  await seed(`x.log=[];x.pendings={};x.parked={};x.session=null;x.pending=a;`, sess(y2, 'A', { a2: [0] }));
+  let st = await store();
+  ok('R01-A: 이전 단일 pending → pendings 컬렉션으로 이전', st.pending === undefined && st.pendings[y2 + '|A'] && st.pendings[y2 + '|A'].sets.a2[0] === 0);
+  await seed(`x.log=[];x.parked={};x.session=null;delete x.pending;x.pendings=a;`, { [y3 + '|A']: sess(y3, 'A', { a1: [0] }), [y2 + '|B']: sess(y2, 'B', { b2: [0, 1] }), [y1 + '|C']: sess(y1, 'C', { c1: [0] }) });
+  pk = await u.$$eval('[data-pk]', a => a.map(e => e.dataset.pk));
+  ok('R01-A: 연속 3일(A·B·C) 미완료 → 3건, 최근 날짜순', JSON.stringify(pk) === JSON.stringify([y1 + '|C', y2 + '|B', y3 + '|A']), pk.join(','));
+  await u.click(`[data-psave="${y2}|B"]`);
+  st = await store();
+  ok('R01-A: 한 건 저장 → 그 날짜 기록만 생성, 나머지 2건 유지', st.log.length === 1 && st.log[0].date === y2 && st.log[0].key === 'B' && st.log[0].done === 2 && Object.keys(st.pendings).length === 2);
+  await u.click(`[data-pdrop="${y3}|A"]`); await u.click('#pendDropNo');
+  ok('R01-A: 버리기 → 취소하면 그대로', (await store()).pendings[y3 + '|A'] !== undefined);
+  await u.click(`[data-pdrop="${y3}|A"]`); await u.click('#pendDropOk');
+  st = await store();
+  ok('R01-A: 버리기 확인 → 그 건만 삭제', !st.pendings[y3 + '|A'] && st.pendings[y1 + '|C'] && !st.log.some(l => l.date === y3));
+  await u.reload(); await u.waitForSelector('#todayBody .card');
+  pk = await u.$$eval('[data-pk]', a => a.map(e => e.dataset.pk));
+  ok('R01-A: 재접속 후에도 남은 건 보존', JSON.stringify(pk) === JSON.stringify([y1 + '|C']), pk.join(','));
+  await u.click(`[data-pdrop="${y1}|C"]`); await u.click('#pendDropOk');
+
+  // ---- R01-C: 세션별 중량 스냅샷 ----
+  await seed(`x.log=[];x.parked={};x.session=null;x.weights={a1:0,b1:0};x.pendings=a;`, { [y1 + '|A']: sess(y1, 'A', { a1: [0, 1] }, { a1: 1 }), [y2 + '|B']: sess(y2, 'B', { b1: [0] }) });
+  ok('R01-C: 스냅샷 없는 지난 세션 → "당시 중량 미확인" 안내', (await u.textContent(`[data-pk="${y2}|B"]`)).includes('당시 중량 미확인'));
+  await u.click(`[data-psave="${y1}|A"]`); await u.click(`[data-psave="${y2}|B"]`);
+  st = await store();
+  const la = st.log.find(l => l.key === 'A').detail.find(d => d.n.includes('힙')), lb = st.log.find(l => l.key === 'B').detail.find(d => d.n.includes('벤치프레스'));
+  ok('R01-C: 저장 시 현재 중량(10kg×1)이 아니라 그날 스냅샷(10kg×2) 사용', la.w === '10kg×2', la.w);
+  ok('R01-C: 스냅샷 없으면 현재 설정을 적용하지 않고 "당시 중량 미확인"', lb.w === '당시 중량 미확인' && lb.wUnknown === true, lb.w);
+  // 오늘: 체크할 때 스냅샷, 체크 후 무게를 바꾸면 오늘 기록 정정
+  await seed(`x.log=[];x.pendings={};x.parked={};x.session=null;x.weights={a1:0};`, null);
+  await u.click('#routinePick button:nth-child(1)');
+  await u.click('.set[data-ex="a1"][data-set="0"]'); await u.click('#tStop').catch(() => {});
+  st = await store();
+  const snap0 = st.session.w && st.session.w.a1;
+  await u.selectOption('select[data-w="a1"]', '1');
+  st = await store();
+  ok('R01-C: 세트 체크 시 중량 스냅샷 저장, 오늘 무게 변경 시 오늘 기록 정정', snap0 === 0 && st.session.w.a1 === 1);
+  ok('R01-C: 구버전 롤백 호환 — session 기본 필드 유지', Array.isArray(st.session.warm) && st.session.sets.a1.length === 1 && st.session.key === 'A');
+
+  // ---- R01-B: 앱을 켜 둔 채 자정 경과 ----
+  const midnightCase = async (mode) => {
+    const cc = await browser.newContext({ viewport: { width: 412, height: 915 }, locale: 'ko-KR' });
+    const v = await cc.newPage(); v.on('pageerror', e => errors.push('r01b ' + e.message));
+    const d0 = new Date(); d0.setDate(d0.getDate() + 10); d0.setHours(23, 58, 0, 0);   // 다른 테스트와 겹치지 않는 미래 날짜
+    await v.clock.install({ time: d0 });
+    await v.goto(URL + 'index.html#today'); await v.waitForSelector('#todayBody .card');
+    await v.click('#routinePick button:nth-child(1)');
+    await v.click('.set[data-ex="a1"][data-set="0"]'); await v.click('#tStop').catch(() => {});
+    const day1 = isoOf(d0), d1 = new Date(d0); d1.setDate(d1.getDate() + 1); d1.setHours(0, 3, 0, 0); const day2 = isoOf(d1);
+    let res;
+    if (mode === 'click') {
+      await v.clock.setSystemTime(d1);                                   // 타이머 없이 시계만 넘김
+      await v.click('.set[data-ex="a1"][data-set="1"]');
+      const s2 = await v.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+      res = { modal: (await v.textContent('#modalCard')).includes('날짜가 바뀌었어요'), s2, notApplied: !(s2.session && s2.session.sets && s2.session.sets.a1 && s2.session.sets.a1.includes(1)) };
+    } else if (mode === 'visible') {
+      await v.clock.setSystemTime(d1);
+      await v.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+      res = { s2: await v.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY) };
+    } else {
+      await v.clock.fastForward('06:00');                                // 켜 둔 채 시간 경과(1분 주기 확인)
+      res = { s2: await v.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY) };
+    }
+    res.card = await v.$(`[data-pk="${day1}|A"]`) !== null;
+    res.hdr = await v.textContent('#hdrSub');
+    res.day1 = day1; res.day2 = day2;
+    if (mode === 'click') await v.screenshot({ path: S + '/shots/412-r01b-midnight.png', animations: 'disabled' }); // 가짜 시계 사용 중: 이미지 없는 화면
+    await cc.close(); return res;
+  };
+  let mres = await midnightCase('click');
+  ok('R01-B: 자정 후 세트 클릭 → "날짜가 바뀌었어요" 안내, 이전 날짜 세션에 기록하지 않음', mres.modal && mres.notApplied);
+  ok('R01-B: 전날 진행분은 pendings로 이동, 오늘 세션은 새 날짜', mres.s2.pendings[mres.day1 + '|A'] && mres.s2.pendings[mres.day1 + '|A'].sets.a1.length === 1 && (!mres.s2.session || mres.s2.session.date === mres.day2) && mres.card, JSON.stringify(Object.keys(mres.s2.pendings)));
+  mres = await midnightCase('visible');
+  ok('R01-B: 화면 복귀(visibilitychange) 시 날짜 갱신·전날 세션 보관', !!mres.s2.pendings[mres.day1 + '|A'] && mres.card && mres.hdr.startsWith(String(Number(mres.day2.slice(5, 7))) + '월'), mres.hdr);
+  mres = await midnightCase('timer');
+  ok('R01-B: 켜 둔 탭 자정 경과(1분 주기 확인) → 자동 갱신', !!mres.s2.pendings[mres.day1 + '|A'] && mres.card);
+
+  // ---- R02 추가: 리다이렉트 응답 ----
+  fs.writeFileSync(S + '/srv/REDIRECT_INDEX', '1');
+  await u.goto(URL + 'index.html');
+  fs.rmSync(S + '/srv/REDIRECT_INDEX');
+  const idxStill = await u.evaluate(async (C) => { const r = await (await caches.open(C)).match(new URL('index.html', location.href).href); return r ? (await r.text()).includes('운동 라이브러리') : false; }, CACHE);
+  ok('R02: index.html이 다른 문서(text/plain)로 리다이렉트되면 캐시하지 않음', idxStill);
+
+  // ---- R04: 공통 안전 문구 ----
+  await u.goto(URL + 'index.html#today'); await u.waitForSelector('#todayBody .card');
+  const safeToday = await u.textContent('#todayBody .note:last-of-type');
+  const safeGuide = await u.$eval('#v-guide [data-safety]', e => e.textContent);
+  const okSafe = t => /바로 멈추/.test(t) && /저림/.test(t) && /찝히/.test(t) && /진료/.test(t) && t.indexOf('바로 멈추') < t.indexOf('3점');
+  ok('R04: 오늘 탭·가이드 공통 문구 — 날카로운 통증·찝힘·저림·악화 시 즉시 중단이 3/10 기준보다 먼저', okSafe(safeToday) && okSafe(safeGuide), safeToday.slice(0, 40));
+  await u.goto(URL + 'index.html#lib'); await u.waitForSelector('#libGrid .lcard'); await noMine(u);
+  await u.click('.lopen[data-lib="assisted-dip"]');
+  const detTxt = await u.textContent('#modalCard');
+  const warnFirst = await u.evaluate(() => { const n = document.querySelector('#modalCard .note'), h = document.querySelector('#modalCard .hero'); return !!(n && h && (n.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING)); });
+  ok('R04/R12: 상세 — 주의·공통 안전 문구가 이미지보다 위', okSafe(detTxt) && warnFirst);
+  await u.evaluate(() => hideModal());
+  ok('R04: 주의 운동 카드에 "⚠ 주의" 표시(4종)', (await u.$$('#libGrid .warnTag')).length === 4);
+  await u.click('#libEqSet');
+  ok('R04: 장비 설정에 "장비 보유 ≠ 운동 적합성" 안내', (await u.textContent('#modalCard')).includes('부상 상태에 맞는 운동이라는 뜻은 아니에요'));
+  await u.click('#eqSave');
+
+  // ---- R05 권장: 대체 동작·고정점 ----
+  await u.click('.lopen[data-lib="b1"]');
+  ok('R05: 대체 동작 장비 표시(b1 플로어 프레스=덤벨만)', (await u.textContent('#modalCard')).includes('바닥 플로어 프레스 — 장비: 덤벨'));
+  await u.evaluate(() => hideModal()); await u.click('.lopen[data-lib="b5"]');
+  ok('R05: b5 고정점 필요 표시', (await u.textContent('#modalCard')).includes('고정점'));
+  await u.evaluate(() => hideModal());
+  const varIds = await u.evaluate(() => LIB.filter(x => x.variants).map(x => x.id).sort().join(','));
+  ok('R05: 대체 동작 명시 a3·a7·a8·b1', varIds === 'a3,a7,a8,b1', varIds);
+
+  // ---- R07: 근육 메타데이터 ↔ IMAGE_REQUEST.md ----
+  const md = fs.readFileSync(path.join(NEW, 'ai_workspace/IMAGE_REQUEST.md'), 'utf8');
+  const rows = Object.fromEntries(md.split('\n').filter(l => /^\| [abc]\d \| [\w-]+\.webp \| /.test(l) && l.split(' | ').length >= 6).map(l => { const c = l.split(' | '); return [c[0].slice(2), c[4]]; }));
+  const libM = await u.evaluate(() => Object.fromEntries(LIB.filter(x => x.rt).map(x => [x.id, x.p.join('·') + ' / ' + (x.s.length ? x.s.join('·') : '—')])));
+  const mism = Object.keys(libM).filter(id => rows[id] !== libM[id]);
+  ok('R07: IMAGE_REQUEST.md 주동근/보조근 18행 = LIB', Object.keys(rows).length === 18 && mism.length === 0, mism.map(id => `${id}: ${rows[id]} ≠ ${libM[id]}`).join(' | '));
+  const m7 = await u.evaluate(() => { const g = id => LIB.find(x => x.id === id); return { a8: g('a8'), b4: g('b4'), b5: g('b5'), b8: g('b8') }; });
+  ok('R07: a8 고관절 굴곡근 강조 + 골반 후방경사 안내, b4 "예방" 단정 삭제', m7.a8.p[0] === '고관절 굴곡근' && /후방경사/.test(m7.a8.goal) && !/예방/.test(m7.b4.goal));
+  ok('R07: b5 팔꿈치 굴곡근·b8 어깨 안정근 보조', m7.b5.s.some(m => /팔꿈치 굴곡근/.test(m)) && m7.b8.s.includes('어깨 안정근'));
+
+  // ---- R08 권장: 포커스 ----
+  await u.click('.favbtn[data-fav="b3"]'); await u.click('.favbtn[data-fav="b6"]'); await u.click('#libFav');
+  await u.focus('.favbtn[data-fav="b3"]'); await u.keyboard.press('Enter');
+  const fb = await u.evaluate(() => ({ gone: !document.querySelector('[data-fav="b3"]'), focus: document.activeElement && (document.activeElement.dataset.fav || document.activeElement.id) }));
+  ok('R08: 즐겨찾기 필터에서 해제되어 버튼이 사라지면 다음 카드로 포커스', fb.gone && fb.focus === 'b6', JSON.stringify(fb));
+  await u.keyboard.press('Enter');
+  const fb2 = await u.evaluate(() => document.activeElement && document.activeElement.id);
+  ok('R08: 마지막 즐겨찾기 해제 → 목록 제목으로 포커스', fb2 === 'libTitle', fb2);
+  await u.click('#libFav');
+  await u.focus('.lopen[data-lib="b6"]'); await u.keyboard.press('Enter');
+  const inModal = await u.evaluate(() => document.activeElement && document.activeElement.id);
+  await u.keyboard.press('Tab'); await u.evaluate(() => hideModal());
+  const back = await u.evaluate(() => document.activeElement && document.activeElement.dataset.lib);
+  ok('R08: 상세 열면 포커스가 시트로, 닫으면 열었던 카드로 복원', inModal === 'modalCard' && back === 'b6', `${inModal} → ${back}`);
+
+  // ---- R12: 오늘 탭 이미지 적용 구조(가상 매핑으로 동작만 확인, 실제 이미지 매핑 아님) ----
+  await u.goto(URL + 'index.html#today'); await u.waitForSelector('#todayBody .card');
+  const noImgNow = await u.evaluate(() => { curKey = 'A'; renderToday(); return document.querySelectorAll('#todayBody .exPic').length; });
+  ok('R12: 현재(이미지 미확보) 오늘 탭은 기존 개념도 유지, 다른 운동 이미지로 대체 없음', noImgNow === 0);
+  await u.evaluate(() => { LIB.find(x => x.id === 'a1').img = 'bench-dip'; curKey = 'A'; renderToday(); });  // 가상 매핑(테스트 전용)
+  await u.waitForFunction(() => { const i = document.querySelector('.exPic[data-img] img'); return i && i.classList.contains('ok'); });
+  ok('R12: 검수 이미지가 등록되면 오늘 탭에 표시(개념도 대신)', !(await u.$('#todayBody [data-anim="a1"]')) && (await u.$('#todayBody .exPic img.ok')) !== null);
+  await u.evaluate(() => { LIB.find(x => x.id === 'b1').img = 'assisted-dip'; mem.weights.b1 = 2; curKey = 'B'; renderToday(); }); // 가상 매핑 + 플로어 프레스 선택
+  const vb = await u.evaluate(() => { const ex = document.querySelector('[data-ex="b1"]').closest('.ex'); return { tag: (ex.querySelector('.varTag') || {}).textContent || '', pic: !!ex.querySelector('.exPic'), anim: !!ex.querySelector('[data-anim="b1"]') }; });
+  ok('R12: 대체 동작(플로어 프레스) 선택 시 원래 운동 이미지를 쓰지 않고 구분 표시', /플로어 프레스/.test(vb.tag) && !vb.pic && vb.anim, JSON.stringify(vb));
+  await u.selectOption('select[data-w="b1"]', '0');
+  ok('R12: 원래 동작으로 바꾸면 그 이미지 표시', (await u.$('[data-ex="b1"]')) && await u.evaluate(() => !!document.querySelector('[data-ex="b1"]').closest('.ex').querySelector('.exPic')));
+  await c3.close();
+
+  // ---- R11: 이미지 로딩/실패 상태(서비스워커 우회, 네트워크 지연·실패 재현) ----
+  for (const mode of ['slow', 'fail']) {
+    const cx = await browser.newContext({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block' });
+    const w = await cx.newPage();
+    let release; const gate = new Promise(r => release = r);
+    await w.route('**/*.webp', async r => { if (mode === 'fail') return r.abort(); await gate; return r.continue(); });
+    await w.goto(URL + 'index.html#lib'); await w.waitForSelector('#libGrid .lcard'); await noMine(w);
+    await w.click('#libMuscle .chip[data-m="arm"]');
+    if (mode === 'slow') {
+      await w.waitForSelector('#libGrid .prep.loading');
+      const st1 = await w.evaluate(() => ({ loaders: document.querySelectorAll('#libGrid .prep.loading').length, visibleBlank: [...document.querySelectorAll('#libGrid img')].some(i => !i.classList.contains('ok') && getComputedStyle(i).opacity !== '0') }));
+      await w.screenshot({ path: S + '/shots/412-r11-loading.png' });
+      ok('R11: 느린 네트워크 — 빈 칸 대신 "이미지 불러오는 중" 표시', st1.loaders === 4 && !st1.visibleBlank, JSON.stringify(st1));
+      release();
+      await w.waitForFunction(() => document.querySelectorAll('#libGrid img.ok').length === 4 && !document.querySelector('#libGrid .prep.loading'));
+      ok('R11: 로드 완료 후 이미지 표시·로딩 표시 제거', true);
+    } else {
+      await w.waitForFunction(() => document.querySelectorAll('#libGrid .prep.failed').length === 4);
+      await shot(w, S + '/shots/412-r11-failed.png');
+      ok('R11: 로드 실패 — "이미지를 불러오지 못했어요" 명시', (await w.textContent('#libGrid')).includes('불러오지 못했어요'));
+    }
+    await cx.close();
+  }
+
+  // ---- 화면 캡처: 주간·인바디·가이드(가상 데이터) ----
+  {
+    const cs = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    const z = await cs.newPage();
+    await z.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, [KEY, JSON.stringify({ log: [{ date: dayAgo(1), key: 'A', done: 20, tot: 28, detail: [] }, { date: dayAgo(2), key: 'C', done: 1, tot: 1, detail: [] }], weights: {}, inbody: [{ date: dayAgo(30), w: 70, m: 30, f: 25, r: 0.9, l: 2 }, { date: dayAgo(2), w: 70.2, m: 30.6, f: 23.8, r: 0.88, l: 2 }], session: null, start: dayAgo(40) })]);
+    for (const v of ['week', 'body', 'guide']) { await z.goto(URL + 'index.html#' + v); await z.waitForSelector('#v-' + v + '.on'); await shot(z, S + `/shots/412-${v === 'body' ? 'inbody-sample' : v}.png`); }
+    await cs.close();
+  }
 
 
   const csp = errors.filter(e => /Content Security Policy|Refused/i.test(e));

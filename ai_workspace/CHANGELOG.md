@@ -5,3 +5,4 @@
 2026-12-05 (Claude Code): GitHub App 권한 해결 후 dev/lyfta-upgrade push, Draft PR #1 생성. 다음 담당 ChatGPT.
 2026-12-05 (Claude Code): ChatGPT 1차 검수(REVISION_REQUIRED) 조치 — R01 진행 중 세션 보존(루틴 전환 보관·자정 넘김 저장 안내), R02 SW 캐시 범위·응답 검사(v5), R03 manifest 기반 이미지 구조·썸네일 스크립트, R04 안전 안내, R05 복수 장비·보유 장비 설정, R06 추천순·기본 홈트 필터, R07 근육/목적 분리, R08 카드 버튼 분리. R09 미검증 명시, R10 후속 태스크 등록. E2E 79/79.
 2026-12-05 (Claude Code): 사용자 확인에 따라 EZ바를 기본 보유 장비에 추가(라이브러리 기본 필터 20개). 기본 루틴에는 미포함 유지. E2E 80/80.
+2026-12-05 (Claude Code): ChatGPT 2차 검수(REVISION_REQUIRED) 조치 — R01-A 미완료 세션 pendings 컬렉션(날짜|루틴, 구 pending 이전), R01-B 켜 둔 채 자정 경과 시 날짜 갱신·입력 보류 안내, R01-C 세션별 중량 스냅샷/"당시 중량 미확인", R02 리다이렉트·Content-Type 검사(SW v6), R04 공통 안전 문구·주의 표시·장비≠적합성 안내, R05 대체 동작·고정점, R07 근육 수정 및 IMAGE_REQUEST 동기화, R08 포커스 복원, R11 이미지 로딩/실패 표시·캡처 대기, R12 오늘 탭 이미지 구조(이미지 확보 전 비활성), R13 수치 정정. 이미지 manifest 변경 없음(HT-008 ChatGPT 유지). E2E 117/117(기존 80 + 신규 37).

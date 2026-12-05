@@ -42,21 +42,41 @@
  {
   "id": "HT-009",
   "owner": "Claude",
-  "status": "READY_FOR_HANDOFF",
+  "status": "DONE",
   "dependsOn": [
    "HT-006"
   ],
   "description": "REVIEW R01–R08 수정, R09 미검증 명시, R10 후속 등록",
-  "evidence": "tests/e2e-lyfta.test.js 79/79 PASS (기존 41 + 회귀 38), ai_workspace/evidence/"
+  "evidence": "1차 조치: E2E 80/80 PASS (기존 41 + 회귀 39) — 2차 검수에서 R01-A/B/C 등 추가 수정 요청(HT-014)"
  },
  {
   "id": "HT-014",
   "owner": "ChatGPT",
-  "status": "TODO",
+  "status": "DONE",
   "dependsOn": [
    "HT-009"
   ],
-  "description": "2차 재검수 (HANDOFF.md 5절)"
+  "description": "2차 재검수 — REVISION_REQUIRED (R01-A/B/C, R04, R07, R11, R12, R13)",
+  "evidence": "ai_workspace/REVIEW.md 2차"
+ },
+ {
+  "id": "HT-018",
+  "owner": "Claude",
+  "status": "READY_FOR_HANDOFF",
+  "dependsOn": [
+   "HT-014"
+  ],
+  "description": "2차 검수 조치: R01-A pendings 컬렉션, R01-B 날짜 갱신, R01-C 중량 스냅샷, R02 리다이렉트 검사(SW v6), R04 공통 안전 문구, R05 대체 동작, R07 근육·IMAGE_REQUEST 동기화, R08 포커스, R11 이미지 로딩/실패, R12 오늘 탭 이미지 구조(이미지 확보 전 비활성), R13 수치 정정",
+  "evidence": "tests/e2e-lyfta.test.js 117/117 PASS (기존 80 + 신규 37), ai_workspace/evidence/ (캡처 21장)"
+ },
+ {
+  "id": "HT-017",
+  "owner": "ChatGPT",
+  "status": "TODO",
+  "dependsOn": [
+   "HT-018"
+  ],
+  "description": "3차 검수 (HANDOFF.md 7절)"
  },
  {
   "id": "HT-008",
@@ -73,13 +93,13 @@
   "dependsOn": [
    "HT-008"
   ],
-  "description": "납품 이미지 반영: manifest·tools/make-thumbs.py·LIB img·SW VERSION, 테스트"
+  "description": "납품 이미지 반영: manifest·tools/make-thumbs.py·LIB img·SW VERSION·오늘 탭 이미지(R12 구조 활성화), 테스트 — 실제 이미지 확보 후 진행"
  },
  {
   "id": "HT-016",
   "owner": "User",
   "status": "TODO",
-  "description": "R09 실기기 검증 방식 결정 및 수행(Galaxy Chrome PWA, iOS Safari, HTTPS 배포 SW 갱신·데이터 이전)",
+  "description": "R09 실기기 검증 방식 결정 및 수행(Galaxy Chrome PWA, iOS Safari, HTTPS 배포 SW 갱신·데이터 이전) — 미검증 유지",
   "note": "dev 브랜치는 Pages 미배포"
  },
  {
@@ -111,9 +131,11 @@
   "owner": "User",
   "status": "TODO",
   "dependsOn": [
-   "HT-014",
+   "HT-017",
+   "HT-008",
+   "HT-015",
    "HT-016"
   ],
-  "description": "최종 승인 후 main 병합·배포 — 후속 태스크 완료 전 전체 앱 완성 판정 금지"
+  "description": "최종 승인 후 main 병합·배포 — 이미지(HT-008/015) 미완료 상태 승인 금지, 후속 태스크 완료 전 전체 앱 완성 판정 금지"
  }
 ]
