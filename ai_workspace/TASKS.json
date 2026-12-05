@@ -9,8 +9,7 @@
   "id": "HT-002",
   "owner": "ChatGPT",
   "status": "IN_REVIEW",
-  "description": "정적 이미지 샘플 4종 — 앱 적용 완료, 해부학/자세 검수 대기; 전체 라이브러리 미완료",
-  "evidence": "ai_workspace/evidence/412-library-arm.webp"
+  "description": "정적 이미지 샘플 4종 — 앱 적용 완료, 해부학/자세 검수 대기(2종 재제작 요청)"
  },
  {
   "id": "HT-003",
@@ -24,39 +23,97 @@
   "owner": "Claude",
   "status": "READY_FOR_HANDOFF",
   "description": "기존 앱 분석 및 라이브러리 개발",
-  "evidence": "index.html 라이브러리 탭, ai_workspace/evidence/*.webp"
+  "evidence": "index.html 라이브러리 탭"
  },
  {
   "id": "HT-005",
   "owner": "Claude",
   "status": "READY_FOR_HANDOFF",
-  "description": "데이터 호환 및 기능 테스트, PR",
-  "evidence": "tests/e2e-lyfta.test.js 41/41 PASS, Draft PR https://github.com/lastsnowfLl/Hometraining_New/pull/1"
+  "description": "데이터 호환 및 기능 테스트, Draft PR",
+  "evidence": "https://github.com/lastsnowfLl/Hometraining_New/pull/1"
  },
  {
   "id": "HT-006",
   "owner": "ChatGPT",
+  "status": "DONE",
+  "description": "1차 디자인/기능/해부학 검수 — REVISION_REQUIRED",
+  "evidence": "ai_workspace/REVIEW.md"
+ },
+ {
+  "id": "HT-009",
+  "owner": "Claude",
+  "status": "READY_FOR_HANDOFF",
+  "dependsOn": [
+   "HT-006"
+  ],
+  "description": "REVIEW R01–R08 수정, R09 미검증 명시, R10 후속 등록",
+  "evidence": "tests/e2e-lyfta.test.js 79/79 PASS (기존 41 + 회귀 38), ai_workspace/evidence/"
+ },
+ {
+  "id": "HT-014",
+  "owner": "ChatGPT",
   "status": "TODO",
   "dependsOn": [
-   "HT-004",
-   "HT-005"
+   "HT-009"
   ],
-  "description": "디자인/기능/해부학 검수 (REVIEW.md 기록)"
+  "description": "2차 재검수 (HANDOFF.md 5절)"
  },
  {
   "id": "HT-008",
   "owner": "ChatGPT",
   "status": "TODO",
-  "description": "추가 운동 이미지 18종 제작 및 기존 2종 재검토",
-  "evidence": "ai_workspace/IMAGE_REQUEST.md"
+  "description": "운동 이미지 20종 제작(신규 18 + bench-dip·lying-ez 재제작)",
+  "evidence": "ai_workspace/IMAGE_REQUEST.md",
+  "acceptance": "투명 WebP 1122×1402, 자세·근육 검수 통과, 미납 항목은 준비 중 유지"
+ },
+ {
+  "id": "HT-015",
+  "owner": "Claude",
+  "status": "TODO",
+  "dependsOn": [
+   "HT-008"
+  ],
+  "description": "납품 이미지 반영: manifest·tools/make-thumbs.py·LIB img·SW VERSION, 테스트"
+ },
+ {
+  "id": "HT-016",
+  "owner": "User",
+  "status": "TODO",
+  "description": "R09 실기기 검증 방식 결정 및 수행(Galaxy Chrome PWA, iOS Safari, HTTPS 배포 SW 갱신·데이터 이전)",
+  "note": "dev 브랜치는 Pages 미배포"
+ },
+ {
+  "id": "HT-010",
+  "owner": "Claude",
+  "status": "TODO",
+  "description": "[R10 후속] 세트별 중량/횟수 입력(기존 weights·log 호환)"
+ },
+ {
+  "id": "HT-011",
+  "owner": "Claude",
+  "status": "TODO",
+  "description": "[R10 후속] 사용자 정의 루틴 만들기(라이브러리에서 추가, 장비 없는 운동 자동 포함 금지)"
+ },
+ {
+  "id": "HT-012",
+  "owner": "ChatGPT",
+  "status": "TODO",
+  "description": "[R10 후속] 근육 인체 그림 에셋 제작(타깃 근육 패널용) → 이후 Claude 적용"
+ },
+ {
+  "id": "HT-013",
+  "owner": "Claude",
+  "status": "TODO",
+  "description": "[R10 후속] 인바디 추이 차트"
  },
  {
   "id": "HT-007",
   "owner": "User",
   "status": "TODO",
   "dependsOn": [
-   "HT-006"
+   "HT-014",
+   "HT-016"
   ],
-  "description": "최종 승인 후 main 병합·배포"
+  "description": "최종 승인 후 main 병합·배포 — 후속 태스크 완료 전 전체 앱 완성 판정 금지"
  }
 ]

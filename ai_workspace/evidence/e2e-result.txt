@@ -1,21 +1,25 @@
 PASS 구버전에서 기록 생성 — log=1 inbody=1
 PASS 구버전 서비스워커 캐시 v3 설치 — hometraining-v3
-PASS SW 업데이트: v4 활성화, v3 캐시 삭제 — hometraining-v4
+PASS SW 업데이트: v5 활성화, 이 앱의 v3 캐시 삭제 — other-app-v1,hometraining-v2,hometraining-v5@/app/
+PASS R02: 같은 origin 다른 앱 캐시(other-app-v1, /hometraining/의 hometraining-v2) 보존 — other-app-v1,hometraining-v2,hometraining-v5@/app/
 PASS SW 프리캐시에 운동 이미지 8개(썸네일+원본) — 8
 PASS 새 버전 UI 로드(라이브러리 탭 존재)
 PASS 기존 운동 기록 보존
 PASS 기존 인바디 보존
 PASS 기존 무게 선택·시작일 보존
-PASS 진행 중 세션(세트 체크) 보존 — {"b1":[0]}
+PASS 진행 중 세션(세트 체크) 보존 — {"c1":[0]}
 PASS favorites 필드는 메모리에 추가만 됨(저장값은 사용 전까지 그대로) — []
 PASS 업그레이드 전 원본 자동 백업(롤백용)
 PASS 주간 탭: 기존 기록 표시
 PASS 인바디 탭: 기존 측정값 표시
-PASS 오늘 탭: 진행 중 세트 체크 복원(b1 1세트)
+PASS 오늘 탭: 진행 중 세트 체크 복원(c1 1세트)
 PASS 세트 완료 → 휴식 타이머 시작/감소 — 1:00 → 0:58
 PASS 타이머 +15초 — 1:13
 PASS 타이머 종료
+PASS R06: 기본 "내 장비로 가능" 필터 켜짐 → 19개(헬스장·EZ바 제외) — 19
+PASS R06: 추천순 1순위 = 내 루틴(루틴 순서), 이미지 운동은 후순위 — a1,a2,a3…bench-dip
 PASS 라이브러리: 전체 22개
+PASS R06: 필터 해제 시에도 헬스장 운동은 홈트 루틴 뒤
 PASS 라이브러리: 실제 이미지 4개 로드 — assets/exercises/thumbs/bench-dip.webp assets/exercises/thumbs/lying-ez-triceps-extension.webp assets/exercises/thumbs/cable-pushdown.webp assets/exercises/thumbs/assisted-dip.webp
 PASS 이미지 없는 운동 "이미지 준비 중" 18개
 PASS 부위 필터(팔) → 4개 — 팔 운동총 4개
@@ -29,7 +33,7 @@ PASS 상세: 이미지가 시트 안에 맞게 표시(잘림 없음)
 PASS 상세: 원본 이미지 + 주의 문구
 PASS 상세(루틴 운동): 이미지 준비 중 + 루틴 정보
 PASS 상세 → 루틴 A로 이동
-PASS 기록 복사(백업)에 log/inbody/favorites 포함
+PASS 기록 복사(백업)에 log/inbody/favorites/equipment 포함
 PASS 초기화: 기록 삭제, 즐겨찾기 유지
 PASS 기록 가져오기(복원): log/inbody/favorites 복원
 PASS 구버전 형식 백업 가져오기 호환
@@ -37,7 +41,41 @@ PASS 오프라인: 앱 열림 + 운동 이미지 표시
 PASS 롤백: 구버전이 새 데이터(favorites 포함)로 정상 동작
 PASS 360px: 가로 스크롤 없음
 PASS 360px: 하단 탭 5개 텍스트 잘림 없음
+PASS R01: 예정 외 루틴(A) 진행 중 새로고침 → 같은 루틴·세트로 복원 — 루틴 A — 하체 + 코어
+PASS R01: 루틴 전환 후 되돌아와도 양쪽 세트 체크 유지 — X=2 Y=1
+PASS R01: 새로고침 후에도 전환해 둔 루틴 세트 유지
+PASS R01: 어제 미완료 세션 → 저장/버리기 안내 표시 — 완료 기록 전인 운동이 있어요 12월 4일 (금) · 루틴 A · 3/28 세트 체크 그날 기록으로 저장버리기
+PASS R01: "그날 기록으로 저장" → 어제 날짜 기록 생성, 안내 사라짐
+PASS R01: "버리기" 확인 후 삭제
+PASS R01: 새 세션 필드가 있어도 구버전 정상 동작(롤백)
+PASS R02: 404 화면은 앱 캐시를 덮어쓰지 않음 — 404
+PASS R02: index.html 500 응답은 캐시하지 않음 — 500
+PASS R02: 앱 문서가 아닌 페이지는 index로 저장하지 않음
+PASS R02: 실패 응답 이후에도 오프라인 앱 정상
+PASS R02: 앱 캐시에는 이 앱 경로(scope) 항목만 저장
+PASS R03: manifest의 원본·썸네일 파일 모두 존재
+PASS R03: LIB 이미지 = manifest 목록(app_id 일치), 없는 이미지 참조 없음
+PASS R03: 재제작 요청 표시 = manifest remake_requested
+PASS R03: SW가 manifest의 모든 이미지를 자동 프리캐시
+PASS R03: 이미지 미확보 18종은 준비 중 유지 — 18
+PASS R04: 어시스트 딥스 — 통증·찝힘 시 즉시 중단 + 전문가 평가
+PASS R04: 케이블·EZ바 — 손가락/손목 통증 시 중단
+PASS R04: 벤치 딥스 — 통증 시 중단, 기본 루틴 제외
+PASS R04: 이미지 4종(딥스·EZ바·헬스장) 모두 기본 루틴 미포함
+PASS R05: 벤치 필터에 덤벨+벤치 운동(a1·a7·b1) 포함 — a1,a3,a7,b1,b4,bench-dip,lying-ez-triceps-extension
+PASS R05: 덤벨 필터에도 a1·a7·b1 포함(복수 장비)
+PASS R05: 철봉·슬링=a8, 실내자전거=c1 (소도구 묶음 해제) — a8 / c1
+PASS R07: 복직근(하부 강조) 표기
+PASS R07: SLR 주동근=고관절 굴곡근, 대퇴사두=무릎 편 채 유지, 목적 분리
+PASS R07: 실내자전거 "심폐"는 근육이 아닌 목적·효과 필드
+PASS R07: 상세에 목적·효과 표시
+PASS R05: 장비 설정(EZ바 보유) → 내 장비 필터에 EZ바 운동 추가, 새로고침 후 유지 — 1→2→2
+PASS R08: 카드 안에 중첩된 버튼·role=button 없음
+PASS R08: 즐겨찾기 버튼 Enter → 즐겨찾기만 토글, 상세 안 열림, 포커스 유지 — {"fav":true,"modal":false,"focus":"b3"}
+PASS R08: 즐겨찾기 버튼 Space → 해제, 상세 안 열림
+PASS R08: 카드 열기 버튼 Enter → 상세 열림
+PASS R08: 카드 열기·즐겨찾기 버튼에 접근성 이름 있음
 PASS CSP 위반 없음
 PASS 콘솔/페이지 오류 없음
 
-41/41 passed
+79/79 passed

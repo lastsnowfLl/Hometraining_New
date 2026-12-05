@@ -7,7 +7,10 @@
     "primary_muscle": "triceps",
     "asset_type": "generated_static_sample",
     "review": "pending_anatomy_and_pose_review",
-    "home_equipment": true
+    "home_equipment": true,
+    "app_id": "bench-dip",
+    "remake_requested": true,
+    "thumb": "assets/exercises/thumbs/bench-dip.webp"
   },
   {
     "id": "lying-ez-triceps-extension",
@@ -17,7 +20,10 @@
     "primary_muscle": "triceps",
     "asset_type": "generated_static_sample",
     "review": "pending_anatomy_and_pose_review",
-    "home_equipment": true
+    "home_equipment": true,
+    "app_id": "lying-ez-triceps-extension",
+    "remake_requested": true,
+    "thumb": "assets/exercises/thumbs/lying-ez-triceps-extension.webp"
   },
   {
     "id": "cable-pushdown",
@@ -27,7 +33,10 @@
     "primary_muscle": "triceps",
     "asset_type": "generated_static_sample",
     "review": "pending_anatomy_and_pose_review",
-    "home_equipment": false
+    "home_equipment": false,
+    "app_id": "cable-pushdown",
+    "remake_requested": false,
+    "thumb": "assets/exercises/thumbs/cable-pushdown.webp"
   },
   {
     "id": "assisted-dip",
@@ -37,6 +46,9 @@
     "primary_muscle": "triceps",
     "asset_type": "generated_static_sample",
     "review": "pending_anatomy_and_pose_review",
-    "home_equipment": false
+    "home_equipment": false,
+    "app_id": "assisted-dip",
+    "remake_requested": false,
+    "thumb": "assets/exercises/thumbs/assisted-dip.webp"
   }
 ]

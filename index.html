@@ -110,11 +110,15 @@ nav.tabs button.on{color:var(--acc);font-weight:700}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip.sm{padding:5px 10px;font-size:12px}
 .chip.fav.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip.mine.on{background:var(--ok);border-color:var(--ok);color:#0e0e10}
 .lib-head{display:flex;justify-content:space-between;align-items:center;margin:6px 0 10px}
 .lib-head h2{font-size:18px;margin:0;font-weight:800}
 .lib-head h2 small{font-size:12px;color:var(--mute);font-weight:500;margin-left:6px}
 .lib-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.lcard{position:relative;display:block;text-align:left;padding:0;border:1px solid var(--line);background:var(--card);border-radius:14px;overflow:hidden;font:inherit;color:inherit;min-width:0}
+.lcard{position:relative;border:1px solid var(--line);background:var(--card);border-radius:14px;overflow:hidden;min-width:0}
+.lopen{display:block;width:100%;padding:0;margin:0;border:0;background:none;text-align:left;font:inherit;color:inherit}
+.lopen:focus-visible,.favbtn:focus-visible,.chip:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.lcard .badge{pointer-events:none}
 .lcard .pic{aspect-ratio:4/5;background:radial-gradient(ellipse at 50% 40%,#2e2e33,#161618 75%);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .lcard .pic img{width:100%;height:100%;object-fit:contain;display:block}
 .lcard .info{padding:9px 10px 11px}
@@ -285,6 +289,7 @@ function load(){try{const s=localStorage.getItem(KEY);if(s){mem=JSON.parse(s);if
 function save(){try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){} }
 load();
 mem.log=mem.log||[]; mem.weights=mem.weights||{}; mem.inbody=mem.inbody||[]; mem.session=mem.session||null;
+mem.equipment=Array.isArray(mem.equipment)?mem.equipment.filter(x=>typeof x==='string'):null; // 보유 장비(추가 필드), null이면 기본값
 mem.favorites=Array.isArray(mem.favorites)?mem.favorites.filter(x=>typeof x==='string'):[]; // 라이브러리 즐겨찾기(추가 필드, 구버전은 무시)
 mem.inbody=mem.inbody.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&[x.w,x.m,x.f,x.r].every(v=>v!==null&&v!==""&&isFinite(v)));
 if(!mem.start||!/^\d{4}-\d{2}-\d{2}$/.test(mem.start)){const t=new Date();mem.start=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
@@ -491,71 +496,93 @@ const DATE_RE=/^\d{4}-\d{2}-\d{2}$/;
 function baseIB(){const l=[...mem.inbody].sort((a,b)=>a.date<b.date?-1:1);return l[0]||null}
 
 /* ---------- 운동 라이브러리 ---------- */
-// 이미지는 assets/exercises/manifest.json 의 id와 1:1 명시 매핑. 없는 운동은 이미지 없이 "준비 중" 표시(임의 대체 금지)
+// 이미지는 assets/exercises/manifest.json 의 id와 1:1 명시 매핑(x.img). 없는 운동은 "이미지 준비 중"(임의 대체 금지)
+// 새 이미지 추가 절차: tools/make-thumbs.py 상단 설명 참고
 const IMG_BASE='assets/exercises/';
+const IMG_REMAKE=['bench-dip','lying-ez-triceps-extension']; // manifest.json remake_requested 와 같아야 함(테스트로 검사)
 const MUSCLES=[['all','전체'],['chest','가슴'],['back','등'],['shoulder','어깨'],['arm','팔'],['core','복부'],['legs','하체'],['cardio','유산소']];
-const EQUIP=[['all','전체 장비'],['body','맨몸'],['db','덤벨'],['band','밴드'],['bench','벤치'],['etc','소도구·기타'],['gym','헬스장 장비']];
-const EQ_LABEL={body:'맨몸',db:'덤벨',band:'밴드',bench:'벤치',etc:'소도구',gym:'헬스장'};
-// m:부위, eq:장비, p:주동근, s:보조근, home:홈트 가능, img:매니페스트 id, rt:기존 루틴 운동 id(R의 id), warn:부상 관련 주의
+// 장비: 운동마다 필요한 장비 배열(eq, 모두 있어야 가능)과 선택 장비(opt). 빈 배열 = 맨몸
+const EQUIP={db:'덤벨',band:'밴드',bench:'벤치',bar:'철봉·암 슬링',ball:'소도구(볼)',bike:'실내자전거',ezbar:'EZ바',cable:'케이블',machine:'머신'};
+const GYM=['cable','machine'];
+const EQ_CHIPS=[['all','전체 장비'],['body','맨몸'],['db','덤벨'],['band','밴드'],['bench','벤치'],['bar','철봉·슬링'],['bike','실내자전거'],['ezbar','EZ바'],['gym','헬스장']];
+const DEFAULT_EQUIP=['db','band','bench','bar','ball','bike']; // 기존 12주 루틴이 쓰는 장비 = 보유로 가정(설정에서 변경)
+// m:부위, eq:필요 장비, opt:선택 장비, p:주동근, s:보조근, goal:목적·효과(근육이 아닌 것), rt:기존 루틴 운동 id, img:매니페스트 id, warn:안전 안내
 const LIB=[
- {id:'a1',m:'legs',eq:'db',p:['둔근'],s:['햄스트링','코어'],rt:'a1'},
- {id:'a2',m:'legs',eq:'db',p:['햄스트링','둔근'],s:['척추기립근'],rt:'a2'},
- {id:'a3',m:'legs',eq:'body',p:['대퇴사두'],s:['둔근'],rt:'a3'},
- {id:'a4',m:'legs',eq:'band',p:['중둔근'],s:[],rt:'a4'},
- {id:'a5',m:'legs',eq:'band',p:['중둔근'],s:['대퇴근막장근'],rt:'a5'},
- {id:'a6',m:'legs',eq:'body',p:['대퇴사두'],s:['고관절 굴곡근'],rt:'a6'},
- {id:'a7',m:'legs',eq:'db',p:['햄스트링'],s:[],rt:'a7'},
- {id:'a8',m:'core',eq:'etc',p:['복직근 하부'],s:['고관절 굴곡근'],rt:'a8'},
- {id:'a9',m:'core',eq:'body',p:['복횡근','복직근'],s:[],rt:'a9'},
- {id:'b1',m:'chest',eq:'db',p:['대흉근'],s:['삼두','전면 삼각근'],rt:'b1'},
- {id:'b2',m:'chest',eq:'db',p:['대흉근'],s:['전면 삼각근'],rt:'b2'},
- {id:'b3',m:'chest',eq:'body',p:['대흉근'],s:['삼두','코어'],rt:'b3'},
- {id:'b4',m:'shoulder',eq:'bench',p:['후면 삼각근','중·하부 승모근'],s:['능형근'],rt:'b4'},
- {id:'b5',m:'back',eq:'band',p:['능형근','광배근'],s:['후면 삼각근'],rt:'b5'},
- {id:'b6',m:'core',eq:'body',p:['복직근'],s:[],rt:'b6'},
- {id:'b7',m:'core',eq:'body',p:['복직근 하부'],s:[],rt:'b7'},
- {id:'b8',m:'core',eq:'body',p:['복사근'],s:['중둔근'],rt:'b8'},
- {id:'c1',m:'cardio',eq:'etc',p:['심폐'],s:['대퇴사두','둔근'],rt:'c1'},
- {id:'bench-dip',n:'벤치 딥스',m:'arm',eq:'bench',p:['삼두'],s:['전면 삼각근','대흉근'],img:'bench-dip',
+ {id:'a1',m:'legs',eq:['db','bench'],opt:['ball'],p:['둔근'],s:['햄스트링','코어'],rt:'a1'},
+ {id:'a2',m:'legs',eq:['db'],p:['햄스트링','둔근'],s:['척추기립근'],rt:'a2'},
+ {id:'a3',m:'legs',eq:[],opt:['bench'],p:['대퇴사두'],s:['둔근'],rt:'a3'},
+ {id:'a4',m:'legs',eq:['band'],p:['중둔근'],s:[],goal:'골반·고관절 안정',rt:'a4'},
+ {id:'a5',m:'legs',eq:['band'],p:['중둔근'],s:['대퇴근막장근'],goal:'골반·고관절 안정',rt:'a5'},
+ {id:'a6',m:'legs',eq:[],opt:['band'],p:['고관절 굴곡근(다리 들기)'],s:['대퇴사두(무릎을 편 채 유지)'],goal:'무릎을 굽히지 않고 허벅지 앞(대퇴사두) 근력 유지·강화 — 무릎 재활용',rt:'a6'},
+ {id:'a7',m:'legs',eq:['db','bench'],p:['햄스트링'],s:[],rt:'a7'},
+ {id:'a8',m:'core',eq:['bar'],p:['복직근(하부 강조)'],s:['고관절 굴곡근'],rt:'a8'},
+ {id:'a9',m:'core',eq:[],opt:['ball'],p:['복횡근','복직근'],s:[],goal:'허리 중립 유지(코어 안정)',rt:'a9'},
+ {id:'b1',m:'chest',eq:['db','bench'],p:['대흉근'],s:['삼두','전면 삼각근'],rt:'b1'},
+ {id:'b2',m:'chest',eq:['db'],p:['대흉근'],s:['전면 삼각근'],rt:'b2'},
+ {id:'b3',m:'chest',eq:[],p:['대흉근'],s:['삼두','코어'],rt:'b3'},
+ {id:'b4',m:'shoulder',eq:['bench'],opt:['ball'],p:['후면 삼각근','중·하부 승모근'],s:['능형근'],goal:'날개뼈 안정 — 어깨 찝힘 예방',rt:'b4'},
+ {id:'b5',m:'back',eq:['band'],p:['능형근','광배근'],s:['후면 삼각근'],rt:'b5'},
+ {id:'b6',m:'core',eq:[],opt:['ball'],p:['복직근'],s:[],rt:'b6'},
+ {id:'b7',m:'core',eq:[],p:['복직근(하부 강조)'],s:[],rt:'b7'},
+ {id:'b8',m:'core',eq:[],p:['복사근'],s:['중둔근'],goal:'옆구리·고관절 안정',rt:'b8'},
+ {id:'c1',m:'cardio',eq:['bike'],p:['대퇴사두','둔근'],s:['햄스트링','종아리'],goal:'심폐 지구력·체지방 감량(유산소)',rt:'c1'},
+ {id:'bench-dip',n:'벤치 딥스',m:'arm',eq:['bench'],p:['삼두'],s:['전면 삼각근','대흉근'],img:'bench-dip',
   c:'벤치 끝을 손바닥으로 짚고 팔꿈치를 뒤로 굽혔다 펴기. 몸통은 벤치 가까이.',
-  warn:'어깨가 깊게 뒤로 젖혀지는 동작이라 어깨 찝힘이 있으면 하지 마세요. 손목·손가락에도 체중이 실려요. 기본 루틴에는 넣지 않았어요.'},
- {id:'lying-ez-triceps-extension',n:'라잉 EZ바 트라이셉스 익스텐션',m:'arm',eq:'etc',eqName:'EZ바',p:['삼두'],s:[],img:'lying-ez-triceps-extension',
-  c:'벤치에 누워 팔을 세운 뒤 팔꿈치만 굽혀 바를 이마 쪽으로 내렸다 펴기.',
-  warn:'EZ바가 있어야 해요. 바를 꽉 쥐어야 해서 손가락 부상이 있으면 피하세요. 팔꿈치 통증이 있으면 중단. 기본 루틴에는 넣지 않았어요.'},
- {id:'cable-pushdown',n:'케이블 푸시다운',m:'arm',eq:'gym',eqName:'케이블',p:['삼두'],s:[],img:'cable-pushdown',home:false,
-  c:'팔꿈치를 옆구리에 고정하고 손잡이를 아래로 밀어 팔 펴기.',warn:'헬스장 케이블 장비 운동이에요. 홈트 루틴에는 포함하지 않아요.'},
- {id:'assisted-dip',n:'어시스트 딥스',m:'arm',eq:'gym',eqName:'머신',p:['삼두'],s:['대흉근','전면 삼각근'],img:'assisted-dip',home:false,
-  c:'무릎 패드에 무릎을 대고 보조를 받아 몸을 내렸다 밀어 올리기.',warn:'헬스장 머신 운동이에요. 어깨 찝힘이 있으면 깊게 내려가지 마세요. 홈트 루틴에는 포함하지 않아요.'},
+  warn:'어깨가 깊게 뒤로 젖혀지는 동작이라 어깨 찝힘이 있으면 하지 마세요. 하다가 어깨·손목·손가락에 통증이나 찝히는 느낌이 생기면 바로 멈추세요. 기본 루틴에는 넣지 않았어요.'},
+ {id:'lying-ez-triceps-extension',n:'라잉 EZ바 트라이셉스 익스텐션',m:'arm',eq:['ezbar','bench'],p:['삼두'],s:[],img:'lying-ez-triceps-extension',
+  c:'벤치에 누워 위팔을 세워 고정하고, 팔꿈치만 굽혀 바를 이마 근처로 내렸다 펴기.',
+  warn:'EZ바가 있어야 해요(장비 설정에서 선택). 바를 쥐어야 해서 손가락 부상이 있으면 피하세요. 가벼운 무게로 하고, 팔꿈치·손가락에 통증이 생기면 바로 멈추세요. 기본 루틴에는 넣지 않았어요.'},
+ {id:'cable-pushdown',n:'케이블 푸시다운',m:'arm',eq:['cable'],p:['삼두'],s:[],img:'cable-pushdown',home:false,
+  c:'팔꿈치를 옆구리에 고정하고 손잡이를 아래로 밀어 팔 펴기. 손목은 곧게.',
+  warn:'헬스장 케이블 장비 운동이에요. 손목은 곧게(중립) 유지하고, 손목·손가락에 통증이 생기면 바로 멈추세요. 홈트 루틴에는 넣지 않았어요.'},
+ {id:'assisted-dip',n:'어시스트 딥스',m:'arm',eq:['machine'],p:['삼두'],s:['대흉근','전면 삼각근'],img:'assisted-dip',home:false,
+  c:'무릎 패드에 무릎을 대고 보조를 받아 몸을 내렸다 밀어 올리기.',
+  warn:'헬스장 머신 운동이에요. 어깨에 통증이나 찝히는 느낌이 생기면 범위를 줄여 계속하지 말고 바로 멈추세요. 증상이 계속되면 전문가 평가를 받으세요. 홈트 루틴에는 넣지 않았어요.'},
 ];
-const ROUTINE_OF={};for(const k in R)R[k].ex.forEach(e=>ROUTINE_OF[e.id]=k);
+const ROUTINE_OF={},ROUTINE_IDX={};let _ri=0;for(const k of ['A','B','C'])R[k].ex.forEach(e=>{ROUTINE_OF[e.id]=k;ROUTINE_IDX[e.id]=_ri++});
 const EX_BY_ID={};for(const k in R)R[k].ex.forEach(e=>EX_BY_ID[e.id]=e);
-LIB.forEach(x=>{const e=x.rt&&EX_BY_ID[x.rt];if(e){x.n=x.n||e.n;x.c=x.c||e.c;}if(x.home===undefined)x.home=true});
-const libState={q:'',m:'all',eq:'all',fav:false,sort:'rec'};
+LIB.forEach(x=>{const e=x.rt&&EX_BY_ID[x.rt];if(e){x.n=x.n||e.n;x.c=x.c||e.c;}x.opt=x.opt||[];if(x.home===undefined)x.home=!x.eq.some(q=>GYM.includes(q))});
+const libState={q:'',m:'all',eq:'all',fav:false,mine:true,sort:'rec'};
 const isFav=id=>mem.favorites.includes(id);
 function toggleFav(id){const i=mem.favorites.indexOf(id);i>=0?mem.favorites.splice(i,1):mem.favorites.push(id);save()}
+const owned=()=>mem.equipment||DEFAULT_EQUIP;
+const canDo=x=>x.eq.every(q=>owned().includes(q));
 const FAV_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>';
-function eqName(x){return x.eqName||EQ_LABEL[x.eq]}
+function eqName(x){return x.eq.length?x.eq.map(q=>EQUIP[q]).join('·'):'맨몸'}
 function mName(m){return (MUSCLES.find(z=>z[0]===m)||[,''])[1]}
 function picHtml(x,full){
   if(x.img){const src=IMG_BASE+(full?'':'thumbs/')+x.img+'.webp';return `<img src="${src}" alt="${esc(x.n)} 동작 이미지" loading="${full?'eager':'lazy'}" decoding="async" data-fallback="${esc(x.p[0]||'')}">`}
   return prepHtml(x.p[0]||'');
 }
 function prepHtml(m){return `<div class="prep"><b>이미지 준비 중</b>${m?`<span>${esc(m)}</span>`:''}</div>`}
+function eqMatch(x,k){if(k==='all')return true;if(k==='body')return x.eq.length===0;if(k==='gym')return x.eq.some(q=>GYM.includes(q));return x.eq.includes(k)||x.opt.includes(k)}
 function libFiltered(){
   const q=libState.q.trim().toLowerCase();
-  let list=LIB.filter(x=>(libState.m==='all'||x.m===libState.m)&&(libState.eq==='all'||x.eq===libState.eq)&&(!libState.fav||isFav(x.id))
-    &&(!q||[x.n,...x.p,...x.s,eqName(x),mName(x.m)].join(' ').toLowerCase().includes(q)));
-  if(libState.sort==='name') list=[...list].sort((a,b)=>a.n.localeCompare(b.n,'ko'));
-  else list=[...list].sort((a,b)=>(!!b.img-!!a.img)||(!!b.rt-!!a.rt)||(b.home-a.home)); // 이미지 있는 운동 → 내 루틴 → 홈트 가능
-  return list;
+  let list=LIB.filter(x=>(libState.m==='all'||x.m===libState.m)&&eqMatch(x,libState.eq)&&(!libState.fav||isFav(x.id))&&(!libState.mine||canDo(x))
+    &&(!q||[x.n,...x.p,...x.s,x.goal||'',eqName(x),...x.opt.map(o=>EQUIP[o]),mName(x.m)].join(' ').toLowerCase().includes(q)));
+  if(libState.sort==='name') return [...list].sort((a,b)=>a.n.localeCompare(b.n,'ko'));
+  // 추천순: 내 루틴(루틴 순서) → 내 장비로 가능 → 홈트 가능 → 이미지 보유(후순위)
+  const key=x=>[x.rt?0:1,x.rt?ROUTINE_IDX[x.rt]:0,canDo(x)?0:1,x.home?0:1,x.img?0:1];
+  return [...list].sort((a,b)=>{const ka=key(a),kb=key(b);for(let i=0;i<ka.length;i++)if(ka[i]!==kb[i])return ka[i]-kb[i];return 0});
 }
 function renderLibChips(){
-  const mk=(el,arr,key)=>{el.innerHTML=arr.map(([k,l])=>`<button class="chip ${libState[key]===k?'on':''}" data-${key}="${k}">${l}</button>`).join('')
-    +(key==='eq'?`<button class="chip fav ${libState.fav?'on':''}" id="libFav">★ 즐겨찾기 ${mem.favorites.length}</button>`:'');};
-  mk($('#libMuscle'),MUSCLES,'m');mk($('#libEquip'),EQUIP,'eq');
+  $('#libMuscle').innerHTML=MUSCLES.map(([k,l])=>`<button class="chip ${libState.m===k?'on':''}" data-m="${k}" aria-pressed="${libState.m===k}">${l}</button>`).join('');
+  $('#libEquip').innerHTML=`<button class="chip mine ${libState.mine?'on':''}" id="libMine" aria-pressed="${libState.mine}">${libState.mine?"✓ ":""}내 장비로 가능</button><button class="chip" id="libEqSet">장비 설정</button>`
+    +`<button class="chip fav ${libState.fav?'on':''}" id="libFav" aria-pressed="${libState.fav}">★ 즐겨찾기 ${mem.favorites.length}</button>`
+    +EQ_CHIPS.map(([k,l])=>`<button class="chip ${libState.eq===k?'on':''}" data-eq="${k}" aria-pressed="${libState.eq===k}">${l}</button>`).join('');
   document.querySelectorAll('#libMuscle .chip').forEach(b=>b.onclick=()=>{libState.m=b.dataset.m;renderLib()});
   document.querySelectorAll('#libEquip .chip[data-eq]').forEach(b=>b.onclick=()=>{libState.eq=b.dataset.eq;renderLib()});
   $('#libFav').onclick=()=>{libState.fav=!libState.fav;renderLib()};
+  $('#libMine').onclick=()=>{libState.mine=!libState.mine;renderLib()};
+  $('#libEqSet').onclick=openEquip;
+}
+function openEquip(){
+  showModal(`<h2>보유 장비</h2><p class="muted">"내 장비로 가능"을 켜면 아래 장비만으로 할 수 있는 운동만 보여요. 맨몸 운동은 항상 포함돼요.</p>
+    ${Object.entries(EQUIP).map(([k,l])=>`<div class="chk"><input type="checkbox" id="eq-${k}" data-eqk="${k}" ${owned().includes(k)?'checked':''}><label for="eq-${k}">${l}${GYM.includes(k)?' <span class="muted">(헬스장)</span>':''}</label></div>`).join('')}
+    <div class="row" style="margin-top:10px"><button class="btn ghost" id="eqReset">기본값</button><button class="btn" id="eqSave">저장</button></div>`,()=>{
+    $('#eqSave').onclick=()=>{mem.equipment=[...document.querySelectorAll('[data-eqk]')].filter(c=>c.checked).map(c=>c.dataset.eqk);save();hideModal();renderLib()};
+    $('#eqReset').onclick=()=>{document.querySelectorAll('[data-eqk]').forEach(c=>c.checked=DEFAULT_EQUIP.includes(c.dataset.eqk))};
+  });
 }
 function bindImgFallback(root){root.querySelectorAll('img[data-fallback]').forEach(img=>{img.onerror=()=>{img.outerHTML=prepHtml(img.dataset.fallback)}})}
 function renderLib(){
@@ -563,33 +590,38 @@ function renderLib(){
   const list=libFiltered();
   $('#libTitle').innerHTML=`${esc(libState.fav?'즐겨찾기':libState.m==='all'?'전체 운동':mName(libState.m)+' 운동')}<small>총 ${list.length}개</small>`;
   const g=$('#libGrid');
-  g.innerHTML=list.length?list.map(x=>`<div class="lcard" role="button" tabindex="0" data-lib="${esc(x.id)}">
-    <div class="pic">${picHtml(x,false)}</div>
-    ${x.rt?`<span class="badge rt">루틴 ${ROUTINE_OF[x.rt]==='C'?'유산소':ROUTINE_OF[x.rt]}</span>`:!x.home?'<span class="badge gym">헬스장</span>':''}
-    <button class="favbtn ${isFav(x.id)?'on':''}" data-fav="${esc(x.id)}" aria-label="즐겨찾기" aria-pressed="${isFav(x.id)}">${FAV_SVG}</button>
-    <div class="info"><b>${esc(x.n)}</b><span>${esc(x.p[0]||'')} · ${esc(eqName(x))}</span></div></div>`).join('')
-    :`<div class="lib-empty">${libState.fav?'즐겨찾기한 운동이 없어요. 카드의 책갈피를 눌러 추가하세요.':'조건에 맞는 운동이 없어요.'}</div>`;
+  // 카드 = 상세 열기 버튼 + 즐겨찾기 버튼(형제, 중첩 없음)
+  g.innerHTML=list.length?list.map(x=>`<div class="lcard" data-card="${esc(x.id)}">
+    <button class="lopen" data-lib="${esc(x.id)}" aria-label="${esc(x.n)} 상세 보기"><div class="pic">${picHtml(x,false)}</div>
+    <div class="info"><b>${esc(x.n)}</b><span>${esc(x.p[0]||'')} · ${esc(eqName(x))}</span></div></button>
+    ${x.rt?`<span class="badge rt">루틴 ${ROUTINE_OF[x.rt]==='C'?'유산소':ROUTINE_OF[x.rt]}</span>`:!x.home?'<span class="badge gym">헬스장</span>':!canDo(x)?'<span class="badge gym">장비 필요</span>':''}
+    <button class="favbtn ${isFav(x.id)?'on':''}" data-fav="${esc(x.id)}" aria-label="${esc(x.n)} 즐겨찾기" aria-pressed="${isFav(x.id)}">${FAV_SVG}</button></div>`).join('')
+    :`<div class="lib-empty">${libState.fav?'즐겨찾기한 운동이 없어요. 카드의 책갈피를 눌러 추가하세요.':libState.mine?'내 장비로 가능한 운동 중 조건에 맞는 게 없어요. "내 장비로 가능"을 끄거나 장비 설정을 바꿔 보세요.':'조건에 맞는 운동이 없어요.'}</div>`;
   bindImgFallback(g);
-  g.querySelectorAll('[data-fav]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();toggleFav(b.dataset.fav);renderLib()});
-  g.querySelectorAll('[data-lib]').forEach(c=>{c.onclick=()=>openLib(c.dataset.lib);c.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();openLib(c.dataset.lib)}}});
+  g.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{const id=b.dataset.fav;toggleFav(id);renderLib();const nb=g.querySelector(`[data-fav="${CSS.escape(id)}"]`);if(nb)nb.focus()});
+  g.querySelectorAll('[data-lib]').forEach(b=>b.onclick=()=>openLib(b.dataset.lib));
 }
 function openLib(id){
   const x=LIB.find(z=>z.id===id);if(!x)return;
   const e=x.rt&&EX_BY_ID[x.rt], rk=x.rt&&ROUTINE_OF[x.rt];
-  showModal(`<div class="row between"><h2 style="margin:0">${esc(x.n)}</h2><button class="favbtn ${isFav(x.id)?'on':''}" id="dFav" style="position:static;background:var(--card2)" aria-label="즐겨찾기">${FAV_SVG}</button></div>
-    <div class="muted">${esc(mName(x.m))} · ${esc(eqName(x))}${x.home?'':' · 홈트 기본 대상 아님'}</div>
+  const need=x.eq.filter(q=>!owned().includes(q));
+  showModal(`<div class="row between"><h2 style="margin:0">${esc(x.n)}</h2><button class="favbtn ${isFav(x.id)?'on':''}" id="dFav" style="position:static;background:var(--card2)" aria-label="즐겨찾기" aria-pressed="${isFav(x.id)}">${FAV_SVG}</button></div>
+    <div class="muted">${esc(mName(x.m))} · 장비: ${esc(eqName(x))}${x.opt.length?` (선택: ${esc(x.opt.map(o=>EQUIP[o]).join('·'))})`:''}${x.home?'':' · 홈트 기본 대상 아님'}</div>
+    ${need.length?`<div class="muted" style="color:var(--warn)">보유 장비에 없음: ${esc(need.map(q=>EQUIP[q]).join('·'))}</div>`:''}
     <div class="hero">${picHtml(x,true)}</div>
     <h3 style="margin:4px 0 6px">타깃 근육</h3>
     <div>${x.p.map(m=>`<span class="mtag p">${esc(m)}</span>`).join('')}${x.s.map(m=>`<span class="mtag s">${esc(m)}</span>`).join('')}</div>
     <div class="muted" style="font-size:11px">주황 = 주동근, 연한 색 = 보조근</div>
+    ${x.goal?`<h3 style="margin:10px 0 4px">목적·효과</h3><div style="font-size:14px">${esc(x.goal)}</div>`:''}
     ${e?`<div class="good">내 루틴: ${esc(R[rk].name)} · ${e.s>1?e.s+'세트 × ':''}${esc(e.r)}${e.rest?` · 휴식 ${e.rest}초`:''}</div>`:''}
     <h3 style="margin:12px 0 4px">자세</h3><div style="font-size:14px">${esc(x.c||'')}</div>
     ${x.warn?`<div class="note">${esc(x.warn)}</div>`:''}
-    ${x.img?'<div class="muted" style="margin-top:8px;font-size:11px">정적 샘플 이미지 · 동작/근육 표시 검수 대기</div>':''}
+    <div class="muted" style="margin-top:8px;font-size:12px">통증이 10점 중 3점을 넘거나 찝히는 느낌이 있으면 그 동작은 멈추세요. 증상이 계속되면 진료를 받으세요.</div>
+    ${x.img?`<div class="muted" style="margin-top:6px;font-size:11px">생성 정적 샘플 이미지 · 동작/근육 표시 검수 대기${IMG_REMAKE.includes(x.img)?' · 재제작 요청됨':''}</div>`:''}
     <div class="row" style="margin-top:12px">${x.rt?`<a class="btn ghost sm" style="text-decoration:none;text-align:center;flex:1" href="https://www.youtube.com/results?search_query=${encodeURIComponent(ytQuery[x.rt]||x.n)}" target="_blank" rel="noopener noreferrer">▶ 영상 찾기</a>`:''}
       ${rk?`<button class="btn sm" style="flex:1" id="dGo">${esc(R[rk].name)}로 이동</button>`:''}<button class="btn ghost sm" style="flex:1" onclick="hideModal()">닫기</button></div>`,()=>{
     $('#modal').classList.add('sheetmode');bindImgFallback($('#modalCard'));
-    $('#dFav').onclick=()=>{toggleFav(x.id);$('#dFav').classList.toggle('on',isFav(x.id));renderLib()};
+    $('#dFav').onclick=()=>{toggleFav(x.id);$('#dFav').classList.toggle('on',isFav(x.id));$('#dFav').setAttribute('aria-pressed',isFav(x.id));renderLib()};
     const dg=$('#dGo');if(dg)dg.onclick=()=>{hideModal();curKey=rk;go('today')};
   });
 }
@@ -606,12 +638,50 @@ function phase(w){return w<=4?{n:'1단계 · 동작 익히기',t:'표의 가벼�
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 
 /* ---------- session ---------- */
-let curKey=SCHED[today.getDay()];
+// mem.session = 지금 보고 있는 루틴 세션(구버전과 같은 형식). 추가 필드(구버전은 무시):
+//   mem.parked  = 오늘 진행하다 다른 루틴으로 바꾼 세션 {A:{...},B:{...}}
+//   mem.pending = 날짜가 지났는데 완료 기록하지 않은 세션(복원/저장 안내)
+const validSess=x=>x&&typeof x==='object'&&DATE_RE.test(x.date)&&R[x.key]&&Array.isArray(x.warm)&&Array.isArray(x.cool)&&x.sets&&typeof x.sets==='object';
+const hasProgress=x=>validSess(x)&&(x.warm.length>0||x.cool.length>0||Object.values(x.sets).some(a=>Array.isArray(a)&&a.length>0));
+const isLogged=x=>mem.log.some(l=>l.date===x.date&&l.key===x.key);
+function settleSessions(){
+  const parked={};
+  if(mem.parked&&typeof mem.parked==='object') for(const k in mem.parked){const x=mem.parked[k];if(validSess(x)&&x.key===k&&x.date===todayIso)parked[k]=x;else if(hasProgress(x)&&!isLogged(x)&&(!mem.pending||x.date>mem.pending.date))mem.pending=x}
+  mem.parked=parked;
+  if(!validSess(mem.pending)||isLogged(mem.pending))delete mem.pending;
+  const x=mem.session;
+  if(x&&(!validSess(x)||x.date!==todayIso)){if(hasProgress(x)&&!isLogged(x))mem.pending=x;mem.session=null}
+}
+settleSessions();
+// 오늘 진행 중(아직 완료 기록 전)인 세션이 있으면 그 루틴으로 이어서 열기, 없으면 요일 일정대로
+let curKey=(mem.session&&hasProgress(mem.session)&&!isLogged(mem.session))?mem.session.key:SCHED[today.getDay()];
 function getSession(){
-  if(!mem.session||mem.session.date!==todayIso||mem.session.key!==curKey){
-    mem.session={date:todayIso,key:curKey,warm:[],cool:[],sets:{}};
-  }
+  const x=mem.session;
+  if(validSess(x)&&x.date===todayIso&&x.key===curKey) return x;
+  if(validSess(x)&&x.date===todayIso){if(hasProgress(x))mem.parked[x.key]=x}           // 다른 루틴으로 바꿔도 보관
+  else if(hasProgress(x)&&!isLogged(x)) mem.pending=x;                                  // 자정을 넘긴 경우
+  mem.session=mem.parked[curKey]||{date:todayIso,key:curKey,warm:[],cool:[],sets:{}};
+  delete mem.parked[curKey];
   return mem.session;
+}
+function summarize(key,x){
+  let tot=0,done=0;const detail=[];
+  R[key].ex.forEach(e=>{tot+=e.s;const d=(x.sets[e.id]||[]).length;done+=d;detail.push({n:e.n,w:e.w[mem.weights[e.id]??0],d,s:e.s})});
+  return {tot,done,detail};
+}
+function pendingCard(){
+  const x=mem.pending;if(!x)return '';
+  const {done,tot}=summarize(x.key,x);const d=new Date(x.date+'T00:00:00');
+  return `<div class="card" id="pendingCard"><h2>완료 기록 전인 운동이 있어요</h2>
+    <p class="muted">${d.getMonth()+1}월 ${d.getDate()}일 (${DAYS[d.getDay()]}) · ${esc(R[x.key].name)} · ${done}/${tot} 세트 체크</p>
+    <div class="row"><button class="btn sm" id="pendSave" style="flex:1">그날 기록으로 저장</button><button class="btn ghost sm" id="pendDrop" style="flex:1">버리기</button></div></div>`;
+}
+function bindPending(){
+  const sv=$('#pendSave'),dr=$('#pendDrop');
+  if(sv)sv.onclick=()=>{const x=mem.pending,{done,tot,detail}=summarize(x.key,x);
+    if(done>0){mem.log=mem.log.filter(l=>!(l.date===x.date&&l.key===x.key));mem.log.push({date:x.date,key:x.key,done,tot,detail});mem.log.sort((a,b)=>a.date<b.date?1:-1);mem.log=mem.log.slice(0,120)}
+    delete mem.pending;save();renderToday();renderWeek()};
+  if(dr)dr.onclick=()=>showModal('<h2>진행 기록을 버릴까요?</h2><p class="muted">완료 기록하지 않은 세트 체크가 삭제돼요.</p><div class="row"><button class="btn ghost" onclick="hideModal()">취소</button><button class="btn" id="pendDropOk">버리기</button></div>',()=>{$('#pendDropOk').onclick=()=>{delete mem.pending;save();hideModal();renderToday()}});
 }
 
 /* ---------- render today ---------- */
@@ -631,7 +701,7 @@ function renderToday(){
   let h='';
   if(curKey==='R'){
     h=`<div class="card"><h2>오늘은 쉬는 날</h2><p class="muted">회복도 훈련이에요. 원하면 마무리 스트레칭만 가볍게.</p>${chkList(COOLDOWN,s.cool,'cool')}</div>`;
-    $('#todayBody').innerHTML=h;
+    $('#todayBody').innerHTML=pendingCard()+h;
     document.querySelectorAll('#todayBody [data-anim]').forEach(el=>mountAnim(el,el.dataset.anim));
     bindToday();save();return;
   }
@@ -658,7 +728,7 @@ function renderToday(){
   h+=`<div class="card"><h2>마무리 · 5~10분</h2>${chkList(COOLDOWN,s.cool,'cool')}</div>`;
   h+=`<div class="card"><button class="btn" id="finish">운동 완료 기록하기</button>
       <div class="note">통증 10점 중 3점을 넘으면 그 동작은 오늘 빼세요.</div></div>`;
-  $('#todayBody').innerHTML=h;
+  $('#todayBody').innerHTML=pendingCard()+h;
   document.querySelectorAll('#todayBody [data-anim]').forEach(el=>mountAnim(el,el.dataset.anim));
   bindToday(); save();
 }
@@ -672,11 +742,11 @@ function bindToday(){
     renderToday();});
   document.querySelectorAll('#todayBody select').forEach(sl=>sl.onchange=()=>{mem.weights[sl.dataset.w]=+sl.value;save()});
   const f=$('#finish');if(f)f.onclick=finishWorkout;
+  bindPending();
 }
 function finishWorkout(){
   const r=R[curKey],s=getSession();
-  let tot=0,done=0;const detail=[];
-  r.ex.forEach(e=>{tot+=e.s;const d=(s.sets[e.id]||[]).length;done+=d;detail.push({n:e.n,w:e.w[mem.weights[e.id]??0],d,s:e.s})});
+  const {tot,done,detail}=summarize(curKey,s);
   if(done===0){showModal('<h2>아직 기록할 세트가 없어요</h2><p class="muted">세트 번호를 눌러 완료한 세트를 표시해 주세요.</p><button class="btn" onclick="hideModal()">확인</button>');return}
   mem.log=mem.log.filter(l=>!(l.date===todayIso&&l.key===curKey));
   mem.log.unshift({date:todayIso,key:curKey,done,tot,detail});mem.log=mem.log.slice(0,120);save();
@@ -737,7 +807,7 @@ $('#ib-add').onclick=()=>{
 };
 
 /* ---------- data ---------- */
-$('#copyData').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({log:mem.log,inbody:mem.inbody,favorites:mem.favorites},null,1));$('#dataMsg').textContent='클립보드에 복사했어요.'}catch(e){$('#dataMsg').textContent='이 화면에서는 복사가 막혀 있어요.'}};
+$('#copyData').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({log:mem.log,inbody:mem.inbody,favorites:mem.favorites,equipment:mem.equipment},null,1));$('#dataMsg').textContent='클립보드에 복사했어요.'}catch(e){$('#dataMsg').textContent='이 화면에서는 복사가 막혀 있어요.'}};
 $('#importData').onclick=()=>showModal(`<h2>기록 가져오기</h2><p class="muted">예전 화면에서 "기록 복사"로 복사한 내용을 아래에 붙여넣으세요. 같은 날짜의 기록은 가져온 내용으로 바뀌어요.</p><textarea id="impText" style="width:100%;height:140px;font:inherit;font-size:12px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px"></textarea><div class="muted" id="impMsg"></div><div class="row" style="margin-top:8px"><button class="btn ghost" onclick="hideModal()">취소</button><button class="btn" id="doImport">가져오기</button></div>`,()=>{$('#doImport').onclick=()=>{
   try{const d=JSON.parse($('#impText').value);
     const okLog=l=>l&&DATE_RE.test(l.date)&&R[l.key]&&isFinite(l.done)&&isFinite(l.tot);
@@ -747,9 +817,10 @@ $('#importData').onclick=()=>showModal(`<h2>기록 가져오기</h2><p class="mu
     if(Array.isArray(d.log)){const keys=new Set(d.log.map(l=>l.date+l.key));mem.log=[...d.log,...mem.log.filter(l=>!keys.has(l.date+l.key))].sort((a,b)=>a.date<b.date?1:-1).slice(0,120)}
     if(Array.isArray(d.inbody)){const ds=new Set(d.inbody.map(x=>x.date));mem.inbody=[...d.inbody,...mem.inbody.filter(x=>!ds.has(x.date))]}
     if(Array.isArray(d.favorites)){const ids=new Set(LIB.map(x=>x.id));mem.favorites=[...new Set([...mem.favorites,...d.favorites.filter(x=>typeof x==='string'&&ids.has(x))])]}
+    if(Array.isArray(d.equipment))mem.equipment=d.equipment.filter(x=>typeof x==='string'&&EQUIP[x]);
     save();hideModal();renderAll();$('#dataMsg').textContent='기록을 가져왔어요.';
   }catch(e){$('#impMsg').textContent='형식이 맞지 않아요. 복사한 내용을 그대로 붙여넣어 주세요.'}}});
-$('#resetData').onclick=()=>showModal('<h2>기록을 모두 지울까요?</h2><p class="muted">운동 기록과 인바디 기록이 삭제돼요(즐겨찾기는 유지). 되돌릴 수 없어요.</p><div class="row"><button class="btn ghost" onclick="hideModal()">취소</button><button class="btn" id="doReset">지우기</button></div>',()=>{$('#doReset').onclick=()=>{mem={log:[],weights:{},inbody:[],session:null,start:mem.start,favorites:mem.favorites};save();hideModal();renderAll()}});
+$('#resetData').onclick=()=>showModal('<h2>기록을 모두 지울까요?</h2><p class="muted">운동 기록과 인바디 기록이 삭제돼요(즐겨찾기·장비 설정은 유지). 되돌릴 수 없어요.</p><div class="row"><button class="btn ghost" onclick="hideModal()">취소</button><button class="btn" id="doReset">지우기</button></div>',()=>{$('#doReset').onclick=()=>{mem={log:[],weights:{},inbody:[],session:null,parked:{},start:mem.start,favorites:mem.favorites,equipment:mem.equipment};save();hideModal();renderAll()}});
 
 $('#libQ').oninput=e=>{libState.q=e.target.value;renderLib()};
 $('#libSort').onchange=e=>{libState.sort=e.target.value;renderLib()};

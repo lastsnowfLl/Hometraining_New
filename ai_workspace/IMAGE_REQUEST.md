@@ -1,4 +1,4 @@
-# 추가 운동 이미지 요청 (Claude Code → ChatGPT)
+# 추가 운동 이미지 요청 (Claude Code → ChatGPT) — 총 20종 (신규 18 + 재제작 2), ChatGPT 제작 담당
 
 현재 라이브러리 22개 중 **이미지 4개만 확보**. 아래 18개는 앱에서 "이미지 준비 중"으로 표시 중입니다.
 저품질 벡터로 대체하지 않았습니다. 기존 4종과 같은 스타일로 제작을 요청합니다.
@@ -6,7 +6,7 @@
 ## 공통 규격 (기존 4종과 동일하게)
 - 1122×1402 px, **투명 배경 RGBA WebP** (다크 카드 위에 바로 올라감)
 - 회색 톤 해부학 인체 + 주동근 주황-적색, 보조근 연한 주황
-- 파일명 = 아래 `파일명`, `assets/exercises/manifest.json`에 같은 형식으로 항목 추가
+- 파일명 = 아래 `파일명`. `assets/exercises/manifest.json` 항목: `id`(파일명), `app_id`(아래 앱 id), `path`, `equipment`, `primary_muscle`, `asset_type`, `review`, `home_equipment`. 썸네일(`thumb`)은 Claude가 `tools/make-thumbs.py`로 생성, SW는 manifest를 자동으로 읽음
 - 타사 원본 이미지·로고 사용 금지, 사람 얼굴은 특정인이 아니어야 함
 - 사용자 부상 조건(가이드 탭)과 맞는 자세여야 함 — 아래 "자세 조건" 필수 반영
 
