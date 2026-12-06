@@ -64,7 +64,8 @@ python3 tools/clean-candidate.py <후보>/source.png assets/exercises/<id>.webp 
 ```
 
 ## 커밋
-- (이 절 작성 커밋) HT-025 5차 검수 후속 — 아래 SHA 기록 커밋에서 채움
+- `1a1aa99` HT-025 5차 검수 후속 (코드·이미지·테스트·문서)
+- 이 커밋 SHA 기록용 후속 커밋 1개 (HANDOFF만 변경)
 
 ## ChatGPT 6차 검수 요청 (HT-027)
 1. 교체 4종 최종 품질: bench-dip 어깨 과신전, band-side-lying 강조 위치(중둔근 아님), hip-thrust 골반 높이, floor-press 팔꿈치 각도 → 각 `final_review` 판정
