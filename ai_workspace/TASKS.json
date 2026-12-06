@@ -428,5 +428,15 @@
   "acceptance": "기준 v19 해시 대조 38/38, 보류 0, E2E 230/230 ×3, 운영 배포는 사용자 승인 후",
   "evidence": "evidence/ht051-checks.txt, ht051-preview.webp, e2e-result.txt",
   "note": "승인 JSON 없음(preview_only). a8 그림 final_review pending_chatgpt. 힙 쓰러스트 영상 안에 한국어 동작 안내 카드가 들어 있음(디자인 확인 필요). 운영 main 은 v19 · 2026-12-07 00:46 사용자 지시로 운영 배포(main efc0622), Pages 성공, 운영 sw.js v20·영상 38(연속 7)·a8 -ht050 경로 확인"
+ },
+ {
+  "id": "HT-052",
+  "owner": "ChatGPT",
+  "status": "TODO",
+  "dependsOn": [
+   "HT-051"
+  ],
+  "description": "'두 자세 보기' 31종을 연속 동작 영상으로 — 요청서 ai_workspace/VIDEO_REQUEST_HT052_MOTION_31.md",
+  "note": "사용자 요청(2026-12-07 00:56). 납품 후 Claude 가 반영·테스트, 배포는 사용자 승인"
  }
 ]
