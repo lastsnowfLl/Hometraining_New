@@ -1,72 +1,12 @@
 [
   {
     "id": "towel-hamstring-curl",
-    "source": "a_high_detail_realistic_grayscale_monochrome_anato.png",
-    "original_size": [
-      1122,
-      1402
-    ],
-    "webp_size": [
-      1122,
-      1402
-    ],
-    "mode": "RGBA",
-    "alpha_range": [
-      0,
-      255
-    ],
-    "transparent_pixels": 1311708,
-    "sha256": "cc694ac7aa5ccc59f423ab55c3cc29fdb9e7bad380115ea2266e7429be1b1178",
-    "final_review": "revision_required",
-    "notes": "엎드린 자세로 잘못 생성됨. 반드시 바로 누워 발뒤꿈치를 수건 위에 두고 브리지 컬로 재제작.",
-    "new_generation": true,
-    "claude_ht024": {
-      "decision": "not_replaced_remake_blocked",
-      "notes": "후보 불합격(엎드린 자세). 기존 임시본 유지(자세 맞음·저해상도). 재제작 시도: Canva generate-image → \"credit quota exceeded\", Canva 다운로드 호스트 403. 제작 못 함 → remake_requested",
-      "repo_sha256": "a6a6586cb62376297a92dab2ad50655abe1dae6fbf90e4e740fcd76768cdda3b",
-      "manifest_review": "provisional",
-      "manifest_final_review": "pending_chatgpt",
-      "remake_requested": true
-    }
-  },
-  {
-    "id": "dumbbell-floor-press",
-    "source": "png_style_cutout_illustration_on_a_transparent_ch.png",
-    "original_size": [
-      1122,
-      1402
-    ],
-    "webp_size": [
-      1122,
-      1402
-    ],
-    "mode": "RGBA",
-    "alpha_range": [
-      0,
-      255
-    ],
-    "transparent_pixels": 1250024,
-    "sha256": "c444550ceb4e2d65740a4c1040e9c998fafc54adc0dcea3f8d0af5159e04ae2a",
+    "source": "햄스트링_슬라이딩_컬_해부학_일러스트.png",
     "final_review": "conditional",
-    "notes": "뉴트럴 그립 및 팔꿈치 각도 재확인, 흰색 외곽 제거.",
-    "new_generation": true,
-    "claude_ht024": {
-      "decision": "replaced",
-      "notes": "뉴트럴 그립(손잡이가 몸통과 나란함) 확인, 팔꿈치 각도는 시점상 정밀 판단 불가. 흰 외곽 199→0px",
-      "repo_sha256": "f26ab2e30a8a5754b0de270bc7c1950f5ce7ffc901aa4ba6dd49400f2e432c8f",
-      "manifest_review": "approved",
-      "manifest_final_review": "pending_chatgpt",
-      "remake_requested": false
-    }
-  },
-  {
-    "id": "bench-dip",
-    "source": "png_illustration_style_fitness_anatomical_man_a.png",
-    "original_size": [
-      1123,
-      1401
-    ],
-    "webp_size": [
+    "review": "pending",
+    "remake_requested": false,
+    "note": "누운 자세, 수건과 햄스트링 강조 정상. 단일 굴곡 단계; 슬라이딩 설명 유지.",
+    "size": [
       1122,
       1402
     ],
@@ -75,28 +15,38 @@
       0,
       255
     ],
-    "transparent_pixels": 1093735,
-    "sha256": "0f6481980d849094024e075ac17dcac013eac093c4032b05dea579d4260e4cd3",
-    "final_review": "conditional",
-    "notes": "골반 분리 및 양손 지지 개선. 어깨 과신전과 외곽 잔여물 검토. 기본 루틴 제외.",
-    "new_generation": true,
-    "claude_ht024": {
-      "decision": "replaced_conditional",
-      "notes": "골반 분리·양손 벤치 지지 확인. 바닥 지점 상완이 수평에 가까워 어깨 과신전으로 보일 수 있음. 외곽 잔여물: 떠 있는 조각 1px 제거, 흰 외곽 158→0px. 기본 루틴 제외 유지",
-      "repo_sha256": "61c4a7eec8a7843c806692d18953b8feb6b361679e346ae5a5992eaa9a153e1f",
-      "manifest_review": "conditional",
-      "manifest_final_review": "pending_chatgpt",
-      "remake_requested": false
+    "alpha_bbox": [
+      32,
+      470,
+      1090,
+      932
+    ],
+    "removed_nonzero_alpha_pixels": 15393,
+    "fringe_rgb_corrected_pixels": 4453,
+    "sha256": "ff57d2ea1d8241246e23c4d96e5e6bb12672fe078e99df970567c4336e4a8acd",
+    "thumbnail_size": [
+      480,
+      600
+    ],
+    "technical_check": "pass",
+    "visual_check": "conditional_or_revision_required",
+    "claude_v4": {
+      "decision": "adopted",
+      "reason": "기존 임시본(저해상도·흰 테) → v4: 바로 누운 브리지 컬, 발뒤꿈치 수건, 햄스트링 강조. 개선",
+      "repo_sha256": "ff57d2ea1d8241246e23c4d96e5e6bb12672fe078e99df970567c4336e4a8acd",
+      "manifest_review": "pending",
+      "manifest_final_review": "conditional",
+      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님"
     }
   },
   {
     "id": "reverse-crunch",
-    "source": "png_style_realistic_3d_illustration_on_transparen.png",
-    "original_size": [
-      1122,
-      1402
-    ],
-    "webp_size": [
+    "source": "복근을_강조한_리버스_크런치_자세.png",
+    "final_review": "conditional",
+    "review": "pending",
+    "remake_requested": false,
+    "note": "골반 말림 개선. 바닥 기준면이 없어 머리·견갑 지지 확정 불가.",
+    "size": [
       1122,
       1402
     ],
@@ -105,28 +55,118 @@
       0,
       255
     ],
-    "transparent_pixels": 1215484,
-    "sha256": "e2c8dfbf63e6d3c2cfb0973142b0fed3b3839f395b97faa454e2f3d5ef82686c",
-    "final_review": "revision_required",
-    "notes": "머리와 견갑부가 여전히 들려 보임. 바닥 지지 자세 재제작.",
-    "new_generation": true,
-    "claude_ht024": {
-      "decision": "not_replaced_remake_blocked",
-      "notes": "기존·후보 모두 머리·견갑부 들림. 재제작 시도 불가(위와 같음) → remake_requested",
-      "repo_sha256": "b8c9c2f61e522e99415b054e2d6b3992b4871cc901e022ea5c59d1532b07ba4a",
-      "manifest_review": "approved",
-      "manifest_final_review": "pending_chatgpt",
-      "remake_requested": true
+    "alpha_bbox": [
+      28,
+      375,
+      1094,
+      1027
+    ],
+    "removed_nonzero_alpha_pixels": 13719,
+    "fringe_rgb_corrected_pixels": 5033,
+    "sha256": "82df87a74c8397af2502584a893bc519176c207f2c313d405c30d13bb0402542",
+    "thumbnail_size": [
+      480,
+      600
+    ],
+    "technical_check": "pass",
+    "visual_check": "conditional_or_revision_required",
+    "claude_v4": {
+      "decision": "adopted",
+      "reason": "기존(머리·견갑부 들림) → v4: 골반 말림, 머리가 바닥 쪽. 바닥 기준면 없음. 개선",
+      "repo_sha256": "82df87a74c8397af2502584a893bc519176c207f2c313d405c30d13bb0402542",
+      "manifest_review": "pending",
+      "manifest_final_review": "conditional",
+      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님"
+    }
+  },
+  {
+    "id": "dumbbell-floor-press",
+    "source": "덤벨_플로어_프레스_자세_일러스트.png",
+    "final_review": "conditional",
+    "review": "pending",
+    "remake_requested": false,
+    "note": "가슴 주동근 및 팔꿈치 굽힘 확인. 원근상 뉴트럴 그립·30~45도 확정 불가.",
+    "size": [
+      1122,
+      1402
+    ],
+    "mode": "RGBA",
+    "alpha_range": [
+      0,
+      255
+    ],
+    "alpha_bbox": [
+      28,
+      432,
+      1094,
+      969
+    ],
+    "removed_nonzero_alpha_pixels": 12642,
+    "fringe_rgb_corrected_pixels": 4560,
+    "sha256": "3b832f40380ffe718a1a4a1c38ec5d9bcffb1b89afc3f08a296bb5724fdd6541",
+    "thumbnail_size": [
+      480,
+      600
+    ],
+    "technical_check": "pass",
+    "visual_check": "conditional_or_revision_required",
+    "claude_v4": {
+      "decision": "adopted",
+      "reason": "HT-025 교체본과 비교해 나빠지지 않음(대흉근 주동, 삼두·전면 삼각근 보조 표현). 팔꿈치 각도는 원근상 확정 불가(v4 메모와 같음)",
+      "repo_sha256": "3b832f40380ffe718a1a4a1c38ec5d9bcffb1b89afc3f08a296bb5724fdd6541",
+      "manifest_review": "pending",
+      "manifest_final_review": "conditional",
+      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님"
+    }
+  },
+  {
+    "id": "bench-dip",
+    "source": "벤치_딥_트라이셉스_운동_자세.png",
+    "final_review": "conditional",
+    "review": "pending",
+    "remake_requested": false,
+    "note": "골반 벤치 앞, 팔꿈치 굽힘. 어깨 신전 깊이 주의; 기본 루틴 제외.",
+    "size": [
+      1122,
+      1402
+    ],
+    "mode": "RGBA",
+    "alpha_range": [
+      0,
+      255
+    ],
+    "alpha_bbox": [
+      28,
+      161,
+      1094,
+      1240
+    ],
+    "removed_nonzero_alpha_pixels": 23571,
+    "fringe_rgb_corrected_pixels": 8120,
+    "sha256": "bc5f519f8222a8c3883a44f06cfb86945999e85a3a325b09c34bd4296427ee8f",
+    "thumbnail_size": [
+      480,
+      600
+    ],
+    "technical_check": "pass",
+    "visual_check": "conditional_or_revision_required",
+    "claude_v4": {
+      "decision": "adopted",
+      "reason": "HT-025 교체본보다 팔꿈치 굽힘이 얕아 어깨 신전 깊이가 줄어듦. 개선",
+      "repo_sha256": "bc5f519f8222a8c3883a44f06cfb86945999e85a3a325b09c34bd4296427ee8f",
+      "manifest_review": "pending",
+      "manifest_final_review": "conditional",
+      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님"
     }
   },
   {
     "id": "band-side-lying-leg-raise",
-    "source": "png_like_illustration_a_grayscale_realistic_musc.png",
-    "original_size": [
-      1122,
-      1402
-    ],
-    "webp_size": [
+    "source": "옆으로_누운_밴드_힙운동_해부도.png",
+    "final_review": "conditional",
+    "review": "pending",
+    "remake_requested": false,
+    "note": "다리 윤곽 복원, 밴드 연결 확인. 발끝 방향 확인 제한.",
+    "size": [
       1122,
       1402
     ],
@@ -135,28 +175,38 @@
       0,
       255
     ],
-    "transparent_pixels": 1329531,
-    "sha256": "068c92d19f242253a44aac86238a0be15e49512f3c8260371ce9acd9e498ca87",
-    "final_review": "conditional",
-    "notes": "밴드 연결 개선. 발끝 잘림과 윤곽, 중둔근 강조 확인.",
-    "new_generation": true,
-    "claude_ht024": {
-      "decision": "replaced_conditional",
-      "notes": "밴드 연결 정상. 발끝 여백 5→24px(0.971배). 강조가 허벅지 바깥 앞쪽 — 중둔근 위치 아님",
-      "repo_sha256": "68534fef1e9e597c95de8879b0055524eddb5e441cb769867a047e684bf2c593",
-      "manifest_review": "conditional",
-      "manifest_final_review": "pending_chatgpt",
-      "remake_requested": false
+    "alpha_bbox": [
+      28,
+      446,
+      1094,
+      956
+    ],
+    "removed_nonzero_alpha_pixels": 13214,
+    "fringe_rgb_corrected_pixels": 4647,
+    "sha256": "67b46bb2c76b72c4994eeee112db3ccbaab415903419f8b646c8e447147ca694",
+    "thumbnail_size": [
+      480,
+      600
+    ],
+    "technical_check": "pass",
+    "visual_check": "conditional_or_revision_required",
+    "claude_v4": {
+      "decision": "adopted",
+      "reason": "HT-025 교체본은 강조가 허벅지 바깥 앞쪽 → v4는 엉덩이 옆(중둔근 쪽)으로 이동. 개선",
+      "repo_sha256": "67b46bb2c76b72c4994eeee112db3ccbaab415903419f8b646c8e447147ca694",
+      "manifest_review": "pending",
+      "manifest_final_review": "conditional",
+      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님"
     }
   },
   {
     "id": "dumbbell-hip-thrust",
-    "source": "isolated_cutout_illustration_on_transparent_check.png",
-    "original_size": [
-      1122,
-      1402
-    ],
-    "webp_size": [
+    "source": "a_high_detail_grayscale_anatomical_illustration_o.png",
+    "final_review": "conditional",
+    "review": "pending",
+    "remake_requested": false,
+    "note": "새 원본에 무릎 사이 볼이 표현됨. 하단 수축 자세 분리. 둔근 중심 강조 및 복부 비강조 확인. 측면 시점이라 양쪽 무릎 접촉 및 정확한 골반 중립은 확정 불가. 약한 바닥 그림자/윤곽 잔여 가능. 최종 승인 보류.",
+    "size": [
       1122,
       1402
     ],
@@ -165,28 +215,44 @@
       0,
       255
     ],
-    "transparent_pixels": 1237873,
-    "sha256": "8a9b7f9a6ad612ab5274661be22daaaa0197741d97e43659aca7e862e4a778ea",
-    "final_review": "conditional",
-    "notes": "복부 강조 제거 개선. 골반 상단 정렬과 외곽 확인.",
-    "new_generation": true,
-    "claude_ht024": {
-      "decision": "replaced_conditional",
-      "notes": "복부 강조 제거 확인, 둔근·햄스트링 강조. 골반이 어깨-무릎 선보다 약간 낮음. 흰 외곽 157→0px",
-      "repo_sha256": "adb043dbc1b81378c459428d7477053559d67ba2adb9d23046bb6e592f5732fb",
-      "manifest_review": "conditional",
-      "manifest_final_review": "pending_chatgpt",
-      "remake_requested": false
+    "alpha_bbox": [
+      30,
+      485,
+      1092,
+      917
+    ],
+    "removed_nonzero_alpha_pixels": 38706,
+    "fringe_rgb_corrected_pixels": 0,
+    "sha256": "cba8a7a667713995bc5e680513167c3ed3752688dd485f5077522c0863950a6f",
+    "thumbnail_size": [
+      480,
+      600
+    ],
+    "technical_check": "pass",
+    "visual_check": "conditional",
+    "source_crop": [
+      0,
+      512,
+      1536,
+      1024
+    ],
+    "claude_v4": {
+      "decision": "adopted",
+      "reason": "무릎 사이 볼 추가(요구 사항). 인체가 작게 배치되고 벤치~발 사이 바닥 그림자 선이 남음 — 품질 보완은 ChatGPT 요청",
+      "repo_sha256": "cba8a7a667713995bc5e680513167c3ed3752688dd485f5077522c0863950a6f",
+      "manifest_review": "pending",
+      "manifest_final_review": "conditional",
+      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님"
     }
   },
   {
     "id": "hanging-knee-raise-arm-sling",
-    "source": "a_detailed_realistic_high_contrast_anatomical_fi.png",
-    "original_size": [
-      1122,
-      1402
-    ],
-    "webp_size": [
+    "source": "행잉_니_레이즈_복근_해부학_일러스트.png",
+    "final_review": "conditional",
+    "review": "pending",
+    "remake_requested": false,
+    "note": "슬링 지지, 손 비그립 자세 확인. 고관절 굴곡근 강조 부족.",
+    "size": [
       1122,
       1402
     ],
@@ -195,28 +261,38 @@
       0,
       255
     ],
-    "transparent_pixels": 1018177,
-    "sha256": "dea2fd1344899172473f6a8c1a3e679d83bf842fd1f563a035c93c7701474b7a",
-    "final_review": "conditional",
-    "notes": "기존 시안 재사용. 손 그립 금지 및 슬링 지지, 외곽 검수.",
-    "new_generation": false,
-    "claude_ht024": {
-      "decision": "kept_existing",
-      "notes": "후보는 전완이 아래로 늘어진 자세로 슬링 지지 표현이 부자연스러움. 기존(전완 슬링, 손 폄, 그립 없음)이 나음",
-      "repo_sha256": "c0c1f3853fc865ab97185205c87abbe88edc1b1916f91ebe5bbc471a714edac1",
-      "manifest_review": "approved",
-      "manifest_final_review": "pending_chatgpt",
-      "remake_requested": false
+    "alpha_bbox": [
+      43,
+      28,
+      1079,
+      1374
+    ],
+    "removed_nonzero_alpha_pixels": 41092,
+    "fringe_rgb_corrected_pixels": 12437,
+    "sha256": "0374ed1ba08c38ed8d646f0d2dc2c408fc309090a2ea26efb6b6ec061211d863",
+    "thumbnail_size": [
+      480,
+      600
+    ],
+    "technical_check": "pass",
+    "visual_check": "conditional_or_revision_required",
+    "claude_v4": {
+      "decision": "adopted",
+      "reason": "기존과 비교해 나빠지지 않음: 상완 슬링 지지, 손 비그립. 고관절 굴곡근 강조 부족(v4 메모와 같음)",
+      "repo_sha256": "0374ed1ba08c38ed8d646f0d2dc2c408fc309090a2ea26efb6b6ec061211d863",
+      "manifest_review": "pending",
+      "manifest_final_review": "conditional",
+      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님"
     }
   },
   {
     "id": "stationary-bike",
-    "source": "a_high_detail_realistic_anatomical_fitness_illustr.png",
-    "original_size": [
-      1122,
-      1402
-    ],
-    "webp_size": [
+    "source": "근육_타깃_스핀_바이크_라이더.png",
+    "final_review": "conditional",
+    "review": "pending",
+    "remake_requested": false,
+    "note": "둔근·대퇴사두 강조 및 페달 접촉 확인. 원근상 반대쪽 페달 일부 가림.",
+    "size": [
       1122,
       1402
     ],
@@ -225,28 +301,38 @@
       0,
       255
     ],
-    "transparent_pixels": 930347,
-    "sha256": "dd0c8c4ab240e35fa1729f27928a45e77be206c7cd6b46716d1e0c98d1e07601",
-    "final_review": "conditional",
-    "notes": "기존 시안 재사용. 페달 접촉, 근육 및 외곽 검수.",
-    "new_generation": false,
-    "claude_ht024": {
-      "decision": "kept_existing",
-      "notes": "후보와 자세·근육 표시가 거의 같고 개선점 없음. 페달 접촉 정상",
-      "repo_sha256": "c6820f566e924d38934f08a6086e0cdcf0f155a230b7572227044319669ceb1b",
-      "manifest_review": "approved",
-      "manifest_final_review": "pending_chatgpt",
-      "remake_requested": false
+    "alpha_bbox": [
+      74,
+      28,
+      1047,
+      1374
+    ],
+    "removed_nonzero_alpha_pixels": 37611,
+    "fringe_rgb_corrected_pixels": 11355,
+    "sha256": "a49b1c25ac7cbb10aaf1a9d6c5dc71f85147b28fbaad3aacc182c3174b2d64eb",
+    "thumbnail_size": [
+      480,
+      600
+    ],
+    "technical_check": "pass",
+    "visual_check": "conditional_or_revision_required",
+    "claude_v4": {
+      "decision": "adopted",
+      "reason": "기존과 비슷한 품질, 대퇴사두·둔근 주동, 햄스트링·종아리 보조 유지. 나빠지지 않음",
+      "repo_sha256": "a49b1c25ac7cbb10aaf1a9d6c5dc71f85147b28fbaad3aacc182c3174b2d64eb",
+      "manifest_review": "pending",
+      "manifest_final_review": "conditional",
+      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님"
     }
   },
   {
     "id": "lying-ez-triceps-extension",
-    "source": "a_detailed_realistic_anatomical_style_illustration.png",
-    "original_size": [
-      1122,
-      1402
-    ],
-    "webp_size": [
+    "source": "이지바_라잉_트라이셉스_익스텐션_자세.png",
+    "final_review": "conditional",
+    "review": "pending",
+    "remake_requested": false,
+    "note": "머리·등·골반 벤치 지지, 삼두 강조 및 굽힌 팔꿈치 확인.",
+    "size": [
       1122,
       1402
     ],
@@ -255,28 +341,38 @@
       0,
       255
     ],
-    "transparent_pixels": 1166359,
-    "sha256": "4930c6b4c66d8ba75d4cbee6576c4282e1de8592be2c4f0dab7ebfc8688f34a4",
-    "final_review": "conditional",
-    "notes": "기존 시안 재사용. 벤치 지지 및 외곽 검수.",
-    "new_generation": false,
-    "claude_ht024": {
-      "decision": "kept_existing",
-      "notes": "후보 = 기존과 같은 원본(차이 0.3/255). 벤치 지지 정상",
+    "alpha_bbox": [
+      28,
+      323,
+      1094,
+      1078
+    ],
+    "removed_nonzero_alpha_pixels": 24084,
+    "fringe_rgb_corrected_pixels": 7900,
+    "sha256": "89b20118d9b203198a2d9d9a44ce397ed44b726570509d06281e3af90ea5cc7f",
+    "thumbnail_size": [
+      480,
+      600
+    ],
+    "technical_check": "pass",
+    "visual_check": "conditional_or_revision_required",
+    "claude_v4": {
+      "decision": "not_adopted",
+      "reason": "v4 미채택: 전완에도 주황 강조가 들어가 타깃(삼두)이 덜 분명함. 기존 유지",
       "repo_sha256": "259975bfe1799d8ff72b05891fb3c8aa4c392ea1043b1d573029bcc54c1e4ee3",
       "manifest_review": "approved",
       "manifest_final_review": "pending_chatgpt",
-      "remake_requested": false
+      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님"
     }
   },
   {
     "id": "box-squat-bench",
-    "source": "a_high_detail_3d_anatomical_fitness_illustration_o.png",
-    "original_size": [
-      1122,
-      1402
-    ],
-    "webp_size": [
+    "source": "박스_스쿼트_근육_해부도.png",
+    "final_review": "conditional",
+    "review": "pending",
+    "remake_requested": false,
+    "note": "벤치 접촉 단계, 둔근·대퇴사두 강조. 무릎 깊이는 통증 없는 범위 안내 필요.",
+    "size": [
       1122,
       1402
     ],
@@ -285,28 +381,38 @@
       0,
       255
     ],
-    "transparent_pixels": 1077238,
-    "sha256": "ee917353f0b6acee838a601844f28df18863c15e20062a109a72ae633cff3ad0",
-    "final_review": "conditional",
-    "notes": "기존 시안 재사용. 무릎 정렬, 외곽 검수.",
-    "new_generation": false,
-    "claude_ht024": {
-      "decision": "kept_existing",
-      "notes": "후보 = 기존과 같은 원본(차이 0.2/255). 무릎이 발끝 방향",
-      "repo_sha256": "91e6bd799ccefa74a93ab2d1eea3cdd6303eff668bcbd08cb8927405cc97989a",
-      "manifest_review": "approved",
-      "manifest_final_review": "pending_chatgpt",
-      "remake_requested": false
+    "alpha_bbox": [
+      28,
+      75,
+      1094,
+      1327
+    ],
+    "removed_nonzero_alpha_pixels": 30127,
+    "fringe_rgb_corrected_pixels": 9180,
+    "sha256": "d13a37c9adec0e0a976120b1039ea1b26aeb31d74023e01b8206a921e1f8b7cc",
+    "thumbnail_size": [
+      480,
+      600
+    ],
+    "technical_check": "pass",
+    "visual_check": "conditional_or_revision_required",
+    "claude_v4": {
+      "decision": "adopted",
+      "reason": "기존과 비슷한 품질, 둔근·대퇴사두 강조. 나빠지지 않음",
+      "repo_sha256": "d13a37c9adec0e0a976120b1039ea1b26aeb31d74023e01b8206a921e1f8b7cc",
+      "manifest_review": "pending",
+      "manifest_final_review": "conditional",
+      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님"
     }
   },
   {
     "id": "cable-pushdown",
-    "source": "케이블_푸시다운_운동_일러스트.png",
-    "original_size": [
-      1122,
-      1402
-    ],
-    "webp_size": [
+    "source": "케이블_푸시다운_해부학_일러스트.png",
+    "final_review": "conditional",
+    "review": "pending",
+    "remake_requested": false,
+    "note": "케이블 연결 및 굽힌 팔꿈치 시작 자세. 삼두 강조 확인.",
+    "size": [
       1122,
       1402
     ],
@@ -315,28 +421,38 @@
       0,
       255
     ],
-    "transparent_pixels": 917783,
-    "sha256": "dde720bec6a5e595c8f51699150a944b1aed36975fda25e46dfe0920741e5094",
-    "final_review": "conditional",
-    "notes": "기존 시안 재사용. 케이블 연결과 외곽 검수.",
-    "new_generation": false,
-    "claude_ht024": {
-      "decision": "kept_existing_margin_fixed",
-      "notes": "후보 = 기존과 같은 원본. 케이블·바 연결 정상. 상단 여백 6→24px 보정만",
+    "alpha_bbox": [
+      140,
+      28,
+      981,
+      1374
+    ],
+    "removed_nonzero_alpha_pixels": 38246,
+    "fringe_rgb_corrected_pixels": 10472,
+    "sha256": "b04aa862a5abeec4a2953a540ae08bb372357cf182483fd61589b85872f6715f",
+    "thumbnail_size": [
+      480,
+      600
+    ],
+    "technical_check": "pass",
+    "visual_check": "conditional_or_revision_required",
+    "claude_v4": {
+      "decision": "not_adopted",
+      "reason": "v4 미채택: 삼각근(어깨)이 삼두와 같은 세기로 강조돼 주동근 표현이 기존보다 나쁨. 기존 유지",
       "repo_sha256": "8fef3fda8509281cd5ce7f0f1ee85884b6486b8e88fd7e0e6e6ea97230f3cd3b",
       "manifest_review": "approved",
       "manifest_final_review": "pending_chatgpt",
-      "remake_requested": false
+      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님"
     }
   },
   {
     "id": "assisted-dip",
-    "source": "딥스_머신에서_강조된_삼두근_자세.png",
-    "original_size": [
-      1122,
-      1402
-    ],
-    "webp_size": [
+    "source": "보조_딥_머신에서_운동하는_남성_모델.png",
+    "final_review": "conditional",
+    "review": "pending",
+    "remake_requested": false,
+    "note": "무릎 패드, 손잡이 지지. 깊은 어깨 신전 주의; 기본 루틴 제외.",
+    "size": [
       1122,
       1402
     ],
@@ -345,18 +461,28 @@
       0,
       255
     ],
-    "transparent_pixels": 834713,
-    "sha256": "b882dfc12a485f8724039f787368d983b5fdf2841b64b6d7e1a7f386676f0045",
-    "final_review": "conditional",
-    "notes": "기존 시안 재사용. 무릎 패드 및 기구 내부 잔여물 검수.",
-    "new_generation": false,
-    "claude_ht024": {
-      "decision": "kept_existing_margin_fixed",
-      "notes": "후보 = 기존과 같은 원본. 무릎 패드 위, 기구 안쪽 잔여물 없음(체커보드·평면 검사 0). 여백 10→25px 보정만",
+    "alpha_bbox": [
+      80,
+      28,
+      1042,
+      1374
+    ],
+    "removed_nonzero_alpha_pixels": 45230,
+    "fringe_rgb_corrected_pixels": 14520,
+    "sha256": "7d314eb997b8e11d391951e90bf7adf9d56d4b393d71e244681a3d2d2874616d",
+    "thumbnail_size": [
+      480,
+      600
+    ],
+    "technical_check": "pass",
+    "visual_check": "conditional_or_revision_required",
+    "claude_v4": {
+      "decision": "not_adopted",
+      "reason": "v4 미채택: 어깨·가슴 강조가 삼두보다 강하고 상체를 깊게 숙여 어깨 신전이 큼(v4 메모도 주의). 기존(상체 세움, 삼두 중심) 유지",
       "repo_sha256": "6f80e11c7466f5acf44fe9e7bf1f6e8a2c3672728760b1fbf98673d88087a816",
       "manifest_review": "approved",
       "manifest_final_review": "pending_chatgpt",
-      "remake_requested": false
+      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님"
     }
   }
 ]

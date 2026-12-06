@@ -134,6 +134,7 @@ nav.tabs button.on{color:var(--acc);font-weight:700}
 @media (prefers-reduced-motion:reduce){.prep.loading{animation:none}}
 .exPic{aspect-ratio:4/5;max-height:300px;margin:8px auto 6px;background:radial-gradient(ellipse at 50% 40%,#2e2e33,#161618 75%);border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .varTag{font-size:12px;color:var(--warn);font-weight:700;margin-top:4px}
+.varSafe{font-size:12px;color:var(--warn);margin:-4px 0 10px}
 .provTag{font-size:11px;color:var(--mute);margin-top:4px;text-align:center}
 .lcard .info{padding:9px 10px 11px}
 .lcard .info b{display:block;font-size:14px;line-height:1.3;word-break:keep-all}
@@ -512,6 +513,8 @@ function baseIB(){const l=[...mem.inbody].sort((a,b)=>a.date<b.date?-1:1);return
 
 /* ---------- 안전 안내(공통) ---------- */
 const SAFETY='날카로운 통증·찝히는 느낌·저림이 생기거나 증상이 심해지면 그 자리에서 바로 멈추세요. 쉬어도 계속되거나 다음 날 더 아프면 그 동작은 빼고 진료(전문가 평가)를 받으세요. 그 밖의 뻐근함도 10점 중 3점을 넘으면 그 동작은 오늘 빼세요.';
+// R16: 대체 동작을 고르면 오늘 탭·상세에 함께 보여 주는 안내(통증 시 중단, 무통 범위)
+const VAR_SAFE='대체 동작도 통증이 생기면 바로 멈추세요. 통증 없는 범위까지만 움직이고, 그래도 아프면 그 동작은 빼세요.';
 const FIT_NOTE='장비가 있다고 해서 내 부상 상태에 맞는 운동이라는 뜻은 아니에요. "주의" 표시가 있는 운동은 안내를 먼저 읽으세요.';
 document.querySelectorAll('[data-safety]').forEach(el=>el.textContent=SAFETY);
 
@@ -520,20 +523,22 @@ document.querySelectorAll('[data-safety]').forEach(el=>el.textContent=SAFETY);
 // 새 이미지 추가 절차: tools/make-thumbs.py 상단 설명 참고
 const IMG_BASE='assets/exercises/';
 // R15: 이미지 승인 상태는 assets/exercises/manifest.json 을 읽어 판단(코드에 따로 적지 않음).
-// R15 최종 승인 게이트(HT-024, 5차 검수 "미승인 오늘 탭 금지"): 오늘 탭 이미지는 ChatGPT 최종 승인된 것만.
-//  최종 승인 = final_review === 'approved'  또는  (final_review 필드 없음 + reviewed_by 'chatgpt' + review 'approved' — HT-008 v2 납품 때 ChatGPT가 승인한 이미지)
-//  + manifest 등록 + remake_requested 아님. Claude 검수(review approved/conditional)·임시(provisional)만으로는 오늘 탭에 표시하지 않음.
-//  읽기 전·실패 시에는 승인 없음(오늘 탭은 개념도). 라이브러리는 상태 문구와 함께 이미지 표시.
+// R15 최종 승인 게이트(HT-024 v4 인계): 오늘 탭 실제 운동 이미지는
+//  review === 'approved' AND final_review === 'approved' AND remake_requested 아님 AND approved_sha256 기록(승인 당시 파일 해시)
+//  일 때만. 미등록·누락·임시·조건부·재제작·manifest 읽기 실패·이미지 로드 실패는 모두 fail closed(개념도/준비 중, 다른 이미지로 대체 안 함).
+//  승인 후 파일이 바뀌면 tools/make-thumbs.py 가 승인을 초기화(approved_sha256 불일치). 기존 미검수 이미지 일괄 승인 없음.
+//  라이브러리는 상태 문구와 함께 이미지 표시.
 let IMG_META=null;
 const imgMeta=id=>IMG_META&&IMG_META[id]||null;
-const imgFinal=m=>!!m&&(m.final_review==='approved'||(m.final_review===undefined&&m.reviewed_by==='chatgpt'&&m.review==='approved'));
+const imgFinal=m=>!!m&&m.review==='approved'&&m.final_review==='approved'&&!!m.approved_sha256;
 const imgApproved=id=>{const m=imgMeta(id);return imgFinal(m)&&!m.remake_requested};
 const imgProvisional=id=>{const m=imgMeta(id);return !!m&&m.review==='provisional'};
 const imgStatus=id=>{const m=imgMeta(id);if(!IMG_META)return '검수 상태 확인 중';if(!m)return '등록되지 않은 이미지';
   const base=imgFinal(m)?'생성 이미지 · 최종 검수 완료'
     :m.review==='provisional'?'임시 이미지(저해상도) · 원본 확보 후 교체 예정'
     :m.review==='conditional'?'조건부 후보 이미지 · 자세/근육 표시 보완 확인 중'
-    :m.review==='approved'?'생성 이미지 · Claude 검수 완료':'생성 정적 샘플 이미지 · 동작/근육 표시 검수 대기';
+    :m.final_review==='conditional'?'개선 후보 이미지 · 조건부(최종 승인 전)'
+    :m.review==='approved'?'생성 이미지 · 1차 검수 완료':'생성 이미지 · 검수 대기';
   return base+(imgFinal(m)?'':' · 최종 검수 대기(오늘 탭 미표시)')+(m.remake_requested?' · 재제작 요청됨':'')};
 function loadImgMeta(){
   return fetch(IMG_BASE+'manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status))
@@ -668,7 +673,7 @@ function openLib(id){
     <div class="muted" style="font-size:11px">주황 = 주동근, 연한 색 = 보조근</div>
     ${x.goal?`<h3 style="margin:10px 0 4px">목적·효과</h3><div style="font-size:14px">${esc(x.goal)}</div>`:''}
     ${x.need?`<div class="muted" style="color:var(--warn)">${esc(x.need)}</div>`:''}
-    ${x.variants?`<h3 style="margin:10px 0 4px">대체 동작</h3>${x.variants.map(v=>`<div class="variant" data-variant="${esc(v.n)}" style="font-size:14px;margin:6px 0 10px"><b>· ${esc(v.n)}</b> — 장비: ${esc(v.eq.length?v.eq.map(q=>EQUIP[q]).join('·'):'맨몸')}${v.note?` <span class="muted">(${esc(v.note)})</span>`:''}
+    ${x.variants?`<h3 style="margin:10px 0 4px">대체 동작</h3><div class="varSafe" style="margin:0 0 6px">${esc(VAR_SAFE)}</div>${x.variants.map(v=>`<div class="variant" data-variant="${esc(v.n)}" style="font-size:14px;margin:6px 0 10px"><b>· ${esc(v.n)}</b> — 장비: ${esc(v.eq.length?v.eq.map(q=>EQUIP[q]).join('·'):'맨몸')}${v.note?` <span class="muted">(${esc(v.note)})</span>`:''}
       <div class="muted" style="font-size:12px">주동근: ${esc(v.p.join('·'))}${v.s.length?` · 보조근: ${esc(v.s.join('·'))}`:''} · 그림: ${v.img&&imgApproved(v.img)?'있음':v.img&&imgMeta(v.img)?'최종 검수 대기':'준비 중'}</div>
       <div style="font-size:13px">${esc(v.c)}</div>
       <a class="vlink" style="font-size:12px" href="https://www.youtube.com/results?search_query=${encodeURIComponent(v.yt)}" target="_blank" rel="noopener noreferrer">▶ 영상 찾기: ${esc(v.n)}</a></div>`).join('')}`:''}
@@ -840,10 +845,10 @@ function renderToday(){
   h+=`<div class="card"><h2>${curKey==='C'?'유산소':'본운동'}</h2>`;
   r.ex.forEach((e,idx)=>{
     const sel=mem.weights[e.id]??0; const sd=s.sets[e.id]||[]; const sv=selVariant(e.id,sel);
-    h+=`<div class="ex"><div class="row between"><div class="name">${idx+1}. ${esc(e.n)}</div></div>
+    h+=`<div class="ex"><div class="row between"><div class="name">${idx+1}. ${esc(sv?sv.n:e.n)}</div></div>${sv?`<div class="muted orig" style="font-size:12px">원래 운동: ${esc(e.n)}</div>`:''}
       <div class="meta">${e.s>1?e.s+'세트 × ':''}${esc(e.r)}${e.rest?` · 휴식 ${e.rest}초`:''}</div>
       ${todayPic(e,sel)}
-      <div class="cue">${esc(sv?sv.c:e.c)}</div>${sv&&sv.note?`<div class="muted" style="margin:-6px 0 8px;font-size:12px">${esc(sv.note)}</div>`:''}
+      <div class="cue">${esc(sv?sv.c:e.c)}</div>${sv&&sv.note?`<div class="muted" style="margin:-6px 0 8px;font-size:12px">${esc(sv.note)}</div>`:''}${sv?`<div class="varSafe">${esc(VAR_SAFE)}</div>`:''}
       <div style="margin:-4px 0 10px"><a class="vlink" href="https://www.youtube.com/results?search_query=${encodeURIComponent(sv?sv.yt:(ytQuery[e.id]||e.n))}" target="_blank" rel="noopener noreferrer">▶ 유튜브에서 영상 찾아보기</a></div>
       <div class="row between" style="flex-wrap:wrap;gap:10px">
         <div class="sets">${Array.from({length:e.s},(_,i)=>`<button class="set ${sd.includes(i)?'done':''}" data-ex="${e.id}" data-set="${i}" data-rest="${e.rest}">${e.s>1?i+1:'✓'}</button>`).join('')}</div>

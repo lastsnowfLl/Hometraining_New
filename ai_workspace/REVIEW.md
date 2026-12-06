@@ -177,3 +177,54 @@ HT-021 및 R14-A~E의 담당자를 Claude로 변경한다. (R14-A~E 세부 문�
 - R16: 대체 동작 처리 조건 유지 + 최종 승인 전 대체 동작은 "최종 검수 대기"/"재제작 중"으로 구분 표시(원래 운동 그림·개념도 미사용).
 - R17~R20: 4차 조치 그대로 유지(회귀 테스트 통과). R21~R24(인계 메모에 R24만 이름이 나옴): 5차 원문 미전달 — **내용을 몰라 반영했다고 기록하지 않음**. 원문을 받으면 별도 조치.
 - E2E **156/156** 연속 3회, 이미지 규격 `--check` 25/25 합격.
+
+
+---
+
+# HT-024 v4 이미지 인계 (ChatGPT) — 2026-12-06 `HT-024_Claude_Handoff_v4.zip` 전사
+> v1~v3 패키지는 폐기하고 v4만 사용(사용자 지시). 아래는 v4 `HANDOFF.md` 원문과 `IMAGE_QA.json` 요약을 그대로 옮긴 것. 5차 검수 문서의 R21~R23 세부 문구는 여전히 전달되지 않았고, v4 인계에 R15~R20·R24 조건이 적혀 있다.
+
+# HT-024 이미지 인계 v4 — 2026-12-06
+Repository: lastsnowfLl/Hometraining_New / dev/lyfta-upgrade / Draft PR #1. 기준 f7376df. 최신 브랜치 변경 여부 확인 후 적용.
+
+이 패키지는 이전 v1/v2/v3를 대체하는 최신 후보 12종이다. ChatGPT가 재생성 원본을 선정하고 알파 보정, WebP 변환, 썸네일 제작, 기본 규격 검사 및 육안 자세 검토를 수행했다. Claude에게 이미지 생성 작업을 요구하지 않는다.
+
+## 파일 구성
+- candidates/<id>/source.png: 원본 보존
+- candidates/<id>/<id>.webp: 1122×1402 RGBA 무손실 후보
+- candidates/<id>/<id>.thumb.webp: 480px 폭 썸네일 후보 (원래 저장소 thumb 경로와 규격 확인 후 매핑)
+- IMAGE_QA.json 및 TXT: 파일별 SHA256, 알파 범위, bbox, 보정 픽셀 수, 자세 판정
+- preview_dark.png / preview_white.png / preview_black.png: 배경별 축소 합성 검수표
+
+## 판정 및 적용 조건
+12종 파일 규격 검사 통과. 최종 자세/시각 품질은 12종 conditional. 최종 승인 0종. 자동 규격 통과는 최종 자세 승인과 다르다. 원본에 포함된 저알파 픽셀(20 미만), 12픽셀 미만 고립 성분을 제거하고 3픽셀 이내 고알파 내부 색상으로 일부 반투명 경계를 보정했다. 불투명 잔여물이나 기존 잘림을 전부 검출한 것은 아니며 전체 해상도 전문 해부학 검증도 아님. 원본은 그대로 보존. 기존보다 나빠지는 경우 교체하지 않는다.
+힙 쓰러스트: v4 새 원본에 무릎 사이 볼을 표현했다. 두 단계 원본을 보존하고 하단 수축 자세만 앱 후보로 변환했다. 측면 시점의 볼 접촉 및 골반 정렬, 바닥 그림자와 윤곽은 최종 검수 대상. 12종 모두 conditional, 최종 승인 0종. Claude에게 이미지 생성 요구 금지. 미승인 후보는 오늘 탭 비활성화 유지.
+
+## Claude 실행 지시
+1. ZIP 무결성 및 SHA256 확인. 현재 manifest 각 id의 path/thumb와 후보 매핑 확인. 기존 파일 git 보존. 후보는 개발 검수용으로만 반영하거나 별도 스테이징하고 미승인으로 유지.
+2. R15: review=approved AND final_review=approved AND remake_requested=false일 때만 실제 운동 이미지 활성화. 미등록/누락/임시/조건부/재제작/로드 실패는 fail closed. 원래 운동 이미지로 대체하지 않는다. 승인된 파일 해시가 바뀌면 승인 초기화. 기존 미검수 이미지 일괄 승인 금지.
+3. R16: 대체 운동명 주 제목, 근육/설명/영상/안전 안내 일치; 통증 시 중단, 무통 범위 대체 안내. R17 자전거 근육/목적 분리 유지. R18 진단 로그/trace 유지, 원인 미확인. R19 최신 수치 동기화, R20/R24 검수와 자동 검사 분리.
+4. 저장소 make-thumbs.py --check 실행. 썸네일 경로 및 SW 버전/캐시 갱신. 필요시 후보를 검수 전용 모드에서 비교. 승인 대기 상태 명시. JSON은 manifest 전체 교체 파일이 아님.
+5. E2E 3회 연속 실행. 실제 수치 및 실패 증거 기록. REVIEW/HANDOFF/TASKS/IMAGE_REQUEST/CHANGELOG 및 Draft PR 갱신. 실제 이미지 원본/화면 캡처와 SHA를 ChatGPT 재검수에 전달. 새 이미지 생성 필요 시 ChatGPT에 요청, Claude에게 이미지 생성 요구 금지.
+6. HT-016 실기기/HTTPS 미검증 유지. HT-010~013 후속 유지. 사용자 최종 승인 전 main 병합 및 운영 배포 금지. 실제 건강 기록 커밋 금지.
+
+이 패키지 작업에서는 GitHub 파일 수정, 저장소 검사 스크립트 및 E2E 실행을 하지 않았다.
+
+| 이미지 | review | final_review | v4 메모 (원문) |
+|---|---|---|---|
+| towel-hamstring-curl | pending | conditional | 누운 자세, 수건과 햄스트링 강조 정상. 단일 굴곡 단계; 슬라이딩 설명 유지. |
+| reverse-crunch | pending | conditional | 골반 말림 개선. 바닥 기준면이 없어 머리·견갑 지지 확정 불가. |
+| dumbbell-floor-press | pending | conditional | 가슴 주동근 및 팔꿈치 굽힘 확인. 원근상 뉴트럴 그립·30~45도 확정 불가. |
+| bench-dip | pending | conditional | 골반 벤치 앞, 팔꿈치 굽힘. 어깨 신전 깊이 주의; 기본 루틴 제외. |
+| band-side-lying-leg-raise | pending | conditional | 다리 윤곽 복원, 밴드 연결 확인. 발끝 방향 확인 제한. |
+| dumbbell-hip-thrust | pending | conditional | 새 원본에 무릎 사이 볼이 표현됨. 하단 수축 자세 분리. 둔근 중심 강조 및 복부 비강조 확인. 측면 시점이라 양쪽 무릎 접촉 및 정확한 골반 중립은 확정 불가. 약한 바닥 그림자/윤곽 잔여 가능. 최종 승인 보류. |
+| hanging-knee-raise-arm-sling | pending | conditional | 슬링 지지, 손 비그립 자세 확인. 고관절 굴곡근 강조 부족. |
+| stationary-bike | pending | conditional | 둔근·대퇴사두 강조 및 페달 접촉 확인. 원근상 반대쪽 페달 일부 가림. |
+| lying-ez-triceps-extension | pending | conditional | 머리·등·골반 벤치 지지, 삼두 강조 및 굽힌 팔꿈치 확인. |
+| box-squat-bench | pending | conditional | 벤치 접촉 단계, 둔근·대퇴사두 강조. 무릎 깊이는 통증 없는 범위 안내 필요. |
+| cable-pushdown | pending | conditional | 케이블 연결 및 굽힌 팔꿈치 시작 자세. 삼두 강조 확인. |
+| assisted-dip | pending | conditional | 무릎 패드, 손잡이 지지. 깊은 어깨 신전 주의; 기본 루틴 제외. |
+
+## v4 조치 결과 (Claude Code 기록 — 검수 판정 아님)
+- 상세·증거: `HANDOFF.md` 상단 "HT-028 · v4 반영" 절. 판정은 ChatGPT 6차 최종 검수(HT-027).
+- final_review 는 어떤 항목도 approved 로 바꾸지 않음(테스트로 검사). 이미지 생성·수정은 하지 않음.

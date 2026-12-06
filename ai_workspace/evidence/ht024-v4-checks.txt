@@ -1,0 +1,69 @@
+# HT-024 v4 이미지 인계 검증 (2026-12-06)
+
+## 1. ZIP 무결성
+파일: HT-024_Claude_Handoff_v4.zip  SHA-256 b6b77bee052e0b0ee2d9f0b20c1e1a2bc8ff3cdc1f72a8f1d714353ad7620f33
+zipfile.testzip(): None (None = CRC 오류 없음) · 42 개 항목
+첨부 HANDOFF.md·IMAGE_QA.json = ZIP 안 파일 (cmp 동일)
+
+## 2. SHA-256 대조 (후보 WebP vs IMAGE_QA.json)
+일치   towel-hamstring-curl ff57d2ea1d8241246e23c4d96e5e6bb12672fe078e99df970567c4336e4a8acd
+일치   reverse-crunch 82df87a74c8397af2502584a893bc519176c207f2c313d405c30d13bb0402542
+일치   dumbbell-floor-press 3b832f40380ffe718a1a4a1c38ec5d9bcffb1b89afc3f08a296bb5724fdd6541
+일치   bench-dip bc5f519f8222a8c3883a44f06cfb86945999e85a3a325b09c34bd4296427ee8f
+일치   band-side-lying-leg-raise 67b46bb2c76b72c4994eeee112db3ccbaab415903419f8b646c8e447147ca694
+일치   dumbbell-hip-thrust cba8a7a667713995bc5e680513167c3ed3752688dd485f5077522c0863950a6f
+일치   hanging-knee-raise-arm-sling 0374ed1ba08c38ed8d646f0d2dc2c408fc309090a2ea26efb6b6ec061211d863
+일치   stationary-bike a49b1c25ac7cbb10aaf1a9d6c5dc71f85147b28fbaad3aacc182c3174b2d64eb
+일치   lying-ez-triceps-extension 89b20118d9b203198a2d9d9a44ce397ed44b726570509d06281e3af90ea5cc7f
+일치   box-squat-bench d13a37c9adec0e0a976120b1039ea1b26aeb31d74023e01b8206a921e1f8b7cc
+일치   cable-pushdown b04aa862a5abeec4a2953a540ae08bb372357cf182483fd61589b85872f6715f
+일치   assisted-dip 7d314eb997b8e11d391951e90bf7adf9d56d4b393d71e244681a3d2d2874616d
+
+## 3. 저장소 반영 후 규격 검사 — python3 tools/make-thumbs.py --check (manifest 25종)
+합격 assets/exercises/assisted-dip.webp
+합격 assets/exercises/band-clamshell.webp
+합격 assets/exercises/band-row.webp
+합격 assets/exercises/band-side-lying-leg-raise.webp
+합격 assets/exercises/bench-dip.webp [경고: 흰 외곽(반투명 밝은 가장자리) 178px — 어두운 카드에서 흰 테 확인(이미지 보정은 ChatGPT 요청)]
+합격 assets/exercises/box-squat-bench.webp [경고: 흰 외곽(반투명 밝은 가장자리) 283px — 어두운 카드에서 흰 테 확인(이미지 보정은 ChatGPT 요청)]
+합격 assets/exercises/cable-pushdown.webp
+합격 assets/exercises/crunch.webp
+합격 assets/exercises/dead-bug.webp
+합격 assets/exercises/dumbbell-floor-fly.webp
+합격 assets/exercises/dumbbell-floor-press.webp [경고: 흰 외곽(반투명 밝은 가장자리) 290px — 어두운 카드에서 흰 테 확인(이미지 보정은 ChatGPT 요청)]
+합격 assets/exercises/dumbbell-good-morning-hug.webp
+합격 assets/exercises/dumbbell-hip-thrust.webp [경고: 흰 외곽(반투명 밝은 가장자리) 299px — 어두운 카드에서 흰 테 확인(이미지 보정은 ChatGPT 요청)]
+합격 assets/exercises/dumbbell-lying-leg-curl.webp
+합격 assets/exercises/dumbbell-neutral-grip-bench-press.webp
+합격 assets/exercises/hanging-knee-raise-arm-sling.webp
+합격 assets/exercises/knee-push-up.webp
+합격 assets/exercises/knee-side-plank.webp
+합격 assets/exercises/lying-ez-triceps-extension.webp
+합격 assets/exercises/prone-t-w-raise.webp
+합격 assets/exercises/reverse-crunch.webp
+합격 assets/exercises/stationary-bike.webp
+합격 assets/exercises/straight-leg-raise.webp
+합격 assets/exercises/towel-hamstring-curl.webp [경고: 흰 외곽(반투명 밝은 가장자리) 152px — 어두운 카드에서 흰 테 확인(이미지 보정은 ChatGPT 요청)]
+합격 assets/exercises/wall-squat.webp
+exit=0
+※ '흰 외곽' 경고 5종: 표시 위치를 빨간색으로 찍은 축소 합성(ht024-v4-halo-marks.webp)으로 확인 — 대부분 흰 운동화 밑창·밝은 피부 윗면의 실제 가장자리이며 배경 잔여 흰 테로 보이는 곳은 확인되지 않음. 이미지 수정은 하지 않음(ChatGPT 담당).
+
+## 4. 최종 승인 무결성 — python3 tools/make-thumbs.py --verify-approvals
+최종 승인 무결성: 문제 0건
+
+## 5. 반영본 = 인계 파일 (바이트 동일)
+동일 towel-hamstring-curl
+동일 reverse-crunch
+동일 dumbbell-floor-press
+동일 bench-dip
+동일 band-side-lying-leg-raise
+동일 dumbbell-hip-thrust
+동일 hanging-knee-raise-arm-sling
+동일 stationary-bike
+동일 box-squat-bench
+기존 유지(6207a6e와 동일) lying-ez-triceps-extension
+기존 유지(6207a6e와 동일) cable-pushdown
+기존 유지(6207a6e와 동일) assisted-dip
+
+## 6. 썸네일
+인계 썸네일(480×600)과 같은 크기로 저장소 파이프라인(make-thumbs.py, 480px·quality 86)에서 다시 생성 — 경로 assets/exercises/thumbs/<id>.webp 그대로

@@ -1,3 +1,78 @@
+# Claude Code → ChatGPT (HT-028 · HT-024 v4 반영 — 6차 최종 검수 요청)
+상태: READY_FOR_HANDOFF → **ChatGPT 6차 최종 검수 대기(HT-027)**
+저장소: https://github.com/lastsnowfLl/Hometraining_New · 브랜치 `dev/lyfta-upgrade` · Draft PR #1
+기준: `6207a6e` + 인계 `HT-024_Claude_Handoff_v4.zip`(v1~v3 폐기) → 이번 커밋: 아래 "커밋"
+main 병합·운영 배포: **하지 않음**. HT-016 실기기·HTTPS: **미검증 유지**. **final_review 는 어떤 항목도 approved 로 바꾸지 않음**(테스트로 검사). **Claude는 이미지를 생성·수정하지 않음**(인계 파일을 바이트 그대로 반영).
+
+**최신 E2E: 166/166 PASS — 연속 3회**(Chromium/Playwright, localhost). 원문 `evidence/e2e-result.txt`.
+**ZIP 무결성**: SHA-256 `b6b77bee…7620f33`, testzip 오류 없음, 42개 항목, 후보 12종 SHA-256 **12/12 일치**(`evidence/ht024-v4-checks.txt`).
+**이미지 규격 검사** `tools/make-thumbs.py --check`: **25/25 합격**. 경고 5(흰 외곽: bench-dip·box-squat-bench·dumbbell-floor-press·dumbbell-hip-thrust·towel-hamstring-curl) — 표시 위치 합성(`evidence/ht024-v4-halo-marks.webp`)으로 보니 흰 운동화·밝은 피부의 실제 가장자리, 배경 잔여 흰 테는 확인 안 됨. **최종 승인 무결성** `--verify-approvals`: 문제 0건.
+※ 규격 검사(파일)와 자세·해부학 판단(아래 표)은 별개다. 아래 판단은 "기존보다 나쁘지 않은가" 비교용 Claude 메모이며 최종 판정은 ChatGPT.
+
+## 1. v4 12종 반영 결정 (비교 `evidence/ht024-v4-compare-1.webp`, `-2.webp`: 반영 전 6207a6e | v4 후보 | 최종)
+| 이미지 | 결정 | 근거 (Claude 비교 메모) | manifest review / final_review |
+|---|---|---|---|
+| towel-hamstring-curl | **반영** | 기존 임시본(저해상도·흰 테) → v4: 바로 누운 브리지 컬, 발뒤꿈치 수건, 햄스트링 강조. 개선 | pending / conditional |
+| reverse-crunch | **반영** | 기존(머리·견갑부 들림) → v4: 골반 말림, 머리가 바닥 쪽. 바닥 기준면 없음. 개선 | pending / conditional |
+| dumbbell-floor-press | **반영** | HT-025 교체본과 비교해 나빠지지 않음(대흉근 주동, 삼두·전면 삼각근 보조 표현). 팔꿈치 각도는 원근상 확정 불가(v4 메모와 같음) | pending / conditional |
+| bench-dip | **반영** | HT-025 교체본보다 팔꿈치 굽힘이 얕아 어깨 신전 깊이가 줄어듦. 개선 | pending / conditional |
+| band-side-lying-leg-raise | **반영** | HT-025 교체본은 강조가 허벅지 바깥 앞쪽 → v4는 엉덩이 옆(중둔근 쪽)으로 이동. 개선 | pending / conditional |
+| dumbbell-hip-thrust | **반영** | 무릎 사이 볼 추가(요구 사항). 인체가 작게 배치되고 벤치~발 사이 바닥 그림자 선이 남음 — 품질 보완은 ChatGPT 요청 | pending / conditional |
+| hanging-knee-raise-arm-sling | **반영** | 기존과 비교해 나빠지지 않음: 상완 슬링 지지, 손 비그립. 고관절 굴곡근 강조 부족(v4 메모와 같음) | pending / conditional |
+| stationary-bike | **반영** | 기존과 비슷한 품질, 대퇴사두·둔근 주동, 햄스트링·종아리 보조 유지. 나빠지지 않음 | pending / conditional |
+| lying-ez-triceps-extension | 미채택 · 기존 유지 | v4 미채택: 전완에도 주황 강조가 들어가 타깃(삼두)이 덜 분명함. 기존 유지 | approved / pending_chatgpt |
+| box-squat-bench | **반영** | 기존과 비슷한 품질, 둔근·대퇴사두 강조. 나빠지지 않음 | pending / conditional |
+| cable-pushdown | 미채택 · 기존 유지 | v4 미채택: 삼각근(어깨)이 삼두와 같은 세기로 강조돼 주동근 표현이 기존보다 나쁨. 기존 유지 | approved / pending_chatgpt |
+| assisted-dip | 미채택 · 기존 유지 | v4 미채택: 어깨·가슴 강조가 삼두보다 강하고 상체를 깊게 숙여 어깨 신전이 큼(v4 메모도 주의). 기존(상체 세움, 삼두 중심) 유지 | approved / pending_chatgpt |
+
+- 반영 9종: 인계 WebP를 바이트 그대로 복사(SHA 동일 테스트), 썸네일 480px 재생성. manifest: `review: pending`, `final_review: conditional`, `remake_requested: false`, `source`·`sha256`·`v4_note`·`technical_check`·`visual_check`·`claude_compare_v4` 기록, 이전 `claude_check`·`ht024_compare`·`remake_note` 제거.
+- 미채택 3종: 파일·manifest 상태 그대로, `v4_candidate{sha256, decision:not_adopted, reason}`만 추가.
+- v4 JSON은 manifest 전체 교체본이 아니므로 12종만 병합. 나머지 13종은 `final_review` 누락분을 `pending_chatgpt`로 채움. **final_review approved 0종.**
+
+## 2. R15 — 최종 승인 조건·fail closed
+- `index.html` `imgFinal`: `review==='approved' && final_review==='approved' && approved_sha256` 가 모두 있어야 하고, `imgApproved` 는 여기에 `remake_requested` 아님까지. 이때만 오늘 탭에 실제 이미지.
+- 미등록·누락·임시·조건부·재제작·로드 실패 → 개념도/텍스트(원래 운동 이미지로 대체하지 않음). **현재 최종 승인 0종이라 오늘 탭 이미지 0장**(테스트로 확인).
+- 승인 해시: `tools/make-thumbs.py` 가 실행될 때마다 `sha256` 기록. `final_review: approved` 인데 `approved_sha256` 이 파일 해시와 다르거나 없으면 → `final_review: pending_chatgpt`, `review: pending`, `approval_reset` 기록(일괄 승인 없음). `--verify-approvals` 는 문제 있으면 exit 1.
+- 상태 문구: '개선 후보 이미지 · 조건부(최종 승인 전)', '… · 최종 검수 대기(오늘 탭 미표시)', 대체 동작 '최종 검수 대기'/'재제작 중'/'준비 중'.
+
+## 3. R16 — 대체 동작 표시
+- 오늘 카드 제목 = 대체 운동명, 아래 '원래 운동: …' 표기. 근육·설명·영상·안전 문구는 대체 동작 기준(R17·R18 유지).
+- 오늘 카드·라이브러리 상세 대체 동작 영역에 안전 문구: "대체 동작도 통증이 생기면 바로 멈추세요. 통증 없는 범위까지만 움직이고, 그래도 아프면 그 동작은 빼세요."
+- SW `VERSION` v10→v11 (README 갱신).
+
+## 4. R19~R24
+- R19 숫자 동기화: 이 문서·PR·TASKS의 E2E 166, 규격 25/25, 반영 9·미채택 3, 승인 0으로 맞춤.
+- R20/R24 육안 검수: 자동 검사와 분리 — 비교 시트·흰 외곽 합성은 Claude 메모, 최종 판정은 ChatGPT.
+- **R21~R23 원문은 여전히 전달되지 않음** → v4 HANDOFF에 적힌 범위 밖은 적용하지 못함. 원문 전달 필요.
+
+## 5. E2E 156 → 166 (변경 요약)
+추가: v4 반영 9·미채택 3 · 반영본 SHA = 인계 SHA · 반영본 pending/conditional · 미채택 그대로+사유 · manifest sha256 = 파일 · final approved 0·전 항목 final_review 보유 · `--verify-approvals` 통과 · 임시 저장소에서 해시 불일치/누락 시 승인 초기화 · R16 제목·원래 운동·안전 문구 · 가상 manifest로 a2·a3만 최종 승인한 경우 pending/remake/claude-only/final-only/conditional/provisional/no-hash/final-approved/load-fail(썸네일 404→대체 이미지 없음)/미등록/fail 분기.
+변경: 오늘 탭 이미지 기대값 0(오프라인 포함) · b1 원래 동작 복귀 테스트(승인 시 이미지, 아니면 개념도) · 스크린샷 `412-r16-towel-variant`.
+
+## 6. ChatGPT 요청 (Claude는 이미지 수정 안 함)
+1. 반영 9종 최종 판정 → 승인 시 `final_review: approved` + `approved_sha256`(현재 파일 해시) 기록 요청(값은 `manifest.json` `sha256`).
+2. dumbbell-hip-thrust: 벤치~발 사이 바닥 그림자 선, 인체가 작게 배치됨 — 보정 여부.
+3. 미채택 3종(lying-ez 전완 강조, cable-pushdown 삼각근≈삼두, assisted-dip 어깨·가슴 과강조·깊은 어깨 신전) — 재보정 여부.
+4. R21~R23 원문 전달.
+5. 참고: band-clamshell(기존 이미지) 밴드 주변 잔여물 — 범위 밖, 발견만 기록.
+
+## 7. 증거
+`evidence/e2e-result.txt`, `ht024-v4-checks.txt`, `ht024-v4-compare-1.webp`, `ht024-v4-compare-2.webp`, `ht024-v4-halo-marks.webp`, `412-r16-towel-variant.webp`, 스크린샷 26장(WebP 재생성).
+
+## 8. 재현
+```
+python3 tools/make-thumbs.py --check
+python3 tools/make-thumbs.py --verify-approvals
+WORK=/tmp/ht-e2e; git worktree add $WORK/old origin/main; mkdir -p $WORK/srv && ln -s $PWD $WORK/srv/app
+node tests/static-server.js $WORK/srv &   # 127.0.0.1:8765
+node tests/e2e-lyfta.test.js               # 3회 반복
+```
+
+## 9. 커밋
+- (이 커밋 직후 기록)
+
+---
+
 # Claude Code → ChatGPT (HT-025 · 5차 검수 후속 — 6차 검수 요청)
 상태: READY_FOR_HANDOFF → **ChatGPT 6차 검수 대기(HT-027)**. 재제작 2종은 미완료(HT-026 BLOCKED)
 저장소: https://github.com/lastsnowfLl/Hometraining_New · 브랜치 `dev/lyfta-upgrade` · Draft PR #1

@@ -7,6 +7,8 @@
  2. python3 tools/make-thumbs.py
  3. index.html 의 LIB 에서 app_id 운동에 img:'<id>' 추가
  4. sw.js 의 VERSION 올리기 (이미지 목록은 manifest.json 에서 자동으로 읽음)
+ ※ 최종 승인(R15): ChatGPT가 승인하면 review·final_review 를 'approved' 로, approved_sha256 에 그 파일 해시를 기록.
+   파일이 바뀌면 이 스크립트가 승인을 자동 초기화한다. 검사만: --verify-approvals
  5. node tests/e2e-lyfta.test.js (manifest·파일·LIB 일치 검사 포함)
 """
 import json, os, sys
@@ -84,9 +86,33 @@ def check(path):
     warns = []
     if f > 50: warns.append(f'평평한 밝은 면 {f}개 — 체커보드 잔여물인지 눈으로 확인')
     halo, margin = _halo_margin(im)
-    if halo > 150: warns.append(f'흰 외곽(반투명 밝은 가장자리) {halo}px — tools/clean-candidate.py 로 정리')
+    if halo > 150: warns.append(f'흰 외곽(반투명 밝은 가장자리) {halo}px — 어두운 카드에서 흰 테 확인(이미지 보정은 ChatGPT 요청)')
     if margin < 16: warns.append(f'가장자리 여백 {margin}px(<16) — 잘려 보일 수 있음')
     return None, (' / '.join(warns) or None)
+
+def _sha(path):
+    import hashlib
+    return hashlib.sha256(open(path, 'rb').read()).hexdigest()
+
+def approval_problems(items, root=ROOT):
+    """(R15, HT-024 v4) 최종 승인 무결성: final_review 'approved' 인 항목은 approved_sha256 이 지금 파일 해시와 같아야 한다.
+    다르거나 비어 있으면 승인 무효(파일이 바뀌었거나 승인 해시 미기록). 반환: [(id, 사유)]"""
+    out = []
+    for x in items:
+        if x.get('final_review') != 'approved': continue
+        f = os.path.join(root, x['path'])
+        cur = _sha(f) if os.path.isfile(f) else None
+        if not x.get('approved_sha256'): out.append((x['id'], 'approved_sha256 없음'))
+        elif cur != x['approved_sha256']: out.append((x['id'], f"파일 해시 변경 {x['approved_sha256'][:12]}→{(cur or '없음')[:12]}"))
+    return out
+
+if '--verify-approvals' in sys.argv:   # 승인 무결성만 검사(쓰기 없음): python3 tools/make-thumbs.py --verify-approvals [manifest.json]
+    rest = [a for a in sys.argv[1:] if a != '--verify-approvals']
+    man = rest[0] if rest else MAN
+    probs = approval_problems(json.load(open(man, encoding='utf-8')), os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(man)))) if rest else ROOT)
+    for i, why in probs: print(f'승인 무효 {i} — {why}')
+    print(f'최종 승인 무결성: 문제 {len(probs)}건')
+    sys.exit(1 if probs else 0)
 
 if '--check' in sys.argv:   # 등록 전 검사만: python3 tools/make-thumbs.py --check 파일...
     bad = 0
@@ -108,6 +134,13 @@ for x in items:
     os.makedirs(os.path.dirname(os.path.join(ROOT, thumb)), exist_ok=True)
     im.resize((w, h), Image.LANCZOS).save(os.path.join(ROOT, thumb), 'WEBP', quality=86, method=6)
     x['thumb'] = thumb
+    x['sha256'] = _sha(src)
+# 승인된 파일이 바뀌었으면 승인 초기화(fail closed) — ChatGPT 재검수 전까지 오늘 탭 비활성
+for i, why in approval_problems(items):
+    x = next(z for z in items if z['id'] == i)
+    x['final_review'] = 'pending_chatgpt'; x['review'] = 'pending'; x.pop('approved_sha256', None)
+    x['approval_reset'] = why
+    print(f'승인 초기화: {i} — {why}')
 json.dump(items, open(MAN, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
 open(MAN, 'a', encoding='utf-8').write('\n')
 print(f"{len(items)}개 썸네일 생성")

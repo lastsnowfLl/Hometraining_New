@@ -20,13 +20,23 @@
       ]
     },
     "asset_type": "remake",
-    "review": "conditional",
-    "reviewed_by": "claude",
+    "review": "pending",
+    "reviewed_by": "chatgpt",
     "remake_requested": false,
     "home_equipment": true,
-    "final_review": "pending_chatgpt",
-    "source": "HT-024(2026-12-06) 후보 candidates/dumbbell-hip-thrust/source.png (sha256 6134945e672e050d) → tools/clean-candidate.py(흰 외곽 제거·여백 보정)",
-    "claude_check": "등 상부 벤치 지지, 덤벨 골반 위, 무릎 약 90도, 둔근 주동·햄스트링 보조로 바뀜(기존 복부 강조 해소). 골반이 어깨-무릎 선보다 약간 낮아 보임, 허벅지 앞쪽 옅은 노랑 — ChatGPT 판단"
+    "final_review": "conditional",
+    "source": "HT-024 v4 (ChatGPT 재제작·보정) — 원본 a_high_detail_grayscale_anatomical_illustration_o.png",
+    "sha256": "cba8a7a667713995bc5e680513167c3ed3752688dd485f5077522c0863950a6f",
+    "v4_note": "새 원본에 무릎 사이 볼이 표현됨. 하단 수축 자세 분리. 둔근 중심 강조 및 복부 비강조 확인. 측면 시점이라 양쪽 무릎 접촉 및 정확한 골반 중립은 확정 불가. 약한 바닥 그림자/윤곽 잔여 가능. 최종 승인 보류.",
+    "technical_check": "pass",
+    "visual_check": "conditional",
+    "claude_compare_v4": "무릎 사이 볼 추가(요구 사항). 인체가 작게 배치되고 벤치~발 사이 바닥 그림자 선이 남음 — 품질 보완은 ChatGPT 요청",
+    "source_crop": [
+      0,
+      512,
+      1536,
+      1024
+    ]
   },
   {
     "id": "dumbbell-good-morning-hug",
@@ -51,7 +61,9 @@
     "review": "approved",
     "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "home_equipment": true
+    "home_equipment": true,
+    "final_review": "pending_chatgpt",
+    "sha256": "9bb9f762c809a4d26c1dffc57d10a3f4c9f043f0d602895e81d6d73713313d34"
   },
   {
     "id": "wall-squat",
@@ -75,7 +87,9 @@
     "review": "approved",
     "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "home_equipment": true
+    "home_equipment": true,
+    "final_review": "pending_chatgpt",
+    "sha256": "de2f364723c2f7db0c7047422a437dfe210fe7df7fe46c512b229b58ca05c78f"
   },
   {
     "id": "band-clamshell",
@@ -97,7 +111,9 @@
     "review": "approved",
     "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "home_equipment": true
+    "home_equipment": true,
+    "final_review": "pending_chatgpt",
+    "sha256": "1b425d2163c77cce7ee71eaaf1d848ed6dab52fbea2e3ea7f839ac6abac4a5c3"
   },
   {
     "id": "band-side-lying-leg-raise",
@@ -118,13 +134,17 @@
       ]
     },
     "asset_type": "remake",
-    "review": "conditional",
-    "reviewed_by": "claude",
+    "review": "pending",
+    "reviewed_by": "chatgpt",
     "remake_requested": false,
     "home_equipment": true,
-    "final_review": "pending_chatgpt",
-    "source": "HT-024(2026-12-06) 후보 candidates/band-side-lying-leg-raise/source.png (sha256 5dedd4be18ab5726) → tools/clean-candidate.py(흰 외곽 제거·여백 보정)",
-    "claude_check": "밴드가 양 무릎 위를 끊김 없이 연결(기존 어두운 조각 해소), 발끝 여백 5→24px 보정. 주황 강조가 허벅지 바깥 앞쪽(대퇴근막장근·외측광근 부근)에 있고 중둔근(엉덩이 옆 위쪽) 위치와 다름 — 근육 표시 수정 필요 여부 ChatGPT 판단"
+    "final_review": "conditional",
+    "source": "HT-024 v4 (ChatGPT 재제작·보정) — 원본 옆으로_누운_밴드_힙운동_해부도.png",
+    "sha256": "67b46bb2c76b72c4994eeee112db3ccbaab415903419f8b646c8e447147ca694",
+    "v4_note": "다리 윤곽 복원, 밴드 연결 확인. 발끝 방향 확인 제한.",
+    "technical_check": "pass",
+    "visual_check": "conditional_or_revision_required",
+    "claude_compare_v4": "HT-025 교체본은 강조가 허벅지 바깥 앞쪽 → v4는 엉덩이 옆(중둔근 쪽)으로 이동. 개선"
   },
   {
     "id": "straight-leg-raise",
@@ -148,7 +168,9 @@
     "review": "approved",
     "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "home_equipment": true
+    "home_equipment": true,
+    "final_review": "pending_chatgpt",
+    "sha256": "47e2e30788d64c3f1e31fea4c98281a41c8869a2a195786134e11bef52778325"
   },
   {
     "id": "dumbbell-lying-leg-curl",
@@ -171,7 +193,9 @@
     "review": "approved",
     "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "home_equipment": true
+    "home_equipment": true,
+    "final_review": "pending_chatgpt",
+    "sha256": "357e13a0b687575fabed9c1e32a8a0498eae24f30445bff773bb4cac9c9d10b4"
   },
   {
     "id": "hanging-knee-raise-arm-sling",
@@ -192,13 +216,17 @@
       "secondary": []
     },
     "asset_type": "remake",
-    "source": "HT-021 draft-1 (ChatGPT 생성 시안) → Claude 선정·가장자리 여백 보정·WebP 변환",
-    "review": "approved",
-    "reviewed_by": "claude",
-    "final_review": "pending_chatgpt",
+    "source": "HT-024 v4 (ChatGPT 재제작·보정) — 원본 행잉_니_레이즈_복근_해부학_일러스트.png",
+    "review": "pending",
+    "reviewed_by": "chatgpt",
+    "final_review": "conditional",
     "remake_requested": false,
     "home_equipment": true,
-    "ht024_compare": "HT-024 후보(이전 시안)와 비교: 후보는 상완을 슬링에 넣고 전완을 아래로 늘어뜨린 자세라 슬링 지지 표현이 부자연스러움 → 기존(전완 슬링, 손 펴서 끈 안 쥠) 유지"
+    "sha256": "0374ed1ba08c38ed8d646f0d2dc2c408fc309090a2ea26efb6b6ec061211d863",
+    "v4_note": "슬링 지지, 손 비그립 자세 확인. 고관절 굴곡근 강조 부족.",
+    "technical_check": "pass",
+    "visual_check": "conditional_or_revision_required",
+    "claude_compare_v4": "기존과 비교해 나빠지지 않음: 상완 슬링 지지, 손 비그립. 고관절 굴곡근 강조 부족(v4 메모와 같음)"
   },
   {
     "id": "dead-bug",
@@ -221,7 +249,9 @@
     "review": "approved",
     "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "home_equipment": true
+    "home_equipment": true,
+    "final_review": "pending_chatgpt",
+    "sha256": "66cae272d6600830fe0389ff38936e43f178b893bab830360452ad19bdac801c"
   },
   {
     "id": "dumbbell-neutral-grip-bench-press",
@@ -247,7 +277,9 @@
     "review": "approved",
     "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "home_equipment": true
+    "home_equipment": true,
+    "final_review": "pending_chatgpt",
+    "sha256": "6669910eaf0e9650fb2bf4ed6651d03b5ff362906785dd6c3a31a258c502aaf8"
   },
   {
     "id": "dumbbell-floor-fly",
@@ -271,7 +303,9 @@
     "review": "approved",
     "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "home_equipment": true
+    "home_equipment": true,
+    "final_review": "pending_chatgpt",
+    "sha256": "8d11434483c5d08b4fa88d8267772bde58341c731c1440fbdce2b30af2127bd5"
   },
   {
     "id": "knee-push-up",
@@ -296,7 +330,9 @@
     "review": "approved",
     "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "home_equipment": true
+    "home_equipment": true,
+    "final_review": "pending_chatgpt",
+    "sha256": "c6a9ef5fb3e1733a37b459ca8c7fba5d4af45bd9372dc3c127e81be74dc7e1ac"
   },
   {
     "id": "prone-t-w-raise",
@@ -321,7 +357,9 @@
     "review": "approved",
     "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "home_equipment": true
+    "home_equipment": true,
+    "final_review": "pending_chatgpt",
+    "sha256": "d6bcde1344805fae6ae751aff1635dffafc38355b9839879ca1551fb7210904f"
   },
   {
     "id": "band-row",
@@ -347,7 +385,9 @@
     "review": "approved",
     "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "home_equipment": true
+    "home_equipment": true,
+    "final_review": "pending_chatgpt",
+    "sha256": "dc1be6d22da1483c6cfbe41e0335990baf860efe129ffde048a04a5082b98822"
   },
   {
     "id": "crunch",
@@ -369,7 +409,9 @@
     "review": "approved",
     "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "home_equipment": true
+    "home_equipment": true,
+    "final_review": "pending_chatgpt",
+    "sha256": "9eb9152731892a8530c5d4de401936f30fe7fc1ad16fc98dc7497f42650716c6"
   },
   {
     "id": "reverse-crunch",
@@ -388,11 +430,11 @@
       "secondary": []
     },
     "asset_type": "remake",
-    "source": "HT-021 draft-1 (ChatGPT 생성 시안) → Claude 선정·가장자리 여백 보정·WebP 변환",
-    "review": "approved",
-    "reviewed_by": "claude",
-    "final_review": "pending_chatgpt",
-    "remake_requested": true,
+    "source": "HT-024 v4 (ChatGPT 재제작·보정) — 원본 복근을_강조한_리버스_크런치_자세.png",
+    "review": "pending",
+    "reviewed_by": "chatgpt",
+    "final_review": "conditional",
+    "remake_requested": false,
     "shared_with": [
       {
         "app_id": "a8",
@@ -400,7 +442,11 @@
       }
     ],
     "home_equipment": true,
-    "remake_note": "HT-024: 기존·후보 모두 머리와 견갑부가 바닥에서 들려 보임(ChatGPT revision_required). 머리·등을 바닥에 붙인 자세로 재제작 필요 — 이번에 제작 못 함"
+    "sha256": "82df87a74c8397af2502584a893bc519176c207f2c313d405c30d13bb0402542",
+    "v4_note": "골반 말림 개선. 바닥 기준면이 없어 머리·견갑 지지 확정 불가.",
+    "technical_check": "pass",
+    "visual_check": "conditional_or_revision_required",
+    "claude_compare_v4": "기존(머리·견갑부 들림) → v4: 골반 말림, 머리가 바닥 쪽. 바닥 기준면 없음. 개선"
   },
   {
     "id": "knee-side-plank",
@@ -425,7 +471,9 @@
     "review": "approved",
     "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "home_equipment": true
+    "home_equipment": true,
+    "final_review": "pending_chatgpt",
+    "sha256": "05143a9f50c37935f75e59f12a393b9061effb8af6f0ea946fc7d19c12211798"
   },
   {
     "id": "stationary-bike",
@@ -449,13 +497,17 @@
       ]
     },
     "asset_type": "remake",
-    "source": "HT-021 draft-1 (ChatGPT 생성 시안) → Claude 선정·가장자리 여백 보정·WebP 변환",
-    "review": "approved",
-    "reviewed_by": "claude",
-    "final_review": "pending_chatgpt",
+    "source": "HT-024 v4 (ChatGPT 재제작·보정) — 원본 근육_타깃_스핀_바이크_라이더.png",
+    "review": "pending",
+    "reviewed_by": "chatgpt",
+    "final_review": "conditional",
     "remake_requested": false,
     "home_equipment": true,
-    "ht024_compare": "HT-024 후보(이전 시안)와 비교: 자세·근육 표시가 거의 같고 개선점 없음 → 기존 유지"
+    "sha256": "a49b1c25ac7cbb10aaf1a9d6c5dc71f85147b28fbaad3aacc182c3174b2d64eb",
+    "v4_note": "둔근·대퇴사두 강조 및 페달 접촉 확인. 원근상 반대쪽 페달 일부 가림.",
+    "technical_check": "pass",
+    "visual_check": "conditional_or_revision_required",
+    "claude_compare_v4": "기존과 비슷한 품질, 대퇴사두·둔근 주동, 햄스트링·종아리 보조 유지. 나빠지지 않음"
   },
   {
     "id": "bench-dip",
@@ -478,12 +530,16 @@
     },
     "asset_type": "remake",
     "home_equipment": true,
-    "review": "conditional",
-    "reviewed_by": "claude",
+    "review": "pending",
+    "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "source": "HT-024(2026-12-06) 후보 candidates/bench-dip/source.png (sha256 6777fe9f627d7786) → tools/clean-candidate.py(흰 외곽 제거·여백 보정)",
-    "final_review": "pending_chatgpt",
-    "claude_check": "손은 벤치 끝, 골반이 벤치에서 떨어짐(앉은 자세 해소), 무릎 90도·발바닥 접지, 삼두 주동. 바닥 지점에서 상완이 몸 뒤로 수평에 가까워 어깨 과신전으로 보일 수 있음 — ChatGPT 판단"
+    "source": "HT-024 v4 (ChatGPT 재제작·보정) — 원본 벤치_딥_트라이셉스_운동_자세.png",
+    "final_review": "conditional",
+    "sha256": "bc5f519f8222a8c3883a44f06cfb86945999e85a3a325b09c34bd4296427ee8f",
+    "v4_note": "골반 벤치 앞, 팔꿈치 굽힘. 어깨 신전 깊이 주의; 기본 루틴 제외.",
+    "technical_check": "pass",
+    "visual_check": "conditional_or_revision_required",
+    "claude_compare_v4": "HT-025 교체본보다 팔꿈치 굽힘이 얕아 어깨 신전 깊이가 줄어듦. 개선"
   },
   {
     "id": "lying-ez-triceps-extension",
@@ -509,7 +565,15 @@
     "final_review": "pending_chatgpt",
     "remake_requested": false,
     "home_equipment": true,
-    "ht024_compare": "HT-024 후보 = 기존과 같은 원본(내용 차이 0.3/255, 여백 보정 전) → 기존 유지"
+    "ht024_compare": "HT-024 후보 = 기존과 같은 원본(내용 차이 0.3/255, 여백 보정 전) → 기존 유지",
+    "v4_candidate": {
+      "sha256": "89b20118d9b203198a2d9d9a44ce397ed44b726570509d06281e3af90ea5cc7f",
+      "decision": "not_adopted",
+      "reason": "v4 미채택: 전완에도 주황 강조가 들어가 타깃(삼두)이 덜 분명함. 기존 유지",
+      "v4_note": "머리·등·골반 벤치 지지, 삼두 강조 및 굽힌 팔꿈치 확인.",
+      "v4_final_review": "conditional"
+    },
+    "sha256": "259975bfe1799d8ff72b05891fb3c8aa4c392ea1043b1d573029bcc54c1e4ee3"
   },
   {
     "id": "cable-pushdown",
@@ -531,7 +595,15 @@
     "final_review": "pending_chatgpt",
     "remake_requested": false,
     "home_equipment": false,
-    "ht024_compare": "HT-024 후보 = 기존과 같은 원본(bbox 동일, 차이 0.2/255) → 기존 유지 · 기존 이미지 여백 보정만 수행(케이블 기구 상단이 가장자리 6px → 24px, 0.984배 축소, 색 교체 없음)"
+    "ht024_compare": "HT-024 후보 = 기존과 같은 원본(bbox 동일, 차이 0.2/255) → 기존 유지 · 기존 이미지 여백 보정만 수행(케이블 기구 상단이 가장자리 6px → 24px, 0.984배 축소, 색 교체 없음)",
+    "v4_candidate": {
+      "sha256": "b04aa862a5abeec4a2953a540ae08bb372357cf182483fd61589b85872f6715f",
+      "decision": "not_adopted",
+      "reason": "v4 미채택: 삼각근(어깨)이 삼두와 같은 세기로 강조돼 주동근 표현이 기존보다 나쁨. 기존 유지",
+      "v4_note": "케이블 연결 및 굽힌 팔꿈치 시작 자세. 삼두 강조 확인.",
+      "v4_final_review": "conditional"
+    },
+    "sha256": "8fef3fda8509281cd5ce7f0f1ee85884b6486b8e88fd7e0e6e6ea97230f3cd3b"
   },
   {
     "id": "assisted-dip",
@@ -556,7 +628,15 @@
     "final_review": "pending_chatgpt",
     "remake_requested": false,
     "home_equipment": false,
-    "ht024_compare": "HT-024 후보 = 기존과 같은 원본(bbox 동일, 차이 0.3/255) → 기존 유지 · 기존 이미지 여백 보정만 수행(10px → 25px, 0.982배 축소, 색 교체 없음). 기구 안쪽 잔여물: 체커보드·평평한 밝은 면 검사 0, 육안상 프레임 사이 투명"
+    "ht024_compare": "HT-024 후보 = 기존과 같은 원본(bbox 동일, 차이 0.3/255) → 기존 유지 · 기존 이미지 여백 보정만 수행(10px → 25px, 0.982배 축소, 색 교체 없음). 기구 안쪽 잔여물: 체커보드·평평한 밝은 면 검사 0, 육안상 프레임 사이 투명",
+    "v4_candidate": {
+      "sha256": "7d314eb997b8e11d391951e90bf7adf9d56d4b393d71e244681a3d2d2874616d",
+      "decision": "not_adopted",
+      "reason": "v4 미채택: 어깨·가슴 강조가 삼두보다 강하고 상체를 깊게 숙여 어깨 신전이 큼(v4 메모도 주의). 기존(상체 세움, 삼두 중심) 유지",
+      "v4_note": "무릎 패드, 손잡이 지지. 깊은 어깨 신전 주의; 기본 루틴 제외.",
+      "v4_final_review": "conditional"
+    },
+    "sha256": "6f80e11c7466f5acf44fe9e7bf1f6e8a2c3672728760b1fbf98673d88087a816"
   },
   {
     "id": "box-squat-bench",
@@ -578,15 +658,19 @@
         "코어"
       ]
     },
-    "asset_type": "new",
-    "source": "HT-021 draft-1 (ChatGPT 생성 시안) → Claude 선정·가장자리 여백 보정·WebP 변환",
-    "review": "approved",
-    "reviewed_by": "claude",
-    "final_review": "pending_chatgpt",
+    "asset_type": "remake",
+    "source": "HT-024 v4 (ChatGPT 재제작·보정) — 원본 박스_스쿼트_근육_해부도.png",
+    "review": "pending",
+    "reviewed_by": "chatgpt",
+    "final_review": "conditional",
     "remake_requested": false,
     "home_equipment": true,
     "thumb": "assets/exercises/thumbs/box-squat-bench.webp",
-    "ht024_compare": "HT-024 후보 = 기존과 같은 원본(내용 차이 0.2/255) → 기존 유지"
+    "sha256": "d13a37c9adec0e0a976120b1039ea1b26aeb31d74023e01b8206a921e1f8b7cc",
+    "v4_note": "벤치 접촉 단계, 둔근·대퇴사두 강조. 무릎 깊이는 통증 없는 범위 안내 필요.",
+    "technical_check": "pass",
+    "visual_check": "conditional_or_revision_required",
+    "claude_compare_v4": "기존과 비슷한 품질, 둔근·대퇴사두 강조. 나빠지지 않음"
   },
   {
     "id": "towel-hamstring-curl",
@@ -607,14 +691,18 @@
         "둔근"
       ]
     },
-    "asset_type": "provisional",
-    "source": "Canva 생성(MAHc2IQ6s5w) 미리보기 400×500 → Claude 배경 제거·흰 배경 섞임 제거·2.7배 업스케일·WebP 변환 (임시: 원본 다운로드 불가) · 대퇴직근(허벅지 앞) 주황 표시는 주동근이 아니어서 그레이스케일로 부분 수정",
-    "review": "provisional",
-    "reviewed_by": "claude",
-    "final_review": "pending_chatgpt",
-    "remake_requested": true,
-    "remake_note": "HT-024: 후보는 엎드린 자세라 불합격(ChatGPT revision_required). 기존 임시 이미지는 자세(누워 골반 들기·발뒤꿈치 수건)는 맞으나 저해상도. 바로 누운 브리지 컬로 재제작 필요 — Canva 생성 크레딧 소진·다운로드 호스트 403으로 이번에 제작 못 함",
-    "home_equipment": true
+    "asset_type": "remake",
+    "source": "HT-024 v4 (ChatGPT 재제작·보정) — 원본 햄스트링_슬라이딩_컬_해부학_일러스트.png",
+    "review": "pending",
+    "reviewed_by": "chatgpt",
+    "final_review": "conditional",
+    "remake_requested": false,
+    "home_equipment": true,
+    "sha256": "ff57d2ea1d8241246e23c4d96e5e6bb12672fe078e99df970567c4336e4a8acd",
+    "v4_note": "누운 자세, 수건과 햄스트링 강조 정상. 단일 굴곡 단계; 슬라이딩 설명 유지.",
+    "technical_check": "pass",
+    "visual_check": "conditional_or_revision_required",
+    "claude_compare_v4": "기존 임시본(저해상도·흰 테) → v4: 바로 누운 브리지 컬, 발뒤꿈치 수건, 햄스트링 강조. 개선"
   },
   {
     "id": "dumbbell-floor-press",
@@ -637,12 +725,16 @@
       ]
     },
     "asset_type": "remake",
-    "source": "HT-024(2026-12-06) 후보 candidates/dumbbell-floor-press/source.png (sha256 78b44285cd634879) → tools/clean-candidate.py(흰 외곽 제거·여백 보정)",
-    "review": "approved",
-    "reviewed_by": "claude",
-    "final_review": "pending_chatgpt",
+    "source": "HT-024 v4 (ChatGPT 재제작·보정) — 원본 덤벨_플로어_프레스_자세_일러스트.png",
+    "review": "pending",
+    "reviewed_by": "chatgpt",
+    "final_review": "conditional",
     "remake_requested": false,
     "home_equipment": true,
-    "claude_check": "바닥에 누워 무릎 세움, 덤벨 손잡이가 몸통과 나란한 뉴트럴 그립, 대흉근 주동·삼두/전면 삼각근 보조. 팔꿈치 각도는 이 시점에서 정확히 측정 불가 — ChatGPT 확인"
+    "sha256": "3b832f40380ffe718a1a4a1c38ec5d9bcffb1b89afc3f08a296bb5724fdd6541",
+    "v4_note": "가슴 주동근 및 팔꿈치 굽힘 확인. 원근상 뉴트럴 그립·30~45도 확정 불가.",
+    "technical_check": "pass",
+    "visual_check": "conditional_or_revision_required",
+    "claude_compare_v4": "HT-025 교체본과 비교해 나빠지지 않음(대흉근 주동, 삼두·전면 삼각근 보조 표현). 팔꿈치 각도는 원근상 확정 불가(v4 메모와 같음)"
   }
 ]
