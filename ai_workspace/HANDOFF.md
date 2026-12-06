@@ -38,7 +38,8 @@ main 병합·운영 배포: **하지 않음**. HT-016 실기기·HTTPS: **미검
 `evidence/e2e-result.txt`, `evidence/ht030-checks.txt`, `evidence/ht030-compare.webp`, 스크린샷 26장 재생성.
 
 ## 6. 커밋
-- (이 커밋 직후 기록)
+- `1dcf2be` HT-032 HT-030 반영(이미지 3·manifest·테스트·문서)
+- (다음 커밋) HANDOFF 커밋 SHA 기록
 
 ---
 
