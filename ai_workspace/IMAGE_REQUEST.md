@@ -1,5 +1,9 @@
-# 운동 이미지 요청·제작 현황 — **HT-024 v4부터 제작·보정: ChatGPT** (Claude Code: 앱 반영·테스트·GitHub, Claude는 이미지 생성 안 함)
+# 운동 이미지 요청·제작 현황 — **최종 승인 6종(HT-035) · 나머지는 HT-036 비차단 후속** · 제작·보정: ChatGPT (Claude Code: 앱 반영·테스트·GitHub, Claude는 이미지 생성 안 함)
 
+> **HT-035 최종 승인 반영 (2026-12-06) — 최종 승인 6종, 오늘 탭 실제 그림 활성화. 반복 검수 종료**
+> - 승인(approved_sha256 기록): towel-hamstring-curl, reverse-crunch, band-side-lying-leg-raise, stationary-bike, box-squat-bench, dumbbell-hip-thrust
+> - 나머지(floor-press·bench-dip 조건부, 암 슬링 재수정, band-clamshell, 헬스장 3종, 흰 외곽 4종)는 **HT-036 비차단 후속**. 앱은 개념도로 표시하므로 출시를 막지 않음. 개선본이 오면 `tools/apply-approvals.py` 로 승인 반영만 한다
+>
 > **HT-034 8차 검수 (2026-12-06) — 승인 6종 발표, 승인 JSON 대기(아직 manifest 미반영, 오늘 탭 비활성)**
 > - 승인 예정: towel-hamstring-curl, reverse-crunch, band-side-lying-leg-raise, stationary-bike, box-squat-bench, dumbbell-hip-thrust — ChatGPT 승인 JSON(`approved_sha256`) 수령 후 `tools/apply-approvals.py`로 실제 해시 대조해 반영
 > - 미승인 유지: dumbbell-floor-press·bench-dip(conditional), hanging-knee-raise-arm-sling(revision_required), band-clamshell(원본 검수 대기), lying-ez·cable-pushdown·assisted-dip(최종 검수 대기), 기타

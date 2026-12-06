@@ -363,3 +363,26 @@ HT-016 미검증 유지 · HT-010~013 유지 · 사용자 최종 승인 전 main
 ## 조치 결과 (Claude Code 기록 — 검수 판정 아님)
 - **승인 JSON 미수령**: 8차 검수 메시지와 함께 온 첨부(이전 인계 파일 재첨부 포함)에 `approved_sha256` 값이 든 파일이 없었다(파일 전체 검색). 지시대로 "승인 JSON 값과 실제 파일 해시가 일치하는 경우에만" 반영하므로 **manifest 는 바꾸지 않았다** — 최종 승인 0종, 오늘 탭 실제 이미지 0장 그대로.
 - 준비: `tools/apply-approvals.py`(승인 JSON → manifest, 전부 통과할 때만 반영), 매핑 확인, (가상) 승인 6종 표시·오프라인 테스트. 상세는 `HANDOFF.md` 상단 "HT-035" 절.
+
+
+---
+
+# HT-035 — ChatGPT 최종 승인 JSON 반영 및 최종 통합 지시 (2026-12-06, 사용자 전달)
+- 승인 JSON: `HT-035_approvals.zip`(approvals.json·approvals.txt 동일) — 6종 approved_sha256, ChatGPT가 실제 파일 해시를 독립 대조.
+- 지시: apply-approvals.py 로 검증·반영, 승인 6종 오늘 탭 활성화, 무결성·규격 검사, SW v14, 기존 E2E 192 유지 + 실제 승인 이미지 표시 테스트, **남은 이미지의 경미한 시각 문제는 후속 개선으로 분리, 불필요한 재제작·반복 검수 종료**, 최종 통합 후 HT-016 실기기 검증 가능한 버전 준비, 중대한 기능 결함이 없으면 HT-010~013 으로 전환. **추가 형식적 검수 요청보다 실제 앱 완성·사용 편의성 개선 우선.** 사용자 최종 승인 전 main 병합·운영 배포 금지.
+
+## 조치 결과 (Claude Code)
+- 승인 JSON 검사·반영: 6건 모두 파일 해시 = manifest sha256 = approved_sha256 → 반영. `--verify-approvals` 문제 0건. 최종 승인 = 정확히 6종.
+- 오늘 탭: 승인 6종 실제 그림(기본 a1·a5·b7·c1, 대체 a3 박스 스쿼트·a7 수건 햄컬·a8 바닥 리버스 크런치), 미승인은 개념도 — 실제 manifest 기준 E2E·오프라인·화면 캡처로 확인.
+- 중대한 기능 결함: 발견 없음(E2E 197/197 ×3, 페이지 오류 0).
+
+## 후속 개선으로 분리한 이미지 사항 (HT-036, 비차단 — 앱은 fail closed 로 개념도 표시)
+| 이미지 | 상태·메모 |
+|---|---|
+| dumbbell-floor-press | conditional — 원근상 뉴트럴 그립·팔꿈치 30~45도 확정 불가(R22-B) |
+| bench-dip | conditional — 상완이 뒤로 크게 뻗어 어깨 신전 감소 조건 미충족 가능 |
+| hanging-knee-raise-arm-sling | revision_required — 고관절 굴곡근 대신 복사근 강조(현재 오늘 탭은 개념도, a8 은 대체 동작 바닥 리버스 크런치 그림 사용 가능) |
+| band-clamshell | 원본 검수 대기 — 밴드 주변 잔여물 |
+| lying-ez-triceps-extension / cable-pushdown / assisted-dip | 헬스장 3종 최종 검수 대기(기존 유지) |
+| 흰 외곽 경고 | bench-dip·box-squat-bench·dumbbell-floor-press·towel-hamstring-curl — 어두운 카드에서 흰 테 가능성(규격 합격, 경미) |
+| dumbbell-hip-thrust | 승인됨. 참고 메모: 볼 양쪽 무릎 접촉 불명확, 대퇴 앞·종아리 보조 강조 과다(R23-A) — 개선 여지 |

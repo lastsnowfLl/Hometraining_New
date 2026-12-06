@@ -275,6 +275,7 @@ nav.tabs button.on{color:var(--acc);font-weight:700}
         <button class="btn ghost sm" id="resetData">기록 초기화</button>
       </div>
       <div class="muted" id="dataMsg" style="margin-top:6px"></div>
+      <div class="muted" id="appVer" style="margin-top:10px;font-size:12px">앱 버전 확인 중</div>
     </div>
   </section>
 </div>
@@ -955,6 +956,13 @@ $('#ib-add').onclick=()=>{
 
 /* ---------- data ---------- */
 $('#copyData').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({log:mem.log,inbody:mem.inbody,favorites:mem.favorites,equipment:mem.equipment},null,1));$('#dataMsg').textContent='클립보드에 복사했어요.'}catch(e){$('#dataMsg').textContent='이 화면에서는 복사가 막혀 있어요.'}};
+// 실기기 검증(HT-016)용: 지금 이 기기에서 쓰는 앱 버전 = 서비스워커 캐시 이름(sw.js VERSION)
+const APP_VERSION='v14';
+(function showVer(){const el=$('#appVer');if(!el)return;const base='앱 버전 '+APP_VERSION;
+  if(!('caches' in window)){el.textContent=base+' · 오프라인 저장 미지원 브라우저';return}
+  const scope=new URL('./',location.href).pathname;
+  caches.keys().then(k=>{const mine=k.filter(x=>x.startsWith('hometraining-')&&x.endsWith('@'+scope)).map(x=>x.slice(13,x.indexOf('@')));
+    el.textContent=base+(mine.includes(APP_VERSION)?' · 오프라인 저장 완료':mine.length?' · 오프라인 저장 '+mine.join(',')+' (앱을 닫았다 열면 갱신)':' · 오프라인 저장 준비 중')}).catch(()=>{el.textContent=base});})();
 $('#importData').onclick=()=>showModal(`<h2>기록 가져오기</h2><p class="muted">예전 화면에서 "기록 복사"로 복사한 내용을 아래에 붙여넣으세요. 같은 날짜의 기록은 가져온 내용으로 바뀌어요.</p><textarea id="impText" style="width:100%;height:140px;font:inherit;font-size:12px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px"></textarea><div class="muted" id="impMsg"></div><div class="row" style="margin-top:8px"><button class="btn ghost" onclick="hideModal()">취소</button><button class="btn" id="doImport">가져오기</button></div>`,()=>{$('#doImport').onclick=()=>{
   try{const d=JSON.parse($('#impText').value);
     const okLog=l=>l&&DATE_RE.test(l.date)&&R[l.key]&&isFinite(l.done)&&isFinite(l.tot);

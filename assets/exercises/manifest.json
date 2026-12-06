@@ -20,11 +20,11 @@
       ]
     },
     "asset_type": "remake",
-    "review": "pending",
+    "review": "approved",
     "reviewed_by": "chatgpt",
     "remake_requested": false,
     "home_equipment": true,
-    "final_review": "conditional",
+    "final_review": "approved",
     "source": "HT-030 (ChatGPT 보정) — 원본 덤벨_힙_쓰러스트_운동_일러스트.png",
     "sha256": "0e3a1c62a3427b9196a95fed4b5e7debee5a944fcb44d3752b4b9a32e8094b59",
     "source_crop": [
@@ -62,6 +62,12 @@
       "checked": "2026-12-06",
       "previous_sha256": "cba8a7a667713995bc5e680513167c3ed3752688dd485f5077522c0863950a6f",
       "previous_source": "HT-024 v4 (ChatGPT 재제작·보정) — 원본 a_high_detail_grayscale_anatomical_illustration_o.png"
+    },
+    "approved_sha256": "0e3a1c62a3427b9196a95fed4b5e7debee5a944fcb44d3752b4b9a32e8094b59",
+    "approval": {
+      "source": "HT-035_approvals.json",
+      "by": "chatgpt",
+      "applied": "2026-12-06T16:00:48+09:00"
     }
   },
   {
@@ -168,11 +174,11 @@
       ]
     },
     "asset_type": "remake",
-    "review": "pending",
+    "review": "approved",
     "reviewed_by": "chatgpt",
     "remake_requested": false,
     "home_equipment": true,
-    "final_review": "pending_original_check",
+    "final_review": "approved",
     "source": "HT-024 v4 (ChatGPT 재제작·보정) — 원본 옆으로_누운_밴드_힙운동_해부도.png",
     "sha256": "67b46bb2c76b72c4994eeee112db3ccbaab415903419f8b646c8e447147ca694",
     "v4_note": "다리 윤곽 복원, 밴드 연결 확인. 발끝 방향 확인 제한.",
@@ -186,6 +192,12 @@
       "note": "전체 해상도 WebP 원본 재조회 중 GitHub 연결 오류 — 이번 검수에서 approved_sha256 발급 안 함",
       "verdict": "pose_passed_pending_original",
       "summary": "자세 검수 통과 · 최종 원본 확인 대기"
+    },
+    "approved_sha256": "67b46bb2c76b72c4994eeee112db3ccbaab415903419f8b646c8e447147ca694",
+    "approval": {
+      "source": "HT-035_approvals.json",
+      "by": "chatgpt",
+      "applied": "2026-12-06T16:00:48+09:00"
     }
   },
   {
@@ -493,9 +505,9 @@
     },
     "asset_type": "remake",
     "source": "HT-024 v4 (ChatGPT 재제작·보정) — 원본 복근을_강조한_리버스_크런치_자세.png",
-    "review": "pending",
+    "review": "approved",
     "reviewed_by": "chatgpt",
-    "final_review": "pending_original_check",
+    "final_review": "approved",
     "remake_requested": false,
     "shared_with": [
       {
@@ -516,6 +528,12 @@
       "note": "전체 해상도 WebP 원본 재조회 중 GitHub 연결 오류 — 이번 검수에서 approved_sha256 발급 안 함",
       "verdict": "pose_passed_pending_original",
       "summary": "자세 검수 통과 · 최종 원본 확인 대기"
+    },
+    "approved_sha256": "82df87a74c8397af2502584a893bc519176c207f2c313d405c30d13bb0402542",
+    "approval": {
+      "source": "HT-035_approvals.json",
+      "by": "chatgpt",
+      "applied": "2026-12-06T16:00:48+09:00"
     }
   },
   {
@@ -568,9 +586,9 @@
     },
     "asset_type": "remake",
     "source": "HT-024 v4 (ChatGPT 재제작·보정) — 원본 근육_타깃_스핀_바이크_라이더.png",
-    "review": "pending",
+    "review": "approved",
     "reviewed_by": "chatgpt",
-    "final_review": "pending_original_check",
+    "final_review": "approved",
     "remake_requested": false,
     "home_equipment": true,
     "sha256": "a49b1c25ac7cbb10aaf1a9d6c5dc71f85147b28fbaad3aacc182c3174b2d64eb",
@@ -585,6 +603,12 @@
       "note": "전체 해상도 WebP 원본 재조회 중 GitHub 연결 오류 — 이번 검수에서 approved_sha256 발급 안 함",
       "verdict": "pose_passed_pending_original",
       "summary": "자세 검수 통과 · 최종 원본 확인 대기"
+    },
+    "approved_sha256": "a49b1c25ac7cbb10aaf1a9d6c5dc71f85147b28fbaad3aacc182c3174b2d64eb",
+    "approval": {
+      "source": "HT-035_approvals.json",
+      "by": "chatgpt",
+      "applied": "2026-12-06T16:00:48+09:00"
     }
   },
   {
@@ -788,9 +812,9 @@
     },
     "asset_type": "remake",
     "source": "HT-024 v4 (ChatGPT 재제작·보정) — 원본 박스_스쿼트_근육_해부도.png",
-    "review": "pending",
+    "review": "approved",
     "reviewed_by": "chatgpt",
-    "final_review": "pending_original_check",
+    "final_review": "approved",
     "remake_requested": false,
     "home_equipment": true,
     "thumb": "assets/exercises/thumbs/box-squat-bench.webp",
@@ -806,6 +830,12 @@
       "note": "전체 해상도 WebP 원본 재조회 중 GitHub 연결 오류 — 이번 검수에서 approved_sha256 발급 안 함",
       "verdict": "pose_passed_pending_original",
       "summary": "자세 검수 통과 · 최종 원본 확인 대기"
+    },
+    "approved_sha256": "d13a37c9adec0e0a976120b1039ea1b26aeb31d74023e01b8206a921e1f8b7cc",
+    "approval": {
+      "source": "HT-035_approvals.json",
+      "by": "chatgpt",
+      "applied": "2026-12-06T16:00:48+09:00"
     }
   },
   {
@@ -829,9 +859,9 @@
     },
     "asset_type": "remake",
     "source": "HT-024 v4 (ChatGPT 재제작·보정) — 원본 햄스트링_슬라이딩_컬_해부학_일러스트.png",
-    "review": "pending",
+    "review": "approved",
     "reviewed_by": "chatgpt",
-    "final_review": "pending_original_check",
+    "final_review": "approved",
     "remake_requested": false,
     "home_equipment": true,
     "sha256": "ff57d2ea1d8241246e23c4d96e5e6bb12672fe078e99df970567c4336e4a8acd",
@@ -846,6 +876,12 @@
       "note": "전체 해상도 WebP 원본 재조회 중 GitHub 연결 오류 — 이번 검수에서 approved_sha256 발급 안 함",
       "verdict": "pose_passed_pending_original",
       "summary": "자세 검수 통과 · 최종 원본 확인 대기"
+    },
+    "approved_sha256": "ff57d2ea1d8241246e23c4d96e5e6bb12672fe078e99df970567c4336e4a8acd",
+    "approval": {
+      "source": "HT-035_approvals.json",
+      "by": "chatgpt",
+      "applied": "2026-12-06T16:00:48+09:00"
     }
   },
   {

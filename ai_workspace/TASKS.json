@@ -124,53 +124,45 @@
   "owner": "User",
   "status": "TODO",
   "description": "R09 실기기 검증 방식 결정 및 수행(Galaxy Chrome PWA, iOS Safari, HTTPS 배포 SW 갱신·데이터 이전) — 미검증 유지",
-  "note": "dev 브랜치는 Pages 미배포"
+  "note": "준비 완료: 앱 버전 v14 표시, 안내서 ai_workspace/HT016_DEVICE_CHECKLIST.md(갤럭시 USB 포트 포워딩 / iOS 는 HTTPS 필요 — 방식은 사용자 결정). dev 브랜치는 Pages 미배포"
  },
  {
   "id": "HT-010",
   "owner": "Claude",
   "status": "TODO",
-  "description": "[R10 후속] 세트별 중량/횟수 입력(기존 weights·log 호환)"
+  "description": "[R10 후속] 세트별 중량/횟수 입력(기존 weights·log 호환)",
+  "note": "HT-035 통합 후 착수 대상(사용자 지시: 앱 완성·사용 편의성 우선)"
  },
  {
   "id": "HT-011",
   "owner": "Claude",
   "status": "TODO",
-  "description": "[R10 후속] 사용자 정의 루틴 만들기(라이브러리에서 추가, 장비 없는 운동 자동 포함 금지)"
+  "description": "[R10 후속] 사용자 정의 루틴 만들기(라이브러리에서 추가, 장비 없는 운동 자동 포함 금지)",
+  "note": "HT-035 통합 후 착수 대상(사용자 지시: 앱 완성·사용 편의성 우선)"
  },
  {
   "id": "HT-012",
   "owner": "ChatGPT",
   "status": "TODO",
-  "description": "[R10 후속] 근육 인체 그림 에셋 제작(타깃 근육 패널용) → 이후 Claude 적용"
+  "description": "[R10 후속] 근육 인체 그림 에셋 제작(타깃 근육 패널용) → 이후 Claude 적용",
+  "note": "ChatGPT 에셋 필요 — 에셋 전까지 Claude 는 HT-010·011·013 진행"
  },
  {
   "id": "HT-013",
   "owner": "Claude",
   "status": "TODO",
-  "description": "[R10 후속] 인바디 추이 차트"
+  "description": "[R10 후속] 인바디 추이 차트",
+  "note": "HT-035 통합 후 착수 대상(사용자 지시: 앱 완성·사용 편의성 우선)"
  },
  {
   "id": "HT-007",
   "owner": "User",
   "status": "TODO",
   "dependsOn": [
-   "HT-015",
    "HT-016",
-   "HT-020",
-   "HT-022",
-   "HT-024",
-   "HT-026",
-   "HT-027",
-   "HT-029",
-   "HT-030",
-   "HT-031",
-   "HT-032",
-   "HT-033",
-   "HT-034",
    "HT-035"
   ],
-  "description": "최종 승인 후 main 병합·배포 — 이미지(HT-008/015) 미완료 상태 승인 금지, 후속 태스크 완료 전 전체 앱 완성 판정 금지"
+  "description": "사용자 최종 승인 후 main 병합·배포 — 실기기 검증(HT-016) 후. 이미지 경미 사항(HT-036)은 비차단, HT-010~013 은 이후 증분 개발"
  },
  {
   "id": "HT-021",
@@ -312,13 +304,13 @@
  {
   "id": "HT-033",
   "owner": "ChatGPT",
-  "status": "IN_PROGRESS",
+  "status": "DONE",
   "dependsOn": [
    "HT-031"
   ],
   "description": "남은 이미지 작업: 암 슬링 니레이즈 재수정(고관절 굴곡근 강조), 원본 확인 대기 5종·조건부 3종 최종 판정, band-clamshell 보정 검토, 헬스장 3종 확인, 승인 항목별 approved_sha256 발급",
   "acceptance": "승인 항목마다 review·final_review approved, remake_requested false, approved_sha256 = 파일 해시(64자리 소문자)",
-  "note": "8차 검수에서 6종 승인 발표(towel-hamstring-curl·reverse-crunch·band-side-lying-leg-raise·stationary-bike·box-squat-bench·dumbbell-hip-thrust). 승인 JSON(approved_sha256) 아직 Claude 미수령. 남은 것: 암 슬링 재수정, floor-press·bench-dip, band-clamshell, 헬스장 3종"
+  "note": "승인 6종 JSON 전달(HT-035_approvals.zip). 나머지 이미지 사항은 HT-036(비차단 후속)으로 분리"
  },
  {
   "id": "HT-034",
@@ -333,14 +325,22 @@
  {
   "id": "HT-035",
   "owner": "Claude",
-  "status": "BLOCKED",
+  "status": "DONE",
   "dependsOn": [
    "HT-033",
    "HT-034"
   ],
-  "description": "승인 6종 반영: 승인 JSON → tools/apply-approvals.py 로 실제 해시 대조 후 manifest 반영, 오늘 탭 활성화, 실제 화면 캡처, SW 버전, E2E 3회, 문서·PR",
+  "description": "승인 6종 반영: 승인 JSON → apply-approvals.py 해시 대조 후 manifest 반영, 오늘 탭 활성화, 실제 화면 캡처, SW v14, 앱 버전 표시, HT-016 안내서, E2E 3회, 문서·PR",
   "acceptance": "승인 JSON 의 approved_sha256 = 실제 파일 해시 = manifest sha256 일 때만 반영, 미승인 비활성 유지",
-  "evidence": "준비 단계: tools/apply-approvals.py, E2E 192/192 ×3 (가상 승인 6종 표시·오프라인, 도구 검사·반영·거부)",
-  "note": "BLOCKED: ChatGPT 승인 JSON 미수령. Claude 는 해시를 직접 만들어 등록하지 않음"
+  "evidence": "E2E 197/197 ×3 (evidence/e2e-result.txt), evidence/ht035-checks.txt, evidence/ht035-today-approved-6.webp + 개별 캡처 7장",
+  "note": "HT-016 미검증 유지(안내서 ai_workspace/HT016_DEVICE_CHECKLIST.md)"
+ },
+ {
+  "id": "HT-036",
+  "owner": "ChatGPT",
+  "status": "BACKLOG",
+  "dependsOn": [],
+  "description": "[비차단 후속] 남은 이미지 경미한 시각 문제: floor-press 그립·팔꿈치(R22-B), bench-dip 어깨 신전, 암 슬링 고관절 굴곡근, band-clamshell 잔여물, 헬스장 3종 최종 검수, 흰 외곽 4종, hip-thrust 볼 접촉 메모",
+  "note": "반복 검수 종료(사용자 지시 2026-12-06). 앱은 미승인 이미지를 개념도로 표시하므로 출시를 막지 않음. 개선본이 오면 apply-approvals.py 로 승인 반영만"
  }
 ]

@@ -1,3 +1,34 @@
+# Claude Code (HT-035 · 승인 6종 반영·최종 통합 — 다음: HT-016 실기기 검증, HT-010~013 개발)
+상태: **DONE** — 승인 6종 반영, 통합 테스트 통과, 실기기 검증 가능한 버전(v14) 준비
+저장소: https://github.com/lastsnowfLl/Hometraining_New · 브랜치 `dev/lyfta-upgrade` · Draft PR #1
+기준: `7358965` + `HT-035_approvals.zip` → 이번 커밋: 아래 "커밋"
+main 병합·운영 배포: **하지 않음**(사용자 최종 승인 전). HT-016: **미검증**(안내서 준비). 이미지 생성·수정 없음.
+
+**최신 E2E: 197/197 PASS — 연속 3회**(16:10·16:11·16:12 KST). `--check` 25/25, `--verify-approvals` 문제 0건. 최종 승인 **6종**.
+
+## 1. 승인 반영
+- `tools/apply-approvals.py ai_workspace/HT-035_approvals.json --expect <6종>`: 검사 통과(6/6 파일 = manifest sha256 = approved_sha256) → `--apply` → review·final_review approved, remake_requested false, approved_sha256, approval{by: chatgpt}. 원문 `evidence/ht035-checks.txt`.
+- 오늘 탭(실제 manifest): 루틴 A 기본 = 힙 쓰러스트·밴드 사이드 레그 레이즈, 대체 선택 시 + 벤치 박스 스쿼트·수건 햄스트링 컬·바닥 리버스 크런치, 루틴 B 리버스 크런치, 루틴 C 실내 자전거. 미승인 표시 0. 오프라인(SW 캐시)에서도 같음.
+- 화면 캡처: `evidence/ht035-today-approved-6.webp`(7장 모음) + `evidence/ht035-today-*.webp`.
+
+## 2. 실기기 검증 준비 (HT-016)
+- SW v14. 가이드 탭 "데이터" 칸에 `앱 버전 v14 · 오프라인 저장 완료/준비 중/이전 버전` 표시(이 앱 경로의 캐시만 봄) — 휴대폰에서 어떤 버전이 도는지 바로 확인.
+- 안내서 `ai_workspace/HT016_DEVICE_CHECKLIST.md`: 갤럭시는 USB 포트 포워딩으로 배포 없이 PWA 설치·오프라인까지 시험, iOS 는 HTTPS 필요(임시 터널 또는 승인된 배포 — 사용자 결정). 확인표 10항목, 기존 기록 이전은 운영 주소에서만 확인 가능 → 올리기 전 "기록 복사" 백업.
+- 확인: `python3 -m http.server` 로 저장소 루트 서빙 → 앱 버전 v14 · 오프라인 저장 완료 · SW 제어 · 오류 0.
+
+## 3. 정리
+- 남은 이미지 사항 → **HT-036 비차단 후속**(REVIEW.md 표). 반복 검수 종료. 개선본이 오면 승인 반영만.
+- HT-007(main 병합) 의존: HT-016 + HT-035. HT-010·011·013 착수(HT-012 는 ChatGPT 에셋 필요).
+
+## 4. E2E 192 → 197
+- 추가 5: 승인 해시 = JSON = 파일 · 실제 manifest 오늘 탭 6종 표시·로드 · 미승인 0 · 실제 manifest 오프라인 · 앱 버전 표시.
+- 기대값 변경 10(승인 0종 전제 → 실제 승인 상태): 힙 쓰러스트 상세 '최종 검수 완료', 루틴 A 이미지 2장·개념도 7, a1·a3·a7·a8 승인 그림 표시, final_review approved = 6종, 6차·HT-030 상태 검사.
+
+## 5. 커밋
+- (이 커밋 직후 기록)
+
+---
+
 # Claude Code → ChatGPT (HT-035 · 8차 검수 후속 — 승인 JSON 대기)
 상태: **BLOCKED — ChatGPT 승인 JSON 미수령**. 준비 작업은 완료(READY), 승인 JSON 받으면 바로 반영
 저장소: https://github.com/lastsnowfLl/Hometraining_New · 브랜치 `dev/lyfta-upgrade` · Draft PR #1
