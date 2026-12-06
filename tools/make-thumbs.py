@@ -53,6 +53,17 @@ def _checker_count(im):
             n += hit
     return n
 
+def _halo_margin(im):
+    """(HT-024) 흰 외곽 픽셀 수: 반투명(알파 9~229)이면서 밝은(휘도>205) 가장자리 — 어두운 카드에서 흰 테로 보임.
+    최소 여백: 알파>8 영역 bbox와 캔버스 가장자리 사이 최소 거리."""
+    import numpy as np
+    a = np.asarray(im.convert('RGBA')).astype(int)
+    al = a[..., 3]; lum = a[..., 0] * 0.299 + a[..., 1] * 0.587 + a[..., 2] * 0.114
+    halo = int((((al > 8) & (al < 230)) & (lum > 205)).sum())
+    ys, xs = np.where(al > 8); w, h = im.size
+    margin = int(min(xs.min(), ys.min(), w - 1 - xs.max(), h - 1 - ys.max())) if len(xs) else 0
+    return halo, margin
+
 def check(path):
     """납품 규격 검사. (불합격 사유 또는 None, 경고 또는 None)
     - 1122×1402, RGBA WebP, 배경 투명(네 모서리 알파 ≤8, 압축 잡음 허용)
@@ -70,7 +81,12 @@ def check(path):
     c = _checker_count(im)
     if c >= 5: return f'체커보드(가짜 투명 배경) 잔여물 — 흰/회색 교차 {c}곳', None
     f = _flat_count(im)
-    return None, (f'평평한 밝은 면 {f}개 — 체커보드 잔여물인지 눈으로 확인' if f > 50 else None)
+    warns = []
+    if f > 50: warns.append(f'평평한 밝은 면 {f}개 — 체커보드 잔여물인지 눈으로 확인')
+    halo, margin = _halo_margin(im)
+    if halo > 150: warns.append(f'흰 외곽(반투명 밝은 가장자리) {halo}px — tools/clean-candidate.py 로 정리')
+    if margin < 16: warns.append(f'가장자리 여백 {margin}px(<16) — 잘려 보일 수 있음')
+    return None, (' / '.join(warns) or None)
 
 if '--check' in sys.argv:   # 등록 전 검사만: python3 tools/make-thumbs.py --check 파일...
     bad = 0

@@ -1,0 +1,41 @@
+# HT-024 이미지 규격 검사 — python3 tools/make-thumbs.py --check (manifest 25종)
+합격 assets/exercises/assisted-dip.webp
+합격 assets/exercises/band-clamshell.webp
+합격 assets/exercises/band-row.webp
+합격 assets/exercises/band-side-lying-leg-raise.webp
+합격 assets/exercises/bench-dip.webp
+합격 assets/exercises/box-squat-bench.webp
+합격 assets/exercises/cable-pushdown.webp
+합격 assets/exercises/crunch.webp
+합격 assets/exercises/dead-bug.webp
+합격 assets/exercises/dumbbell-floor-fly.webp
+합격 assets/exercises/dumbbell-floor-press.webp
+합격 assets/exercises/dumbbell-good-morning-hug.webp
+합격 assets/exercises/dumbbell-hip-thrust.webp
+합격 assets/exercises/dumbbell-lying-leg-curl.webp
+합격 assets/exercises/dumbbell-neutral-grip-bench-press.webp
+합격 assets/exercises/hanging-knee-raise-arm-sling.webp
+합격 assets/exercises/knee-push-up.webp
+합격 assets/exercises/knee-side-plank.webp
+합격 assets/exercises/lying-ez-triceps-extension.webp
+합격 assets/exercises/prone-t-w-raise.webp
+합격 assets/exercises/reverse-crunch.webp
+합격 assets/exercises/stationary-bike.webp [경고: 평평한 밝은 면 406개 — 체커보드 잔여물인지 눈으로 확인]
+합격 assets/exercises/straight-leg-raise.webp
+합격 assets/exercises/towel-hamstring-curl.webp [경고: 흰 외곽(반투명 밝은 가장자리) 4725px — tools/clean-candidate.py 로 정리]
+합격 assets/exercises/wall-squat.webp
+exit=0
+
+# 윤곽 정리 로그 — python3 tools/clean-candidate.py (후보 source.png 또는 기존 이미지 → 앱 규격)
+assets/exercises/dumbbell-floor-press.webp: 조각 제거 1개(1px) · 흰 외곽 199→0px (가장자리 8453→7166) · 최소 여백 16→25px · 축소 0.986
+  재현 결과 = 커밋 파일 (바이트 동일)
+assets/exercises/bench-dip.webp: 조각 제거 1개(1px) · 흰 외곽 158→0px (가장자리 14070→12037) · 최소 여백 13→24px · 축소 0.989
+  재현 결과 = 커밋 파일 (바이트 동일)
+assets/exercises/band-side-lying-leg-raise.webp: 조각 제거 0개(0px) · 흰 외곽 160→31px (가장자리 7607→6326) · 최소 여백 5→24px · 축소 0.971
+  재현 결과 = 커밋 파일 (바이트 동일)
+assets/exercises/dumbbell-hip-thrust.webp: 조각 제거 0개(0px) · 흰 외곽 157→0px (가장자리 9752→8277) · 최소 여백 17→25px · 축소 1.000
+  재현 결과 = 커밋 파일 (바이트 동일)
+assets/exercises/cable-pushdown.webp: 조각 제거 0개(0px) · 흰 외곽 107→3px (가장자리 24808→21155) · 최소 여백 6→24px · 축소 0.984
+  재현 결과 = 커밋 파일 (바이트 동일)
+assets/exercises/assisted-dip.webp: 조각 제거 0개(0px) · 흰 외곽 83→0px (가장자리 20105→16802) · 최소 여백 10→25px · 축소 0.982
+  재현 결과 = 커밋 파일 (바이트 동일)

@@ -144,3 +144,36 @@ HT-021 및 R14-A~E의 담당자를 Claude로 변경한다. (R14-A~E 세부 문�
 - R15~R18, R20 조치 및 HT-021 이미지 반영 결과: `HANDOFF.md` 상단 "HT-021 / 4차 조치" 절.
 - R19: 이 문서 작성 시점 E2E **145/145** (3회 연속 실행 기록은 HANDOFF.md). HANDOFF·TASKS·CHANGELOG·PR #1 본문 모두 145로 기재.
 - 판정(APPROVED/REVISION_REQUIRED)은 ChatGPT 5차 검수(HT-024)에서 한다.
+
+
+---
+
+# 5차 검수 (ChatGPT) — 2026-12-06 `HT-024_Claude_Handoff.zip`에서 전사
+> 5차 검수 문서 원문(특히 **R21~R24 세부 문구**)은 저장소·PR #1·인계 ZIP 어디에도 없다. 아래는 인계 ZIP의 `HANDOFF.md`·`IMAGE_QA.json` 문구를 **그대로** 옮긴 것이다(1~4차 원문은 위에 보존). 같은 내용의 JSON 원본과 Claude 검수 결과는 `ai_workspace/HT-024_IMAGE_QA.json`.
+
+기준 f7376df / dev/lyfta-upgrade / Draft PR #1. 12종 후보, 신규 6종 및 이전 시안 6종. 최종 승인 0종. 후보는 운영 assets에 직접 덮어쓰지 말 것.
+
+| 이미지 | final_review | 5차 메모 (원문) | 구분 |
+|---|---|---|---|
+| towel-hamstring-curl | revision_required | 엎드린 자세로 잘못 생성됨. 반드시 바로 누워 발뒤꿈치를 수건 위에 두고 브리지 컬로 재제작. | 신규 |
+| dumbbell-floor-press | conditional | 뉴트럴 그립 및 팔꿈치 각도 재확인, 흰색 외곽 제거. | 신규 |
+| bench-dip | conditional | 골반 분리 및 양손 지지 개선. 어깨 과신전과 외곽 잔여물 검토. 기본 루틴 제외. | 신규 |
+| reverse-crunch | revision_required | 머리와 견갑부가 여전히 들려 보임. 바닥 지지 자세 재제작. | 신규 |
+| band-side-lying-leg-raise | conditional | 밴드 연결 개선. 발끝 잘림과 윤곽, 중둔근 강조 확인. | 신규 |
+| dumbbell-hip-thrust | conditional | 복부 강조 제거 개선. 골반 상단 정렬과 외곽 확인. | 신규 |
+| hanging-knee-raise-arm-sling | conditional | 기존 시안 재사용. 손 그립 금지 및 슬링 지지, 외곽 검수. | 이전 시안 |
+| stationary-bike | conditional | 기존 시안 재사용. 페달 접촉, 근육 및 외곽 검수. | 이전 시안 |
+| lying-ez-triceps-extension | conditional | 기존 시안 재사용. 벤치 지지 및 외곽 검수. | 이전 시안 |
+| box-squat-bench | conditional | 기존 시안 재사용. 무릎 정렬, 외곽 검수. | 이전 시안 |
+| cable-pushdown | conditional | 기존 시안 재사용. 케이블 연결과 외곽 검수. | 이전 시안 |
+| assisted-dip | conditional | 기존 시안 재사용. 무릎 패드 및 기구 내부 잔여물 검수. | 이전 시안 |
+
+원본 PNG 및 무손실 1122×1402 RGBA WebP 제공. 알파 범위와 파일 해시 확인만 수행했으며 윤곽 청소 및 자세 최종 검증 미완료. 기존 저장소 이미지와 비교해 더 나은 후보만 사용. R15 최종 승인 게이트, R16, R24 및 5차 검수 조건 적용. 미승인 오늘 탭 금지. 수정 후 썸네일, manifest, SW, 문서 갱신 및 E2E 3회 실행. HT-016 미검증 유지. 사용자 승인 전 main 병합 및 배포 금지.
+
+## 5차 조치 결과 (Claude Code 기록 — 검수 판정 아님)
+- 조치 내용·증거: `HANDOFF.md` 상단 "HT-025 · 5차 검수 후속" 절. 판정(approved 여부)은 ChatGPT 6차 검수에서 한다.
+- **final_review 는 하나도 approved 로 바꾸지 않았다**(manifest·HT-024_IMAGE_QA.json 모두). 테스트로 검사.
+- R15: "미승인 오늘 탭 금지"에 맞춰 오늘 탭 표시 조건을 **ChatGPT 최종 승인**(final_review approved, 또는 HT-008 v2처럼 reviewed_by chatgpt + review approved + final_review 없음)으로 강화.
+- R16: 대체 동작 처리 조건 유지 + 최종 승인 전 대체 동작은 "최종 검수 대기"/"재제작 중"으로 구분 표시(원래 운동 그림·개념도 미사용).
+- R17~R20: 4차 조치 그대로 유지(회귀 테스트 통과). R21~R24(인계 메모에 R24만 이름이 나옴): 5차 원문 미전달 — **내용을 몰라 반영했다고 기록하지 않음**. 원문을 받으면 별도 조치.
+- E2E **156/156** 연속 3회, 이미지 규격 `--check` 25/25 합격.

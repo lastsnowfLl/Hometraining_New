@@ -1,18 +1,23 @@
+# HT-024 E2E — 연속 3회 실행 (Chromium/Playwright, localhost, 2026-12-06)
+# run1: 156/156 passed
+# run2: 156/156 passed
+# run3: 156/156 passed
+# 아래는 3회차 결과 원문
 PASS 구버전에서 기록 생성 — log=1 inbody=1
 PASS 구버전 서비스워커 캐시 v3 설치 — hometraining-v3
-PASS SW 업데이트: v9 활성화, 이 앱의 v3 캐시 삭제 — other-app-v1,hometraining-v2,hometraining-v9@/app/
-PASS R02: 같은 origin 다른 앱 캐시(other-app-v1, /hometraining/의 hometraining-v2) 보존 — other-app-v1,hometraining-v2,hometraining-v9@/app/
+PASS SW 업데이트: v10 활성화, 이 앱의 v3 캐시 삭제 — other-app-v1,hometraining-v2,hometraining-v10@/app/
+PASS R02: 같은 origin 다른 앱 캐시(other-app-v1, /hometraining/의 hometraining-v2) 보존 — other-app-v1,hometraining-v2,hometraining-v10@/app/
 PASS SW 프리캐시에 운동 이미지 50개(manifest 25종 썸네일+원본) — 50
 PASS 새 버전 UI 로드(라이브러리 탭 존재)
 PASS 기존 운동 기록 보존
 PASS 기존 인바디 보존
 PASS 기존 무게 선택·시작일 보존
-PASS 진행 중 세션(세트 체크) 보존 — {"c1":[0]}
+PASS 진행 중 세션(세트 체크) 보존 — {}
 PASS favorites 필드는 메모리에 추가만 됨(저장값은 사용 전까지 그대로) — []
 PASS 업그레이드 전 원본 자동 백업(롤백용)
 PASS 주간 탭: 기존 기록 표시
 PASS 인바디 탭: 기존 측정값 표시
-PASS 오늘 탭: 진행 중 세트 체크 복원(c1 1세트)
+PASS 오늘 탭: 진행 중 세트 체크 복원(null 1세트)
 PASS 세트 완료 → 휴식 타이머 시작/감소 — 1:00 → 0:58
 PASS 타이머 +15초 — 1:13
 PASS 타이머 종료
@@ -31,21 +36,21 @@ PASS 즐겨찾기 필터 → 2개
 PASS 즐겨찾기 새로고침 후 유지
 PASS 상세: 이미지가 시트 안에 맞게 표시(잘림 없음)
 PASS 상세: 원본 이미지 + 주의 문구
-PASS HT-015: 상세(루틴 운동) 원본 이미지 + 검수 완료 표시 + 루틴 정보
+PASS HT-024: 상세(루틴 운동) 교체 원본 이미지 + "조건부 후보·최종 검수 대기" 표시 + 루틴 정보
 PASS 상세 → 루틴 A로 이동
 PASS 기록 복사(백업)에 log/inbody/favorites/equipment 포함
 PASS 초기화: 기록 삭제, 즐겨찾기 유지
 PASS 기록 가져오기(복원): log/inbody/favorites 복원
 PASS 구버전 형식 백업 가져오기 호환
 PASS 오프라인: 앱 열림 + 운동 이미지 표시
-PASS R15/오프라인: manifest 승인 정보·오늘 탭 이미지도 캐시에서 표시
+PASS R15/오프라인: manifest 승인 정보·최종 승인 이미지도 캐시에서 오늘 탭에 표시 — {"meta":25,"ok":6,"expected":6}
 PASS 롤백: 구버전이 새 데이터(favorites 포함)로 정상 동작
 PASS 360px: 가로 스크롤 없음
 PASS 360px: 하단 탭 5개 텍스트 잘림 없음
 PASS R01: 예정 외 루틴(A) 진행 중 새로고침 → 같은 루틴·세트로 복원 — 루틴 A — 하체 + 코어
 PASS R01: 루틴 전환 후 되돌아와도 양쪽 세트 체크 유지 — X=2 Y=1
 PASS R01: 새로고침 후에도 전환해 둔 루틴 세트 유지
-PASS R01: 어제 미완료 세션 → 저장/버리기 안내 표시 — 완료 기록 전인 운동이 있어요 1건 12월 4일 (금) · 루틴 A 3/28 세트 체크 · 덤벨 힙 쓰러스트 3세트(당시 중량 미확인) 일부 운동은 그날 중량 정보가 없어 "당시 중량 미확인"으로 저장돼요. 그날 기록으로 저장버리기
+PASS R01: 어제 미완료 세션 → 저장/버리기 안내 표시 — 완료 기록 전인 운동이 있어요 1건 12월 5일 (토) · 루틴 A 3/28 세트 체크 · 덤벨 힙 쓰러스트 3세트(당시 중량 미확인) 일부 운동은 그날 중량 정보가 없어 "당시 중량 미확인"으로 저장돼요. 그날 기록으로 저장버리기
 PASS R01: "그날 기록으로 저장" → 어제 날짜 기록 생성, 안내 사라짐
 PASS R01: "버리기" 확인 후 삭제
 PASS R01: 새 세션 필드가 있어도 구버전 정상 동작(롤백)
@@ -64,8 +69,12 @@ PASS R16: 모든 대체 동작에 자세 설명·주동근·영상 검색어·�
 PASS R16: 이미지 공유 대체 동작(a8 바닥 리버스 크런치)의 근육 = 원 운동(b7) 근육
 PASS R16/HT-021: manifest 근육 정보 = LIB(대체 동작은 variant) 주동근·보조근
 PASS R15: 앱이 읽은 승인 정보 = manifest 전체 항목
-PASS R03/R15: 재제작 요청·검수·임시 상태 표시 = manifest (bench-dip 임시 이미지) — "임시 이미지(저해상도) · 원본 확보 후 교체 예정"
-PASS 임시 이미지(provisional) = 사용자 요청 3종, 모두 원본 출처·교체 메모 기록
+PASS R03/R15: 상태 표시 = manifest (최종 검수 완료/대기·조건부·임시·재제작 요청) — "조건부 후보 이미지 · 자세/근육 표시 보완 확인 중 · 최종 검수 대기(오늘 탭 미표시)"
+PASS HT-024: 임시 이미지(provisional)는 수건 햄컬 1종만 남고 재제작 요청·사유 기록
+PASS HT-024: 교체 4종 — 출처(후보 sha256)·Claude 검수 메모·final_review pending_chatgpt, approved 아님 — [["dumbbell-floor-press","approved","pending_chatgpt"],["bench-dip","conditional","pending_chatgpt"],["band-side-lying-leg-raise","conditional","pending_chatgpt"],["dumbbell-hip-thrust","conditional","pending_chatgpt"]]
+PASS HT-024: 재제작 2종(수건 햄컬·리버스 크런치)은 remake_requested + 사유, 비교만 한 6종은 비교 결과 기록
+PASS HT-024: ChatGPT 최종 승인 전이라 final_review approved 항목 0개
+PASS HT-024: 이미지 규격 검사 전체 합격 + 교체·보정 6종은 흰 외곽·가장자리 여백 경고 없음 — stationary-bike.webp [경고: 평평한 밝은 면 406개 — 체커보드 잔여물인지 눈으로 확인] | towel-hamstring-curl.webp [경고: 흰 외곽(반투명 밝은 가장자리) 4725px — tools/clean-candidate.py 로 정리]
 PASS R17: 실내자전거 주동근 = 대퇴사두·둔근, 심폐 지구력은 목적 필드
 PASS R03: SW가 manifest의 모든 이미지를 자동 프리캐시
 PASS HT-015: 이미지 없는 라이브러리 운동 0종
@@ -87,30 +96,30 @@ PASS R08: 즐겨찾기 버튼 Enter → 즐겨찾기만 토글, 상세 안 열�
 PASS R08: 즐겨찾기 버튼 Space → 해제, 상세 안 열림
 PASS R08: 카드 열기 버튼 Enter → 상세 열림
 PASS R08: 카드 열기·즐겨찾기 버튼에 접근성 이름 있음
-PASS R01-A: 전날 A(보관)·B(활성) 둘 다 미완료 → 각각 따로 보관·표시 — 2026-12-04|A,2026-12-04|B
+PASS R01-A: 전날 A(보관)·B(활성) 둘 다 미완료 → 각각 따로 보관·표시 — 2026-12-05|A,2026-12-05|B
 PASS R01-A: 이전 단일 pending → pendings 컬렉션으로 이전
-PASS R01-A: 연속 3일(A·B·C) 미완료 → 3건, 최근 날짜순 — 2026-12-04|C,2026-12-03|B,2026-12-02|A
+PASS R01-A: 연속 3일(A·B·C) 미완료 → 3건, 최근 날짜순 — 2026-12-05|C,2026-12-04|B,2026-12-03|A
 PASS R01-A: 한 건 저장 → 그 날짜 기록만 생성, 나머지 2건 유지
 PASS R01-A: 버리기 → 취소하면 그대로
 PASS R01-A: 버리기 확인 → 그 건만 삭제
-PASS R01-A: 재접속 후에도 남은 건 보존 — 2026-12-04|C
+PASS R01-A: 재접속 후에도 남은 건 보존 — 2026-12-05|C
 PASS R01-A3: 완료 기록 시 저장 시점 서명(savedSig) 보관, 오늘 탭 "저장됨" 표시
 PASS R01-A3: 저장 후 추가 체크 → "다시 저장" 안내
-PASS R01-A3: 일부 저장 후 추가 진행분이 있으면 다음 날 pendings로 보존 — 2026-12-04|A
+PASS R01-A3: 일부 저장 후 추가 진행분이 있으면 다음 날 pendings로 보존 — 2026-12-05|A
 PASS R01-A3: 카드에 "이미 저장한 기록(2세트)" 안내
 PASS R01-A3: 재접속 후에도 추가 진행분 유지
 PASS R01-A3: 추가 진행분을 버려도 이미 저장한 기록(2세트)은 유지
 PASS R01-A3: 이전 버전 세션(savedSig 없음)도 기록보다 세트가 많으면 보존 → 저장 시 그날 기록 1건을 3세트로 갱신
 PASS R01-A3: 저장 후 변경 없는 세션은 다음 날 미완료로 띄우지 않음
-PASS R01-A3: 저장 후 추가 체크 → 자정 경과 → 재접속해도 추가 진행분 보존 — ["2026-12-25|B"]
+PASS R01-A3: 저장 후 추가 체크 → 자정 경과 → 재접속해도 추가 진행분 보존 — ["2026-12-26|B"]
 PASS R01-C: 스냅샷 없는 지난 세션 → "당시 중량 미확인" 안내
 PASS R01-C: 저장 시 현재 중량(10kg×1)이 아니라 그날 스냅샷(10kg×2) 사용 — 10kg×2
 PASS R01-C: 스냅샷 없으면 현재 설정을 적용하지 않고 "당시 중량 미확인" — 당시 중량 미확인
 PASS R01-C: 세트 체크 시 중량 스냅샷 저장, 오늘 무게 변경 시 오늘 기록 정정
 PASS R01-C: 구버전 롤백 호환 — session 기본 필드 유지
 PASS R01-B: 자정 후 세트 클릭 → "날짜가 바뀌었어요" 안내, 이전 날짜 세션에 기록하지 않음
-PASS R01-B: 전날 진행분은 pendings로 이동, 오늘 세션은 새 날짜 — ["2026-12-15|A"]
-PASS R01-B: 화면 복귀(visibilitychange) 시 날짜 갱신·전날 세션 보관 — 12월 16일 (수) · 30~40분
+PASS R01-B: 전날 진행분은 pendings로 이동, 오늘 세션은 새 날짜 — ["2026-12-16|A"]
+PASS R01-B: 화면 복귀(visibilitychange) 시 날짜 갱신·전날 세션 보관 — 12월 17일 (목) · 40~45분
 PASS R01-B: 켜 둔 탭 자정 경과(1분 주기 확인) → 자동 갱신
 PASS R02: index.html이 다른 문서(text/plain)로 리다이렉트되면 캐시하지 않음
 PASS R04: 오늘 탭·가이드 공통 문구 — 날카로운 통증·찝힘·저림·악화 시 즉시 중단이 3/10 기준보다 먼저 — 날카로운 통증·찝히는 느낌·저림이 생기거나 증상이 심해지면 그 자리에서 
@@ -126,25 +135,29 @@ PASS R07: b5 팔꿈치 굴곡근·b8 어깨 안정근 보조
 PASS R08: 즐겨찾기 필터에서 해제되어 버튼이 사라지면 다음 카드로 포커스 — {"gone":true,"focus":"b6"}
 PASS R08: 마지막 즐겨찾기 해제 → 목록 제목으로 포커스 — libTitle
 PASS R08: 상세 열면 포커스가 시트로, 닫으면 열었던 카드로 복원 — modalCard → b6
-PASS HT-015/R12: 오늘 탭 A·B·C 모든 운동에 그 운동의 검수 이미지 표시(개념도 대신) — {"A":{"ex":["a1","a2","a3","a4","a5","a6","a7","a8","a9"],"pics":["dumbbell-hip-thrust","dumbbell-good-morning-hug","wall-squat","band-clamshell","band-side-lying-leg-raise","straight-leg-raise","dumbbell-lying-leg-curl","hanging-knee-raise-arm-sling","dead-bug"],"anim":0},"B":{"ex":["b1","b2","b3","b4","b5","b6","b7","b8"],"pics":["dumbbell-neutral-grip-bench-press","dumbbell-floor-fly","knee-push-up","prone-t-w-raise","band-row","crunch","reverse-crunch","knee-side-plank"],"anim":0},"C":{"ex":["c1"],"pics":["stationary-bike"],"anim":0}}
-PASS R12: 검수 이미지가 등록되면 오늘 탭에 표시(개념도 대신)
-PASS R12: 대체 동작(플로어 프레스) 선택 시 원래 운동 이미지가 아니라 그 동작 이미지로 구분 표시 — {"tag":"대체 동작: 바닥 플로어 프레스","img":"dumbbell-floor-press","anim":false}
+PASS R15(최종 게이트)/R12: 오늘 탭 A·B·C — ChatGPT 최종 승인 이미지만 표시, 나머지(Claude 검수·조건부·재제작)는 개념도 — {"got":{"A":{"ex":["a1","a2","a3","a4","a5","a6","a7","a8","a9"],"pics":["dumbbell-good-morning-hug","wall-squat","band-clamshell","straight-leg-raise","dumbbell-lying-leg-curl","dead-bug"],"anim":3},"B":{"ex":["b1","b2","b3","b4","b5","b6","b7","b8"],"pics":["dumbbell-neutral-grip-bench-press","dumbbell-floor-fly","knee-push-up","prone-t-w-raise","band-row","crunch","knee-side-plank"],"anim":1},"C":{"ex":["c1"],"pics":[],"anim":1}},"exp":{"A":{"pics":["dumbbell-good-morning-hug","wall-squat","band-clamshell","straight-leg-raise","dumbbell-lying-leg-curl","dead-bug"],"anim":3},"B":{"pics":["dumbbell-neutral-grip-bench-press","dumbbell-floor-fly","knee-push-up","prone-t-w-raise","band-row","crunch","knee-side-plank"],"anim":1},"C":{"pics":[],"anim":1}}}
+PASS R12: 최종 승인 이미지(a2 굿모닝)는 오늘 탭에 표시(개념도 대신)
+PASS R15(최종 게이트): HT-024 교체 이미지(a1 힙 쓰러스트, Claude 조건부)는 최종 승인 전 오늘 탭 미표시 → 개념도
+PASS R12/R15: 대체 동작(플로어 프레스) 선택 — 원래 운동 이미지를 쓰지 않고, 최종 승인 전이라 "최종 검수 대기" 표시 — {"tag":"대체 동작: 바닥 플로어 프레스","img":"","anim":false,"pend":true}
 PASS R12(3차): 대체 동작 그림이 없으면 원래 운동 개념도(SVG)도 쓰지 않음
 PASS R12: 원래 동작으로 바꾸면 그 이미지 표시
 PASS R12(3차): a3 박스 스쿼트 선택 시 벽 스쿼트 그림 대신 "대체 동작" 표시 — {"tag":"대체 동작: 벤치 박스 스쿼트","anim":false}
-PASS HT-015/R12: a8 대체 동작(바닥 리버스 크런치) 선택 → 같은 동작 이미지(reverse-crunch) + 대체 동작 표시, 행잉 이미지 미사용 — {"tag":"대체 동작: 바닥 리버스 크런치","img":"reverse-crunch","anim":false}
-PASS R16/HT-021: a3 박스 스쿼트 선택 → 박스 스쿼트 이미지·자세 설명·영상 검색어가 모두 그 동작 것 — {"img":"box-squat-bench","cue":"벤치(쿠션 올림) 앞에 서서 엉덩이를 뒤로 빼며 살짝 앉았다가 바로 일어나기. 무릎은 발끝 방향으로, 안쪽으로 모이지 않게. 털썩 주저앉지 않기","yt":"https://www.youtube.com/results?search_query=벤치 박스 스쿼트 자세"}
-PASS R16: 임시 이미지 대체 동작(수건 햄컬) → 그 동작 이미지 + "임시 이미지" 표시 + 그 동작의 자세 설명·영상 검색어 — {"img":"towel-hamstring-curl","prov":true,"yt":"query=수건 햄스트링 컬 슬라이드"}
-PASS R16: b1 플로어 프레스 선택 → 플로어 프레스 임시 이미지 + 그 동작 영상 검색어 — {"img":"dumbbell-floor-press","prov":true,"yt":"https://www.youtube.com/results?search_query=덤벨 플로어 프레스 뉴트럴 그립"}
-PASS R15: manifest review가 approved가 아니면 오늘 탭 비활성(개념도), 다른 운동은 그대로 — {"a7prep":false,"a7cue":true,"a1pic":false,"a1anim":true,"a2pic":true,"pe":[]}
-PASS R15: remake_requested 이미지는 오늘 탭 비활성 — {"a7prep":false,"a7cue":true,"a1pic":false,"a1anim":true,"a2pic":true,"pe":[]}
-PASS R15: manifest에 등록되지 않은 이미지는 오늘 탭 비활성 — {"a7prep":true,"a7cue":true,"a1pic":false,"a1anim":true,"a2pic":true,"pe":[]}
-PASS R12/R16: 대체 동작 이미지가 미등록이면 "대체 동작 그림 준비 중" + 그 동작 자세 설명(원래 운동 그림·개념도 미사용) — {"a7prep":true,"a7cue":true,"a1pic":false,"a1anim":true,"a2pic":true,"pe":[]}
-PASS R15: manifest를 읽지 못하면 오늘 탭 이미지 전부 비활성(개념도), 앱 오류 없음 — {"a7prep":true,"a7cue":true,"a1pic":false,"a1anim":true,"a2pic":false,"pe":[]}
+PASS HT-024/R12: a8 대체 동작(바닥 리버스 크런치) — reverse-crunch 재제작 요청이라 이미지 없이 "재제작 중" 표시, 행잉 이미지·개념도 미사용 — {"tag":"대체 동작: 바닥 리버스 크런치","img":"","anim":false,"va8t":true}
+PASS R16/R15: a3 박스 스쿼트 선택 → (최종 승인 전) "최종 검수 대기" + 자세 설명·영상 검색어는 그 동작 것, 벽 스쿼트 그림 미사용 — {"img":"","pend":true,"wall":false,"cue":"벤치(쿠션 올림) 앞에 서서 엉덩이를 뒤로 빼며 살짝 앉았다가 바로 일어나기. 무릎은 발끝 방향으로, 안쪽으로 모이지 않게. 털썩 주저앉지 않기","yt":"https://www.youtube.com/results?search_query=벤치 박스 스쿼트 자세"}
+PASS R16/HT-024: 대체 동작(수건 햄컬) → 재제작 요청이라 임시 이미지도 오늘 탭 미표시, "재제작 중" + 그 동작의 자세 설명·영상 검색어 — {"img":"","prov":false,"yt":"query=수건 햄스트링 컬 슬라이드"}
+PASS R16: b1 플로어 프레스 선택 → 임시 표시 없음(교체됨) + 그 동작 영상 검색어 — {"img":"","prov":false,"yt":"https://www.youtube.com/results?search_query=덤벨 플로어 프레스 뉴트럴 그립"}
+PASS R15: manifest review가 approved가 아니면 오늘 탭 비활성(개념도), 다른 운동은 그대로 — {"a7prep":false,"a7cue":true,"a7img":false,"a1pic":false,"a2pic":false,"a2anim":true,"a3pic":true,"pe":[]}
+PASS R15: remake_requested 이미지는 오늘 탭 비활성 — {"a7prep":false,"a7cue":true,"a7img":false,"a1pic":false,"a2pic":false,"a2anim":true,"a3pic":true,"pe":[]}
+PASS R15(최종 게이트): Claude 승인(review approved)만으로는 오늘 탭 미표시 — final_review pending_chatgpt — {"a7prep":false,"a7cue":true,"a7img":false,"a1pic":false,"a2pic":false,"a2anim":true,"a3pic":true,"pe":[]}
+PASS R15(최종 게이트): 임시 이미지(provisional)는 오늘 탭 미표시 — {"a7prep":false,"a7cue":true,"a7img":false,"a1pic":false,"a2pic":false,"a2anim":true,"a3pic":true,"pe":[]}
+PASS R15(최종 게이트): 가상 manifest에서 final_review가 approved가 되면 오늘 탭 표시(기본 동작 a1·대체 동작 a7) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"a3pic":true,"pe":[]}
+PASS R15: manifest에 등록되지 않은 이미지는 오늘 탭 비활성 — {"a7prep":true,"a7cue":true,"a7img":false,"a1pic":false,"a2pic":false,"a2anim":true,"a3pic":true,"pe":[]}
+PASS R12/R16: 대체 동작 이미지가 미등록이면 "대체 동작 그림 준비 중" + 그 동작 자세 설명(원래 운동 그림·개념도 미사용) — {"a7prep":true,"a7cue":true,"a7img":false,"a1pic":false,"a2pic":false,"a2anim":true,"a3pic":true,"pe":[]}
+PASS R15: manifest를 읽지 못하면 오늘 탭 이미지 전부 비활성(개념도), 앱 오류 없음 — {"a7prep":true,"a7cue":true,"a7img":false,"a1pic":false,"a2pic":false,"a2anim":true,"a3pic":false,"pe":[]}
 PASS R11: 느린 네트워크 — 빈 칸 대신 "이미지 불러오는 중" 표시 — {"loaders":4,"visibleBlank":false}
 PASS R11: 로드 완료 후 이미지 표시·로딩 표시 제거
 PASS R11: 로드 실패 — "이미지를 불러오지 못했어요" 명시
 PASS CSP 위반 없음
 PASS 콘솔/페이지 오류 없음
 
-148/148 passed
+156/156 passed

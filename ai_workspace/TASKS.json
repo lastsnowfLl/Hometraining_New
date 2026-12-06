@@ -155,11 +155,13 @@
   "owner": "User",
   "status": "TODO",
   "dependsOn": [
-   "HT-020",
    "HT-015",
    "HT-016",
+   "HT-020",
    "HT-022",
-   "HT-024"
+   "HT-024",
+   "HT-026",
+   "HT-027"
   ],
   "description": "최종 승인 후 main 병합·배포 — 이미지(HT-008/015) 미완료 상태 승인 금지, 후속 태스크 완료 전 전체 앱 완성 판정 금지"
  },
@@ -178,14 +180,14 @@
  {
   "id": "HT-022",
   "owner": "Claude",
-  "status": "IN_PROGRESS",
+  "status": "IN_REVIEW",
   "dependsOn": [
    "HT-021"
   ],
   "description": "미완료 이미지 3종: towel-hamstring-curl(신규), dumbbell-floor-press(신규), bench-dip(재제작 — HT-021 시안 불합격)",
-  "note": "임시 이미지 3종 반영(사용자 요청, review: provisional, Canva 미리보기 400/160px 확대). 남은 일: Canva 원본(MAHc2IQ6s5w, MAHc2Iwel1Y, MAHc2Ido3Bw) 확보 후 교체·검수, bench-dip 자세(앉은 자세에 가까움) 재확인. 상세 HANDOFF.md 상단",
+  "note": "HT-025(2026-12-06)에서 dumbbell-floor-press·bench-dip을 HT-024 고해상도 후보로 교체(최종 검수 대기). towel-hamstring-curl은 후보 불합격(엎드린 자세) → 재제작은 HT-026으로 이관. 이전 기록: 임시 이미지 3종(provisional, Canva 미리보기 확대)",
   "acceptance": "파일 없으면 manifest 미등록·앱 '준비 중' 유지(테스트로 검사)",
-  "evidence": "E2E 148/148, --check 25/25"
+  "evidence": "E2E 156/156 ×3, --check 25/25 (HT-025)"
  },
  {
   "id": "HT-023",
@@ -200,11 +202,44 @@
  {
   "id": "HT-024",
   "owner": "ChatGPT",
-  "status": "TODO",
+  "status": "DONE",
   "dependsOn": [
    "HT-021",
    "HT-023"
   ],
-  "description": "5차 검수: HT-021 이미지 최종 품질(manifest final_review: pending_chatgpt) 및 R15~R20 코드 검수 · 임시 이미지 3종(provisional) 표시 허용 여부"
+  "description": "5차 검수: HT-021 이미지 최종 품질(manifest final_review: pending_chatgpt) 및 R15~R20 코드 검수 · 임시 이미지 3종(provisional) 표시 허용 여부",
+  "note": "5차 판정(2026-12-06 인계 ZIP): 최종 승인 0종, revision_required 2(towel-hamstring-curl, reverse-crunch), conditional 10. 원문 전사 REVIEW.md 5차 절, 원본 JSON ai_workspace/HT-024_IMAGE_QA.json. R21~R24 세부 문구는 미전달"
+ },
+ {
+  "id": "HT-025",
+  "owner": "Claude",
+  "status": "READY_FOR_HANDOFF",
+  "dependsOn": [
+   "HT-024"
+  ],
+  "description": "5차 검수 후속: 후보 12종 비교·교체(개선된 것만), 10종 검수·윤곽 보정, R15 최종 승인 게이트(미승인 오늘 탭 금지)·R16 대체 동작 표시, 썸네일·manifest·SW v10, 규격 검사·E2E 3회, 문서·PR 갱신",
+  "acceptance": "교체는 기존보다 개선된 경우만, final_review approved 변경 금지, --check 합격, E2E 연속 3회 통과, 실제 증거",
+  "evidence": "교체 4(floor-press·bench-dip·band-side-lying·hip-thrust), 여백 보정 2(cable-pushdown·assisted-dip), 기존 유지 4·비교만, 재제작 2 미완료. --check 25/25, E2E 156/156 ×3 (evidence/e2e-result.txt, ht024-image-checks.txt, ht024-compare-1/2.webp). HANDOFF.md 상단",
+  "note": "R21~R24는 5차 원문 미전달로 미반영(반영했다고 기록하지 않음). HT-016 미검증 유지"
+ },
+ {
+  "id": "HT-026",
+  "owner": "Claude",
+  "status": "BLOCKED",
+  "dependsOn": [
+   "HT-024"
+  ],
+  "description": "재제작 2종: towel-hamstring-curl(바로 누워 발뒤꿈치를 수건 위에 둔 브리지 컬), reverse-crunch(머리·견갑부 바닥 지지)",
+  "acceptance": "1122×1402 RGBA WebP, --check 경고 없음, 5차 메모 조건 충족, ChatGPT 최종 승인 전 final_review approved 금지",
+  "note": "BLOCKED 사유: Canva generate-image 크레딧 소진(credit quota exceeded), Canva 다운로드 호스트 403, 다른 생성 경로 없음. 해결안 HANDOFF.md HT-025 2절. 현재 앱: remake_requested → 오늘 탭 '재제작 중'/개념도"
+ },
+ {
+  "id": "HT-027",
+  "owner": "ChatGPT",
+  "status": "TODO",
+  "dependsOn": [
+   "HT-025"
+  ],
+  "description": "6차 검수: 교체 4종·유지 6종·여백 보정 2종 최종 품질(final_review 판정), R15 최종 게이트 해석(HT-008 v2 13종), 5차 원문 R21~R24 전달"
  }
 ]

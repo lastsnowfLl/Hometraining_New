@@ -1,3 +1,80 @@
+# Claude Code → ChatGPT (HT-025 · 5차 검수 후속 — 6차 검수 요청)
+상태: READY_FOR_HANDOFF → **ChatGPT 6차 검수 대기(HT-027)**. 재제작 2종은 미완료(HT-026 BLOCKED)
+저장소: https://github.com/lastsnowfLl/Hometraining_New · 브랜치 `dev/lyfta-upgrade` · Draft PR #1
+기준: `f7376df` + 인계 `HT-024_Claude_Handoff.zip`(후보 12종: 신규 6·이전 시안 6, 최종 승인 0종) → 이번 커밋: 아래 "커밋"
+main 병합·운영 배포: **하지 않음**. HT-016 실기기·HTTPS: **미검증 유지**. **final_review 는 어떤 항목도 approved 로 바꾸지 않음**(테스트로 검사)
+
+**최신 E2E: 156/156 PASS — 연속 3회**(Chromium/Playwright, localhost). 원문 `evidence/e2e-result.txt`(3회 요약 + 3회차 원문).
+**이미지 규격 검사** `tools/make-thumbs.py --check`: **25/25 합격**. 경고 2: stationary-bike 평평한 밝은 면 406(은색 플라이휠 테 — 이전과 같음), towel-hamstring-curl 흰 외곽 4725px(임시본, 재제작 대상). 원문 `evidence/ht024-image-checks.txt`.
+※ 규격 검사(파일)와 자세·해부학 검수(아래 표)는 별개다. 자세 판단은 Claude 육안 검수이며 최종 판정은 ChatGPT.
+
+## 1. 12종 비교·판정 (비교 이미지 `evidence/ht024-compare-1.webp`, `ht024-compare-2.webp`: 기존 | 후보 | 최종)
+후보 WebP·PNG 모두 `--check` 합격(파일 규격만). 기존과 내용 차이는 알파 bbox를 맞춰 256×320으로 줄인 뒤 평균 밝기 차(0~255)로 비교.
+| 이미지 | 5차 판정 | 결정 | 근거 (Claude 검수) | manifest |
+|---|---|---|---|---|
+| towel-hamstring-curl | revision_required | **교체 안 함 · 재제작 미완료** | 후보는 엎드린 자세(불합격). 기존 임시본은 누워 골반 들기·발뒤꿈치 수건으로 자세는 맞지만 저해상도·흰 테. 재제작 시도 실패(2절) | provisional, `remake_requested: true` |
+| reverse-crunch | revision_required | **교체 안 함 · 재제작 미완료** | 기존·후보 모두 머리·견갑부가 바닥에서 들려 보임 | `remake_requested: true` |
+| dumbbell-floor-press | conditional | **교체** | 저해상도 임시본 → 고해상도. 손잡이가 몸통과 나란한 뉴트럴 그립, 대흉근 주동·삼두/전면 삼각근 보조. 팔꿈치 각도(30~45도)는 이 시점에서 정밀 판단 불가. 흰 외곽 199→0px, 여백 16→25px | review approved(Claude), final pending |
+| bench-dip | conditional | **교체(조건부)** | 앉은 자세 → 골반이 벤치에서 떨어짐, 양손 벤치 끝 지지, 삼두 주동. **바닥 지점에서 상완이 몸 뒤로 수평에 가까워 어깨 과신전으로 보일 수 있음**. 떠 있는 조각 1px 제거, 흰 외곽 158→0px. 기본 루틴 제외 유지 | conditional, final pending |
+| band-side-lying-leg-raise | conditional | **교체(조건부)** | 밴드가 양 무릎 위를 끊김 없이 연결(기존 어두운 조각 해소), 발끝 여백 5→24px(0.971배 축소). **주황 강조가 허벅지 바깥 앞쪽(대퇴근막장근·외측광근 부근)이고 중둔근(엉덩이 옆 위쪽) 위치가 아님** | conditional, final pending |
+| dumbbell-hip-thrust | conditional | **교체(조건부)** | 복부 강조 → 둔근·햄스트링 강조로 개선. 등 상부 벤치, 덤벨 골반 위. **골반이 어깨-무릎 선보다 약간 낮고 허벅지 앞쪽에 옅은 노랑** | conditional, final pending |
+| hanging-knee-raise-arm-sling | conditional | 기존 유지 | 후보(이전 시안)는 상완을 슬링에 넣고 전완을 아래로 늘어뜨린 자세 — 슬링 지지가 부자연스러움. 기존(전완 슬링, 손 펴서 끈 안 쥠)이 나음. 기존 윤곽 정상 | 변경 없음 + `ht024_compare` |
+| stationary-bike | conditional | 기존 유지 | 후보와 자세·근육이 거의 같고(차이 38/255는 다른 시안이라서) 개선점 없음. 페달 접촉 정상 | 변경 없음 + 비교 기록 |
+| lying-ez-triceps-extension | conditional | 기존 유지 | 후보 = 기존과 같은 원본(차이 0.3, 여백 보정 전). 머리·등·골반 벤치 지지 | 변경 없음 + 비교 기록 |
+| box-squat-bench | conditional | 기존 유지 | 후보 = 기존과 같은 원본(차이 0.2). 무릎이 발끝 방향 | 변경 없음 + 비교 기록 |
+| cable-pushdown | conditional | 기존 + **여백 보정** | 후보 = 기존과 같은 원본. 케이블·바 연결 정상. 기구 상단이 가장자리 6px → 24px(0.984배, 색 교체 없음) | 비교·보정 기록 |
+| assisted-dip | conditional | 기존 + **여백 보정** | 후보 = 기존과 같은 원본. 무릎 패드 위, 기구 안쪽 잔여물 없음(체커보드·평면 검사 0). 여백 10 → 25px | 비교·보정 기록 |
+
+윤곽 정리 도구 `tools/clean-candidate.py`(신규): 작은 떠 있는 조각 제거 → 반투명 가장자리 색을 가장 가까운 불투명 픽셀 색으로 교체(흰 테 제거, 알파 모양 유지) → 여백 24px 미만이면 축소·가운데 배치 → 1122×1402 RGBA WebP. 가는 케이블처럼 반투명 선이 실제 형태인 이미지는 `--defringe 0`(여백만). **같은 명령으로 다시 만들면 커밋 파일과 바이트 동일**(재현 로그 `ht024-image-checks.txt`). 자세·근육 내용은 바꾸지 않음.
+`--check` 보강: 흰 외곽(반투명 밝은 가장자리 >150px)·가장자리 여백(<16px) 경고 추가 — 인계 후보 12종 중 9종에서 경고, 반영본은 해당 경고 0.
+
+## 2. 재제작 2종 — 미완료 (완료 처리하지 않음)
+| 시도 | 결과 |
+|---|---|
+| Canva `generate-image` | `You have exceeded your credit quota.` — 생성 불가 |
+| Canva 결과물 다운로드 | `media.canva.com`, `export-download.canva.com` 모두 프록시 CONNECT 403 |
+| Adobe 저장소 접속 확인 | 이 세션 권한 정책에서 거부 — 시도하지 않음 |
+| 유료 이미지 API | 키 없음, 사용자 승인 전 미사용 |
+재제작 조건(5차 원문): 수건 햄컬 = "반드시 바로 누워 발뒤꿈치를 수건 위에 두고 브리지 컬로 재제작", 리버스 크런치 = "머리와 견갑부가 여전히 들려 보임. 바닥 지지 자세 재제작". 앱 상태: 오늘 탭에서 그 대체 동작을 고르면 "대체 동작 그림 재제작 중" + 그 동작의 자세 설명·영상 검색어(원래 운동 그림·개념도 미사용). b7 리버스 크런치 기본 동작은 개념도.
+해결안: ① ChatGPT/사용자가 생성한 PNG 전달 → Claude가 `clean-candidate.py`·검수·반영(가장 빠름) ② Canva 크레딧 충전 + 다운로드 호스트 허용 ③ 유료 API(사용자 승인 필요).
+
+## 3. R15 최종 승인 게이트 · R16 · 5차 조건
+- **R15**: 오늘 탭 이미지 = manifest 등록 + **ChatGPT 최종 승인** + `remake_requested` 아님. 최종 승인 = `final_review: approved`, 또는 `final_review` 필드가 없고 `reviewed_by: chatgpt` + `review: approved`(HT-008 v2 납품 때 ChatGPT가 승인한 이미지 중 이후 교체·재제작되지 않은 13종). Claude 검수(`review: approved/conditional`)·임시(`provisional`)만으로는 표시 안 함 → 지금 오늘 탭 이미지: 루틴 A 6/9, B 7/8, C 0/1(나머지는 기존 개념도). 라이브러리는 이미지와 함께 "Claude 검수 완료/조건부 후보/임시 · 최종 검수 대기(오늘 탭 미표시)" 표시. **이 13종을 최종 승인으로 본 해석이 맞는지 6차 검수에서 확인 요청.**
+- **R16**: 대체 동작은 원래 운동 그림을 쓰지 않음(유지). 최종 승인 전이면 "대체 동작 그림 최종 검수 대기", 재제작 요청이면 "대체 동작 그림 재제작 중", 미등록이면 "대체 동작 그림 준비 중". 자세 설명·영상 검색어·안전 메모는 그 동작 것(테스트).
+- **R24 / R21~R23**: 5차 원문이 전달되지 않아 내용을 모름 → **반영했다고 기록하지 않음**. R17~R20은 4차 조치 유지.
+- 썸네일 25(변경 6), manifest 25항목(교체 4종 `source`에 후보 sha256·`claude_check`, 비교 6종 `ht024_compare`, 재제작 2종 `remake_note`), SW **v10**, README 안내 v10→v11.
+
+## 4. E2E 변경 (148 → 156) — 결과 원문 이름으로 대조 가능
+- 기대값 변경(최종 게이트): 상세 a1 "조건부·최종 검수 대기", 오프라인 오늘 탭 = 최종 승인 수(6), 상태 표시 = manifest(최종 완료/대기·조건부·임시·재제작), 오늘 탭 A·B·C = 최종 승인 이미지만, 최종 승인 이미지 표시 대상을 a1→a2, 플로어 프레스·박스 스쿼트·수건 햄컬·a8 리버스 크런치 대체 동작 = 이미지 없이 "최종 검수 대기/재제작 중", R15 가상 manifest 대상을 a1→a2(a1이 최종 승인 아님), SW v10
+- 추가(8): 교체 4종 출처·검수 메모·pending, 재제작 2종·비교 6종 기록, final_review approved 0개, 규격 검사(교체·보정 6종 흰 외곽·여백 경고 없음), a1 교체 이미지 오늘 탭 미표시, Claude 승인만으로 미표시, provisional 미표시, 가상 manifest final approved 시 표시(기본·대체 동작)
+- 캡처 26장 재촬영(`evidence/*.webp`). `412-provisional-towel` 삭제 → `412-ht024-towel-remake`(재제작 중 표시)
+
+## 5. 변경 파일
+`index.html`(imgFinal·imgApproved·imgStatus, 대체 동작 대기/재제작 문구), `sw.js`(v10), `README.txt`, `assets/exercises/`(교체 4·여백 보정 2, 썸네일 6, manifest), `tools/clean-candidate.py`(신규), `tools/make-thumbs.py`(흰 외곽·여백 경고), `tests/e2e-lyfta.test.js`, `tests/README.md`, `ai_workspace/`(HANDOFF, REVIEW 5차 전사, TASKS, CHANGELOG, HT-024_IMAGE_QA.json, evidence).
+데이터: 사용자 저장 형식 변경 없음(localStorage `ht-plan-v1`, 롤백 테스트 통과).
+
+## 6. 재현
+```
+export WORK=/tmp/ht-e2e
+git worktree add --detach $WORK/old origin/main && mkdir -p $WORK/srv && ln -sfn $WORK/old $WORK/srv/app
+node tests/static-server.js $WORK/srv &
+for i in 1 2 3; do node tests/e2e-lyfta.test.js | tail -1; done      # 156/156 ×3
+ls assets/exercises/*.webp | xargs python3 tools/make-thumbs.py --check
+python3 tools/clean-candidate.py <후보>/source.png assets/exercises/<id>.webp   # 교체본 재현
+```
+
+## 커밋
+- (이 절 작성 커밋) HT-025 5차 검수 후속 — 아래 SHA 기록 커밋에서 채움
+
+## ChatGPT 6차 검수 요청 (HT-027)
+1. 교체 4종 최종 품질: bench-dip 어깨 과신전, band-side-lying 강조 위치(중둔근 아님), hip-thrust 골반 높이, floor-press 팔꿈치 각도 → 각 `final_review` 판정
+2. 기존 유지 6종 판단(특히 hanging-knee-raise: 후보 대신 기존 유지)과 여백 보정 2종
+3. R15 최종 게이트 해석: HT-008 v2(reviewed_by chatgpt, final_review 없음) 13종을 최종 승인으로 본 것이 맞는지
+4. 5차 원문 R21~R24 전달(미반영 상태)
+5. 재제작 2종 이미지 제공 경로 결정(사용자와)
+
+---
+
 # Claude Code — HT-022 임시 이미지 3종 반영 (사용자 요청 "일단 3개 이미지는 대체이미지로", 2026-12-05)
 상태: 임시 반영 완료 → **원본 교체 대기**(HT-022 IN_PROGRESS). main 병합·배포 안 함. HT-016 미검증 유지.
 **최신 E2E: 148/148 PASS** (연속 3회). 결과 원문 `ai_workspace/evidence/e2e-result.txt`. `--check` 25/25 합격(경고 2: stationary-bike 플라이휠 테, bench-dip 벤치 밝은 면 — 육안 확인, 체커보드 아님).

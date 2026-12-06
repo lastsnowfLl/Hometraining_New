@@ -24,8 +24,11 @@ async function saveFailEvidence(tag) {
 const ok = (name, cond, info = '') => { results.push({ name, pass: !!cond, info: String(info) }); console.log((cond ? 'PASS ' : 'FAIL ') + name + (info ? ' — ' + info : '')); };
 const link = (target) => { fs.rmSync(S + '/srv/app', { force: true }); fs.symlinkSync(target, S + '/srv/app'); };
 const KEY = 'ht-plan-v1';
-const CACHE = 'hometraining-v9@/app/';
+const CACHE = 'hometraining-v10@/app/';
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(NEW, 'assets/exercises/manifest.json'), 'utf8'));
+// R15 최종 게이트(HT-024): 앱 index.html 의 imgFinal 과 같은 규칙 — 테스트가 manifest 에서 기대값을 따로 계산
+const R_A_FINAL = () => ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9'].filter(id => FINAL_OK(MANIFEST.find(m => m.app_id === id && !m.variant))).length;
+const FINAL_OK = m => !!m && (m.final_review === 'approved' || (m.final_review === undefined && m.reviewed_by === 'chatgpt' && m.review === 'approved')) && !m.remake_requested;
 const noMine = async (pg) => { if (await pg.$('#libMine.on')) await pg.click('#libMine'); };
 // R11: 캡처 전 화면의 이미지 로드·decode 완료(로딩 표시 없음)까지 기다리고, 페이드 전환은 끝난 상태로 캡처
 const shot = async (pg, file, opts = {}) => {
@@ -80,7 +83,7 @@ const shot = async (pg, file, opts = {}) => {
   await page.evaluate(async () => { for (let i = 0; i < 100; i++) { const k = await caches.keys(); if (k.includes('hometraining-v5@/app/') && !k.includes('hometraining-v3')) return; await new Promise(r => setTimeout(r, 150)); } });
   await page.reload();
   const keys = await page.evaluate(() => caches.keys());
-  ok('SW 업데이트: v9 활성화, 이 앱의 v3 캐시 삭제', keys.includes(CACHE) && !keys.includes('hometraining-v3'), keys.join(','));
+  ok('SW 업데이트: v10 활성화, 이 앱의 v3 캐시 삭제', keys.includes(CACHE) && !keys.includes('hometraining-v3'), keys.join(','));
   ok('R02: 같은 origin 다른 앱 캐시(other-app-v1, /hometraining/의 hometraining-v2) 보존', keys.includes('other-app-v1') && keys.includes('hometraining-v2'), keys.join(','));
   const cached = await page.evaluate(async (C) => (await (await caches.open(C)).keys()).map(r => new URL(r.url).pathname), CACHE);
   ok(`SW 프리캐시에 운동 이미지 ${MANIFEST.length * 2}개(manifest ${MANIFEST.length}종 썸네일+원본)`, cached.filter(p => p.includes('/assets/exercises/') && p.endsWith('.webp')).length === MANIFEST.length * 2, cached.filter(p => p.endsWith('.webp')).length);
@@ -167,7 +170,7 @@ const shot = async (pg, file, opts = {}) => {
   await page.click('#libMuscle .chip[data-m="legs"]');
   await page.click('.lopen[data-lib="a1"]');
   await page.waitForFunction(() => { const i = document.querySelector('#modalCard .hero img'); return i && i.classList.contains('ok') && i.naturalWidth === 1122; });
-  ok('HT-015: 상세(루틴 운동) 원본 이미지 + 검수 완료 표시 + 루틴 정보', (await page.getAttribute('#modalCard .hero img', 'src')).endsWith('dumbbell-hip-thrust.webp') && (await page.textContent('#modalCard')).includes('검수 완료') && (await page.textContent('#modalCard')).includes('루틴 A'));
+  ok('HT-024: 상세(루틴 운동) 교체 원본 이미지 + "조건부 후보·최종 검수 대기" 표시 + 루틴 정보', (await page.getAttribute('#modalCard .hero img', 'src')).endsWith('dumbbell-hip-thrust.webp') && (await page.textContent('#modalCard')).includes('최종 검수 대기') && (await page.textContent('#modalCard')).includes('조건부') && (await page.textContent('#modalCard')).includes('루틴 A'));
   await shot(page, S + '/shots/412-detail-a1.png');
   await page.click('#dGo');
   ok('상세 → 루틴 A로 이동', (await page.textContent('#hdrTitle')).includes('루틴 A'));
@@ -201,8 +204,10 @@ const shot = async (pg, file, opts = {}) => {
   await shot(page, S + '/shots/412-offline-library.png');
   await page.goto(URL + 'index.html#today'); await page.waitForSelector('#todayBody .card');
   await page.evaluate(() => { curKey = 'A'; renderToday(); });
-  await page.waitForFunction(() => document.querySelectorAll('#todayBody .exPic img.ok').length >= 9, null, { timeout: 8000 }).catch(() => {});
-  ok('R15/오프라인: manifest 승인 정보·오늘 탭 이미지도 캐시에서 표시', await page.evaluate(() => !!IMG_META && Object.keys(IMG_META).length > 0 && document.querySelectorAll('#todayBody .exPic img.ok').length >= 9));
+  const offExp = R_A_FINAL();
+  await page.waitForFunction((n) => document.querySelectorAll('#todayBody .exPic img.ok').length >= n, offExp, { timeout: 8000 }).catch(() => {});
+  const offGot = await page.evaluate(() => ({ meta: !!IMG_META && Object.keys(IMG_META).length, ok: document.querySelectorAll('#todayBody .exPic img.ok').length }));
+  ok('R15/오프라인: manifest 승인 정보·최종 승인 이미지도 캐시에서 오늘 탭에 표시', offGot.meta > 0 && offExp > 0 && offGot.ok === offExp, JSON.stringify({ ...offGot, expected: offExp }));
   await page.evaluate(() => { const i = document.querySelector('#todayBody .exPic img.ok'); if (i) i.closest('.ex').scrollIntoView({ block: 'start' }); });
   await shot(page, S + '/shots/412-offline-today.png');
   await ctx.setOffline(false);
@@ -337,8 +342,16 @@ const shot = async (pg, file, opts = {}) => {
   ok('R16: 이미지 공유 대체 동작(a8 바닥 리버스 크런치)의 근육 = 원 운동(b7) 근육', JSON.stringify(shared.p) === JSON.stringify(b7.muscles.primary) && JSON.stringify(shared.s) === JSON.stringify(b7.muscles.secondary));
   ok('R16/HT-021: manifest 근육 정보 = LIB(대체 동작은 variant) 주동근·보조근', MANIFEST.every(m => { const v = m.variant ? libImgs.vars.find(z => z.owner === m.app_id && z.n === m.variant) : null; return m.muscles && Array.isArray(m.muscles.primary) && (v ? JSON.stringify(v.p) === JSON.stringify(m.muscles.primary) : true); }));
   ok('R15: 앱이 읽은 승인 정보 = manifest 전체 항목', JSON.stringify(libImgs.metaIds) === JSON.stringify(manIds));
-  ok('R03/R15: 재제작 요청·검수·임시 상태 표시 = manifest (bench-dip 임시 이미지)', Object.entries(libImgs.status).every(([id, t]) => { const m = MANIFEST.find(z => z.id === id); return t.includes('재제작 요청됨') === !!m.remake_requested && t.includes('검수 완료') === (m.review === 'approved') && t.includes('임시 이미지') === (m.review === 'provisional'); }) && libImgs.status['bench-dip'].includes('임시 이미지'), JSON.stringify(libImgs.status['bench-dip']));
-  ok('임시 이미지(provisional) = 사용자 요청 3종, 모두 원본 출처·교체 메모 기록', JSON.stringify(MANIFEST.filter(m => m.review === 'provisional').map(m => m.id).sort()) === '["bench-dip","dumbbell-floor-press","towel-hamstring-curl"]' && MANIFEST.filter(m => m.review === 'provisional').every(m => m.asset_type === 'provisional' && /Canva/.test(m.source) && /교체/.test(m.remake_note)));
+  ok('R03/R15: 상태 표시 = manifest (최종 검수 완료/대기·조건부·임시·재제작 요청)', Object.entries(libImgs.status).every(([id, t]) => { const m = MANIFEST.find(z => z.id === id); const fin = FINAL_OK({ ...m, remake_requested: false }); return t.includes('재제작 요청됨') === !!m.remake_requested && t.includes('최종 검수 완료') === fin && t.includes('최종 검수 대기') === !fin && t.includes('임시 이미지') === (m.review === 'provisional') && t.includes('조건부') === (m.review === 'conditional'); }) && libImgs.status['bench-dip'].includes('조건부'), JSON.stringify(libImgs.status['bench-dip']));
+  ok('HT-024: 임시 이미지(provisional)는 수건 햄컬 1종만 남고 재제작 요청·사유 기록', JSON.stringify(MANIFEST.filter(m => m.review === 'provisional').map(m => m.id)) === '["towel-hamstring-curl"]' && MANIFEST.find(m => m.id === 'towel-hamstring-curl').remake_requested === true && /HT-024/.test(MANIFEST.find(m => m.id === 'towel-hamstring-curl').remake_note));
+  const ht24 = ['dumbbell-floor-press', 'bench-dip', 'band-side-lying-leg-raise', 'dumbbell-hip-thrust'].map(id => MANIFEST.find(m => m.id === id));
+  ok('HT-024: 교체 4종 — 출처(후보 sha256)·Claude 검수 메모·final_review pending_chatgpt, approved 아님', ht24.every(m => m.asset_type === 'remake' && m.reviewed_by === 'claude' && m.final_review === 'pending_chatgpt' && /HT-024/.test(m.source) && /sha256/.test(m.source) && m.claude_check && m.claude_check.length > 20 && !m.remake_requested), JSON.stringify(ht24.map(m => [m.id, m.review, m.final_review])));
+  ok('HT-024: 재제작 2종(수건 햄컬·리버스 크런치)은 remake_requested + 사유, 비교만 한 6종은 비교 결과 기록', ['towel-hamstring-curl', 'reverse-crunch'].every(id => { const m = MANIFEST.find(z => z.id === id); return m.remake_requested === true && /HT-024/.test(m.remake_note); }) && ['hanging-knee-raise-arm-sling', 'stationary-bike', 'lying-ez-triceps-extension', 'box-squat-bench', 'cable-pushdown', 'assisted-dip'].every(id => /HT-024/.test(MANIFEST.find(m => m.id === id).ht024_compare || '')));
+  ok('HT-024: ChatGPT 최종 승인 전이라 final_review approved 항목 0개', MANIFEST.every(m => m.final_review !== 'approved'));
+  const chk = require('child_process').spawnSync('python3', [path.join(NEW, 'tools/make-thumbs.py'), '--check', ...MANIFEST.map(m => path.join(NEW, m.path))], { encoding: 'utf8' });
+  const fixed6 = ['dumbbell-floor-press', 'bench-dip', 'band-side-lying-leg-raise', 'dumbbell-hip-thrust', 'cable-pushdown', 'assisted-dip'];
+  const chkLines = chk.stdout.trim().split('\n');
+  ok('HT-024: 이미지 규격 검사 전체 합격 + 교체·보정 6종은 흰 외곽·가장자리 여백 경고 없음', chk.status === 0 && chkLines.length === MANIFEST.length && chkLines.every(l => l.startsWith('합격')) && fixed6.every(id => { const l = chkLines.find(x => x.includes('/' + id + '.webp')); return l && !/흰 외곽|여백/.test(l); }), chkLines.filter(l => /경고|불합격/.test(l)).map(l => l.replace(/^.*exercises\//, '')).join(' | '));
   const bike = MANIFEST.find(m => m.id === 'stationary-bike');
   ok('R17: 실내자전거 주동근 = 대퇴사두·둔근, 심폐 지구력은 목적 필드', bike.primary_muscle === 'quadriceps_glutes' && bike.purpose === 'cardio_endurance' && JSON.stringify(libImgs.c1.p) === '["대퇴사두","둔근"]' && /심폐/.test(libImgs.c1.goal) && !libImgs.c1.p.some(t => /심폐/.test(t)));
   const swHas = await q.evaluate(async (C) => (await (await caches.open(C)).keys()).map(r => new URL(r.url).pathname), CACHE);
@@ -618,14 +631,16 @@ const shot = async (pg, file, opts = {}) => {
     todayAll[k] = await u.evaluate((k) => { mem.weights = {}; curKey = k; renderToday(); return { ex: R[k].ex.map(e => e.id), pics: [...document.querySelectorAll('#todayBody .exPic[data-img]')].map(p => p.dataset.img), anim: [...document.querySelectorAll('#todayBody [data-anim]')].filter(el => R[k].ex.some(e => e.id === el.dataset.anim)).length }; }, k);  // 준비/마무리 체크리스트 그림은 제외
     await u.waitForFunction(() => [...document.querySelectorAll('#todayBody .exPic img')].every(i => i.classList.contains('ok')));
   }
-  const expPic = id => (MANIFEST.find(m => m.app_id === id) || {}).id;
-  ok('HT-015/R12: 오늘 탭 A·B·C 모든 운동에 그 운동의 검수 이미지 표시(개념도 대신)', ['A', 'B', 'C'].every(k => todayAll[k].anim === 0 && JSON.stringify(todayAll[k].pics) === JSON.stringify(todayAll[k].ex.map(expPic))), JSON.stringify(todayAll));
+  const baseImg = id => MANIFEST.find(m => m.app_id === id && !m.variant);
+  const expToday = k => { const ex = todayAll[k].ex; const pics = ex.filter(id => FINAL_OK(baseImg(id))).map(id => baseImg(id).id); return { pics, anim: ex.length - pics.length }; };
+  ok('R15(최종 게이트)/R12: 오늘 탭 A·B·C — ChatGPT 최종 승인 이미지만 표시, 나머지(Claude 검수·조건부·재제작)는 개념도', ['A', 'B', 'C'].every(k => todayAll[k].anim === expToday(k).anim && JSON.stringify(todayAll[k].pics) === JSON.stringify(expToday(k).pics)), JSON.stringify({ got: todayAll, exp: { A: expToday('A'), B: expToday('B'), C: expToday('C') } }));
   await u.evaluate(() => { curKey = 'A'; renderToday(); });
   await u.waitForFunction(() => [...document.querySelectorAll('#todayBody .exPic img')].every(i => i.classList.contains('ok')));
-  ok('R12: 검수 이미지가 등록되면 오늘 탭에 표시(개념도 대신)', !(await u.$('#todayBody [data-anim="a1"]')) && (await u.evaluate(() => document.querySelector('[data-ex="a1"]').closest('.ex').querySelector('.exPic img').getAttribute('src'))).endsWith('thumbs/dumbbell-hip-thrust.webp'));
-  await u.evaluate(() => { mem.weights.b1 = 2; curKey = 'B'; renderToday(); }); // 플로어 프레스 선택(전용 임시 이미지)
-  const vb = await u.evaluate(() => { const ex = document.querySelector('[data-ex="b1"]').closest('.ex'); return { tag: (ex.querySelector('.varTag') || {}).textContent || '', img: (ex.querySelector('.exPic[data-img]') || {}).dataset?.img || '', anim: !!ex.querySelector('[data-anim]') }; });
-  ok('R12: 대체 동작(플로어 프레스) 선택 시 원래 운동 이미지가 아니라 그 동작 이미지로 구분 표시', /플로어 프레스/.test(vb.tag) && vb.img === 'dumbbell-floor-press' && !vb.anim, JSON.stringify(vb));
+  ok('R12: 최종 승인 이미지(a2 굿모닝)는 오늘 탭에 표시(개념도 대신)', !(await u.$('#todayBody [data-anim="a2"]')) && (await u.evaluate(() => document.querySelector('[data-ex="a2"]').closest('.ex').querySelector('.exPic img').getAttribute('src'))).endsWith('thumbs/dumbbell-good-morning-hug.webp'));
+  ok('R15(최종 게이트): HT-024 교체 이미지(a1 힙 쓰러스트, Claude 조건부)는 최종 승인 전 오늘 탭 미표시 → 개념도', !!(await u.$('#todayBody [data-anim="a1"]')) && !(await u.$('#todayBody .exPic[data-img="dumbbell-hip-thrust"]')));
+  await u.evaluate(() => { mem.weights.b1 = 2; curKey = 'B'; renderToday(); }); // 플로어 프레스 선택(전용 이미지 교체됨, 최종 검수 대기)
+  const vb = await u.evaluate(() => { const ex = document.querySelector('[data-ex="b1"]').closest('.ex'); return { tag: (ex.querySelector('.varTag') || {}).textContent || '', img: (ex.querySelector('.exPic[data-img]') || {}).dataset?.img || '', anim: !!ex.querySelector('[data-anim]'), pend: /대체 동작 그림 최종 검수 대기/.test(ex.textContent) }; });
+  ok('R12/R15: 대체 동작(플로어 프레스) 선택 — 원래 운동 이미지를 쓰지 않고, 최종 승인 전이라 "최종 검수 대기" 표시', /플로어 프레스/.test(vb.tag) && vb.img === '' && vb.pend && !vb.anim, JSON.stringify(vb));
   ok('R12(3차): 대체 동작 그림이 없으면 원래 운동 개념도(SVG)도 쓰지 않음', !vb.anim);
   await u.selectOption('select[data-w="b1"]', '0');
   ok('R12: 원래 동작으로 바꾸면 그 이미지 표시', (await u.$('[data-ex="b1"]')) && await u.evaluate(() => !!document.querySelector('[data-ex="b1"]').closest('.ex').querySelector('.exPic img')));
@@ -634,21 +649,21 @@ const shot = async (pg, file, opts = {}) => {
   ok('R12(3차): a3 박스 스쿼트 선택 시 벽 스쿼트 그림 대신 "대체 동작" 표시', /벤치 박스 스쿼트/.test(va3.tag) && !va3.anim, JSON.stringify(va3));
   await u.evaluate(() => { mem.weights.a3 = 0; mem.weights.a8 = 2; curKey = 'A'; renderToday(); });
   const va8 = await u.evaluate(() => { const ex = document.querySelector('[data-ex="a8"]').closest('.ex'); return { tag: (ex.querySelector('.varTag') || {}).textContent || '', img: (ex.querySelector('.exPic[data-img]') || {}).dataset?.img || '', anim: !!ex.querySelector('[data-anim="a8"]') }; });
-  ok('HT-015/R12: a8 대체 동작(바닥 리버스 크런치) 선택 → 같은 동작 이미지(reverse-crunch) + 대체 동작 표시, 행잉 이미지 미사용', /바닥 리버스 크런치/.test(va8.tag) && va8.img === 'reverse-crunch' && !va8.anim, JSON.stringify(va8));
+  const va8t = await u.evaluate(() => /대체 동작 그림 재제작 중/.test(document.querySelector('[data-ex="a8"]').closest('.ex').textContent));
+  ok('HT-024/R12: a8 대체 동작(바닥 리버스 크런치) — reverse-crunch 재제작 요청이라 이미지 없이 "재제작 중" 표시, 행잉 이미지·개념도 미사용', /바닥 리버스 크런치/.test(va8.tag) && va8.img === '' && va8t && !va8.anim, JSON.stringify({ ...va8, va8t }));
   await u.evaluate(() => { mem.weights.a8 = 0; mem.weights.a3 = 1; curKey = 'A'; renderToday(); });
-  await u.waitForFunction(() => { const i = document.querySelector('[data-ex="a3"]').closest('.ex').querySelector('.exPic img'); return i && i.classList.contains('ok'); });
-  const va3b = await u.evaluate(() => { const ex = document.querySelector('[data-ex="a3"]').closest('.ex'); const a = ex.querySelector('a.vlink'); return { img: (ex.querySelector('.exPic[data-img]') || {}).dataset?.img || '', cue: ex.querySelector('.cue').textContent, yt: decodeURIComponent(a.getAttribute('href')) }; });
-  ok('R16/HT-021: a3 박스 스쿼트 선택 → 박스 스쿼트 이미지·자세 설명·영상 검색어가 모두 그 동작 것', va3b.img === 'box-squat-bench' && /엉덩이를 뒤로 빼며/.test(va3b.cue) && va3b.yt.includes('벤치 박스 스쿼트'), JSON.stringify(va3b));
+  const va3b = await u.evaluate(() => { const ex = document.querySelector('[data-ex="a3"]').closest('.ex'); const a = ex.querySelector('a.vlink'); return { img: (ex.querySelector('.exPic[data-img]') || {}).dataset?.img || '', pend: /대체 동작 그림 최종 검수 대기/.test(ex.textContent), wall: !!ex.querySelector('.exPic[data-img="wall-squat"]'), cue: ex.querySelector('.cue').textContent, yt: decodeURIComponent(a.getAttribute('href')) }; });
+  ok('R16/R15: a3 박스 스쿼트 선택 → (최종 승인 전) "최종 검수 대기" + 자세 설명·영상 검색어는 그 동작 것, 벽 스쿼트 그림 미사용', va3b.img === '' && va3b.pend && !va3b.wall && /엉덩이를 뒤로 빼며/.test(va3b.cue) && va3b.yt.includes('벤치 박스 스쿼트'), JSON.stringify(va3b));
   await u.evaluate(() => document.querySelector('[data-ex="a3"]').closest('.ex').scrollIntoView({ block: 'start' }));
   await shot(u, S + '/shots/412-r16-boxsquat.png');
   await u.evaluate(() => { mem.weights.a3 = 0; mem.weights.a7 = 1; curKey = 'A'; renderToday(); });
   const va7 = await u.evaluate(() => { const ex = document.querySelector('[data-ex="a7"]').closest('.ex'); return { tag: (ex.querySelector('.varTag') || {}).textContent || '', img: (ex.querySelector('.exPic[data-img]') || {}).dataset?.img || '', prov: !!ex.querySelector('.provTag'), cue: ex.querySelector('.cue').textContent, yt: decodeURIComponent(ex.querySelector('a.vlink').getAttribute('href')), txt: ex.textContent }; });
-  ok('R16: 임시 이미지 대체 동작(수건 햄컬) → 그 동작 이미지 + "임시 이미지" 표시 + 그 동작의 자세 설명·영상 검색어', va7.img === 'towel-hamstring-curl' && va7.prov && /수건을 깔고/.test(va7.cue) && va7.yt.includes('수건 햄스트링 컬'), JSON.stringify({ img: va7.img, prov: va7.prov, yt: va7.yt.slice(-20) }));
+  ok('R16/HT-024: 대체 동작(수건 햄컬) → 재제작 요청이라 임시 이미지도 오늘 탭 미표시, "재제작 중" + 그 동작의 자세 설명·영상 검색어', va7.img === '' && !va7.prov && /대체 동작 그림 재제작 중/.test(va7.txt) && /수건을 깔고/.test(va7.cue) && va7.yt.includes('수건 햄스트링 컬'), JSON.stringify({ img: va7.img, prov: va7.prov, yt: va7.yt.slice(-20) }));
   await u.evaluate(() => document.querySelector('[data-ex="a7"]').closest('.ex').scrollIntoView({ block: 'start' }));
-  await shot(u, S + '/shots/412-provisional-towel.png');
+  await shot(u, S + '/shots/412-ht024-towel-remake.png');
   await u.evaluate(() => { mem.weights.a7 = 0; mem.weights.b1 = 2; curKey = 'B'; renderToday(); });
   const vb1 = await u.evaluate(() => { const ex = document.querySelector('[data-ex="b1"]').closest('.ex'); return { img: (ex.querySelector('.exPic[data-img]') || {}).dataset?.img || '', prov: !!ex.querySelector('.provTag'), yt: decodeURIComponent(ex.querySelector('a.vlink').getAttribute('href')) }; });
-  ok('R16: b1 플로어 프레스 선택 → 플로어 프레스 임시 이미지 + 그 동작 영상 검색어', vb1.img === 'dumbbell-floor-press' && vb1.prov && vb1.yt.includes('플로어 프레스'), JSON.stringify(vb1));
+  ok('R16: b1 플로어 프레스 선택 → 임시 표시 없음(교체됨) + 그 동작 영상 검색어', vb1.img === '' && !vb1.prov && vb1.yt.includes('플로어 프레스'), JSON.stringify(vb1));
   await u.evaluate(() => { mem.weights.b1 = 0; mem.weights.a7 = 1; curKey = 'A'; renderToday(); });
   await u.evaluate(() => { mem.weights.a7 = 0; curKey = 'A'; renderToday(); });
   if (results.some(r => !r.pass)) await saveFailEvidence('c3'); else await c3.tracing.stop();
@@ -661,18 +676,26 @@ const shot = async (pg, file, opts = {}) => {
     await w.route('**/assets/exercises/manifest.json', async rt => { if (mutate === 'fail') return rt.fulfill({ status: 503, body: 'x' }); const m = JSON.parse(JSON.stringify(MANIFEST)); mutate(m); return rt.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(m) }); });
     await w.goto(URL + 'index.html#today'); await w.waitForSelector('#todayBody .card');
     await w.waitForFunction(() => IMG_META !== null);
-    const res = await w.evaluate(() => { curKey = 'A'; mem.weights = { a7: 1 }; renderToday(); const a7 = document.querySelector('[data-ex="a7"]').closest('.ex'); return { a7prep: /대체 동작 그림 준비 중/.test(a7.textContent) && !a7.querySelector('.exPic img') && !a7.querySelector('[data-anim]'), a7cue: /수건을 깔고/.test(a7.querySelector('.cue').textContent), a1pic: !!document.querySelector('.exPic[data-img="dumbbell-hip-thrust"]'), a1anim: !!document.querySelector('#todayBody [data-anim="a1"]'), a2pic: !!document.querySelector('.exPic[data-img="dumbbell-good-morning-hug"]') }; });
+    const res = await w.evaluate(() => { curKey = 'A'; mem.weights = { a7: 1 }; renderToday(); const a7 = document.querySelector('[data-ex="a7"]').closest('.ex'); return { a7prep: /대체 동작 그림 준비 중/.test(a7.textContent) && !a7.querySelector('.exPic img') && !a7.querySelector('[data-anim]'), a7cue: /수건을 깔고/.test(a7.querySelector('.cue').textContent), a7img: !!a7.querySelector('.exPic[data-img="towel-hamstring-curl"]'), a1pic: !!document.querySelector('.exPic[data-img="dumbbell-hip-thrust"]'), a2pic: !!document.querySelector('.exPic[data-img="dumbbell-good-morning-hug"]'), a2anim: !!document.querySelector('#todayBody [data-anim="a2"]'), a3pic: !!document.querySelector('.exPic[data-img="wall-squat"]') }; });
     await cx.close(); return { ...res, pe };
   };
-  let mc = await manCase('pending', m => { m.find(x => x.id === 'dumbbell-hip-thrust').review = 'pending_review'; });
-  ok('R15: manifest review가 approved가 아니면 오늘 탭 비활성(개념도), 다른 운동은 그대로', !mc.a1pic && mc.a1anim && mc.a2pic && !mc.pe.length, JSON.stringify(mc));
-  mc = await manCase('remake', m => { m.find(x => x.id === 'dumbbell-hip-thrust').remake_requested = true; });
-  ok('R15: remake_requested 이미지는 오늘 탭 비활성', !mc.a1pic && mc.a1anim && mc.a2pic, JSON.stringify(mc));
-  mc = await manCase('unregistered', m => { m.splice(m.findIndex(x => x.id === 'dumbbell-hip-thrust'), 1); m.splice(m.findIndex(x => x.id === 'towel-hamstring-curl'), 1); });
-  ok('R15: manifest에 등록되지 않은 이미지는 오늘 탭 비활성', !mc.a1pic && mc.a1anim && mc.a2pic, JSON.stringify(mc));
+  // 대상 a2(굿모닝, ChatGPT 승인 이미지)를 가상으로 바꿔 보고, a3(벽 스쿼트)는 그대로 표시되는지 대조
+  const GM = 'dumbbell-good-morning-hug';
+  let mc = await manCase('pending', m => { m.find(x => x.id === GM).review = 'pending_review'; });
+  ok('R15: manifest review가 approved가 아니면 오늘 탭 비활성(개념도), 다른 운동은 그대로', !mc.a2pic && mc.a2anim && mc.a3pic && !mc.pe.length, JSON.stringify(mc));
+  mc = await manCase('remake', m => { m.find(x => x.id === GM).remake_requested = true; });
+  ok('R15: remake_requested 이미지는 오늘 탭 비활성', !mc.a2pic && mc.a2anim && mc.a3pic, JSON.stringify(mc));
+  mc = await manCase('claude-only', m => { const x = m.find(z => z.id === GM); x.reviewed_by = 'claude'; x.final_review = 'pending_chatgpt'; });
+  ok('R15(최종 게이트): Claude 승인(review approved)만으로는 오늘 탭 미표시 — final_review pending_chatgpt', !mc.a2pic && mc.a2anim && mc.a3pic, JSON.stringify(mc));
+  mc = await manCase('provisional', m => { const x = m.find(z => z.id === GM); x.review = 'provisional'; delete x.final_review; });
+  ok('R15(최종 게이트): 임시 이미지(provisional)는 오늘 탭 미표시', !mc.a2pic && mc.a2anim && mc.a3pic, JSON.stringify(mc));
+  mc = await manCase('final-approved', m => { const h = m.find(z => z.id === 'dumbbell-hip-thrust'); h.final_review = 'approved'; const t = m.find(z => z.id === 'towel-hamstring-curl'); t.final_review = 'approved'; t.remake_requested = false; });
+  ok('R15(최종 게이트): 가상 manifest에서 final_review가 approved가 되면 오늘 탭 표시(기본 동작 a1·대체 동작 a7)', mc.a1pic && mc.a7img && mc.a2pic && !mc.pe.length, JSON.stringify(mc));
+  mc = await manCase('unregistered', m => { m.splice(m.findIndex(x => x.id === GM), 1); m.splice(m.findIndex(x => x.id === 'towel-hamstring-curl'), 1); });
+  ok('R15: manifest에 등록되지 않은 이미지는 오늘 탭 비활성', !mc.a2pic && mc.a2anim && mc.a3pic, JSON.stringify(mc));
   ok('R12/R16: 대체 동작 이미지가 미등록이면 "대체 동작 그림 준비 중" + 그 동작 자세 설명(원래 운동 그림·개념도 미사용)', mc.a7prep && mc.a7cue, JSON.stringify(mc));
   mc = await manCase('fail', 'fail');
-  ok('R15: manifest를 읽지 못하면 오늘 탭 이미지 전부 비활성(개념도), 앱 오류 없음', !mc.a1pic && mc.a1anim && !mc.a2pic && !mc.pe.length, JSON.stringify(mc));
+  ok('R15: manifest를 읽지 못하면 오늘 탭 이미지 전부 비활성(개념도), 앱 오류 없음', !mc.a2pic && mc.a2anim && !mc.a3pic && !mc.pe.length, JSON.stringify(mc));
 
   // ---- R11: 이미지 로딩/실패 상태(서비스워커 우회, 네트워크 지연·실패 재현) ----
   for (const mode of ['slow', 'fail']) {

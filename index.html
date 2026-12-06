@@ -520,13 +520,21 @@ document.querySelectorAll('[data-safety]').forEach(el=>el.textContent=SAFETY);
 // 새 이미지 추가 절차: tools/make-thumbs.py 상단 설명 참고
 const IMG_BASE='assets/exercises/';
 // R15: 이미지 승인 상태는 assets/exercises/manifest.json 을 읽어 판단(코드에 따로 적지 않음).
-// 승인 = manifest 에 등록 + review가 'approved' 또는 'provisional'(사용자가 승인한 임시 이미지, 2026-12-05) + remake_requested 아님. 읽기 전·실패 시에는 승인 없음(오늘 탭은 개념도).
+// R15 최종 승인 게이트(HT-024, 5차 검수 "미승인 오늘 탭 금지"): 오늘 탭 이미지는 ChatGPT 최종 승인된 것만.
+//  최종 승인 = final_review === 'approved'  또는  (final_review 필드 없음 + reviewed_by 'chatgpt' + review 'approved' — HT-008 v2 납품 때 ChatGPT가 승인한 이미지)
+//  + manifest 등록 + remake_requested 아님. Claude 검수(review approved/conditional)·임시(provisional)만으로는 오늘 탭에 표시하지 않음.
+//  읽기 전·실패 시에는 승인 없음(오늘 탭은 개념도). 라이브러리는 상태 문구와 함께 이미지 표시.
 let IMG_META=null;
 const imgMeta=id=>IMG_META&&IMG_META[id]||null;
-const imgApproved=id=>{const m=imgMeta(id);return !!m&&(m.review==='approved'||m.review==='provisional')&&!m.remake_requested};
+const imgFinal=m=>!!m&&(m.final_review==='approved'||(m.final_review===undefined&&m.reviewed_by==='chatgpt'&&m.review==='approved'));
+const imgApproved=id=>{const m=imgMeta(id);return imgFinal(m)&&!m.remake_requested};
 const imgProvisional=id=>{const m=imgMeta(id);return !!m&&m.review==='provisional'};
 const imgStatus=id=>{const m=imgMeta(id);if(!IMG_META)return '검수 상태 확인 중';if(!m)return '등록되지 않은 이미지';
-  return (m.review==='approved'?'생성 이미지 · 자세/근육 표시 검수 완료':m.review==='provisional'?'임시 이미지(저해상도) · 원본 확보 후 교체 예정':'생성 정적 샘플 이미지 · 동작/근육 표시 검수 대기')+(m.remake_requested?' · 재제작 요청됨':'')};
+  const base=imgFinal(m)?'생성 이미지 · 최종 검수 완료'
+    :m.review==='provisional'?'임시 이미지(저해상도) · 원본 확보 후 교체 예정'
+    :m.review==='conditional'?'조건부 후보 이미지 · 자세/근육 표시 보완 확인 중'
+    :m.review==='approved'?'생성 이미지 · Claude 검수 완료':'생성 정적 샘플 이미지 · 동작/근육 표시 검수 대기';
+  return base+(imgFinal(m)?'':' · 최종 검수 대기(오늘 탭 미표시)')+(m.remake_requested?' · 재제작 요청됨':'')};
 function loadImgMeta(){
   return fetch(IMG_BASE+'manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status))
     .then(list=>{const m={};(Array.isArray(list)?list:[]).forEach(x=>{if(x&&x.id)m[x.id]=x});IMG_META=m})
@@ -661,7 +669,7 @@ function openLib(id){
     ${x.goal?`<h3 style="margin:10px 0 4px">목적·효과</h3><div style="font-size:14px">${esc(x.goal)}</div>`:''}
     ${x.need?`<div class="muted" style="color:var(--warn)">${esc(x.need)}</div>`:''}
     ${x.variants?`<h3 style="margin:10px 0 4px">대체 동작</h3>${x.variants.map(v=>`<div class="variant" data-variant="${esc(v.n)}" style="font-size:14px;margin:6px 0 10px"><b>· ${esc(v.n)}</b> — 장비: ${esc(v.eq.length?v.eq.map(q=>EQUIP[q]).join('·'):'맨몸')}${v.note?` <span class="muted">(${esc(v.note)})</span>`:''}
-      <div class="muted" style="font-size:12px">주동근: ${esc(v.p.join('·'))}${v.s.length?` · 보조근: ${esc(v.s.join('·'))}`:''} · 그림: ${v.img&&imgApproved(v.img)?'있음':'준비 중'}</div>
+      <div class="muted" style="font-size:12px">주동근: ${esc(v.p.join('·'))}${v.s.length?` · 보조근: ${esc(v.s.join('·'))}`:''} · 그림: ${v.img&&imgApproved(v.img)?'있음':v.img&&imgMeta(v.img)?'최종 검수 대기':'준비 중'}</div>
       <div style="font-size:13px">${esc(v.c)}</div>
       <a class="vlink" style="font-size:12px" href="https://www.youtube.com/results?search_query=${encodeURIComponent(v.yt)}" target="_blank" rel="noopener noreferrer">▶ 영상 찾기: ${esc(v.n)}</a></div>`).join('')}`:''}
     ${e?`<div class="good">내 루틴: ${esc(R[rk].name)} · ${e.s>1?e.s+'세트 × ':''}${esc(e.r)}${e.rest?` · 휴식 ${e.rest}초`:''}</div>`:''}
@@ -766,10 +774,10 @@ function sessWeight(e,x){
 function selVariant(id,sel){const L=LIB.find(x=>x.rt===id);return L&&L.variants&&L.variants.find(z=>(z.opts||[]).includes(+sel))||null}
 function todayPic(e,sel){
   const L=LIB.find(x=>x.rt===e.id);const v=selVariant(e.id,sel);
-  const cand=v?v.img:L&&L.img;const img=imgApproved(cand)?cand:null;   // 활성화 조건(R15): LIB(또는 variant)에 img 지정 + manifest 등록 + review approved/provisional + 재제작 요청 아님
+  const cand=v?v.img:L&&L.img;const img=imgApproved(cand)?cand:null;   // 활성화 조건(R15 최종 게이트): LIB(또는 variant)에 img 지정 + manifest 등록 + ChatGPT 최종 승인 + 재제작 요청 아님
   if(v){const label=`<div class="varTag">대체 동작: ${esc(v.n)}</div>`;
     if(img)return `${label}<div class="exPic" data-img="${esc(img)}">${imgHtml(img,v.n,false,(L.p||[])[0])}</div>${imgProvisional(img)?'<div class="provTag">임시 이미지 · 원본 교체 예정</div>':''}`;
-    return `${label}<div class="exPic noimg"><div class="prep"><b>대체 동작 그림 준비 중</b><span>${esc(v.n)}${v.note?' · '+esc(v.note):''}</span></div></div>`;}  // 원래 동작 그림을 쓰지 않음
+    return `${label}<div class="exPic noimg"><div class="prep"><b>${cand&&imgMeta(cand)?(imgMeta(cand).remake_requested?'대체 동작 그림 재제작 중':'대체 동작 그림 최종 검수 대기'):'대체 동작 그림 준비 중'}</b><span>${esc(v.n)}${v.note?' · '+esc(v.note):''}</span></div></div>`;}  // 원래 동작 그림을 쓰지 않음
   if(img)return `<div class="exPic" data-img="${esc(img)}">${imgHtml(img,e.n,false,(L.p||[])[0])}</div>${imgProvisional(img)?'<div class="provTag">임시 이미지 · 원본 교체 예정</div>':''}`;
   return `<div class="anim" data-anim="${e.id}"></div>`;
 }
