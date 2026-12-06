@@ -1,3 +1,12 @@
+# 배포 (HT-007, 2026-12-06) — main 병합·GitHub Pages
+사용자 지시(16:17 KST "검증해주고 병합 배포 해줘")로 `dev/lyfta-upgrade` → `main` 병합, Pages 자동 배포.
+- 운영 주소: https://lastsnowfll.github.io/Hometraining_New/ — 가이드 탭 맨 아래 `앱 버전 v14 · 오프라인 저장 완료`로 새 버전 확인.
+- 병합 방식: main(초기 업로드 커밋 `0a6aa53`)과 dev 는 공통 조상이 없어 병합 커밋으로 연결, 결과 파일은 dev 와 동일. 구버전(main) → v14 갱신 시 기록 보존은 E2E 가 매번 확인(구버전 = origin/main).
+- 실기기 검증(HT-016)은 이제 운영 주소에서 사용자가 진행(안내서 `HT016_DEVICE_CHECKLIST.md`). 기존 기록은 같은 주소라 그대로 이어져야 함 — 이상하면 가이드 탭 "기록 가져오기"와 앱 내부 자동 백업(첫 실행 전 원본 1회 보관)으로 복구 가능.
+- 커밋·배포 결과: 아래 HT-035 절 이후 기록 및 CHANGELOG.
+
+---
+
 # Claude Code (HT-035 · 승인 6종 반영·최종 통합 — 다음: HT-016 실기기 검증, HT-010~013 개발)
 상태: **DONE** — 승인 6종 반영, 통합 테스트 통과, 실기기 검증 가능한 버전(v14) 준비
 저장소: https://github.com/lastsnowfLl/Hometraining_New · 브랜치 `dev/lyfta-upgrade` · Draft PR #1
