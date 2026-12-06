@@ -372,7 +372,7 @@
   ],
   "description": "사용자 지적(16:37 '기존 이미지는 움직였는데 지금은 고정형'): 오늘 탭 그림 아래 '▶ 동작 보기' — 움직이는 막대 인형으로 전환, 다시 누르면 그림. 대체 동작에는 버튼 없음. SW v16",
   "evidence": "E2E 199/199 ×3(16:44~16:45), evidence/412-motion-toggle.webp",
-  "note": "표시 방식 질문에 답이 없어 추천안(버튼 전환)으로 진행. 운영 배포는 사용자 확인 대기"
+  "note": "표시 방식 질문에 답이 없어 추천안(버튼 전환)으로 진행. 운영 배포는 사용자 확인 대기 · v18 과 함께 운영 배포(f5ef40d)"
  },
  {
   "id": "HT-039",
@@ -391,18 +391,18 @@
   ],
   "description": "이미지 13종 반영: 준비운동 5·마무리 7 신규(체크 항목에 그림 + 동작 보기), 암 슬링 니레이즈 재제작본 교체(remake 해제). 쉬는 날 화면 그림 로드 누락 버그 수정. SW v17",
   "evidence": "E2E 204/204 ×3, evidence/ht041-checks.txt, ht041-images-13.webp, 412-rest-cooldown.webp",
-  "note": "승인 JSON 없음 → 13종 final_review pending_chatgpt. 확인 필요: w5 밴드를 손바닥으로 잡은 듯(앱 문구 '손목에 감아 쥐지 않기'), s2 손바닥 지지(앱 문구 '팔뚝으로'), s3 흰 외곽 190px. 운영 배포는 사용자 확인 대기"
+  "note": "승인 JSON 없음 → 13종 final_review pending_chatgpt. 확인 필요: w5 밴드를 손바닥으로 잡은 듯(앱 문구 '손목에 감아 쥐지 않기'), s2 손바닥 지지(앱 문구 '팔뚝으로'), s3 흰 외곽 190px. 운영 배포는 사용자 확인 대기 · v18 과 함께 운영 배포(f5ef40d)"
  },
  {
   "id": "HT-042",
   "owner": "Claude",
-  "status": "READY_FOR_HANDOFF",
+  "status": "DONE",
   "dependsOn": [
    "HT-040"
   ],
   "description": "운동 영상 37종 반영(v18): 연속 영상 12 = 오늘 탭·운동 상세에서 화면에 보일 때만 무음 반복 재생/밖이면 정지, 두 자세 영상 25 = '두 자세 보기' 누를 때만. 미등록·원본 그림 해시 불일치·재생 실패·동작 줄이기 = 정지 그림. 설치 때 미저장, 재생한 영상만 별도 저장소(media)에 저장·오프라인 재생(Range 206)",
   "acceptance": "보류 0(37/37 원본 그림 해시 일치), E2E 220/220 ×3, main 병합·배포는 사용자 실기기 확인 후",
   "evidence": "evidence/ht040-video-checks.txt, e2e-result.txt, 412-video-motion-a1.webp, 412-video-two-a3.webp, 412-video-detail-a1.webp",
-  "note": "승인 JSON 없음(영상 approval preview_only). 영상 원본 그림이 바뀌면 make-thumbs.py 가 연결 해제. 운영 main 은 v15 — v16~v18 dev 에만"
+  "note": "승인 JSON 없음(영상 approval preview_only). 영상 원본 그림이 바뀌면 make-thumbs.py 가 연결 해제. 운영 main 은 v15 — v16~v18 dev 에만 · 2026-12-06 19:19 사용자 지시로 main 배포(f5ef40d), Pages 성공, 운영 sw.js v18·영상 37 확인"
  }
 ]
