@@ -161,7 +161,10 @@
    "HT-022",
    "HT-024",
    "HT-026",
-   "HT-027"
+   "HT-027",
+   "HT-029",
+   "HT-030",
+   "HT-031"
   ],
   "description": "최종 승인 후 main 병합·배포 — 이미지(HT-008/015) 미완료 상태 승인 금지, 후속 태스크 완료 전 전체 앱 완성 판정 금지"
  },
@@ -236,16 +239,17 @@
  {
   "id": "HT-027",
   "owner": "ChatGPT",
-  "status": "TODO",
+  "status": "DONE",
   "dependsOn": [
    "HT-028"
   ],
-  "description": "6차 최종 검수: v4 반영 9종·미채택 3종 판정(final_review), R15 승인 조건·해시 초기화, R16 표시, 이미지 보정 요청 처리"
+  "description": "6차 최종 검수: v4 반영 9종·미채택 3종 판정(final_review), R15 승인 조건·해시 초기화, R16 표시, 이미지 보정 요청 처리",
+  "note": "6차 검수 결과 REVISION_REQUIRED(2026-12-06): R16·R17 승인, R18 유지(간헐 오류 원인 미확인), E2E·v4 결정 확인. R15 보완 필수(→HT-029). 이미지: 자세 통과·원본 확인 대기 5, 조건부 2, 보정 필요 2, 미채택 3 동의, band-clamshell 보정 검토. GitHub 연결 오류로 approved_sha256 미발급"
  },
  {
   "id": "HT-028",
   "owner": "Claude",
-  "status": "READY_FOR_HANDOFF",
+  "status": "DONE",
   "dependsOn": [
    "HT-024"
   ],
@@ -253,5 +257,37 @@
   "acceptance": "Claude 이미지 생성 금지, final_review approved 변경 금지, 미승인 오늘 탭 비활성, E2E 연속 3회, 실제 증거",
   "evidence": "반영 9·미채택 3, SHA-256 12/12 일치, --check 25/25, --verify-approvals 0건, E2E 166/166 ×3 (evidence/e2e-result.txt, ht024-v4-checks.txt, ht024-v4-compare-1/2.webp, ht024-v4-halo-marks.webp)",
   "note": "HT-016 미검증 유지. R21~R23 세부 문구 미전달. 이미지 보정 필요 사항은 ChatGPT 요청(IMAGE_REQUEST.md 상단)"
+ },
+ {
+  "id": "HT-029",
+  "owner": "Claude",
+  "status": "READY_FOR_HANDOFF",
+  "dependsOn": [
+   "HT-027"
+  ],
+  "description": "6차 검수 R15 보완: imgFinal·--verify-approvals 에 review/final_review approved, remake_requested===false, sha256·approved_sha256 64자리 소문자 16진수, 파일=sha256=approved_sha256 검사 + E2E(불일치·형식·sha256 누락·remake 누락·정상·변경 파일 초기화·오프라인) + HT-027 판정 manifest 기록",
+  "acceptance": "기존 E2E 회귀 유지, 신규 테스트 3회 연속, 승인 0종 유지, 승인받지 않은 해시 등록 금지, 이미지 생성·수정 없음",
+  "evidence": "E2E 179/179 ×3 (evidence/e2e-result.txt), --check 25/25, --verify-approvals 0건 (evidence/ht024-v4-checks.txt 하단)",
+  "note": "SW v12. HT-016 미검증 유지"
+ },
+ {
+  "id": "HT-030",
+  "owner": "ChatGPT",
+  "status": "TODO",
+  "dependsOn": [
+   "HT-027"
+  ],
+  "description": "이미지 보정·최종 원본 확인: dumbbell-hip-thrust·hanging-knee-raise-arm-sling 보정본 납품, band-clamshell 보정 검토, 자세 통과 5종·조건부 2종 전체 해상도 원본 확인 후 approved_sha256 발급",
+  "acceptance": "승인 항목마다 review·final_review approved, remake_requested false, approved_sha256(64자리 소문자, 파일 해시와 동일) 지정"
+ },
+ {
+  "id": "HT-031",
+  "owner": "ChatGPT",
+  "status": "TODO",
+  "dependsOn": [
+   "HT-029",
+   "HT-030"
+  ],
+  "description": "7차 검수: R15 보완 코드·테스트 확인, 보정본·승인 해시 반영 결과 검수"
  }
 ]

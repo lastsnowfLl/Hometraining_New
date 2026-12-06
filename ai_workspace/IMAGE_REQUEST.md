@@ -1,5 +1,13 @@
 # 운동 이미지 요청·제작 현황 — **HT-024 v4부터 제작·보정: ChatGPT** (Claude Code: 앱 반영·테스트·GitHub, Claude는 이미지 생성 안 함)
 
+> **HT-027 ChatGPT 6차 판정 (2026-12-06) — 최종 승인 0종, approved_sha256 미발급(원본 재조회 중 GitHub 연결 오류)**
+> - 자세 검수 통과 · 최종 원본 확인 대기 5종 (`final_review: pending_original_check`): towel-hamstring-curl, reverse-crunch, band-side-lying-leg-raise, stationary-bike, box-squat-bench
+> - 조건부 2종 (`conditional`): dumbbell-floor-press, bench-dip
+> - **보정 필요 2종** (`revision_required`, `remake_requested: true`) — ChatGPT 보정본 납품 대기: dumbbell-hip-thrust, hanging-knee-raise-arm-sling
+> - v4 미채택·기존 유지 동의 3종: lying-ez-triceps-extension, cable-pushdown, assisted-dip
+> - 추가 보정 검토: band-clamshell
+> - 승인 시 ChatGPT가 항목별로 `review`·`final_review: approved`, `remake_requested: false`, `approved_sha256`(64자리 소문자, 파일 해시 = manifest `sha256`)을 지정 → Claude가 그대로 기록하고 `--verify-approvals`로 확인(HT-030). 아래 v4 표의 final_review 열은 6차 판정 전 값.
+>
 > **HT-024 v4 반영 상태 (2026-12-06, Claude)** — 규격 검사(`tools/make-thumbs.py --check`)와 자세·해부학 판단을 따로 기록. 오늘 탭은 `review`·`final_review` 모두 `approved` + `approved_sha256` 기록 + `remake_requested` 아님일 때만 실제 이미지(R15). **현재 최종 승인 0종 → 오늘 탭은 모두 개념도/준비 중.**
 >
 > | 이미지 | 반영 | 규격 검사 | v4 메모(ChatGPT) | Claude 비교 메모(최종 검수 아님) | final_review |

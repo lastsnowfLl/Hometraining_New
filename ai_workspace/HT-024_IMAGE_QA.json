@@ -35,8 +35,17 @@
       "reason": "기존 임시본(저해상도·흰 테) → v4: 바로 누운 브리지 컬, 발뒤꿈치 수건, 햄스트링 강조. 개선",
       "repo_sha256": "ff57d2ea1d8241246e23c4d96e5e6bb12672fe078e99df970567c4336e4a8acd",
       "manifest_review": "pending",
-      "manifest_final_review": "conditional",
-      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님"
+      "manifest_final_review": "pending_original_check",
+      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님",
+      "manifest_remake_requested": false
+    },
+    "chatgpt_6th": {
+      "review": "HT-027",
+      "date": "2026-12-06",
+      "approved_sha256_issued": false,
+      "note": "전체 해상도 WebP 원본 재조회 중 GitHub 연결 오류 — 이번 검수에서 approved_sha256 발급 안 함",
+      "verdict": "pose_passed_pending_original",
+      "summary": "자세 검수 통과 · 최종 원본 확인 대기"
     }
   },
   {
@@ -75,8 +84,17 @@
       "reason": "기존(머리·견갑부 들림) → v4: 골반 말림, 머리가 바닥 쪽. 바닥 기준면 없음. 개선",
       "repo_sha256": "82df87a74c8397af2502584a893bc519176c207f2c313d405c30d13bb0402542",
       "manifest_review": "pending",
-      "manifest_final_review": "conditional",
-      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님"
+      "manifest_final_review": "pending_original_check",
+      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님",
+      "manifest_remake_requested": false
+    },
+    "chatgpt_6th": {
+      "review": "HT-027",
+      "date": "2026-12-06",
+      "approved_sha256_issued": false,
+      "note": "전체 해상도 WebP 원본 재조회 중 GitHub 연결 오류 — 이번 검수에서 approved_sha256 발급 안 함",
+      "verdict": "pose_passed_pending_original",
+      "summary": "자세 검수 통과 · 최종 원본 확인 대기"
     }
   },
   {
@@ -116,7 +134,16 @@
       "repo_sha256": "3b832f40380ffe718a1a4a1c38ec5d9bcffb1b89afc3f08a296bb5724fdd6541",
       "manifest_review": "pending",
       "manifest_final_review": "conditional",
-      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님"
+      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님",
+      "manifest_remake_requested": false
+    },
+    "chatgpt_6th": {
+      "review": "HT-027",
+      "date": "2026-12-06",
+      "approved_sha256_issued": false,
+      "note": "전체 해상도 WebP 원본 재조회 중 GitHub 연결 오류 — 이번 검수에서 approved_sha256 발급 안 함",
+      "verdict": "conditional",
+      "summary": "조건부"
     }
   },
   {
@@ -156,7 +183,16 @@
       "repo_sha256": "bc5f519f8222a8c3883a44f06cfb86945999e85a3a325b09c34bd4296427ee8f",
       "manifest_review": "pending",
       "manifest_final_review": "conditional",
-      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님"
+      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님",
+      "manifest_remake_requested": false
+    },
+    "chatgpt_6th": {
+      "review": "HT-027",
+      "date": "2026-12-06",
+      "approved_sha256_issued": false,
+      "note": "전체 해상도 WebP 원본 재조회 중 GitHub 연결 오류 — 이번 검수에서 approved_sha256 발급 안 함",
+      "verdict": "conditional",
+      "summary": "조건부"
     }
   },
   {
@@ -195,8 +231,17 @@
       "reason": "HT-025 교체본은 강조가 허벅지 바깥 앞쪽 → v4는 엉덩이 옆(중둔근 쪽)으로 이동. 개선",
       "repo_sha256": "67b46bb2c76b72c4994eeee112db3ccbaab415903419f8b646c8e447147ca694",
       "manifest_review": "pending",
-      "manifest_final_review": "conditional",
-      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님"
+      "manifest_final_review": "pending_original_check",
+      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님",
+      "manifest_remake_requested": false
+    },
+    "chatgpt_6th": {
+      "review": "HT-027",
+      "date": "2026-12-06",
+      "approved_sha256_issued": false,
+      "note": "전체 해상도 WebP 원본 재조회 중 GitHub 연결 오류 — 이번 검수에서 approved_sha256 발급 안 함",
+      "verdict": "pose_passed_pending_original",
+      "summary": "자세 검수 통과 · 최종 원본 확인 대기"
     }
   },
   {
@@ -241,8 +286,17 @@
       "reason": "무릎 사이 볼 추가(요구 사항). 인체가 작게 배치되고 벤치~발 사이 바닥 그림자 선이 남음 — 품질 보완은 ChatGPT 요청",
       "repo_sha256": "cba8a7a667713995bc5e680513167c3ed3752688dd485f5077522c0863950a6f",
       "manifest_review": "pending",
-      "manifest_final_review": "conditional",
-      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님"
+      "manifest_final_review": "revision_required",
+      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님",
+      "manifest_remake_requested": true
+    },
+    "chatgpt_6th": {
+      "review": "HT-027",
+      "date": "2026-12-06",
+      "approved_sha256_issued": false,
+      "note": "전체 해상도 WebP 원본 재조회 중 GitHub 연결 오류 — 이번 검수에서 approved_sha256 발급 안 함",
+      "verdict": "revision_required",
+      "summary": "보정 필요(ChatGPT 보정 대기)"
     }
   },
   {
@@ -281,8 +335,17 @@
       "reason": "기존과 비교해 나빠지지 않음: 상완 슬링 지지, 손 비그립. 고관절 굴곡근 강조 부족(v4 메모와 같음)",
       "repo_sha256": "0374ed1ba08c38ed8d646f0d2dc2c408fc309090a2ea26efb6b6ec061211d863",
       "manifest_review": "pending",
-      "manifest_final_review": "conditional",
-      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님"
+      "manifest_final_review": "revision_required",
+      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님",
+      "manifest_remake_requested": true
+    },
+    "chatgpt_6th": {
+      "review": "HT-027",
+      "date": "2026-12-06",
+      "approved_sha256_issued": false,
+      "note": "전체 해상도 WebP 원본 재조회 중 GitHub 연결 오류 — 이번 검수에서 approved_sha256 발급 안 함",
+      "verdict": "revision_required",
+      "summary": "보정 필요(ChatGPT 보정 대기)"
     }
   },
   {
@@ -321,8 +384,17 @@
       "reason": "기존과 비슷한 품질, 대퇴사두·둔근 주동, 햄스트링·종아리 보조 유지. 나빠지지 않음",
       "repo_sha256": "a49b1c25ac7cbb10aaf1a9d6c5dc71f85147b28fbaad3aacc182c3174b2d64eb",
       "manifest_review": "pending",
-      "manifest_final_review": "conditional",
-      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님"
+      "manifest_final_review": "pending_original_check",
+      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님",
+      "manifest_remake_requested": false
+    },
+    "chatgpt_6th": {
+      "review": "HT-027",
+      "date": "2026-12-06",
+      "approved_sha256_issued": false,
+      "note": "전체 해상도 WebP 원본 재조회 중 GitHub 연결 오류 — 이번 검수에서 approved_sha256 발급 안 함",
+      "verdict": "pose_passed_pending_original",
+      "summary": "자세 검수 통과 · 최종 원본 확인 대기"
     }
   },
   {
@@ -362,7 +434,16 @@
       "repo_sha256": "259975bfe1799d8ff72b05891fb3c8aa4c392ea1043b1d573029bcc54c1e4ee3",
       "manifest_review": "approved",
       "manifest_final_review": "pending_chatgpt",
-      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님"
+      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님",
+      "manifest_remake_requested": false
+    },
+    "chatgpt_6th": {
+      "review": "HT-027",
+      "date": "2026-12-06",
+      "approved_sha256_issued": false,
+      "note": "전체 해상도 WebP 원본 재조회 중 GitHub 연결 오류 — 이번 검수에서 approved_sha256 발급 안 함",
+      "verdict": "keep_existing",
+      "summary": "v4 미채택 결정 동의 · 기존 파일 유지(최종 승인 아님)"
     }
   },
   {
@@ -401,8 +482,17 @@
       "reason": "기존과 비슷한 품질, 둔근·대퇴사두 강조. 나빠지지 않음",
       "repo_sha256": "d13a37c9adec0e0a976120b1039ea1b26aeb31d74023e01b8206a921e1f8b7cc",
       "manifest_review": "pending",
-      "manifest_final_review": "conditional",
-      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님"
+      "manifest_final_review": "pending_original_check",
+      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님",
+      "manifest_remake_requested": false
+    },
+    "chatgpt_6th": {
+      "review": "HT-027",
+      "date": "2026-12-06",
+      "approved_sha256_issued": false,
+      "note": "전체 해상도 WebP 원본 재조회 중 GitHub 연결 오류 — 이번 검수에서 approved_sha256 발급 안 함",
+      "verdict": "pose_passed_pending_original",
+      "summary": "자세 검수 통과 · 최종 원본 확인 대기"
     }
   },
   {
@@ -442,7 +532,16 @@
       "repo_sha256": "8fef3fda8509281cd5ce7f0f1ee85884b6486b8e88fd7e0e6e6ea97230f3cd3b",
       "manifest_review": "approved",
       "manifest_final_review": "pending_chatgpt",
-      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님"
+      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님",
+      "manifest_remake_requested": false
+    },
+    "chatgpt_6th": {
+      "review": "HT-027",
+      "date": "2026-12-06",
+      "approved_sha256_issued": false,
+      "note": "전체 해상도 WebP 원본 재조회 중 GitHub 연결 오류 — 이번 검수에서 approved_sha256 발급 안 함",
+      "verdict": "keep_existing",
+      "summary": "v4 미채택 결정 동의 · 기존 파일 유지(최종 승인 아님)"
     }
   },
   {
@@ -482,7 +581,16 @@
       "repo_sha256": "6f80e11c7466f5acf44fe9e7bf1f6e8a2c3672728760b1fbf98673d88087a816",
       "manifest_review": "approved",
       "manifest_final_review": "pending_chatgpt",
-      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님"
+      "checked": "2026-12-06 Claude: ZIP 무결성(testzip OK)·SHA-256 대조 12/12 일치·--check 합격. 자세 판단은 비교 메모일 뿐 최종 검수 아님",
+      "manifest_remake_requested": false
+    },
+    "chatgpt_6th": {
+      "review": "HT-027",
+      "date": "2026-12-06",
+      "approved_sha256_issued": false,
+      "note": "전체 해상도 WebP 원본 재조회 중 GitHub 연결 오류 — 이번 검수에서 approved_sha256 발급 안 함",
+      "verdict": "keep_existing",
+      "summary": "v4 미채택 결정 동의 · 기존 파일 유지(최종 승인 아님)"
     }
   }
 ]

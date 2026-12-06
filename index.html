@@ -524,20 +524,26 @@ document.querySelectorAll('[data-safety]').forEach(el=>el.textContent=SAFETY);
 const IMG_BASE='assets/exercises/';
 // R15: 이미지 승인 상태는 assets/exercises/manifest.json 을 읽어 판단(코드에 따로 적지 않음).
 // R15 최종 승인 게이트(HT-024 v4 인계): 오늘 탭 실제 운동 이미지는
-//  review === 'approved' AND final_review === 'approved' AND remake_requested 아님 AND approved_sha256 기록(승인 당시 파일 해시)
+//  review === 'approved' AND final_review === 'approved' AND remake_requested === false(누락도 불가)
+//  AND sha256·approved_sha256 모두 64자리 소문자 16진수 AND sha256 === approved_sha256 (HT-027 6차 검수 R15 보완)
 //  일 때만. 미등록·누락·임시·조건부·재제작·manifest 읽기 실패·이미지 로드 실패는 모두 fail closed(개념도/준비 중, 다른 이미지로 대체 안 함).
 //  승인 후 파일이 바뀌면 tools/make-thumbs.py 가 승인을 초기화(approved_sha256 불일치). 기존 미검수 이미지 일괄 승인 없음.
 //  라이브러리는 상태 문구와 함께 이미지 표시.
 let IMG_META=null;
 const imgMeta=id=>IMG_META&&IMG_META[id]||null;
-const imgFinal=m=>!!m&&m.review==='approved'&&m.final_review==='approved'&&!!m.approved_sha256;
-const imgApproved=id=>{const m=imgMeta(id);return imgFinal(m)&&!m.remake_requested};
+const HEX64=/^[0-9a-f]{64}$/;
+const isHex64=v=>typeof v==='string'&&HEX64.test(v);
+const imgFinal=m=>!!m&&m.review==='approved'&&m.final_review==='approved'&&m.remake_requested===false
+  &&isHex64(m.sha256)&&isHex64(m.approved_sha256)&&m.sha256===m.approved_sha256;
+const imgApproved=id=>imgFinal(imgMeta(id));
 const imgProvisional=id=>{const m=imgMeta(id);return !!m&&m.review==='provisional'};
 const imgStatus=id=>{const m=imgMeta(id);if(!IMG_META)return '검수 상태 확인 중';if(!m)return '등록되지 않은 이미지';
   const base=imgFinal(m)?'생성 이미지 · 최종 검수 완료'
     :m.review==='provisional'?'임시 이미지(저해상도) · 원본 확보 후 교체 예정'
     :m.review==='conditional'?'조건부 후보 이미지 · 자세/근육 표시 보완 확인 중'
     :m.final_review==='conditional'?'개선 후보 이미지 · 조건부(최종 승인 전)'
+    :m.final_review==='pending_original_check'?'개선 후보 이미지 · 자세 검수 통과(최종 원본 확인 대기)'
+    :m.final_review==='revision_required'?'개선 후보 이미지 · 보정 필요(ChatGPT 보정 대기)'
     :m.review==='approved'?'생성 이미지 · 1차 검수 완료':'생성 이미지 · 검수 대기';
   return base+(imgFinal(m)?'':' · 최종 검수 대기(오늘 탭 미표시)')+(m.remake_requested?' · 재제작 요청됨':'')};
 function loadImgMeta(){

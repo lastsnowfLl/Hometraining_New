@@ -24,12 +24,13 @@ async function saveFailEvidence(tag) {
 const ok = (name, cond, info = '') => { results.push({ name, pass: !!cond, info: String(info) }); console.log((cond ? 'PASS ' : 'FAIL ') + name + (info ? ' — ' + info : '')); };
 const link = (target) => { fs.rmSync(S + '/srv/app', { force: true }); fs.symlinkSync(target, S + '/srv/app'); };
 const KEY = 'ht-plan-v1';
-const CACHE = 'hometraining-v11@/app/';
+const CACHE = 'hometraining-v12@/app/';
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(NEW, 'assets/exercises/manifest.json'), 'utf8'));
 // R15 최종 게이트(HT-024 v4): 앱 index.html 의 imgFinal 과 같은 규칙(review·final_review 모두 approved + 승인 해시 기록) — 테스트가 manifest 에서 기대값을 따로 계산
 const R_A_FINAL = () => ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9'].filter(id => FINAL_OK(MANIFEST.find(m => m.app_id === id && !m.variant))).length;
 const SHA = f => require('crypto').createHash('sha256').update(fs.readFileSync(f)).digest('hex');
-const FINAL_OK = m => !!m && m.review === 'approved' && m.final_review === 'approved' && !!m.approved_sha256 && !m.remake_requested;
+const HEX64 = /^[0-9a-f]{64}$/;
+const FINAL_OK = m => !!m && m.review === 'approved' && m.final_review === 'approved' && m.remake_requested === false && HEX64.test(m.sha256 || '') && HEX64.test(m.approved_sha256 || '') && m.sha256 === m.approved_sha256;
 const QA4 = JSON.parse(fs.readFileSync(path.join(NEW, 'ai_workspace/HT-024_IMAGE_QA.json'), 'utf8'));   // v4 인계 QA(+Claude 반영 결과)
 const noMine = async (pg) => { if (await pg.$('#libMine.on')) await pg.click('#libMine'); };
 // R11: 캡처 전 화면의 이미지 로드·decode 완료(로딩 표시 없음)까지 기다리고, 페이드 전환은 끝난 상태로 캡처
@@ -85,7 +86,7 @@ const shot = async (pg, file, opts = {}) => {
   await page.evaluate(async () => { for (let i = 0; i < 100; i++) { const k = await caches.keys(); if (k.includes('hometraining-v5@/app/') && !k.includes('hometraining-v3')) return; await new Promise(r => setTimeout(r, 150)); } });
   await page.reload();
   const keys = await page.evaluate(() => caches.keys());
-  ok('SW 업데이트: v11 활성화, 이 앱의 v3 캐시 삭제', keys.includes(CACHE) && !keys.includes('hometraining-v3'), keys.join(','));
+  ok('SW 업데이트: v12 활성화, 이 앱의 v3 캐시 삭제', keys.includes(CACHE) && !keys.includes('hometraining-v3'), keys.join(','));
   ok('R02: 같은 origin 다른 앱 캐시(other-app-v1, /hometraining/의 hometraining-v2) 보존', keys.includes('other-app-v1') && keys.includes('hometraining-v2'), keys.join(','));
   const cached = await page.evaluate(async (C) => (await (await caches.open(C)).keys()).map(r => new URL(r.url).pathname), CACHE);
   ok(`SW 프리캐시에 운동 이미지 ${MANIFEST.length * 2}개(manifest ${MANIFEST.length}종 썸네일+원본)`, cached.filter(p => p.includes('/assets/exercises/') && p.endsWith('.webp')).length === MANIFEST.length * 2, cached.filter(p => p.endsWith('.webp')).length);
@@ -172,7 +173,7 @@ const shot = async (pg, file, opts = {}) => {
   await page.click('#libMuscle .chip[data-m="legs"]');
   await page.click('.lopen[data-lib="a1"]');
   await page.waitForFunction(() => { const i = document.querySelector('#modalCard .hero img'); return i && i.classList.contains('ok') && i.naturalWidth === 1122; });
-  ok('HT-024: 상세(루틴 운동) 교체 원본 이미지 + "조건부 후보·최종 검수 대기" 표시 + 루틴 정보', (await page.getAttribute('#modalCard .hero img', 'src')).endsWith('dumbbell-hip-thrust.webp') && (await page.textContent('#modalCard')).includes('최종 검수 대기') && (await page.textContent('#modalCard')).includes('조건부') && (await page.textContent('#modalCard')).includes('루틴 A'));
+  ok('HT-027: 상세(루틴 운동) 교체 원본 이미지 + "보정 필요·최종 검수 대기·재제작 요청됨" 표시 + 루틴 정보', (await page.getAttribute('#modalCard .hero img', 'src')).endsWith('dumbbell-hip-thrust.webp') && (await page.textContent('#modalCard')).includes('최종 검수 대기') && (await page.textContent('#modalCard')).includes('보정 필요') && (await page.textContent('#modalCard')).includes('재제작 요청됨') && (await page.textContent('#modalCard')).includes('루틴 A'));
   await shot(page, S + '/shots/412-detail-a1.png');
   await page.click('#dGo');
   ok('상세 → 루틴 A로 이동', (await page.textContent('#hdrTitle')).includes('루틴 A'));
@@ -213,6 +214,29 @@ const shot = async (pg, file, opts = {}) => {
   ok('R15/오프라인: manifest 승인 정보를 캐시에서 읽고, 오늘 탭 이미지 = 최종 승인 수(현재 0) · 나머지는 개념도', offGot.meta > 0 && offGot.ok === offExp && offAnim === 9 - offExp, JSON.stringify({ ...offGot, expected: offExp, anim: offAnim }));
   await page.evaluate(() => { const i = document.querySelector('#todayBody .exPic img.ok'); if (i) i.closest('.ex').scrollIntoView({ block: 'start' }); });
   await shot(page, S + '/shots/412-offline-today.png');
+  { // R15(HT-027): 오프라인에서도 같은 승인 조건(가상 승인 정보를 화면 메모리에만 넣고 확인 후 원복)
+    const GMo = 'dumbbell-good-morning-hug', WSo = 'wall-squat';
+    const shaOf = id => SHA(path.join(NEW, MANIFEST.find(m => m.id === id).path));
+    const off = await page.evaluate(async ({ gm, ws, hg, hw }) => {
+      const orig = IMG_META, out = {};
+      const run = async (label, mut) => {
+        const m = JSON.parse(JSON.stringify(orig));
+        for (const [id, h] of [[gm, hg], [ws, hw]]) Object.assign(m[id], { review: 'approved', final_review: 'approved', remake_requested: false, sha256: h, approved_sha256: h });
+        mut(m); IMG_META = m; curKey = 'A'; renderToday();
+        const sel = id => document.querySelector('#todayBody .exPic[data-img="' + id + '"]');
+        let loaded = null;
+        if (sel(gm)) { for (let t = 0; t < 50 && loaded === null; t++) { const i = sel(gm).querySelector('img'); if (i && i.classList.contains('ok')) loaded = true; else if (sel(gm).querySelector('.failed')) loaded = false; else await new Promise(r => setTimeout(r, 100)); } }
+        out[label] = { gm: !!sel(gm), ws: !!sel(ws), loaded };
+      };
+      await run('ok', () => {});
+      await run('mismatch', m => { m[gm].approved_sha256 = '0'.repeat(64); });
+      await run('badfmt', m => { m[gm].sha256 = m[gm].approved_sha256 = m[gm].sha256.toUpperCase(); });
+      await run('nosha', m => { delete m[gm].sha256; });
+      await run('noremake', m => { delete m[gm].remake_requested; });
+      IMG_META = orig; renderToday(); return out;
+    }, { gm: GMo, ws: WSo, hg: shaOf(GMo), hw: shaOf(WSo) });
+    ok('R15(HT-027)/오프라인: 정상 승인 해시면 캐시 이미지 표시, 불일치·형식 오류·sha256 누락·remake_requested 누락이면 미표시(온라인과 같은 조건)', off.ok.gm && off.ok.loaded === true && off.ok.ws && ['mismatch', 'badfmt', 'nosha', 'noremake'].every(k => !off[k].gm && off[k].ws), JSON.stringify(off));
+  }
   await ctx.setOffline(false);
 
   // ---------- 6. 롤백(구버전으로 되돌려도 데이터 사용 가능) ----------
@@ -347,20 +371,49 @@ const shot = async (pg, file, opts = {}) => {
   ok('R15: 앱이 읽은 승인 정보 = manifest 전체 항목', JSON.stringify(libImgs.metaIds) === JSON.stringify(manIds));
   ok('R03/R15: 상태 표시 = manifest (최종 검수 완료/대기·조건부·임시·재제작 요청)', Object.entries(libImgs.status).every(([id, t]) => { const m = MANIFEST.find(z => z.id === id); const fin = FINAL_OK({ ...m, remake_requested: false }); return t.includes('재제작 요청됨') === !!m.remake_requested && t.includes('최종 검수 완료') === fin && t.includes('최종 검수 대기') === !fin && t.includes('임시 이미지') === (m.review === 'provisional') && t.includes('조건부') === (m.review === 'conditional' || m.final_review === 'conditional'); }) && libImgs.status['bench-dip'].includes('조건부'), JSON.stringify(libImgs.status['bench-dip']));
   const V4_ADOPT = QA4.filter(q => q.claude_v4 && q.claude_v4.decision === 'adopted').map(q => q.id), V4_KEEP = QA4.filter(q => q.claude_v4 && q.claude_v4.decision === 'not_adopted').map(q => q.id);
-  ok('HT-024 v4: QA 12종 = 반영 9 + 미채택 3, 임시(provisional)·재제작 요청 0개', QA4.length === 12 && V4_ADOPT.length === 9 && V4_KEEP.length === 3 && !MANIFEST.some(m => m.review === 'provisional' || m.remake_requested), JSON.stringify({ adopt: V4_ADOPT, keep: V4_KEEP }));
+  ok('HT-024 v4: QA 12종 = 반영 9 + 미채택 3, 임시(provisional) 0개, 재제작 요청 = HT-027 보정 필요 2종만', QA4.length === 12 && V4_ADOPT.length === 9 && V4_KEEP.length === 3 && !MANIFEST.some(m => m.review === 'provisional') && JSON.stringify(MANIFEST.filter(m => m.remake_requested).map(m => m.id).sort()) === JSON.stringify(['dumbbell-hip-thrust', 'hanging-knee-raise-arm-sling']), JSON.stringify({ adopt: V4_ADOPT, keep: V4_KEEP, remake: MANIFEST.filter(m => m.remake_requested).map(m => m.id) }));
   ok('HT-024 v4: 반영 9종 파일 SHA-256 = 인계 QA 해시 = manifest sha256 (바이트 그대로 반영)', V4_ADOPT.every(id => { const m = MANIFEST.find(z => z.id === id), q = QA4.find(z => z.id === id); return SHA(path.join(NEW, m.path)) === q.sha256 && m.sha256 === q.sha256; }), V4_ADOPT.filter(id => SHA(path.join(NEW, MANIFEST.find(z => z.id === id).path)) !== QA4.find(z => z.id === id).sha256).join(','));
-  ok('HT-024 v4: 반영 9종 manifest = 인계 상태(review pending · final_review conditional) + 출처·비교 메모', V4_ADOPT.every(id => { const m = MANIFEST.find(z => z.id === id); return m.review === 'pending' && m.final_review === 'conditional' && /v4/.test(m.source) && m.v4_note && m.claude_compare_v4 && !m.remake_requested; }));
+  const R6 = { pose: ['towel-hamstring-curl', 'reverse-crunch', 'band-side-lying-leg-raise', 'stationary-bike', 'box-squat-bench'], cond: ['dumbbell-floor-press', 'bench-dip'], rev: ['dumbbell-hip-thrust', 'hanging-knee-raise-arm-sling'] };
+  ok('HT-024 v4: 반영 9종 = v4 출처·비교 메모 + review pending(최종 승인 아님)', V4_ADOPT.length === 9 && V4_ADOPT.every(id => { const m = MANIFEST.find(z => z.id === id); return m.review === 'pending' && /v4/.test(m.source) && m.v4_note && m.claude_compare_v4; }));
+  ok('HT-027 6차 판정 반영: 자세 통과 5종 pending_original_check · 조건부 2종 conditional · 보정 필요 2종 revision_required+remake_requested', R6.pose.every(id => { const m = MANIFEST.find(z => z.id === id); return m.final_review === 'pending_original_check' && m.remake_requested === false && m.chatgpt_6th.verdict === 'pose_passed_pending_original'; }) && R6.cond.every(id => { const m = MANIFEST.find(z => z.id === id); return m.final_review === 'conditional' && m.remake_requested === false && m.chatgpt_6th.verdict === 'conditional'; }) && R6.rev.every(id => { const m = MANIFEST.find(z => z.id === id); return m.final_review === 'revision_required' && m.remake_requested === true && m.chatgpt_6th.verdict === 'revision_required'; }));
+  ok('HT-027: 미채택 3종 기존 유지 동의 · band-clamshell 보정 검토 기록 · approved_sha256 미발급(어떤 항목에도 승인 해시 없음)', V4_KEEP.every(id => MANIFEST.find(z => z.id === id).chatgpt_6th.verdict === 'keep_existing') && MANIFEST.find(z => z.id === 'band-clamshell').chatgpt_6th.verdict === 'correction_review' && MANIFEST.every(m => !('approved_sha256' in m)) && MANIFEST.filter(m => m.chatgpt_6th).every(m => m.chatgpt_6th.approved_sha256_issued === false));
   ok('HT-024 v4: 미채택 3종은 기존 파일 유지(해시가 v4와 다름) + 사유 기록', V4_KEEP.every(id => { const m = MANIFEST.find(z => z.id === id), q = QA4.find(z => z.id === id); return m.v4_candidate && m.v4_candidate.decision === 'not_adopted' && m.v4_candidate.reason && SHA(path.join(NEW, m.path)) !== q.sha256 && m.v4_candidate.sha256 === q.sha256; }), V4_KEEP.join(','));
   ok('HT-024 v4: manifest 모든 항목 sha256 = 실제 파일 해시', MANIFEST.every(m => m.sha256 === SHA(path.join(NEW, m.path))));
   ok('HT-024: ChatGPT 최종 승인 전이라 final_review approved 항목 0개, 모든 항목에 final_review 명시', MANIFEST.every(m => m.final_review && m.final_review !== 'approved'));
   const vfy = require('child_process').spawnSync('python3', [path.join(NEW, 'tools/make-thumbs.py'), '--verify-approvals'], { encoding: 'utf8' });
   ok('R15: 승인 무결성 검사(--verify-approvals) 통과 — 현재 문제 0건', vfy.status === 0 && /문제 0건/.test(vfy.stdout), vfy.stdout.trim());
-  { // 승인된 파일 해시가 바뀌면 승인 무효(가상 저장소)
+  { // R15(HT-027): 실제 파일 해시 = manifest sha256 = approved_sha256, 형식·remake_requested 검사(가상 저장소)
+    const cp = require('child_process');
     const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'ht-approve-')); fs.mkdirSync(path.join(tmp, 'assets/exercises'), { recursive: true });
     const one = MANIFEST.find(m => m.id === 'wall-squat'); fs.copyFileSync(path.join(NEW, one.path), path.join(tmp, one.path));
-    const run = (sha) => { fs.writeFileSync(path.join(tmp, 'assets/exercises/manifest.json'), JSON.stringify([{ ...one, review: 'approved', final_review: 'approved', approved_sha256: sha }])); return require('child_process').spawnSync('python3', [path.join(NEW, 'tools/make-thumbs.py'), '--verify-approvals', path.join(tmp, 'assets/exercises/manifest.json')], { encoding: 'utf8' }); };
-    const good = run(SHA(path.join(NEW, one.path))), bad = run('0'.repeat(64)), none = run('');
-    ok('R15: 승인 해시가 파일과 같으면 유효, 다르거나 없으면 무효(make-thumbs 가 승인 초기화)', good.status === 0 && bad.status === 1 && /해시 변경/.test(bad.stdout) && none.status === 1 && /approved_sha256 없음/.test(none.stdout), [good.stdout, bad.stdout, none.stdout].map(x => x.trim().split('\n')[0]).join(' | '));
+    const H = SHA(path.join(NEW, one.path)), MF = path.join(tmp, 'assets/exercises/manifest.json');
+    const okItem = () => ({ ...one, review: 'approved', final_review: 'approved', remake_requested: false, sha256: H, approved_sha256: H });
+    const run = (mut) => { const x = okItem(); mut(x); fs.writeFileSync(MF, JSON.stringify([x])); return cp.spawnSync('python3', [path.join(NEW, 'tools/make-thumbs.py'), '--verify-approvals', MF], { encoding: 'utf8' }); };
+    const V = {
+      good: run(() => {}),
+      mismatch: run(x => { x.approved_sha256 = '0'.repeat(64); }),
+      none: run(x => { x.approved_sha256 = ''; }),
+      upper: run(x => { x.sha256 = x.approved_sha256 = H.toUpperCase(); }),
+      short: run(x => { x.sha256 = x.approved_sha256 = H.slice(0, 40); }),
+      nosha: run(x => { delete x.sha256; }),
+      stale: run(x => { x.sha256 = x.approved_sha256 = 'f'.repeat(64); }),
+      noremake: run(x => { delete x.remake_requested; }),
+      remake: run(x => { x.remake_requested = true; }),
+      review: run(x => { x.review = 'pending'; }),
+    };
+    const sum = Object.entries(V).map(([k, r]) => k + ':' + r.status).join(' ');
+    ok('R15(HT-027): --verify-approvals 정상 승인 해시(파일=sha256=approved) 통과', V.good.status === 0 && /문제 0건/.test(V.good.stdout), sum);
+    ok('R15(HT-027): --verify-approvals 승인 해시 불일치·승인 해시 없음 → 실패', V.mismatch.status === 1 && /승인 해시 불일치/.test(V.mismatch.stdout) && V.none.status === 1 && /approved_sha256 없음/.test(V.none.stdout), sum);
+    ok('R15(HT-027): --verify-approvals 해시 형식 오류(대문자·길이)·sha256 누락 → 실패', V.upper.status === 1 && /형식 오류/.test(V.upper.stdout) && V.short.status === 1 && /형식 오류/.test(V.short.stdout) && V.nosha.status === 1 && /sha256 없음/.test(V.nosha.stdout), sum);
+    ok('R15(HT-027): --verify-approvals 실제 파일 ≠ manifest sha256(=approved)이면 실패', V.stale.status === 1 && /파일 해시 변경/.test(V.stale.stdout), V.stale.stdout.trim());
+    ok('R15(HT-027): --verify-approvals remake_requested 누락·true, review 미승인 → 실패', V.noremake.status === 1 && /remake_requested 누락/.test(V.noremake.stdout) && V.remake.status === 1 && V.review.status === 1, sum);
+    // 변경 파일 승인 초기화: 승인 후 파일을 바꾸고 make-thumbs.py 일반 실행 → 승인 해제
+    fs.writeFileSync(MF, JSON.stringify([okItem()]));
+    const other = MANIFEST.find(m => m.id === 'crunch'); fs.copyFileSync(path.join(NEW, other.path), path.join(tmp, one.path));
+    const gen = cp.spawnSync('python3', [path.join(NEW, 'tools/make-thumbs.py')], { encoding: 'utf8', env: { ...process.env, HT_ROOT: tmp } });
+    const after = JSON.parse(fs.readFileSync(MF, 'utf8'))[0];
+    const vAfter = cp.spawnSync('python3', [path.join(NEW, 'tools/make-thumbs.py'), '--verify-approvals', MF], { encoding: 'utf8' });
+    ok('R15(HT-027): 승인 후 파일이 바뀌면 make-thumbs.py 가 승인 초기화(final_review pending_chatgpt, approved_sha256 삭제, sha256 갱신) → 무결성 통과', gen.status === 0 && /승인 초기화/.test(gen.stdout) && after.final_review === 'pending_chatgpt' && after.review === 'pending' && !('approved_sha256' in after) && after.sha256 === SHA(path.join(NEW, other.path)) && after.approval_reset && vAfter.status === 0, JSON.stringify({ st: gen.status, out: gen.stdout.trim().split('\n').slice(-2), fr: after.final_review, reset: after.approval_reset }));
     fs.rmSync(tmp, { recursive: true, force: true });
   }
   const chk = require('child_process').spawnSync('python3', [path.join(NEW, 'tools/make-thumbs.py'), '--check', ...MANIFEST.map(m => path.join(NEW, m.path))], { encoding: 'utf8' });
@@ -691,7 +744,7 @@ const shot = async (pg, file, opts = {}) => {
   // ---- R15: manifest 기반 승인 — 미등록·검수 대기·재제작 요청·manifest 실패 시 오늘 탭 비활성 ----
   // 가상 manifest: 대상 a2(굿모닝)·대조 a3(벽 스쿼트)를 최종 승인 상태로 만든 뒤 바꿔 본다(실제 manifest 는 승인 0종)
   const GM = 'dumbbell-good-morning-hug';
-  const approve = (m, id) => { const x = m.find(z => z.id === id); x.review = 'approved'; x.final_review = 'approved'; x.approved_sha256 = SHA(path.join(NEW, x.path)); x.remake_requested = false; };
+  const approve = (m, id) => { const x = m.find(z => z.id === id); x.review = 'approved'; x.final_review = 'approved'; x.sha256 = x.approved_sha256 = SHA(path.join(NEW, x.path)); x.remake_requested = false; };
   const manCase = async (label, mutate, opts = {}) => {
     const cx = await browser.newContext({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block' });
     const w = await cx.newPage(); const pe = []; w.on('pageerror', e => pe.push(e.message));
@@ -721,6 +774,16 @@ const shot = async (pg, file, opts = {}) => {
   ok('R15(최종 게이트): 임시 이미지(provisional)는 오늘 탭 미표시', !mc.a2pic && mc.a2anim && mc.a3pic, JSON.stringify(mc));
   mc = await manCase('no-hash', m => { delete m.find(z => z.id === GM).approved_sha256; });
   ok('R15(최종 게이트): 승인 해시(approved_sha256)가 없으면 승인 무효 → 미표시', !mc.a2pic && mc.a2anim && mc.a3pic, JSON.stringify(mc));
+  mc = await manCase('hash-mismatch', m => { m.find(z => z.id === GM).approved_sha256 = '0'.repeat(64); });
+  ok('R15(HT-027): 승인 해시 불일치(sha256 ≠ approved_sha256) → 오늘 탭 미표시', !mc.a2pic && mc.a2anim && mc.a3pic && !mc.pe.length, JSON.stringify(mc));
+  mc = await manCase('bad-format', m => { const x = m.find(z => z.id === GM); x.sha256 = x.approved_sha256 = x.sha256.toUpperCase(); });
+  ok('R15(HT-027): 해시 형식 오류(대문자, 값은 서로 같음) → 오늘 탭 미표시', !mc.a2pic && mc.a2anim && mc.a3pic, JSON.stringify(mc));
+  mc = await manCase('bad-length', m => { const x = m.find(z => z.id === GM); x.sha256 = x.approved_sha256 = x.sha256.slice(0, 63); });
+  ok('R15(HT-027): 해시 형식 오류(63자리) → 오늘 탭 미표시', !mc.a2pic && mc.a2anim && mc.a3pic, JSON.stringify(mc));
+  mc = await manCase('no-sha256', m => { delete m.find(z => z.id === GM).sha256; });
+  ok('R15(HT-027): manifest sha256 누락 → 오늘 탭 미표시', !mc.a2pic && mc.a2anim && mc.a3pic, JSON.stringify(mc));
+  mc = await manCase('no-remake-field', m => { delete m.find(z => z.id === GM).remake_requested; });
+  ok('R15(HT-027): remake_requested 누락 → 오늘 탭 미표시(false 명시 필요)', !mc.a2pic && mc.a2anim && mc.a3pic, JSON.stringify(mc));
   mc = await manCase('final-approved', m => { approve(m, 'dumbbell-hip-thrust'); approve(m, 'towel-hamstring-curl'); });
   ok('R15(최종 게이트): 가상 manifest에서 승인 조건을 모두 채우면 오늘 탭 표시(기본 동작 a1·대체 동작 a7)', mc.a1pic && mc.a7img && mc.a2pic && !mc.pe.length, JSON.stringify(mc));
   mc = await manCase('load-fail', () => {}, { failThumb: GM });

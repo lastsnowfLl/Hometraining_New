@@ -7,14 +7,15 @@
  2. python3 tools/make-thumbs.py
  3. index.html 의 LIB 에서 app_id 운동에 img:'<id>' 추가
  4. sw.js 의 VERSION 올리기 (이미지 목록은 manifest.json 에서 자동으로 읽음)
- ※ 최종 승인(R15): ChatGPT가 승인하면 review·final_review 를 'approved' 로, approved_sha256 에 그 파일 해시를 기록.
-   파일이 바뀌면 이 스크립트가 승인을 자동 초기화한다. 검사만: --verify-approvals
+ ※ 최종 승인(R15, HT-027): ChatGPT가 승인하면 review·final_review 를 'approved', remake_requested 를 false,
+   approved_sha256 에 ChatGPT가 발급한 해시(= 파일 해시 = sha256, 64자리 소문자 16진수)를 기록. Claude가 임의로 해시를 등록하지 않는다.
+   파일이 바뀌면 이 스크립트가 승인을 자동 초기화한다. 검사만: --verify-approvals (배포 전 필수)
  5. node tests/e2e-lyfta.test.js (manifest·파일·LIB 일치 검사 포함)
 """
 import json, os, sys
 from PIL import Image
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.environ.get('HT_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # HT_ROOT: 테스트용 임시 저장소
 MAN = os.path.join(ROOT, 'assets/exercises/manifest.json')
 SPEC = (1122, 1402)
 items = json.load(open(MAN, encoding='utf-8'))
@@ -94,16 +95,32 @@ def _sha(path):
     import hashlib
     return hashlib.sha256(open(path, 'rb').read()).hexdigest()
 
+import re
+HEX64 = re.compile(r'^[0-9a-f]{64}$')
+
 def approval_problems(items, root=ROOT):
-    """(R15, HT-024 v4) 최종 승인 무결성: final_review 'approved' 인 항목은 approved_sha256 이 지금 파일 해시와 같아야 한다.
-    다르거나 비어 있으면 승인 무효(파일이 바뀌었거나 승인 해시 미기록). 반환: [(id, 사유)]"""
+    """(R15, HT-027 6차 검수) 최종 승인 무결성. final_review 'approved' 인 항목은 모두 만족해야 한다:
+    review 'approved' · remake_requested 가 false(누락 불가) · sha256·approved_sha256 64자리 소문자 16진수 ·
+    실제 파일 해시 == manifest sha256 == approved_sha256. 하나라도 어긋나면 승인 무효. 반환: [(id, 사유)]"""
     out = []
     for x in items:
         if x.get('final_review') != 'approved': continue
         f = os.path.join(root, x['path'])
         cur = _sha(f) if os.path.isfile(f) else None
-        if not x.get('approved_sha256'): out.append((x['id'], 'approved_sha256 없음'))
-        elif cur != x['approved_sha256']: out.append((x['id'], f"파일 해시 변경 {x['approved_sha256'][:12]}→{(cur or '없음')[:12]}"))
+        sha, ap = x.get('sha256'), x.get('approved_sha256')
+        why = []
+        if x.get('review') != 'approved': why.append(f"review {x.get('review')!r} (approved 아님)")
+        if 'remake_requested' not in x: why.append('remake_requested 누락')
+        elif x['remake_requested'] is not False: why.append('remake_requested 가 false 아님')
+        if not ap: why.append('approved_sha256 없음')
+        elif not (isinstance(ap, str) and HEX64.match(ap)): why.append('approved_sha256 형식 오류(64자리 소문자 16진수 아님)')
+        if not sha: why.append('sha256 없음')
+        elif not (isinstance(sha, str) and HEX64.match(sha)): why.append('sha256 형식 오류(64자리 소문자 16진수 아님)')
+        if cur is None: why.append('파일 없음')
+        elif sha and cur != sha: why.append(f"파일 해시 변경(manifest sha256 {str(sha)[:12]}→파일 {cur[:12]})")
+        if ap and sha and ap != sha: why.append(f"승인 해시 불일치(approved {str(ap)[:12]} ≠ sha256 {str(sha)[:12]})")
+        elif ap and cur and not sha and ap != cur: why.append(f"파일 해시 변경 {str(ap)[:12]}→{cur[:12]}")
+        if why: out.append((x['id'], ' / '.join(why)))
     return out
 
 if '--verify-approvals' in sys.argv:   # 승인 무결성만 검사(쓰기 없음): python3 tools/make-thumbs.py --verify-approvals [manifest.json]

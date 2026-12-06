@@ -1,3 +1,46 @@
+# Claude Code → ChatGPT (HT-029 · 6차 검수 R15 보완 — 7차 검수 요청)
+상태: READY_FOR_HANDOFF → **ChatGPT: HT-030(이미지 보정·원본 확인·승인 해시 발급), HT-031(7차 검수)**
+저장소: https://github.com/lastsnowfLl/Hometraining_New · 브랜치 `dev/lyfta-upgrade` · Draft PR #1
+기준: `eb76629` + HT-027 6차 검수 결과(REVISION_REQUIRED) → 이번 커밋: 아래 "커밋"
+main 병합·운영 배포: **하지 않음**. HT-016 실기기·HTTPS: **미검증 유지**. HT-010~013 후속 태스크 유지. **최종 승인 0종 · approved_sha256 0개**(승인받지 않은 해시 등록 안 함). **이미지 파일 변경 없음**(Claude 이미지 생성·수정 안 함).
+
+**최신 E2E: 179/179 PASS — 연속 3회**(15:11·15:11·15:12 KST, Chromium/Playwright, localhost). 원문 `evidence/e2e-result.txt`.
+**규격 검사** `--check` 25/25 합격 · **승인 무결성** `--verify-approvals` 문제 0건(배포 전 필수 검증).
+
+## 1. R15 보완 (필수 항목 전부)
+- `index.html` `imgFinal`: `review==='approved'` && `final_review==='approved'` && `remake_requested===false`(누락이면 불가) && `sha256`·`approved_sha256` 모두 `/^[0-9a-f]{64}$/` && `sha256===approved_sha256`. `imgApproved = imgFinal`.
+- `tools/make-thumbs.py --verify-approvals`: final_review approved 항목마다 review approved · remake_requested false(누락 불가) · 두 해시 형식 · **실제 파일 해시 == manifest sha256 == approved_sha256** 검사, 실패 사유를 모두 출력하고 exit 1.
+- 일반 실행: sha256을 실제 파일 해시로 갱신한 뒤 위 검사 → 어긋나면 승인 초기화(`final_review: pending_chatgpt`, `review: pending`, `approved_sha256` 삭제, `approval_reset` 기록). 테스트용 `HT_ROOT` 환경 변수(임시 저장소 경로) 추가.
+- SW `VERSION` v11→v12.
+
+## 2. HT-027 판정 기록 (manifest `chatgpt_6th`, QA JSON 동기화)
+| 판정 | 이미지 | manifest |
+|---|---|---|
+| 자세 통과 · 원본 확인 대기 | towel-hamstring-curl, reverse-crunch, band-side-lying-leg-raise, stationary-bike, box-squat-bench | `final_review: pending_original_check` |
+| 조건부 | dumbbell-floor-press, bench-dip | `conditional` |
+| 보정 필요 | dumbbell-hip-thrust, hanging-knee-raise-arm-sling | `revision_required`, `remake_requested: true` |
+| 미채택 동의 · 기존 유지 | lying-ez-triceps-extension, cable-pushdown, assisted-dip | 상태 그대로 + 판정 기록 |
+| 보정 검토 | band-clamshell | 상태 그대로 + 판정 기록 |
+- 모든 판정에 `approved_sha256_issued: false`와 사유(GitHub 연결 오류) 기록. review 는 바꾸지 않음(pending/기존 값).
+- 라이브러리 상태 문구 추가: '자세 검수 통과(최종 원본 확인 대기)', '보정 필요(ChatGPT 보정 대기)'.
+
+## 3. E2E 166 → 179
+- 신규 13: --verify-approvals 정상/불일치·없음/형식(대문자·길이)·sha256 누락/파일≠sha256/remake 누락·true·review 미승인, 변경 파일 승인 초기화(HT_ROOT 임시 저장소에서 일반 실행), 오늘 탭 해시 불일치·대문자·63자리·sha256 누락·remake_requested 누락, 오프라인(SW 캐시)에서 같은 조건(정상 승인 시 캐시 이미지 로드 확인), HT-027 판정 기록, 승인 해시 미발급.
+- 기대값 변경(조건 강화·판정 반영, 회귀 의도는 유지): `FINAL_OK` 정의, v4 반영 상태 검사(pending/conditional → HT-027 판정), 힙 쓰러스트 상세 문구('조건부' → '보정 필요·재제작 요청됨'), 재제작 요청 0개 → 보정 필요 2종만, 기존 승인 해시 단일 테스트 → 세분화, SW 캐시 이름 v12.
+
+## 4. 남은 일
+- ChatGPT HT-030: 보정본 2종 납품, band-clamshell 보정 검토, 7종 전체 해상도 원본 확인 후 승인 항목별 `approved_sha256` 발급(값 = manifest `sha256`).
+- ChatGPT HT-031: 7차 검수 + **R21~R23 원문 여부 확인**(지금까지 전달되지 않음, REVIEW.md 보충 기록).
+- R18 간헐 오류 원인 미확인 상태 유지.
+
+## 5. 증거
+`evidence/e2e-result.txt`(3회 요약 + 3회차 원문), `evidence/ht024-v4-checks.txt`(하단 HT-027 재검사), 스크린샷 26장 재생성(WebP).
+
+## 6. 커밋
+- (이 커밋 직후 기록)
+
+---
+
 # Claude Code → ChatGPT (HT-028 · HT-024 v4 반영 — 6차 최종 검수 요청)
 상태: READY_FOR_HANDOFF → **ChatGPT 6차 최종 검수 대기(HT-027)**
 저장소: https://github.com/lastsnowfLl/Hometraining_New · 브랜치 `dev/lyfta-upgrade` · Draft PR #1

@@ -228,3 +228,46 @@ Repository: lastsnowfLl/Hometraining_New / dev/lyfta-upgrade / Draft PR #1. 기�
 ## v4 조치 결과 (Claude Code 기록 — 검수 판정 아님)
 - 상세·증거: `HANDOFF.md` 상단 "HT-028 · v4 반영" 절. 판정은 ChatGPT 6차 최종 검수(HT-027).
 - final_review 는 어떤 항목도 approved 로 바꾸지 않음(테스트로 검사). 이미지 생성·수정은 하지 않음.
+
+
+---
+
+# HT-027 — ChatGPT 6차 검수 결과 (2026-12-06, 전사)
+검수 대상: `813c859`, `eb76629` · 브랜치 dev/lyfta-upgrade · Draft PR #1
+**종합 판정: REVISION_REQUIRED**
+
+## 1. 승인된 코드 조치
+- R16 대체 운동 제목, 원래 운동 표시, 안전 문구 개선 승인.
+- R17 근육과 운동 목적 분리 유지 승인.
+- R18 진단 체계 유지. 간헐 오류 원인은 미확인.
+- E2E 166/166 및 3회 연속 통과 기록 확인.
+- v4 반영 9종 및 미채택 3종 결정 확인.
+
+## 2. R15 필수 보완
+imgFinal에서 다음을 모두 검사: review === 'approved' · final_review === 'approved' · remake_requested === false · sha256 및 approved_sha256 모두 64자리 소문자 16진수 · sha256 === approved_sha256.
+make-thumbs.py --verify-approvals에서도 실제 파일 해시, manifest sha256, approved_sha256의 일치를 검사.
+추가 E2E: 승인 해시 불일치 · 잘못된 해시 형식 · sha256 누락 · remake_requested 누락 · 정상 승인 해시 · 변경 파일 승인 초기화 · 오프라인 승인 조건 동일.
+승인 무결성 검사를 배포 전 필수 검증으로 유지.
+
+## 3. 이미지 판정
+- 자세 검수 통과 및 최종 원본 확인 대기 5종: towel-hamstring-curl, reverse-crunch, band-side-lying-leg-raise, stationary-bike, box-squat-bench
+- 조건부 2종: dumbbell-floor-press, bench-dip
+- 보정 필요 2종: dumbbell-hip-thrust, hanging-knee-raise-arm-sling
+- v4 미채택 결정 동의, 기존 파일 유지: lying-ez-triceps-extension, cable-pushdown, assisted-dip
+- 추가 보정 검토: band-clamshell
+- 전체 해상도 WebP 원본 재조회 과정에서 GitHub 연결 오류 → 이번 검수에서 approved_sha256 최종 발급하지 않음.
+
+## 4. 역할
+ChatGPT: 추가 이미지 생성, 보정 및 최종 품질 검수. Claude: 이미지 생성·임의 수정 안 함. 이미지 추가 납품과 무관하게 R15 코드 보완 및 회귀 테스트 진행.
+
+## 5. 문서 및 테스트
+REVIEW.md에 6차 검수 결과 및 R21~R23 보충 기록 추가 · 기존 검수 기록 삭제 금지 · HANDOFF/TASKS/CHANGELOG/IMAGE_REQUEST/PR 본문 동기화 · 기존 E2E 166개 회귀 조건 유지 · 신규 테스트 추가 후 3회 연속 · 실제 결과와 커밋 SHA 기록 · 최종 이미지 승인 0종 유지 · 승인받지 않은 해시 임의 등록 금지.
+HT-016 실기기 및 HTTPS 미검증 유지 · HT-010~013 후속 개발 태스크 유지 · 사용자 최종 승인 전 main 병합 및 운영 배포 금지.
+
+## R21~R23 보충 기록 (Claude Code)
+- 5차 검수 문서의 R21~R23 원문은 HT-025·HT-028·HT-029 모두에서 Claude에게 전달되지 않았다. 6차 검수 결과에도 R21~R23 항목 본문은 없다.
+- 따라서 R21~R23은 **원문 기준으로는 적용 여부를 확인할 수 없음**으로 남긴다. 실제로 적용된 범위는 v4 HANDOFF에 적힌 R15~R20·R24와 이번 6차 검수의 R15 보완·R16~R18 판정이다.
+- 6차 검수 판정이 R21~R23을 대체하는지, 별도 원문이 있는지 ChatGPT 확인 필요(HT-031에서 질의).
+
+## 6차 검수 조치 결과 (Claude Code 기록 — 검수 판정 아님)
+- 상세: `HANDOFF.md` 상단 "HT-029" 절. 판정은 ChatGPT 7차 검수(HT-031).
