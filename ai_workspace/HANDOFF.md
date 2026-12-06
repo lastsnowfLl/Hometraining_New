@@ -3,7 +3,8 @@
 - 운영 주소: https://lastsnowfll.github.io/Hometraining_New/ — 가이드 탭 맨 아래 `앱 버전 v14 · 오프라인 저장 완료`로 새 버전 확인.
 - 병합 방식: main(초기 업로드 커밋 `0a6aa53`)과 dev 는 공통 조상이 없어 병합 커밋으로 연결, 결과 파일은 dev 와 동일. 구버전(main) → v14 갱신 시 기록 보존은 E2E 가 매번 확인(구버전 = origin/main).
 - 실기기 검증(HT-016)은 이제 운영 주소에서 사용자가 진행(안내서 `HT016_DEVICE_CHECKLIST.md`). 기존 기록은 같은 주소라 그대로 이어져야 함 — 이상하면 가이드 탭 "기록 가져오기"와 앱 내부 자동 백업(첫 실행 전 원본 1회 보관)으로 복구 가능.
-- 커밋·배포 결과: 아래 HT-035 절 이후 기록 및 CHANGELOG.
+- 결과(16:19~16:21 KST): 병합 전 E2E 197/197(구버전 = 운영 main `0a6aa53` 에서 갱신), `--verify-approvals` 0건 → main `20160cd` push → Pages 배포 실행 성공 → 운영 주소에서 `sw.js` VERSION `v14`, manifest 최종 승인 6종(승인 해시 일치), 새 index(앱 버전 표시 문구) 확인. PR #1 은 병합 처리됨(merged).
+- 커밋: `a4925f4` 배포 기록, `20160cd` main 이력 연결 병합(= 운영 배포 커밋).
 
 ---
 
