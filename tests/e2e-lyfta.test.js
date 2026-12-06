@@ -24,7 +24,7 @@ async function saveFailEvidence(tag) {
 const ok = (name, cond, info = '') => { results.push({ name, pass: !!cond, info: String(info) }); console.log((cond ? 'PASS ' : 'FAIL ') + name + (info ? ' — ' + info : '')); };
 const link = (target) => { fs.rmSync(S + '/srv/app', { force: true }); fs.symlinkSync(target, S + '/srv/app'); };
 const KEY = 'ht-plan-v1';
-const CACHE = 'hometraining-v15@/app/';
+const CACHE = 'hometraining-v16@/app/';
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(NEW, 'assets/exercises/manifest.json'), 'utf8'));
 // R15 최종 게이트(HT-024 v4): 앱 index.html 의 imgFinal 과 같은 규칙(review·final_review 모두 approved + 승인 해시 기록) — 테스트가 manifest 에서 기대값을 따로 계산
 // 오늘 탭 표시 규칙(2026-12-06 사용자 결정 '라이브러리와 똑같이'): manifest 등록 + 재제작 요청 아님
@@ -41,6 +41,7 @@ const QA4 = JSON.parse(fs.readFileSync(path.join(NEW, 'ai_workspace/HT-024_IMAGE
 const noMine = async (pg) => { if (await pg.$('#libMine.on')) await pg.click('#libMine'); };
 // R11: 캡처 전 화면의 이미지 로드·decode 완료(로딩 표시 없음)까지 기다리고, 페이드 전환은 끝난 상태로 캡처
 const shot = async (pg, file, opts = {}) => {
+  await pg.evaluate(() => document.querySelectorAll('img[loading="lazy"]').forEach(i => { i.loading = 'eager'; }));   // 화면 밖 lazy 이미지도 로드한 뒤 캡처(카드가 길어져도 대기 시간 초과 없게)
   await pg.waitForFunction(() => !document.querySelector('.prep.loading') && [...document.querySelectorAll('img')].every(i => i.classList.contains('ok') || !i.dataset.fallback), null, { timeout: 8000 });
   await pg.evaluate(() => Promise.all([...document.querySelectorAll('img')].map(i => i.decode().catch(() => {}))));
   await pg.screenshot({ path: file, animations: 'disabled', ...opts });
@@ -92,7 +93,7 @@ const shot = async (pg, file, opts = {}) => {
   await page.evaluate(async () => { for (let i = 0; i < 100; i++) { const k = await caches.keys(); if (k.includes('hometraining-v5@/app/') && !k.includes('hometraining-v3')) return; await new Promise(r => setTimeout(r, 150)); } });
   await page.reload();
   const keys = await page.evaluate(() => caches.keys());
-  ok('SW 업데이트: v15 활성화, 이 앱의 v3 캐시 삭제', keys.includes(CACHE) && !keys.includes('hometraining-v3'), keys.join(','));
+  ok('SW 업데이트: v16 활성화, 이 앱의 v3 캐시 삭제', keys.includes(CACHE) && !keys.includes('hometraining-v3'), keys.join(','));
   ok('R02: 같은 origin 다른 앱 캐시(other-app-v1, /hometraining/의 hometraining-v2) 보존', keys.includes('other-app-v1') && keys.includes('hometraining-v2'), keys.join(','));
   const cached = await page.evaluate(async (C) => (await (await caches.open(C)).keys()).map(r => new URL(r.url).pathname), CACHE);
   ok(`SW 프리캐시에 운동 이미지 ${MANIFEST.length * 2}개(manifest ${MANIFEST.length}종 썸네일+원본)`, cached.filter(p => p.includes('/assets/exercises/') && p.endsWith('.webp')).length === MANIFEST.length * 2, cached.filter(p => p.endsWith('.webp')).length);
@@ -220,6 +221,7 @@ const shot = async (pg, file, opts = {}) => {
   await page.goto(URL + 'index.html#today'); await page.waitForSelector('#todayBody .card');
   await page.evaluate(() => { curKey = 'A'; renderToday(); });
   const offExp = R_A_FINAL();
+  await page.evaluate(async () => { for (const e of document.querySelectorAll('#todayBody .exPic[data-img]')) { e.scrollIntoView({ block: 'center' }); for (let t = 0; t < 40; t++) { const i = e.querySelector('img'); if (!i || i.classList.contains('ok') || e.querySelector('.failed')) break; await new Promise(z => setTimeout(z, 100)); } } window.scrollTo(0, 0); });   // loading=lazy: 카드마다 화면에 보이게 해서 로드
   await page.waitForFunction((n) => document.querySelectorAll('#todayBody .exPic img.ok').length >= n, offExp, { timeout: 8000 }).catch(() => {});
   const offGot = await page.evaluate(() => ({ meta: !!IMG_META && Object.keys(IMG_META).length, ok: document.querySelectorAll('#todayBody .exPic img.ok').length }));
   const offAnim = await page.evaluate(() => [...document.querySelectorAll('#todayBody [data-anim]')].filter(el => /^a\d$/.test(el.dataset.anim)).length);
@@ -913,6 +915,26 @@ const shot = async (pg, file, opts = {}) => {
     ok('HT-034(가상 승인 6종): 기본 동작으로 돌리면 대체 동작 이미지는 사라지고 원래 운동(벽 스쿼트·라잉 레그 컬·암 슬링, 미승인)은 개념도', !imgsAb.some(id => ['box-squat-bench', 'towel-hamstring-curl', 'reverse-crunch'].includes(id)) && imgsAb.includes('dumbbell-hip-thrust') && imgsAb.includes('band-side-lying-leg-raise'), JSON.stringify(imgsAb));
     ok('HT-034(가상 승인 6종): 루틴 B 리버스 크런치(b7)·루틴 C 실내 자전거(c1) 표시', r.B.some(x => x.img === 'reverse-crunch' && x.ok) && r.C.some(x => x.img === 'stationary-bike' && x.ok), JSON.stringify({ B: r.B, C: r.C }));
     ok('HT-034(가상 승인 6종): 오늘 탭 그림은 모두 로드, 재제작(암 슬링) 표시 0', shown.every(x => x.ok) && !shown.some(x => x.img === 'hanging-knee-raise-arm-sling'), JSON.stringify([...new Set(shown.map(x => x.img))]));
+  }
+
+  { // 사용자 요청(16:37): 그림 ↔ 움직이는 동작 전환 버튼 — 기본 동작에만, 대체 동작에는 없음
+    const cx = await browser.newContext({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block' });
+    const w = await cx.newPage(); const pe = []; w.on('pageerror', e => pe.push(e.message));
+    await w.goto(URL + 'index.html#today'); await w.waitForSelector('#todayBody .card'); await w.waitForFunction(() => IMG_META !== null);
+    await w.evaluate(() => { curKey = 'A'; mem.weights = {}; renderToday(); });
+    const before = await w.evaluate(() => { const ex = document.querySelector('[data-ex="a1"]').closest('.ex'); return { btn: !!ex.querySelector('[data-motion="a1"]'), boxHidden: ex.querySelector('[data-motion-box="a1"]').hidden, picShown: getComputedStyle(ex.querySelector('.exPic[data-img]')).display !== 'none', boxDisp: getComputedStyle(ex.querySelector('[data-motion-box="a1"]')).display }; });
+    await w.click('[data-motion="a1"]'); await w.waitForTimeout(400);
+    const on = await w.evaluate(() => { const ex = document.querySelector('[data-ex="a1"]').closest('.ex'); const box = ex.querySelector('[data-motion-box="a1"]'); return { svg: !!box.querySelector('svg .live line'), boxDisp: getComputedStyle(box).display, picDisp: getComputedStyle(ex.querySelector('.exPic[data-img]')).display, label: ex.querySelector('[data-motion="a1"]').textContent }; });
+    await w.click('[data-motion="a1"]');
+    const off = await w.evaluate(() => { const ex = document.querySelector('[data-ex="a1"]').closest('.ex'); return { boxDisp: getComputedStyle(ex.querySelector('[data-motion-box="a1"]')).display, picDisp: getComputedStyle(ex.querySelector('.exPic[data-img]')).display, label: ex.querySelector('[data-motion="a1"]').textContent }; });
+    await w.evaluate(() => { mem.weights = { a3: 1 }; renderToday(); });
+    const varBtn = await w.evaluate(() => !!document.querySelector('[data-ex="a3"]').closest('.ex').querySelector('[data-motion]'));
+    const conceptN = await w.evaluate(() => document.querySelector('[data-ex="a3"]').closest('.ex').querySelectorAll('[data-anim]').length);
+    await w.evaluate(() => { mem.weights = {}; renderToday(); document.querySelector('[data-ex="a1"]').closest('.ex').scrollIntoView({ block: 'start' }); });
+    await w.click('[data-motion="a1"]'); await w.waitForTimeout(700); await w.screenshot({ path: S + '/shots/412-motion-toggle.png' });
+    await cx.close();
+    ok('동작 보기: 기본은 그림, 버튼을 누르면 움직이는 막대 인형으로 바뀌고 다시 누르면 그림으로', before.btn && before.boxHidden && before.picShown && before.boxDisp === 'none' && on.svg && on.boxDisp !== 'none' && on.picDisp === 'none' && /그림 보기/.test(on.label) && off.boxDisp === 'none' && off.picDisp !== 'none' && /동작 보기/.test(off.label) && !pe.length, JSON.stringify({ before, on, off, pe }));
+    ok('동작 보기: 대체 동작(박스 스쿼트)에는 버튼 없음(원래 운동 움직임을 보여 주지 않음), 그 카드에 개념도도 없음', !varBtn && conceptN === 0, JSON.stringify({ varBtn, conceptN }));
   }
 
   // ---- R11: 이미지 로딩/실패 상태(서비스워커 우회, 네트워크 지연·실패 재현) ----
