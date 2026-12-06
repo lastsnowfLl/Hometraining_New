@@ -1,3 +1,13 @@
+# HT-042 (2026-12-06 19:02 KST 사용자 지시) — 운동 영상 37종 반영, v18 (dev 만, 실기기 확인 대기)
+- 반영 37 · 보류 0: 영상 해시·규격·원본 그림 해시(저장소 WebP = manifest) 모두 일치. `evidence/ht040-video-checks.txt`.
+- 파일 `assets/exercises/videos/<id>.mp4`(3.0MB), manifest `video{path, sha256, kind motion|two, source_image_sha256, …}`.
+- 앱: 연속 12 = 오늘 탭·운동 상세에서 화면에 보일 때만 무음 반복, 밖이면 정지(IntersectionObserver, 앱 숨김 시 정지). 두 자세 25 = `▶ 두 자세 보기` 누를 때만 + "두 자세를 번갈아 보여 줘요(연속 동작 아님)". 미등록·원본 그림 해시 불일치·재생 실패·동작 줄이기 = 정지 그림(동작 줄이기면 `▶ 동작 영상 보기`로만). 연속 영상이 있으면 막대 인형 버튼 생략.
+- 오프라인: 설치 때 영상 안 받음(preload none, src 는 재생 때). SW 가 재생한 영상만 `hometraining-media@<scope>` 에 저장(버전 바뀌어도 유지, manifest 에 없는 영상 정리), Range 요청은 저장본을 잘라 206. 오프라인에서 저장 안 된 영상은 요청하지 않고 정지 그림.
+- 도구: `make-thumbs.py --verify-videos`, 일반 실행 시 그림이 바뀌면 영상 연결 해제(video → video_stale). 테스트 서버 mp4·Range 지원.
+- E2E 220/220 연속 3회(19:14·19:15·19:17 KST). 운영 main 은 v15(미병합·미배포).
+
+---
+
 # HT-041 (2026-12-06 17:17 KST) — 이미지 13종 반영, v17 (운영 배포 대기)
 - 준비운동 5·마무리 7 그림을 체크 항목에 표시(+ 동작 보기), 암 슬링 니레이즈 재제작본 교체. 쉬는 날 화면 그림 로드 누락 버그 수정. SW `v17`.
 - E2E 204/204 연속 3회(17:25·17:26·17:26 KST). `--check` 37/37, `--verify-approvals` 0건. 증거 `evidence/ht041-checks.txt`, `ht041-images-13.webp`, `412-rest-cooldown.webp`.

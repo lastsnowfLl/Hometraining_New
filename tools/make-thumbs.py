@@ -123,6 +123,29 @@ def approval_problems(items, root=ROOT):
         if why: out.append((x['id'], ' / '.join(why)))
     return out
 
+def video_problems(items, root=ROOT):
+    """(HT-040) 영상: 파일 있음 · 파일 해시 = video.sha256 · video.source_image_sha256 = 지금 그림 해시(= manifest sha256)."""
+    out = []
+    for x in items:
+        v = x.get('video')
+        if not v: continue
+        f = os.path.join(root, v.get('path', ''))
+        why = []
+        if not re.match(r'^assets/exercises/videos/[\w-]+\.mp4$', v.get('path', '')): why.append('경로 형식 오류')
+        elif not os.path.isfile(f): why.append('영상 파일 없음')
+        elif _sha(f) != v.get('sha256'): why.append('영상 해시 불일치')
+        img = os.path.join(root, x['path'])
+        if os.path.isfile(img) and v.get('source_image_sha256') != _sha(img): why.append('원본 그림이 바뀜(영상 원본 해시 불일치)')
+        if v.get('kind') not in ('motion', 'two'): why.append('kind 오류')
+        if why: out.append((x['id'], ' / '.join(why)))
+    return out
+
+if '--verify-videos' in sys.argv:   # 영상 무결성만 검사(쓰기 없음)
+    probs = video_problems(items)
+    for i, why in probs: print(f'영상 무효 {i} — {why}')
+    print(f"영상 무결성: {sum(1 for x in items if x.get('video'))}개 등록 · 문제 {len(probs)}건")
+    sys.exit(1 if probs else 0)
+
 if '--verify-approvals' in sys.argv:   # 승인 무결성만 검사(쓰기 없음): python3 tools/make-thumbs.py --verify-approvals [manifest.json]
     rest = [a for a in sys.argv[1:] if a != '--verify-approvals']
     man = rest[0] if rest else MAN
@@ -158,6 +181,11 @@ for i, why in approval_problems(items):
     x['final_review'] = 'pending_chatgpt'; x['review'] = 'pending'; x.pop('approved_sha256', None)
     x['approval_reset'] = why
     print(f'승인 초기화: {i} — {why}')
+# 그림이 바뀌었거나 영상 파일이 맞지 않으면 영상 연결 해제(fail closed — 정지 그림만)
+for i, why in video_problems(items):
+    x = next(z for z in items if z['id'] == i)
+    x['video_stale'] = {**x.pop('video'), 'reason': why}
+    print(f'영상 연결 해제: {i} — {why}')
 json.dump(items, open(MAN, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
 open(MAN, 'a', encoding='utf-8').write('\n')
 print(f"{len(items)}개 썸네일 생성")

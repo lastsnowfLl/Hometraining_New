@@ -3,11 +3,14 @@
 //  - 캐시 이름은 PREFIX + 이 앱의 경로(scope)로 만들고, 지울 때도 이 앱 것만 지움
 //  - 이 앱 경로(scope) 밖의 요청은 손대지 않음
 //  - 정상(200, 같은 출처) 응답만 저장, 앱 화면(index)은 앱 주소로 연 경우만 저장
-const VERSION = 'v17';
+const VERSION = 'v18';
 const PREFIX = 'hometraining-';
 const SCOPE = new URL(self.registration.scope).pathname;          // 예: /Hometraining_New/
 const CACHE = PREFIX + VERSION + '@' + SCOPE;
 const INDEX = new URL('./index.html', self.registration.scope).href;
+// 운동 영상(HT-040): 설치 때 받지 않고, 한 번 재생한 영상만 따로 저장(앱 버전이 바뀌어도 유지, manifest 에 없는 영상은 정리)
+const MEDIA = PREFIX + 'media@' + SCOPE;
+const isVideo = (url) => url.pathname.startsWith(SCOPE + 'assets/exercises/videos/') && url.pathname.endsWith('.mp4');
 const CORE = [
   './',
   './index.html',
@@ -51,13 +54,45 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     (async () => {
-      for (const k of await caches.keys()) if (k !== CACHE && await isOwnCache(k)) await caches.delete(k);
+      for (const k of await caches.keys()) if (k !== CACHE && k !== MEDIA && await isOwnCache(k)) await caches.delete(k);
+      await pruneMedia();
       await self.clients.claim();
     })()
   );
 });
 
 const okToStore = (res) => res && res.ok && res.status === 200 && res.type === 'basic';
+
+// manifest 에 지금 등록된 영상(경로+해시 앞 12자리)만 남기고 지움
+async function pruneMedia() {
+  try {
+    const res = (await (await caches.open(CACHE)).match('./assets/exercises/manifest.json')) || await fetch('./assets/exercises/manifest.json');
+    const list = await res.json();
+    const keep = new Set(list.filter((x) => x.video && x.video.path && x.video.sha256).map((x) => new URL('./' + x.video.path + '?v=' + x.video.sha256.slice(0, 12), self.registration.scope).href));
+    const c = await caches.open(MEDIA);
+    for (const r of await c.keys()) if (!keep.has(r.url)) await c.delete(r);
+  } catch (e) { /* 정리 실패는 무시 */ }
+}
+// 영상 응답: 저장본이 있으면 그것, 없으면 전체를 받아(Range 없이) 저장. 재생기가 일부(Range)를 요청하면 잘라서 206 으로.
+async function mediaResponse(req) {
+  const c = await caches.open(MEDIA);
+  let full = await c.match(req.url);
+  if (!full) {
+    const res = await fetch(req.url, { credentials: 'same-origin' });
+    if (!okToStore(res)) return res;
+    await c.put(req.url, res.clone());
+    full = res;
+  }
+  const range = req.headers.get('range');
+  if (!range) return full;
+  const buf = await full.arrayBuffer();
+  const m = /bytes=(\d*)-(\d*)/.exec(range) || [];
+  const size = buf.byteLength;
+  let start = m[1] ? +m[1] : 0, end = m[2] ? Math.min(+m[2], size - 1) : size - 1;
+  if (!m[1] && m[2]) { start = Math.max(0, size - +m[2]); end = size - 1; }
+  if (start >= size || start > end) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+  return new Response(buf.slice(start, end + 1), { status: 206, headers: { 'Content-Type': 'video/mp4', 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': String(end - start + 1), 'Accept-Ranges': 'bytes' } });
+}
 const isAppDoc = (url) => url.pathname === SCOPE || url.pathname === SCOPE + 'index.html';
 
 self.addEventListener('fetch', (e) => {
@@ -83,6 +118,8 @@ self.addEventListener('fetch', (e) => {
     })());
     return;
   }
+
+  if (isVideo(url)) { e.respondWith(mediaResponse(req).catch(() => Response.error())); return; }
 
   // 앱 파일: 저장본을 먼저 쓰고, 없으면 받아서 정상 응답만 저장
   e.respondWith((async () => {

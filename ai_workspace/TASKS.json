@@ -358,10 +358,10 @@
  {
   "id": "HT-040",
   "owner": "ChatGPT",
-  "status": "TODO",
+  "status": "DONE",
   "dependsOn": [],
   "description": "운동 동작 영상(이미지→영상, 반복 재생) 25종 — 시범 2종(힙 쓰러스트·벤치프레스) 먼저. 요청서 ai_workspace/VIDEO_REQUEST.md",
-  "note": "사용자 선택(16:49): 3번 AI 영상 방식. 납품 후 Claude 가 앱 연결(화면에 보일 때만 재생, 실패 시 정지 그림, 본 영상만 오프라인 저장)"
+  "note": "HT-040_Complete_37.zip 납품(연속 12·두 자세 25) — HT-042 로 앱 반영"
  },
  {
   "id": "HT-038",
@@ -392,5 +392,17 @@
   "description": "이미지 13종 반영: 준비운동 5·마무리 7 신규(체크 항목에 그림 + 동작 보기), 암 슬링 니레이즈 재제작본 교체(remake 해제). 쉬는 날 화면 그림 로드 누락 버그 수정. SW v17",
   "evidence": "E2E 204/204 ×3, evidence/ht041-checks.txt, ht041-images-13.webp, 412-rest-cooldown.webp",
   "note": "승인 JSON 없음 → 13종 final_review pending_chatgpt. 확인 필요: w5 밴드를 손바닥으로 잡은 듯(앱 문구 '손목에 감아 쥐지 않기'), s2 손바닥 지지(앱 문구 '팔뚝으로'), s3 흰 외곽 190px. 운영 배포는 사용자 확인 대기"
+ },
+ {
+  "id": "HT-042",
+  "owner": "Claude",
+  "status": "READY_FOR_HANDOFF",
+  "dependsOn": [
+   "HT-040"
+  ],
+  "description": "운동 영상 37종 반영(v18): 연속 영상 12 = 오늘 탭·운동 상세에서 화면에 보일 때만 무음 반복 재생/밖이면 정지, 두 자세 영상 25 = '두 자세 보기' 누를 때만. 미등록·원본 그림 해시 불일치·재생 실패·동작 줄이기 = 정지 그림. 설치 때 미저장, 재생한 영상만 별도 저장소(media)에 저장·오프라인 재생(Range 206)",
+  "acceptance": "보류 0(37/37 원본 그림 해시 일치), E2E 220/220 ×3, main 병합·배포는 사용자 실기기 확인 후",
+  "evidence": "evidence/ht040-video-checks.txt, e2e-result.txt, 412-video-motion-a1.webp, 412-video-two-a3.webp, 412-video-detail-a1.webp",
+  "note": "승인 JSON 없음(영상 approval preview_only). 영상 원본 그림이 바뀌면 make-thumbs.py 가 연결 해제. 운영 main 은 v15 — v16~v18 dev 에만"
  }
 ]

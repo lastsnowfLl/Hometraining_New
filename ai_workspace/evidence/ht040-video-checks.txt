@@ -1,0 +1,47 @@
+# HT-040 영상 인계 검증 (2026-12-06 KST)
+HT-040_Complete_37.zip SHA-256 e5475bd3c81d363b5c8738f25ce35423e81a75f603e0844ab9f4be122bfb6f72 · testzip 오류 없음 · 76개 항목
+정지 이미지 ZIP 첨부 없음 → 현재 저장소(HT-041 반영본) 그림과 대조
+
+methods Counter({'two': 25, 'motion': 12})
+통과 dumbbell-hip-thrust motion 4.0 101 
+통과 dumbbell-neutral-grip-bench-press two 3.0 67 
+통과 dumbbell-good-morning-hug motion 3.0 87 
+통과 crunch motion 3.0 79 
+통과 reverse-crunch motion 3.0 107 
+통과 knee-side-plank motion 3.0 81 
+통과 wall-squat two 3.0 59 
+통과 box-squat-bench two 3.0 134 
+통과 dumbbell-floor-press two 3.0 82 
+통과 band-side-lying-leg-raise two 3.0 68 
+통과 cat-cow motion 3.0 80 
+통과 band-glute-bridge-abduction motion 3.0 50 
+통과 cross-body-shoulder-stretch motion 3.0 66 
+통과 foam-roller-thoracic-extension motion 3.0 90 
+통과 foam-roller-chest-opener motion 3.0 52 
+통과 supine-figure-4-stretch motion 3.0 60 
+통과 dead-bug two 3.0 47 
+통과 prone-t-w-raise two 3.0 57 
+통과 band-row two 3.0 66 
+통과 cable-pushdown two 3.0 116 
+통과 supine-knee-windshield-wiper two 3.0 48 
+통과 band-hamstring-stretch two 3.0 79 
+통과 massage-ball-glute two 3.0 80 
+통과 foam-roller-quad two 3.0 54 
+통과 bench-hip-flexor-stretch two 3.0 85 
+통과 hanging-knee-raise-arm-sling two 3.0 106 
+통과 band-pull-apart-external-rotation two 3.0 70 
+통과 lying-ez-triceps-extension two 3.0 100 
+통과 dumbbell-lying-leg-curl two 3.0 55 
+통과 knee-push-up two 3.0 51 
+통과 straight-leg-raise two 4.0 53 
+통과 band-clamshell two 3.0 49 
+통과 towel-hamstring-curl two 3.0 74 
+통과 dumbbell-floor-fly two 3.0 51 
+통과 stationary-bike two 2.0 140 
+통과 bench-dip motion 3.0 115 
+통과 assisted-dip two 3.0 135 
+통과 37 보류 0 []
+
+## 규격 기준: H.264 yuv420p 720×900, 소리 없음, 600KB 이하, faststart(moov 가 mdat 앞), 1~6초
+
+영상 무결성: 37개 등록 · 문제 0건

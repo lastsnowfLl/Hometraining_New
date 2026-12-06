@@ -137,6 +137,10 @@ nav.tabs button.on{color:var(--acc);font-weight:700}
 .varSafe{font-size:12px;color:var(--warn);margin:-4px 0 10px}
 .provTag{font-size:11px;color:var(--mute);margin-top:4px;text-align:center}
 .exPic[hidden],.anim[hidden]{display:none!important}
+.exVid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;opacity:0;transition:opacity .25s;background:#161618;pointer-events:none}
+.exVid.on{opacity:1}
+.motionRow{gap:8px;flex-wrap:wrap}
+.vidNote{font-size:11px;color:var(--mute);text-align:center;margin:-4px 0 6px}
 .motionRow{display:flex;justify-content:center;margin:2px 0 8px}
 .motionBtn{font-size:13px;padding:6px 14px}
 .lcard .info{padding:9px 10px 11px}
@@ -679,7 +683,7 @@ function openLib(id){
     ${need.length?`<div class="muted" style="color:var(--warn)">보유 장비에 없음: ${esc(need.map(q=>EQUIP[q]).join('·'))}</div>`:''}
     ${x.warn?`<div class="note" role="note"><b>주의</b> ${esc(x.warn)}</div>`:''}
     <div class="note" role="note" style="margin-top:6px">${esc(SAFETY)}</div>
-    <div class="hero">${picHtml(x,true)}</div>
+    <div class="hero">${picHtml(x,true)}${x.img?vidHtml(x.img):''}</div>${x.img?ctlHtml(x.img,null):''}
     <h3 style="margin:4px 0 6px">타깃 근육</h3>
     <div>${x.p.map(m=>`<span class="mtag p">${esc(m)}</span>`).join('')}${x.s.map(m=>`<span class="mtag s">${esc(m)}</span>`).join('')}</div>
     <div class="muted" style="font-size:11px">주황 = 주동근, 연한 색 = 보조근</div>
@@ -694,7 +698,7 @@ function openLib(id){
     ${x.img?`<div class="muted" style="margin-top:6px;font-size:11px">${esc(imgStatus(x.img))}</div>`:''}
     <div class="row" style="margin-top:12px">${x.rt?`<a class="btn ghost sm" style="text-decoration:none;text-align:center;flex:1" href="https://www.youtube.com/results?search_query=${encodeURIComponent(ytQuery[x.rt]||x.n)}" target="_blank" rel="noopener noreferrer">▶ 영상 찾기</a>`:''}
       ${rk?`<button class="btn sm" style="flex:1" id="dGo">${esc(R[rk].name)}로 이동</button>`:''}<button class="btn ghost sm" style="flex:1" onclick="hideModal()">닫기</button></div>`,()=>{
-    $('#modal').classList.add('sheetmode');bindImgFallback($('#modalCard'));
+    $('#modal').classList.add('sheetmode');bindImgFallback($('#modalCard'));bindVideos($('#modalCard'));
     $('#dFav').onclick=()=>{toggleFav(x.id);$('#dFav').classList.toggle('on',isFav(x.id));$('#dFav').setAttribute('aria-pressed',isFav(x.id));renderLib()};
     const dg=$('#dGo');if(dg)dg.onclick=()=>{hideModal();curKey=rk;go('today')};
   });
@@ -793,13 +797,53 @@ function todayPic(e,sel){
   const L=LIB.find(x=>x.rt===e.id);const v=selVariant(e.id,sel);
   const cand=v?v.img:L&&L.img;const img=imgToday(cand)?cand:null;   // 활성화 조건(2026-12-06 사용자 결정): LIB(또는 variant)에 img 지정 + manifest 등록 + 재제작 요청 아님 (라이브러리와 동일)
   if(v){const label=`<div class="varTag">대체 동작: ${esc(v.n)}</div>`;
-    if(img)return `${label}<div class="exPic" data-img="${esc(img)}">${imgHtml(img,v.n,false,(L.p||[])[0])}</div>${imgProvisional(img)?'<div class="provTag">임시 이미지 · 원본 교체 예정</div>':''}`;
+    if(img)return `${label}<div class="exPic" data-img="${esc(img)}">${imgHtml(img,v.n,false,(L.p||[])[0])}${vidHtml(img)}</div>${imgProvisional(img)?'<div class="provTag">임시 이미지 · 원본 교체 예정</div>':''}${ctlHtml(img,null)}`;
     return `${label}<div class="exPic noimg"><div class="prep"><b>${cand&&imgMeta(cand)?(imgMeta(cand).remake_requested?'대체 동작 그림 재제작 중':'대체 동작 그림 준비 중'):'대체 동작 그림 준비 중'}</b><span>${esc(v.n)}${v.note?' · '+esc(v.note):''}</span></div></div>`;}  // 원래 동작 그림을 쓰지 않음
-  if(img)return `<div class="exPic" data-img="${esc(img)}">${imgHtml(img,e.n,false,(L.p||[])[0])}</div>${imgProvisional(img)?'<div class="provTag">임시 이미지 · 원본 교체 예정</div>':''}${AN[e.id]?motionHtml(e.id):''}`;
+  if(img)return `<div class="exPic" data-img="${esc(img)}">${imgHtml(img,e.n,false,(L.p||[])[0])}${vidHtml(img)}</div>${imgProvisional(img)?'<div class="provTag">임시 이미지 · 원본 교체 예정</div>':''}${ctlHtml(img,AN[e.id]?e.id:null)}`;
   return `<div class="anim" data-anim="${e.id}"></div>`;
 }
 // 그림 ↔ 움직이는 동작(막대 인형) 전환. 기본 동작에만(대체 동작은 원래 운동 움직임을 보여 주면 안 되므로 버튼 없음)
 function motionHtml(id){return `<div class="anim motion" data-motion-box="${id}" hidden></div><div class="motionRow"><button type="button" class="btn ghost sm motionBtn" data-motion="${id}" aria-pressed="false">▶ 동작 보기</button></div>`}
+// ---- 운동 영상(HT-040) ----
+// 연속 영상(kind motion): 화면에 보일 때만 소리 없이 반복 재생, 화면 밖이면 멈춤. 두 자세 영상(kind two): '두 자세 보기'를 눌렀을 때만.
+// 영상이 없거나·원본 그림과 해시가 다르거나·재생 실패·'동작 줄이기' 설정이면 정지 그림이 기본(영상은 그림 위에 겹쳐 재생될 때만 보임).
+// 설치 때 미리 받지 않음(preload=none, src 는 재생할 때 붙임) → 서비스워커가 한 번 재생한 영상만 저장.
+const REDUCE=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function vidOf(id){const m=imgMeta(id);const v=m&&imgToday(id)&&m.video;
+  return v&&/^assets\/exercises\/videos\/[\w-]+\.mp4$/.test(v.path)&&v.source_image_sha256===m.sha256&&(v.kind==='motion'||v.kind==='two')?v:null}
+function vidHtml(id){const v=vidOf(id);if(!v)return '';
+  return `<video class="exVid" muted loop playsinline disablepictureinpicture preload="none" aria-hidden="true" data-vid="${esc(id)}" data-kind="${v.kind}" data-vsrc="${esc(v.path)}?v=${esc(v.sha256.slice(0,12))}"></video>`}
+function ctlHtml(img,motionId){const v=vidOf(img);const btns=[];
+  if(v&&(v.kind==='two'||REDUCE()))btns.push(`<button type="button" class="btn ghost sm" data-vidbtn="${esc(img)}" aria-pressed="false">${v.kind==='two'?'▶ 두 자세 보기':'▶ 동작 영상 보기'}</button>`);
+  const stick=motionId&&!(v&&v.kind==='motion');   // 연속 영상이 있으면 막대 인형 버튼은 생략
+  const row=btns.join('')+(stick?`<button type="button" class="btn ghost sm motionBtn" data-motion="${motionId}" aria-pressed="false">▶ 동작 보기</button>`:'');
+  return (stick?`<div class="anim motion" data-motion-box="${motionId}" hidden></div>`:'')+(row?`<div class="motionRow">${row}</div>`:'')+(v&&v.kind==='two'?'<div class="vidNote">두 자세를 번갈아 보여 줘요(연속 동작 아님)</div>':'')}
+const VID={io:null};
+function vidFail(v){const id=v.dataset.vid;const root=v.closest('.ex,.chk,#modalCard')||document;v.remove();
+  root.querySelectorAll(`[data-vidbtn="${id}"]`).forEach(b=>{b.disabled=true;b.textContent='영상을 불러오지 못했어요';b.setAttribute('aria-pressed','false')})}
+function vidPlay(v){if(!v.isConnected)return;
+  if(!v.getAttribute('src')&&!navigator.onLine&&'caches' in window){   // 오프라인: 저장해 둔 영상만(없으면 정지 그림 그대로, 오류 요청 없음)
+    if(v._chk)return;v._chk=true;caches.match(new URL(v.dataset.vsrc,location.href).href).then(hit=>{v._chk=false;
+      if(hit){v.src=v.dataset.vsrc;vidPlay(v)}else if(v.dataset.user==='1')vidFail(v)}).catch(()=>{v._chk=false});return}
+  if(!v.getAttribute('src'))v.src=v.dataset.vsrc;
+  const p=v.play();if(p&&p.catch)p.catch(()=>{if(v.error)vidFail(v)})}
+function vidStop(v){if(!v.paused)v.pause()}
+function vidWant(v){return v.dataset.kind==='motion'?!REDUCE()||v.dataset.user==='1':v.dataset.user==='1'}
+function bindVideos(root){
+  if(!VID.io&&'IntersectionObserver' in window)VID.io=new IntersectionObserver(es=>es.forEach(en=>{const v=en.target;v._vis=en.isIntersecting&&en.intersectionRatio>0;
+    if(v._vis&&vidWant(v))vidPlay(v);else vidStop(v)}),{threshold:[0,0.25]});
+  root.querySelectorAll('video.exVid').forEach(v=>{if(v._bound)return;v._bound=true;
+    v.addEventListener('playing',()=>v.classList.add('on'));
+    v.addEventListener('error',()=>vidFail(v));
+    if(VID.io)VID.io.observe(v);});
+}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-vidbtn]');if(!b||b.disabled)return;
+  const root=b.closest('.ex,.chk,#modalCard')||document;const v=root.querySelector(`video.exVid[data-vid="${b.dataset.vidbtn}"]`);if(!v)return;
+  const on=v.dataset.user!=='1';v.dataset.user=on?'1':'0';
+  if(on){vidPlay(v);b.textContent='■ 그림 보기';b.setAttribute('aria-pressed','true')}
+  else{vidStop(v);v.classList.remove('on');b.textContent=v.dataset.kind==='two'?'▶ 두 자세 보기':'▶ 동작 영상 보기';b.setAttribute('aria-pressed','false')}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)document.querySelectorAll('video.exVid').forEach(vidStop);
+  else document.querySelectorAll('video.exVid').forEach(v=>{if(v._vis&&vidWant(v))vidPlay(v)})});
 $('#todayBody').addEventListener('click',ev=>{const b=ev.target.closest('[data-motion]');if(!b)return;
   const ex=b.closest('.ex,.chk')||document;const id=b.dataset.motion;const box=ex.querySelector(`[data-motion-box="${id}"]`);const pic=ex.querySelector('.exPic[data-img]');if(!box)return;
   const show=box.hidden;if(show&&!box.firstChild)mountAnim(box,id);if(show&&!animRun){animRun=true;requestAnimationFrame(animLoop)}
@@ -840,7 +884,7 @@ function renderPick(){
     b.onclick=()=>{curKey=k;renderToday()};el.appendChild(b)});
 }
 function chkList(items,arr,kind){
-  return items.map((it,i)=>`<div class="chk ${arr.includes(i)?'done':''}"><input type="checkbox" id="${kind}${i}" data-k="${kind}" data-i="${i}" ${arr.includes(i)?'checked':''}><div style="flex:1"><label for="${kind}${i}"><b style="font-weight:500">${esc(it.t)}</b>${it.d?`<br><span class="muted">${esc(it.d)}</span>`:''}</label>${it.id?`${it.img&&imgToday(it.img)?`<div class="exPic" data-img="${esc(it.img)}">${imgHtml(it.img,it.t,false,'')}</div>${AN[it.id]?motionHtml(it.id):''}`:`<div class="anim" data-anim="${it.id}"></div>`}<a class="vlink" href="https://www.youtube.com/results?search_query=${encodeURIComponent(ytQuery[it.id]||it.t)}" target="_blank" rel="noopener noreferrer">▶ 유튜브에서 영상 찾아보기</a>`:''}</div></div>`).join('');
+  return items.map((it,i)=>`<div class="chk ${arr.includes(i)?'done':''}"><input type="checkbox" id="${kind}${i}" data-k="${kind}" data-i="${i}" ${arr.includes(i)?'checked':''}><div style="flex:1"><label for="${kind}${i}"><b style="font-weight:500">${esc(it.t)}</b>${it.d?`<br><span class="muted">${esc(it.d)}</span>`:''}</label>${it.id?`${it.img&&imgToday(it.img)?`<div class="exPic" data-img="${esc(it.img)}">${imgHtml(it.img,it.t,false,'')}${vidHtml(it.img)}</div>${ctlHtml(it.img,AN[it.id]?it.id:null)}`:`<div class="anim" data-anim="${it.id}"></div>`}<a class="vlink" href="https://www.youtube.com/results?search_query=${encodeURIComponent(ytQuery[it.id]||it.t)}" target="_blank" rel="noopener noreferrer">▶ 유튜브에서 영상 찾아보기</a>`:''}</div></div>`).join('');
 }
 function renderToday(){
   renderPick();
@@ -853,6 +897,7 @@ function renderToday(){
     $('#todayBody').innerHTML=pendingCard()+h;
     document.querySelectorAll('#todayBody [data-anim]').forEach(el=>mountAnim(el,el.dataset.anim));
     bindImgFallback($('#todayBody'));   // 쉬는 날 화면도 그림 로드 처리(마무리 스트레칭 그림)
+    bindVideos($('#todayBody'));
     bindToday();save();return;
   }
   // progress
@@ -882,6 +927,7 @@ function renderToday(){
   $('#todayBody').innerHTML=pendingCard()+h;
   document.querySelectorAll('#todayBody [data-anim]').forEach(el=>mountAnim(el,el.dataset.anim));
   bindImgFallback($('#todayBody'));
+  bindVideos($('#todayBody'));
   bindToday(); save();
 }
 function bindToday(){
@@ -969,11 +1015,11 @@ $('#ib-add').onclick=()=>{
 /* ---------- data ---------- */
 $('#copyData').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({log:mem.log,inbody:mem.inbody,favorites:mem.favorites,equipment:mem.equipment},null,1));$('#dataMsg').textContent='클립보드에 복사했어요.'}catch(e){$('#dataMsg').textContent='이 화면에서는 복사가 막혀 있어요.'}};
 // 실기기 검증(HT-016)용: 지금 이 기기에서 쓰는 앱 버전 = 서비스워커 캐시 이름(sw.js VERSION)
-const APP_VERSION='v17';
+const APP_VERSION='v18';
 (function showVer(){const el=$('#appVer');if(!el)return;const base='앱 버전 '+APP_VERSION;
   if(!('caches' in window)){el.textContent=base+' · 오프라인 저장 미지원 브라우저';return}
   const scope=new URL('./',location.href).pathname;
-  caches.keys().then(k=>{const mine=k.filter(x=>x.startsWith('hometraining-')&&x.endsWith('@'+scope)).map(x=>x.slice(13,x.indexOf('@')));
+  caches.keys().then(k=>{const mine=k.filter(x=>x.startsWith('hometraining-')&&!x.startsWith('hometraining-media@')&&x.endsWith('@'+scope)).map(x=>x.slice(13,x.indexOf('@')));
     el.textContent=base+(mine.includes(APP_VERSION)?' · 오프라인 저장 완료':mine.length?' · 오프라인 저장 '+mine.join(',')+' (앱을 닫았다 열면 갱신)':' · 오프라인 저장 준비 중')}).catch(()=>{el.textContent=base});})();
 $('#importData').onclick=()=>showModal(`<h2>기록 가져오기</h2><p class="muted">예전 화면에서 "기록 복사"로 복사한 내용을 아래에 붙여넣으세요. 같은 날짜의 기록은 가져온 내용으로 바뀌어요.</p><textarea id="impText" style="width:100%;height:140px;font:inherit;font-size:12px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px"></textarea><div class="muted" id="impMsg"></div><div class="row" style="margin-top:8px"><button class="btn ghost" onclick="hideModal()">취소</button><button class="btn" id="doImport">가져오기</button></div>`,()=>{$('#doImport').onclick=()=>{
   try{const d=JSON.parse($('#impText').value);

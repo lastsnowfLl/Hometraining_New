@@ -24,7 +24,7 @@ async function saveFailEvidence(tag) {
 const ok = (name, cond, info = '') => { results.push({ name, pass: !!cond, info: String(info) }); console.log((cond ? 'PASS ' : 'FAIL ') + name + (info ? ' — ' + info : '')); };
 const link = (target) => { fs.rmSync(S + '/srv/app', { force: true }); fs.symlinkSync(target, S + '/srv/app'); };
 const KEY = 'ht-plan-v1';
-const CACHE = 'hometraining-v17@/app/';
+const CACHE = 'hometraining-v18@/app/';
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(NEW, 'assets/exercises/manifest.json'), 'utf8'));
 // R15 최종 게이트(HT-024 v4): 앱 index.html 의 imgFinal 과 같은 규칙(review·final_review 모두 approved + 승인 해시 기록) — 테스트가 manifest 에서 기대값을 따로 계산
 // 오늘 탭 표시 규칙(2026-12-06 사용자 결정 '라이브러리와 똑같이'): manifest 등록 + 재제작 요청 아님
@@ -94,7 +94,7 @@ const shot = async (pg, file, opts = {}) => {
   await page.evaluate(async () => { for (let i = 0; i < 100; i++) { const k = await caches.keys(); if (k.includes('hometraining-v5@/app/') && !k.includes('hometraining-v3')) return; await new Promise(r => setTimeout(r, 150)); } });
   await page.reload();
   const keys = await page.evaluate(() => caches.keys());
-  ok('SW 업데이트: v17 활성화, 이 앱의 v3 캐시 삭제', keys.includes(CACHE) && !keys.includes('hometraining-v3'), keys.join(','));
+  ok('SW 업데이트: v18 활성화, 이 앱의 v3 캐시 삭제', keys.includes(CACHE) && !keys.includes('hometraining-v3'), keys.join(','));
   ok('R02: 같은 origin 다른 앱 캐시(other-app-v1, /hometraining/의 hometraining-v2) 보존', keys.includes('other-app-v1') && keys.includes('hometraining-v2'), keys.join(','));
   const cached = await page.evaluate(async (C) => (await (await caches.open(C)).keys()).map(r => new URL(r.url).pathname), CACHE);
   ok(`SW 프리캐시에 운동 이미지 ${MANIFEST.length * 2}개(manifest ${MANIFEST.length}종 썸네일+원본)`, cached.filter(p => p.includes('/assets/exercises/') && p.endsWith('.webp')).length === MANIFEST.length * 2, cached.filter(p => p.endsWith('.webp')).length);
@@ -926,18 +926,18 @@ const shot = async (pg, file, opts = {}) => {
     const w = await cx.newPage(); const pe = []; w.on('pageerror', e => pe.push(e.message));
     await w.goto(URL + 'index.html#today'); await w.waitForSelector('#todayBody .card'); await w.waitForFunction(() => IMG_META !== null);
     await w.evaluate(() => { curKey = 'A'; mem.weights = {}; renderToday(); });
-    const before = await w.evaluate(() => { const ex = document.querySelector('[data-ex="a1"]').closest('.ex'); return { btn: !!ex.querySelector('[data-motion="a1"]'), boxHidden: ex.querySelector('[data-motion-box="a1"]').hidden, picShown: getComputedStyle(ex.querySelector('.exPic[data-img]')).display !== 'none', boxDisp: getComputedStyle(ex.querySelector('[data-motion-box="a1"]')).display }; });
-    await w.click('[data-motion="a1"]'); await w.waitForTimeout(400);
-    const on = await w.evaluate(() => { const ex = document.querySelector('[data-ex="a1"]').closest('.ex'); const box = ex.querySelector('[data-motion-box="a1"]'); return { svg: !!box.querySelector('svg .live line'), boxDisp: getComputedStyle(box).display, picDisp: getComputedStyle(ex.querySelector('.exPic[data-img]')).display, label: ex.querySelector('[data-motion="a1"]').textContent }; });
-    await w.click('[data-motion="a1"]');
-    const off = await w.evaluate(() => { const ex = document.querySelector('[data-ex="a1"]').closest('.ex'); return { boxDisp: getComputedStyle(ex.querySelector('[data-motion-box="a1"]')).display, picDisp: getComputedStyle(ex.querySelector('.exPic[data-img]')).display, label: ex.querySelector('[data-motion="a1"]').textContent }; });
+    const before = await w.evaluate(() => { const ex = document.querySelector('[data-ex="a3"]').closest('.ex'); return { btn: !!ex.querySelector('[data-motion="a3"]'), boxHidden: ex.querySelector('[data-motion-box="a3"]').hidden, picShown: getComputedStyle(ex.querySelector('.exPic[data-img]')).display !== 'none', boxDisp: getComputedStyle(ex.querySelector('[data-motion-box="a3"]')).display }; });
+    await w.click('[data-motion="a3"]'); await w.waitForTimeout(400);
+    const on = await w.evaluate(() => { const ex = document.querySelector('[data-ex="a3"]').closest('.ex'); const box = ex.querySelector('[data-motion-box="a3"]'); return { svg: !!box.querySelector('svg .live line'), boxDisp: getComputedStyle(box).display, picDisp: getComputedStyle(ex.querySelector('.exPic[data-img]')).display, label: ex.querySelector('[data-motion="a3"]').textContent }; });
+    await w.click('[data-motion="a3"]');
+    const off = await w.evaluate(() => { const ex = document.querySelector('[data-ex="a3"]').closest('.ex'); return { boxDisp: getComputedStyle(ex.querySelector('[data-motion-box="a3"]')).display, picDisp: getComputedStyle(ex.querySelector('.exPic[data-img]')).display, label: ex.querySelector('[data-motion="a3"]').textContent }; });
     await w.evaluate(() => { mem.weights = { a3: 1 }; renderToday(); });
     const varBtn = await w.evaluate(() => !!document.querySelector('[data-ex="a3"]').closest('.ex').querySelector('[data-motion]'));
     const conceptN = await w.evaluate(() => document.querySelector('[data-ex="a3"]').closest('.ex').querySelectorAll('[data-anim]').length);
-    await w.evaluate(() => { mem.weights = {}; renderToday(); document.querySelector('[data-ex="a1"]').closest('.ex').scrollIntoView({ block: 'start' }); });
-    await w.click('[data-motion="a1"]'); await w.waitForTimeout(700); await w.screenshot({ path: S + '/shots/412-motion-toggle.png' });
+    await w.evaluate(() => { mem.weights = {}; renderToday(); document.querySelector('[data-ex="a3"]').closest('.ex').scrollIntoView({ block: 'start' }); });
+    await w.click('[data-motion="a3"]'); await w.waitForTimeout(700); await w.screenshot({ path: S + '/shots/412-motion-toggle.png' });
     await cx.close();
-    ok('동작 보기: 기본은 그림, 버튼을 누르면 움직이는 막대 인형으로 바뀌고 다시 누르면 그림으로', before.btn && before.boxHidden && before.picShown && before.boxDisp === 'none' && on.svg && on.boxDisp !== 'none' && on.picDisp === 'none' && /그림 보기/.test(on.label) && off.boxDisp === 'none' && off.picDisp !== 'none' && /동작 보기/.test(off.label) && !pe.length, JSON.stringify({ before, on, off, pe }));
+    ok('동작 보기(막대 인형, a3 벽 스쿼트 — 연속 영상이 없는 운동): 기본은 그림, 버튼을 누르면 움직이는 막대 인형으로 바뀌고 다시 누르면 그림으로', before.btn && before.boxHidden && before.picShown && before.boxDisp === 'none' && on.svg && on.boxDisp !== 'none' && on.picDisp === 'none' && /그림 보기/.test(on.label) && off.boxDisp === 'none' && off.picDisp !== 'none' && /동작 보기/.test(off.label) && !pe.length, JSON.stringify({ before, on, off, pe }));
     ok('동작 보기: 대체 동작(박스 스쿼트)에는 버튼 없음(원래 운동 움직임을 보여 주지 않음), 그 카드에 개념도도 없음', !varBtn && conceptN === 0, JSON.stringify({ varBtn, conceptN }));
   }
 
@@ -952,15 +952,126 @@ const shot = async (pg, file, opts = {}) => {
         for (const e of els) { e.scrollIntoView({ block: 'center' }); for (let t = 0; t < 40; t++) { const i = e.querySelector('img'); if (!i || i.classList.contains('ok') || e.querySelector('.failed')) break; await new Promise(z => setTimeout(z, 100)); } }
         return { imgs: els.map(e => e.dataset.img), ok: els.filter(e => (e.querySelector('img') || {}).classList?.contains('ok')).length, anim: document.querySelectorAll('#todayBody .chk [data-anim]').length }; }, key);
     }
-    await w.evaluate(() => { curKey = 'A'; renderToday(); document.querySelector('[data-motion="w2"]').scrollIntoView({ block: 'center' }); });
-    await w.click('[data-motion="w2"]'); await w.waitForTimeout(400);
-    const mv = await w.evaluate(() => { const c = document.querySelector('[data-motion="w2"]').closest('.chk'); return { svg: !!c.querySelector('[data-motion-box="w2"] svg'), pic: getComputedStyle(c.querySelector('.exPic')).display, checked: c.querySelector('input').checked }; });
+    await w.evaluate(() => { curKey = 'A'; renderToday(); document.querySelector('[data-motion="w3"]').scrollIntoView({ block: 'center' }); });
+    await w.click('[data-motion="w3"]'); await w.waitForTimeout(400);
+    const mv = await w.evaluate(() => { const c = document.querySelector('[data-motion="w3"]').closest('.chk'); return { svg: !!c.querySelector('[data-motion-box="w3"] svg'), pic: getComputedStyle(c.querySelector('.exPic')).display, checked: c.querySelector('input').checked }; });
     await w.evaluate(() => { curKey = 'R'; renderToday(); });
     await shot(w, S + '/shots/412-rest-cooldown.png');
     await cx.close();
     ok('HT-041: 루틴 A 준비 4·마무리 7, 루틴 B 준비 5·마무리 7 그림 표시·로드(막대 인형 대신)', res.A.imgs.length === 11 && res.A.ok === 11 && res.B.imgs.length === 12 && res.B.ok === 12 && res.A.anim === 0 && !pe.length, JSON.stringify(res));
     ok('HT-041: 쉬는 날 화면 마무리 7 그림도 로드(이전엔 로드 처리 누락으로 계속 "불러오는 중")', res.R.imgs.length === 7 && res.R.ok === 7, JSON.stringify(res.R));
     ok('HT-041: 준비운동 동작 보기 버튼 → 움직이는 그림, 체크박스는 바뀌지 않음', mv.svg && mv.pic === 'none' && !mv.checked, JSON.stringify(mv));
+  }
+
+  // ---- HT-040: 운동 영상 37종 — 등록·재생·정지·실패·동작 줄이기·오프라인(한 번 재생한 영상만) ----
+  const vstate = (pg, id, root = '#todayBody') => pg.evaluate(([id, root]) => { const v = document.querySelector(`${root} video.exVid[data-vid="${id}"]`); if (!v) return { none: true }; const pic = v.closest('.exPic,.hero'); const img = pic && pic.querySelector('img'); return { src: !!v.getAttribute('src'), paused: v.paused, on: v.classList.contains('on'), t: +v.currentTime.toFixed(2), kind: v.dataset.kind, imgOk: !!(img && img.classList.contains('ok')) }; }, [id, root]);
+  const toView = (pg, id) => pg.evaluate(id => { const e = document.querySelector(`#todayBody .exPic[data-img="${id}"]`); e.scrollIntoView({ block: 'center' }); }, id);
+  const playing = (pg, id, root = '#todayBody') => pg.waitForFunction(([id, root]) => { const v = document.querySelector(`${root} video.exVid[data-vid="${id}"]`); return v && !v.paused && v.classList.contains('on') && v.currentTime > 0.3; }, [id, root], { timeout: 10000 }).then(() => true).catch(() => false);
+  {
+    const cp = require('child_process');
+    const VQA = JSON.parse(fs.readFileSync(path.join(NEW, 'ai_workspace/HT-040_VIDEO_QA.json'), 'utf8'));
+    const VIDS = MANIFEST.filter(m => m.video);
+    ok('HT-040: 영상 37종 등록 = 연속 12 + 두 자세 25, 영상 파일 해시 = QA = manifest, 원본 그림 해시 = 지금 그림·manifest', VIDS.length === 37 && VIDS.filter(m => m.video.kind === 'motion').length === 12 && VIDS.filter(m => m.video.kind === 'two').length === 25 && VQA.every(q => { const m = MANIFEST.find(z => z.id === q.id); return m && m.video && SHA(path.join(NEW, m.video.path)) === q.sha256 && m.video.sha256 === q.sha256 && m.video.source_image_sha256 === q.source_image_sha256 && SHA(path.join(NEW, m.path)) === q.source_image_sha256 && m.sha256 === q.source_image_sha256 && (q.method === 'motion' ? 'motion' : 'two') === m.video.kind; }), JSON.stringify({ n: VIDS.length }));
+    const vv = cp.spawnSync('python3', [path.join(NEW, 'tools/make-thumbs.py'), '--verify-videos'], { encoding: 'utf8' });
+    ok('HT-040: make-thumbs.py --verify-videos 통과(영상·원본 그림 해시)', vv.status === 0 && /문제 0건/.test(vv.stdout), vv.stdout.trim());
+    { // 그림이 바뀌면 영상 연결 해제(임시 저장소)
+      const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'ht-vid-')); fs.mkdirSync(path.join(tmp, 'assets/exercises/videos'), { recursive: true });
+      const one = JSON.parse(JSON.stringify(MANIFEST.find(m => m.id === 'crunch'))); fs.copyFileSync(path.join(NEW, one.video.path), path.join(tmp, one.video.path));
+      fs.copyFileSync(path.join(NEW, MANIFEST.find(m => m.id === 'wall-squat').path), path.join(tmp, one.path));   // 다른 그림으로 바뀐 상황
+      fs.writeFileSync(path.join(tmp, 'assets/exercises/manifest.json'), JSON.stringify([one]));
+      const g = cp.spawnSync('python3', [path.join(NEW, 'tools/make-thumbs.py')], { encoding: 'utf8', env: { ...process.env, HT_ROOT: tmp } });
+      const after = JSON.parse(fs.readFileSync(path.join(tmp, 'assets/exercises/manifest.json'), 'utf8'))[0];
+      ok('HT-040: 원본 그림이 바뀌면 make-thumbs.py 가 영상 연결 해제(video → video_stale, 정지 그림만)', /영상 연결 해제/.test(g.stdout) && !after.video && after.video_stale && /원본 그림이 바뀜/.test(after.video_stale.reason), g.stdout.trim().split('\n').pop());
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+    const swSrc = fs.readFileSync(path.join(NEW, 'sw.js'), 'utf8');
+    ok('HT-040: 서비스워커 설치 목록에 영상 없음(webp 만), 영상은 별도 저장소(media)·Range 응답', /\\.webp\$\//.test(swSrc) && !/\.mp4\$\/\.test\(p\)/.test(swSrc) && /const MEDIA = PREFIX \+ 'media@'/.test(swSrc) && /status: 206/.test(swSrc));
+
+
+    // A. 서비스워커 사용 — 온라인 재생 → 오프라인
+    const cx = await browser.newContext({ viewport: { width: 412, height: 915 } });
+    const w = await cx.newPage(); const pe = [], ce = []; w.on('pageerror', e => pe.push(e.message)); w.on('console', m => { if (m.type() === 'error') ce.push(m.text()); });
+    await w.goto(URL + 'index.html#today'); await w.waitForSelector('#todayBody .card');
+    await w.evaluate(() => navigator.serviceWorker.ready); await w.reload(); await w.waitForSelector('#todayBody .card'); await w.waitForFunction(() => IMG_META !== null && !!navigator.serviceWorker.controller);
+    const c0 = await w.evaluate(async () => { const out = {}; for (const k of await caches.keys()) out[k] = (await (await caches.open(k)).keys()).map(r => r.url.split('/').pop()); return out; });
+    const mp4InInstall = Object.entries(c0).filter(([k]) => !k.includes('media@')).some(([, v]) => v.some(u => /\.mp4/.test(u)));
+    ok('HT-040: 설치 직후 영상은 하나도 미리 받지 않음(앱 캐시에 mp4 0, 그림은 저장)', !mp4InInstall && Object.values(c0).flat().some(u => /\.webp/.test(u)), JSON.stringify(Object.fromEntries(Object.entries(c0).map(([k, v]) => [k, v.filter(u => /mp4/.test(u)).length + '/' + v.length]))));
+    await w.evaluate(() => { curKey = 'A'; mem.weights = {}; renderToday(); });
+    await toView(w, 'dumbbell-hip-thrust');
+    const a1play = await playing(w, 'dumbbell-hip-thrust'); const a1s = await vstate(w, 'dumbbell-hip-thrust');
+    await w.waitForTimeout(400); await w.screenshot({ path: S + '/shots/412-video-motion-a1.png' });
+    ok('HT-040: 연속 영상(힙 쓰러스트) — 화면에 보이면 소리 없이 반복 재생, 정지 그림 위에 겹침', a1play && a1s.kind === 'motion' && a1s.on && a1s.imgOk && (await w.evaluate(() => { const v = document.querySelector('#todayBody video.exVid[data-vid="dumbbell-hip-thrust"]'); return v.muted && v.loop && v.playsInline; })), JSON.stringify(a1s));
+    await toView(w, 'wall-squat'); await w.waitForTimeout(700);
+    const ws0 = await vstate(w, 'wall-squat');
+    const btnTxt0 = await w.textContent('#todayBody [data-vidbtn="wall-squat"]');
+    const a1off = await vstate(w, 'dumbbell-hip-thrust');
+    await w.click('#todayBody [data-vidbtn="wall-squat"]'); const wsplay = await playing(w, 'wall-squat');
+    await w.screenshot({ path: S + '/shots/412-video-two-a3.png' });
+    const ws1 = await vstate(w, 'wall-squat'); const btnTxt1 = await w.textContent('#todayBody [data-vidbtn="wall-squat"]');
+    await w.click('#todayBody [data-vidbtn="wall-squat"]'); await w.waitForTimeout(300); const ws2 = await vstate(w, 'wall-squat');
+    ok('HT-040: 두 자세 영상(벽 스쿼트) — 누르기 전엔 받지도 재생하지도 않음, "▶ 두 자세 보기" 누르면 재생, 다시 누르면 멈추고 그림', !ws0.src && ws0.paused && !ws0.on && /두 자세 보기/.test(btnTxt0) && wsplay && ws1.on && /그림 보기/.test(btnTxt1) && ws2.paused && !ws2.on && ws2.imgOk, JSON.stringify({ ws0, ws1, ws2, btnTxt0, btnTxt1 }));
+    ok('HT-040: 화면 밖으로 나간 연속 영상은 멈춤', a1off.paused, JSON.stringify(a1off));
+    await w.click('#todayBody [data-vidbtn="wall-squat"]'); await playing(w, 'wall-squat');
+    const media = await w.evaluate(async () => { const k = (await caches.keys()).find(x => x.startsWith('hometraining-media@')); return k ? (await (await caches.open(k)).keys()).map(r => r.url.split('/').pop().split('?')[0]) : []; });
+    ok('HT-040: 재생한 영상만 저장(힙 쓰러스트·벽 스쿼트 있음, 안 본 플로어 프레스·크런치 없음)', media.includes('dumbbell-hip-thrust.mp4') && media.includes('wall-squat.mp4') && !media.includes('dumbbell-floor-press.mp4') && !media.includes('crunch.mp4'), JSON.stringify(media));
+    const recBefore = await w.evaluate(() => JSON.stringify({ log: mem.log, inbody: mem.inbody }));
+    await cx.setOffline(true);
+    await w.reload(); await w.waitForSelector('#todayBody .card'); await w.waitForFunction(() => IMG_META !== null);
+    await w.evaluate(() => { curKey = 'A'; mem.weights = {}; renderToday(); });
+    await toView(w, 'dumbbell-hip-thrust'); const offA1 = await playing(w, 'dumbbell-hip-thrust');
+    await toView(w, 'wall-squat'); await w.click('#todayBody [data-vidbtn="wall-squat"]'); const offWs = await playing(w, 'wall-squat');
+    await toView(w, 'band-clamshell'); await w.click('#todayBody [data-vidbtn="band-clamshell"]'); await w.waitForTimeout(800);
+    const offClam = await w.evaluate(() => { const b = document.querySelector('#todayBody [data-vidbtn="band-clamshell"]'); const pic = document.querySelector('#todayBody .exPic[data-img="band-clamshell"]'); return { btn: b.textContent, disabled: b.disabled, video: !!pic.querySelector('video'), imgOk: pic.querySelector('img').classList.contains('ok') }; });
+    await w.evaluate(() => { curKey = 'B'; renderToday(); }); await toView(w, 'crunch'); await w.waitForTimeout(800);
+    const offCrunch = await vstate(w, 'crunch');
+    const recAfter = await w.evaluate(() => JSON.stringify({ log: mem.log, inbody: mem.inbody }));
+    ok('HT-040/오프라인: 한 번 재생한 영상(힙 쓰러스트·벽 스쿼트)은 오프라인에서도 재생', offA1 && offWs, JSON.stringify({ offA1, offWs }));
+    ok('HT-040/오프라인: 안 본 두 자세 영상(클램쉘)은 "영상을 불러오지 못했어요" + 정지 그림 유지, 안 본 연속 영상(크런치)은 요청 없이 정지 그림', /불러오지 못했어요/.test(offClam.btn) && offClam.disabled && !offClam.video && offClam.imgOk && !offCrunch.src && !offCrunch.on, JSON.stringify({ offClam, offCrunch }));
+    ok('HT-040: 영상 재생·오프라인 전환 후에도 운동 기록·인바디 그대로, 페이지 오류 0', recBefore === recAfter && !pe.length, JSON.stringify({ pe: pe.slice(0, 3), ce: ce.slice(0, 3) }));
+    await cx.close();
+  }
+  {
+    // B. 재생 실패 → 정지 그림(서비스워커 우회)
+    const cx = await browser.newContext({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block' });
+    await cx.route('**/videos/dumbbell-hip-thrust.mp4*', rt => rt.fulfill({ status: 404, body: 'x' }));
+    await cx.route('**/videos/wall-squat.mp4*', rt => rt.fulfill({ status: 200, contentType: 'video/mp4', body: 'not a video' }));
+    const w = await cx.newPage(); const pe = []; w.on('pageerror', e => pe.push(e.message));
+    await w.goto(URL + 'index.html#today'); await w.waitForSelector('#todayBody .card'); await w.waitForFunction(() => IMG_META !== null);
+    await w.evaluate(() => { curKey = 'A'; mem.weights = {}; renderToday(); });
+    await w.evaluate(() => document.querySelector('#todayBody .exPic[data-img="dumbbell-hip-thrust"]').scrollIntoView({ block: 'center' })); await w.waitForTimeout(1500);
+    const f1 = await w.evaluate(() => { const pic = document.querySelector('#todayBody .exPic[data-img="dumbbell-hip-thrust"]'); return { video: !!pic.querySelector('video'), imgOk: pic.querySelector('img').classList.contains('ok') }; });
+    await w.evaluate(() => document.querySelector('#todayBody .exPic[data-img="wall-squat"]').scrollIntoView({ block: 'center' }));
+    await w.click('#todayBody [data-vidbtn="wall-squat"]'); await w.waitForTimeout(1500);
+    const f2 = await w.evaluate(() => { const pic = document.querySelector('#todayBody .exPic[data-img="wall-squat"]'); const b = document.querySelector('#todayBody [data-vidbtn="wall-squat"]'); return { video: !!pic.querySelector('video'), imgOk: pic.querySelector('img').classList.contains('ok'), btn: b.textContent, disabled: b.disabled }; });
+    ok('HT-040: 연속 영상 404 → 영상 제거, 정지 그림 그대로', !f1.video && f1.imgOk && !pe.length, JSON.stringify(f1));
+    ok('HT-040: 두 자세 영상이 깨진 파일 → "영상을 불러오지 못했어요", 정지 그림 그대로', !f2.video && f2.imgOk && /불러오지 못했어요/.test(f2.btn) && f2.disabled, JSON.stringify(f2));
+    await cx.close();
+  }
+  {
+    // C. 동작 줄이기 설정 → 자동 재생 없음, 정지 그림 + 버튼으로만
+    const cx = await browser.newContext({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
+    const w = await cx.newPage();
+    await w.goto(URL + 'index.html#today'); await w.waitForSelector('#todayBody .card'); await w.waitForFunction(() => IMG_META !== null);
+    await w.evaluate(() => { curKey = 'A'; mem.weights = {}; renderToday(); document.querySelector('#todayBody .exPic[data-img="dumbbell-hip-thrust"]').scrollIntoView({ block: 'center' }); }); await w.waitForTimeout(1200);
+    const r0 = await vstate(w, 'dumbbell-hip-thrust'); const bt = await w.textContent('#todayBody [data-vidbtn="dumbbell-hip-thrust"]');
+    await w.click('#todayBody [data-vidbtn="dumbbell-hip-thrust"]'); const r1 = await playing(w, 'dumbbell-hip-thrust');
+    ok('HT-040: 동작 줄이기 설정이면 연속 영상도 자동 재생 안 함(정지 그림), "▶ 동작 영상 보기" 누르면 재생', !r0.src && r0.paused && !r0.on && r0.imgOk && /동작 영상 보기/.test(bt) && r1, JSON.stringify({ r0, bt, r1 }));
+    await cx.close();
+  }
+  {
+    // D. 운동 상세(라이브러리)
+    const cx = await browser.newContext({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block' });
+    const w = await cx.newPage();
+    await w.goto(URL + 'index.html#lib'); await w.waitForSelector('#libGrid .lopen'); await w.waitForFunction(() => IMG_META !== null);
+    await w.click('.lopen[data-lib="a1"]'); const d1 = await playing(w, 'dumbbell-hip-thrust', '#modalCard');
+    await w.screenshot({ path: S + '/shots/412-video-detail-a1.png' });
+    await w.evaluate(() => hideModal()); await w.waitForTimeout(300);
+    const closed = await w.evaluate(() => { const v = document.querySelector('video.exVid[data-vid="dumbbell-hip-thrust"]'); return !v || v.paused || !v.isConnected || !document.querySelector('#modal').offsetParent; });
+    await w.click('.lopen[data-lib="b1"]'); await w.waitForTimeout(800);
+    const b1a = await vstate(w, 'dumbbell-neutral-grip-bench-press', '#modalCard');
+    await w.click('#modalCard [data-vidbtn="dumbbell-neutral-grip-bench-press"]'); const b1p = await playing(w, 'dumbbell-neutral-grip-bench-press', '#modalCard');
+    ok('HT-040: 운동 상세 — 연속 영상은 바로 반복 재생, 두 자세 영상은 버튼 누를 때만', d1 && !b1a.src && b1a.paused && b1p && closed, JSON.stringify({ d1, b1a, b1p, closed }));
+    await cx.close();
   }
 
   // ---- R11: 이미지 로딩/실패 상태(서비스워커 우회, 네트워크 지연·실패 재현) ----
