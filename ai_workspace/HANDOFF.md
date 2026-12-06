@@ -37,7 +37,8 @@ main 병합·운영 배포: **하지 않음**. HT-016 실기기·HTTPS: **미검
 `evidence/e2e-result.txt`(3회 요약 + 3회차 원문), `evidence/ht024-v4-checks.txt`(하단 HT-027 재검사), 스크린샷 26장 재생성(WebP).
 
 ## 6. 커밋
-- (이 커밋 직후 기록)
+- `df1f91c` HT-029 R15 보완·HT-027 판정 기록·테스트·문서
+- (다음 커밋) HANDOFF 커밋 SHA 기록
 
 ---
 
