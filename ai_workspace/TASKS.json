@@ -408,13 +408,13 @@
  {
   "id": "HT-045",
   "owner": "Claude",
-  "status": "READY_FOR_HANDOFF",
+  "status": "DONE",
   "dependsOn": [
    "HT-042"
   ],
   "description": "운동 수정본 반영(v19): 15종 그림·썸네일·두 자세 영상 교체(a2·a6·a7·a8·a8 편 다리 신규·a9·s1·s3·s6·s7·b1·b3·b6·b8·b4), 루틴 설명 갱신, 힙 쓰러스트 중량(맨몸·5·7kg 추가, 기존 인덱스 보존, 새 기본 맨몸), 굿모닝 고정 참고 링크, a8 옵션별 전용 미디어, HT-043 막대그림 제거",
   "acceptance": "반영 15·보류 0, E2E 230/230 ×3, 운영 배포는 사용자 승인 후",
   "evidence": "evidence/ht045-checks.txt, ht045-before-after.webp, e2e-result.txt",
-  "note": "승인 JSON 없음 → 15종 final_review pending_chatgpt. 운영 main 은 v18"
+  "note": "승인 JSON 없음 → 15종 final_review pending_chatgpt. 운영 main 은 v18 · 2026-12-06 20:30 사용자 지시로 운영 배포(main b8cfb96), Pages 성공, 운영 sw.js v19·영상 38 확인"
  }
 ]
