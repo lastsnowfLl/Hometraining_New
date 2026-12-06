@@ -168,7 +168,7 @@ for x in items:
     r, warn = check(src)
     if r: sys.exit(f"규격 불합격: {x['path']} — {r}")
     if warn: print(f"경고: {x['path']} — {warn}")
-    thumb = f"assets/exercises/thumbs/{x['id']}.webp"
+    thumb = x.get('thumb') if re.match(r'^assets/exercises/thumbs/[\w-]+\.webp$', x.get('thumb') or '') else f"assets/exercises/thumbs/{x['id']}.webp"   # 새 이름 파일(-ht050 등)은 manifest thumb 유지
     im = Image.open(src)
     w = 480; h = round(im.height * w / im.width)
     os.makedirs(os.path.dirname(os.path.join(ROOT, thumb)), exist_ok=True)

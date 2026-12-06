@@ -423,3 +423,12 @@ HT-016 미검증 유지 · HT-010~013 유지 · 사용자 최종 승인 전 main
 인계 원문: `ai_workspace/HT-045_HANDOFF.md`, 앱 변경 `HT-045_APP_CHANGES.json`.
 ## 조치 (Claude Code 기록)
 - verified 15/15 해시·규격·디코딩 통과 → 반영 15, 보류 0. HT-043 패치 + app_changes.patch 충돌 없이 적용. 상세 HANDOFF.md 상단 HT-045.
+
+
+---
+
+# HT-051 — 영상 최종 38종 인계 (2026-12-07 00:28 KST)
+인계 원문 `ai_workspace/HT-051_HANDOFF.md`, 갱신 목록 `HT-051_MANIFEST_UPDATES.json`, 진행표 `HT-051_PROGRESS_38.csv`.
+## 조치 (Claude Code 기록)
+- 기준 v19 대조 38/38 통과 → 반영 38, 보류 0. 상세 HANDOFF.md 상단 HT-051.
+- 메모: 힙 쓰러스트(HT-051) 영상에 한국어 동작 안내 카드(제목·단계 설명)가 영상 안에 그려져 있음 — 다른 영상과 형식이 다름.

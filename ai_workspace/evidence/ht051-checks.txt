@@ -1,0 +1,48 @@
+# HT-051 인계 검증 (2026-12-07 KST)
+HT-051_Complete_38.zip SHA-256 dd12efa6a7734ebc0f778430ac7f2dd7102f2eb23e8383cb4963253084ecf868 · testzip 오류 없음 · 45개 항목
+기준: v19(fb981d4) — 기준 그림 해시 38/38 = 저장소 = manifest, 현재 영상 해시 38/38 이 허용 이전 목록에 포함, 이미 적용된 항목 0
+
+통과 a1 dumbbell-hip-thrust motion 
+통과 a2 dumbbell-good-morning-hug motion 
+통과 a3 wall-squat two 
+통과 a4 band-clamshell two 
+통과 a5 band-side-lying-leg-raise motion 
+통과 a6 straight-leg-raise motion 
+통과 a7 dumbbell-lying-leg-curl motion 
+통과 a8 hanging-knee-raise-arm-sling two 
+통과 a9 dead-bug motion 
+통과 b1 dumbbell-neutral-grip-bench-press two 
+통과 b2 dumbbell-floor-fly two 
+통과 b3 knee-push-up two 
+통과 b4 prone-t-w-raise two 
+통과 b5 band-row two 
+통과 b6 crunch two 
+통과 b7 reverse-crunch motion 
+통과 b8 knee-side-plank two 
+통과 c1 stationary-bike two 
+통과 bench-dip bench-dip two 
+통과 lying-ez-triceps-extension lying-ez-triceps-extension two 
+통과 cable-pushdown cable-pushdown two 
+통과 assisted-dip assisted-dip two 
+통과 a3 box-squat-bench two 
+통과 a7 towel-hamstring-curl two 
+통과 b1 dumbbell-floor-press two 
+통과 w1 massage-ball-glute two 
+통과 w2 cat-cow two 
+통과 w3 supine-knee-windshield-wiper two 
+통과 w4 band-glute-bridge-abduction two 
+통과 w5 band-pull-apart-external-rotation two 
+통과 s1 foam-roller-thoracic-extension two 
+통과 s2 foam-roller-quad two 
+통과 s3 bench-hip-flexor-stretch two 
+통과 s4 band-hamstring-stretch two 
+통과 s5 supine-figure-4-stretch two 
+통과 s6 foam-roller-chest-opener two 
+통과 s7 cross-body-shoulder-stretch two 
+통과 a8 hanging-straight-leg-raise-arm-sling two 
+통과 38 보류 0 [] 이미 적용 [] Counter({'two': 31, 'motion': 7})
+
+## 반영 후
+영상 무결성: 38개 등록 · 문제 0건
+최종 승인 무결성: 문제 0건
+이전 파일 42개 삭제(교체된 영상 38 + a8 이전 그림·썸네일 4) — git 이력에 남음

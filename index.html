@@ -560,7 +560,7 @@ function loadImgMeta(){
   return fetch(IMG_BASE+'manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status))
     .then(list=>{const m={};(Array.isArray(list)?list:[]).forEach(x=>{if(x&&x.id)m[x.id]=x});IMG_META=m})
     .catch(()=>{IMG_META={}})
-    .then(()=>{if(document.querySelector('#tabs button.on[data-v="today"]'))renderToday()});
+    .then(()=>{if(document.querySelector('#tabs button.on[data-v="today"]'))renderToday();if(document.querySelector('#libGrid .lcard'))renderLib()});
 }
 const MUSCLES=[['all','전체'],['chest','가슴'],['back','등'],['shoulder','어깨'],['arm','팔'],['core','복부'],['legs','하체'],['cardio','유산소']];
 // 장비: 운동마다 필요한 장비 배열(eq, 모두 있어야 가능)과 선택 장비(opt). 빈 배열 = 맨몸
@@ -614,7 +614,9 @@ function eqName(x){return x.eq.length?x.eq.map(q=>EQUIP[q]).join('·'):'맨몸'}
 function mName(m){return (MUSCLES.find(z=>z[0]===m)||[,''])[1]}
 // 이미지: 불러오는 동안 "불러오는 중" 표시 → 완료되면 이미지, 실패하면 "불러오지 못했어요"(빈 칸으로 두지 않음)
 function imgHtml(id,name,full,label){
-  const src=IMG_BASE+(full?'':'thumbs/')+id+'.webp';
+  if(IMG_META===null)return `<div class="prep loading" aria-hidden="true"><b>이미지 불러오는 중</b></div>`;   // manifest 를 읽기 전엔 파일 이름을 모르므로 요청하지 않음(읽은 뒤 다시 그림)
+  const m=imgMeta(id),pp=m&&(full?m.path:m.thumb);   // manifest 경로(새 이름 파일, 예: -ht050) 우선, 없으면 id 규칙
+  const src=pp&&/^assets\/exercises\/(thumbs\/)?[\w-]+\.webp$/.test(pp)?pp:IMG_BASE+(full?'':'thumbs/')+id+'.webp';
   return `<div class="prep loading" aria-hidden="true"><b>이미지 불러오는 중</b></div><img src="${src}" alt="${esc(name)} 동작 이미지" loading="${full?'eager':'lazy'}" decoding="async" data-fallback="${esc(label||'')}">`;
 }
 function picHtml(x,full){return x.img?imgHtml(x.img,x.n,full,x.p[0]):prepHtml(x.p[0]||'')}
@@ -1008,7 +1010,7 @@ $('#ib-add').onclick=()=>{
 /* ---------- data ---------- */
 $('#copyData').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({log:mem.log,inbody:mem.inbody,favorites:mem.favorites,equipment:mem.equipment},null,1));$('#dataMsg').textContent='클립보드에 복사했어요.'}catch(e){$('#dataMsg').textContent='이 화면에서는 복사가 막혀 있어요.'}};
 // 실기기 검증(HT-016)용: 지금 이 기기에서 쓰는 앱 버전 = 서비스워커 캐시 이름(sw.js VERSION)
-const APP_VERSION='v19';
+const APP_VERSION='v20';
 (function showVer(){const el=$('#appVer');if(!el)return;const base='앱 버전 '+APP_VERSION;
   if(!('caches' in window)){el.textContent=base+' · 오프라인 저장 미지원 브라우저';return}
   const scope=new URL('./',location.href).pathname;

@@ -1,0 +1,962 @@
+[
+  {
+    "id": "dumbbell-hip-thrust",
+    "app_id": "a1",
+    "name_ko": "덤벨 힙 쓰러스트",
+    "baseline_image_sha256": "0e3a1c62a3427b9196a95fed4b5e7debee5a944fcb44d3752b4b9a32e8094b59",
+    "eligible_previous_video_sha256": [
+      "5a927b3542a5bbb040686973b4634bd34bf542f9d8b7839d6ffc246fc26ceb2b"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/dumbbell-hip-thrust-ht051.mp4",
+        "sha256": "fa16ddd033b9e6c642156f7030df776615de471c0258003a3e4f0877dbf1d972",
+        "kind": "motion",
+        "duration_s": 4.0,
+        "bytes": 154836,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "0e3a1c62a3427b9196a95fed4b5e7debee5a944fcb44d3752b4b9a32e8094b59",
+        "approval": "preview_only",
+        "note": "원본 모션의 짧은 하강과 복귀를 유지한 한국어 동작 안내. 영상은 고정된 덤벨 1개를 보여주며 무게를 특정하지 않음.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "dumbbell-good-morning-hug",
+    "app_id": "a2",
+    "name_ko": "덤벨 굿모닝 (가슴에 안고)",
+    "baseline_image_sha256": "988d274ebcce86a5c5bdacb6d8c28f363a1eb7596dfd66aa9f593bc8309aabca",
+    "eligible_previous_video_sha256": [
+      "efc222db226c770b1b9825358cbece87a92a1ab210ab13b8a225ffd101939e9f"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/dumbbell-good-morning-hug-ht047.mp4",
+        "sha256": "fd808fe65094bb9127c08bb813c0e1b96595499fa37d9341068e6702a43f5863",
+        "kind": "motion",
+        "duration_s": 4.5,
+        "bytes": 161572,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "988d274ebcce86a5c5bdacb6d8c28f363a1eb7596dfd66aa9f593bc8309aabca",
+        "approval": "preview_only",
+        "note": "발 고정, 엉덩이를 뒤로 보내고 돌아오는 1회. 회색 캐릭터와 주황 표시 유지.",
+        "zip": "HT-047_Rig_Batch_01.zip",
+        "checked": "2026-12-06"
+      }
+    }
+  },
+  {
+    "id": "wall-squat",
+    "app_id": "a3",
+    "name_ko": "벽 스쿼트 → 벤치 박스 스쿼트",
+    "baseline_image_sha256": "de2f364723c2f7db0c7047422a437dfe210fe7df7fe46c512b229b58ca05c78f",
+    "eligible_previous_video_sha256": [
+      "781af711e264114e8ca8c35a0a79c4a0e1eba557e6c81b27e7f5d2487423db7a"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/wall-squat-ht051.mp4",
+        "sha256": "51dd7d0f3e107899187152eb38733add521e99de242214b0f892087bc91b0c62",
+        "kind": "two",
+        "duration_s": 5.0,
+        "bytes": 67375,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "de2f364723c2f7db0c7047422a437dfe210fe7df7fe46c512b229b58ca05c78f",
+        "approval": "preview_only",
+        "note": "높은 준비 자세 → 부분 스쿼트 → 준비 자세. 벽과 신체를 왜곡하는 합성 중간 프레임 없음.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "band-clamshell",
+    "app_id": "a4",
+    "name_ko": "밴드 클램쉘",
+    "baseline_image_sha256": "1b425d2163c77cce7ee71eaaf1d848ed6dab52fbea2e3ea7f839ac6abac4a5c3",
+    "eligible_previous_video_sha256": [
+      "9bb3d29dbc3e4a856866d1a6c9217a0b1c6a89ef3db7c05a875847d1a0afb768"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/band-clamshell-ht051.mp4",
+        "sha256": "efc54346da6d0506fbd34da3c813b23d6ec73269d8a66f92cd17614737f60fc8",
+        "kind": "two",
+        "duration_s": 5.0,
+        "bytes": 95533,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "1b425d2163c77cce7ee71eaaf1d848ed6dab52fbea2e3ea7f839ac6abac4a5c3",
+        "approval": "preview_only",
+        "note": "발을 붙이고 무릎을 열고 닫는 두 자세. 밴드가 뒤틀리는 합성 중간 프레임 없음.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "band-side-lying-leg-raise",
+    "app_id": "a5",
+    "name_ko": "밴드 옆으로 누워 다리 들기",
+    "baseline_image_sha256": "67b46bb2c76b72c4994eeee112db3ccbaab415903419f8b646c8e447147ca694",
+    "eligible_previous_video_sha256": [
+      "530ffd24e83608387cd2da4d61dd1a86eced40a79af883eec3d8bc1b2fc00bbe"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/band-side-lying-leg-raise-ht049.mp4",
+        "sha256": "e9a469813d5813e10e3314ce0ad4af62e2abd5d266c9543e1550d661ef2c424d",
+        "kind": "motion",
+        "duration_s": 4.5,
+        "bytes": 82423,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "67b46bb2c76b72c4994eeee112db3ccbaab415903419f8b646c8e447147ca694",
+        "approval": "preview_only",
+        "note": "몸통과 아래쪽 다리는 고정, 위쪽 다리를 작은 범위에서 들었다 내립니다. 밴드 양쪽 접촉은 유지됩니다.",
+        "zip": "HT-049_Rig_Batch_03.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "straight-leg-raise",
+    "app_id": "a6",
+    "name_ko": "누워서 다리 들기 (SLR)",
+    "baseline_image_sha256": "9636e7b26c312d584ba326a6e6aca21c4a019039cfa7716aba2986e3e8acd89c",
+    "eligible_previous_video_sha256": [
+      "69dcda06cd1a0a0a9be6a2cc596e2b4ac8c2174fd1c27ab52d1ae9dfb0c0b7e7"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/straight-leg-raise-ht049.mp4",
+        "sha256": "2b449cd3a94d047196fc3b37f0c7b38c6bdb3a9bfaf1b0d35b7488f83896ddbc",
+        "kind": "motion",
+        "duration_s": 4.0,
+        "bytes": 66548,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "9636e7b26c312d584ba326a6e6aca21c4a019039cfa7716aba2986e3e8acd89c",
+        "approval": "preview_only",
+        "note": "누워 반대쪽 무릎은 세우고, 작업 다리는 편 채 들어 올렸다 돌아오는 동작.",
+        "zip": "HT-049_Rig_Batch_03.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "dumbbell-lying-leg-curl",
+    "app_id": "a7",
+    "name_ko": "덤벨 레그컬 (벤치에 엎드려)",
+    "baseline_image_sha256": "1d42149bb83163d35599d4b1d18b9073551b6a0a4604cdb245f6e0fb08445f8f",
+    "eligible_previous_video_sha256": [
+      "79b9aeef9d8ab6a1493aeb4c6430d2a5f2748c092b76ab09e6671648655c9b74"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/dumbbell-lying-leg-curl-ht047.mp4",
+        "sha256": "a45348f502a3dc29ebe4c9ae0a0ffceb7bec92ddc01b4a3a3188519b012bff54",
+        "kind": "motion",
+        "duration_s": 4.5,
+        "bytes": 109049,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "1d42149bb83163d35599d4b1d18b9073551b6a0a4604cdb245f6e0fb08445f8f",
+        "approval": "preview_only",
+        "note": "벤치·몸통 고정, 무릎만 굽힘, 발과 덤벨 접촉 유지. 기존 보조자/수건 대체 문구 보존.",
+        "zip": "HT-047_Rig_Batch_01.zip",
+        "checked": "2026-12-06"
+      }
+    }
+  },
+  {
+    "id": "hanging-knee-raise-arm-sling",
+    "app_id": "a8",
+    "name_ko": "행잉 니·레그레이즈 (암 슬링)",
+    "baseline_image_sha256": "c8549bf2941f32cd42da008dd0ab26edf3454a62095668743252021832196ade",
+    "eligible_previous_video_sha256": [
+      "91ca45bbc845773d3e0366ae11e7ae6f699df9aba0f47e8e40559589a2ee8419",
+      "366390935bbea9ed80b148b30c9fc27890a2fbbe5d27e73f9b204630bf86ca88"
+    ],
+    "set": {
+      "path": "assets/exercises/hanging-knee-raise-arm-sling-ht050.webp",
+      "thumb": "assets/exercises/thumbs/hanging-knee-raise-arm-sling-ht050.webp",
+      "sha256": "1535b3e10f3d43aa7701622cd7eddcbe0916724e756c6a1840ad6b72564b14fc",
+      "remake_requested": false,
+      "video": {
+        "path": "assets/exercises/videos/hanging-knee-raise-arm-sling-ht050.mp4",
+        "sha256": "1b5008f07b541cde5b50e52c8c08c82e3a49748e7495ec97e6de6d54f56c669d",
+        "kind": "two",
+        "duration_s": 4.5,
+        "bytes": 105488,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "1535b3e10f3d43aa7701622cd7eddcbe0916724e756c6a1840ad6b72564b14fc",
+        "approval": "preview_only",
+        "note": "무릎을 굽힌 채 들어 올린 자세를 보여주는 두 자세 비교.",
+        "zip": "HT-050_Hanging_Raises_Remake.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "dead-bug",
+    "app_id": "a9",
+    "name_ko": "데드버그",
+    "baseline_image_sha256": "352e5058da100aead7e6cff2a5306f7249dee15bb8c96d676b6caf68c8a608ba",
+    "eligible_previous_video_sha256": [
+      "d6ae52ce7deffbbecf97d648f6ae0f6a913c8fef6308938375036a3f1a977083"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/dead-bug-ht048.mp4",
+        "sha256": "abf8f97490d861be61644450b9422503a80a50aa77f3afbd92eb2fad94dbf216",
+        "kind": "motion",
+        "duration_s": 4.0,
+        "bytes": 87476,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "352e5058da100aead7e6cff2a5306f7249dee15bb8c96d676b6caf68c8a608ba",
+        "approval": "preview_only",
+        "note": "누운 자세에서 반대쪽 팔·다리만 뻗고 돌아옵니다. 매트·몸통과 반대편 팔다리는 고정.",
+        "zip": "HT-048_Rig_Batch_02.zip",
+        "checked": "2026-12-06"
+      }
+    }
+  },
+  {
+    "id": "dumbbell-neutral-grip-bench-press",
+    "app_id": "b1",
+    "name_ko": "덤벨 벤치프레스 (뉴트럴 그립)",
+    "baseline_image_sha256": "498e80e91e24dba0d96efe6682f9cff3b0b5a82ae9569dc0cb61d6f0fcf85058",
+    "eligible_previous_video_sha256": [
+      "765b1887e3ff87866bfab9bb66c69ca49bf961e40fe9ab204f5db56a7fb67996"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/dumbbell-neutral-grip-bench-press-ht051.mp4",
+        "sha256": "aa07eb300702046df6a5f336f024f77fcbcb0a47ac8ae9f994085d55cfc9c9d4",
+        "kind": "two",
+        "duration_s": 4.5,
+        "bytes": 81338,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "498e80e91e24dba0d96efe6682f9cff3b0b5a82ae9569dc0cb61d6f0fcf85058",
+        "approval": "preview_only",
+        "note": "길이 방향으로 머리·등·골반을 지지하는 플랫 벤치. 손바닥은 서로 마주 봄.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "dumbbell-floor-fly",
+    "app_id": "b2",
+    "name_ko": "덤벨 플로어 플라이 (바닥)",
+    "baseline_image_sha256": "8d11434483c5d08b4fa88d8267772bde58341c731c1440fbdce2b30af2127bd5",
+    "eligible_previous_video_sha256": [
+      "36a43d5d0301c2e2d008562dc7de60b6be2dab2f9fd43ece21425a0aa32e8d28"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/dumbbell-floor-fly-ht051.mp4",
+        "sha256": "35e07f0368e4390c4fbc78ac1574de18fb9e2e3651a53144cd3cda8f75768948",
+        "kind": "two",
+        "duration_s": 4.5,
+        "bytes": 191174,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "8d11434483c5d08b4fa88d8267772bde58341c731c1440fbdce2b30af2127bd5",
+        "approval": "preview_only",
+        "note": "바닥 지지를 보이는 두 포즈. 손바닥 마주보기, 양팔은 약간 굽힌 채 움직임.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "knee-push-up",
+    "app_id": "b3",
+    "name_ko": "무릎 푸시업",
+    "baseline_image_sha256": "9793cb9f62905e88a6b0324a0a5b7303d790603b854ca8763a34afce9b685055",
+    "eligible_previous_video_sha256": [
+      "070e15bc843001a4673f26798bad0fd2804fd676c1c85ec15a9289dbd258200e"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/knee-push-up-ht051.mp4",
+        "sha256": "f7601655bd95e0ccf5df7176e6161de13f65a98a9da581e104fb819540a0cfbe",
+        "kind": "two",
+        "duration_s": 4.5,
+        "bytes": 75322,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "9793cb9f62905e88a6b0324a0a5b7303d790603b854ca8763a34afce9b685055",
+        "approval": "preview_only",
+        "note": "손바닥과 쿠션 댄 무릎을 지지점으로, 어깨·엉덩이·무릎 선 유지.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "prone-t-w-raise",
+    "app_id": "b4",
+    "name_ko": "엎드려 T·W 레이즈 (벤치)",
+    "baseline_image_sha256": "22b971ea8c0ac42272e9a0e6a53ae6683ef38444cb6b2b8d4989c1a4859fe180",
+    "eligible_previous_video_sha256": [
+      "49e65ada39276f17a013d3889036e3c47d7fada136850ee1a515312687a83987"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/prone-t-w-raise-ht049.mp4",
+        "sha256": "949ad327f5abc1dd3ededc4298da9e5373db9ba8a22630a9717058244608fc37",
+        "kind": "two",
+        "duration_s": 4.0,
+        "bytes": 136285,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "22b971ea8c0ac42272e9a0e6a53ae6683ef38444cb6b2b8d4989c1a4859fe180",
+        "approval": "preview_only",
+        "note": "맨손 T→팔 내리기→W→팔 내리기. T와 W 사이에는 컷이 있으며, 짧은 움직임은 각 자세 안에서만 표현.",
+        "zip": "HT-049_Rig_Batch_03.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "band-row",
+    "app_id": "b5",
+    "name_ko": "세라밴드 로우",
+    "baseline_image_sha256": "dc1be6d22da1483c6cfbe41e0335990baf860efe129ffde048a04a5082b98822",
+    "eligible_previous_video_sha256": [
+      "ce70e2c0563fdaebff9a33e4cea7976e8c4e86a98fa93ece6afd0733e84e64b1"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/band-row-ht051.mp4",
+        "sha256": "78f1e7ab02ba467d0f44295d7eba3f2e71274ac7fbfb57f69dda3f2e135c23ed",
+        "kind": "two",
+        "duration_s": 4.5,
+        "bytes": 158071,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "dc1be6d22da1483c6cfbe41e0335990baf860efe129ffde048a04a5082b98822",
+        "approval": "preview_only",
+        "note": "고정된 기둥에 연결된 두 밴드 끝 손목 고리 방식. 양팔을 대칭으로 당기고 몸통은 고정.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "crunch",
+    "app_id": "b6",
+    "name_ko": "크런치",
+    "baseline_image_sha256": "7b4b133764989f8296cb3b25ae4068404155c0de3f77b0a52232efae2e6a98aa",
+    "eligible_previous_video_sha256": [
+      "4650086ab9ed272fb1226df6a3210c76b6166e56d40c3ca31055eba794f5ed21"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/crunch-ht051.mp4",
+        "sha256": "cce71ae731b1fd8821841065a6bdf6e4c896116c38b9c84a30ae134e6d780401",
+        "kind": "two",
+        "duration_s": 5.333333,
+        "bytes": 82116,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "7b4b133764989f8296cb3b25ae4068404155c0de3f77b0a52232efae2e6a98aa",
+        "approval": "preview_only",
+        "note": "상체를 짧게 말아 올리는 두 자세. 윗몸일으키기나 반동이 아닙니다.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "reverse-crunch",
+    "app_id": "b7",
+    "name_ko": "리버스 크런치 (바닥)",
+    "baseline_image_sha256": "82df87a74c8397af2502584a893bc519176c207f2c313d405c30d13bb0402542",
+    "eligible_previous_video_sha256": [
+      "60f2e6dc98dc94058a1184717c435f2fa44577e0d0a7cad64974b0f656af9508"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/reverse-crunch-ht051.mp4",
+        "sha256": "0d97890d43180a1fad232fcb0b0183928d9a541057859c019a74d3bf25e0e776",
+        "kind": "motion",
+        "duration_s": 5.083333,
+        "bytes": 153630,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "82df87a74c8397af2502584a893bc519176c207f2c313d405c30d13bb0402542",
+        "approval": "preview_only",
+        "note": "기존 원본 그림 기반 2D 모션을 짧은 가동 구간으로 다시 편집. 다리 반동 없이 골반을 말고 어깨는 바닥에 둡니다.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "knee-side-plank",
+    "app_id": "b8",
+    "name_ko": "무릎 대고 사이드 플랭크",
+    "baseline_image_sha256": "eeeea45c8cf37b781864a4e8b7d9e1efa51d8853a2cfa65047494bf2e23563ba",
+    "eligible_previous_video_sha256": [
+      "c42984f6efac99314e665f55882644d7d8a7f73fec849cb22d64c6daabab0b6d"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/knee-side-plank-ht051.mp4",
+        "sha256": "ecf595ffcbcb4cb5db1cbe74b9763acbf1f9cb4375f2f9fabf510abd356101d2",
+        "kind": "two",
+        "duration_s": 6.0,
+        "bytes": 115865,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "eeeea45c8cf37b781864a4e8b7d9e1efa51d8853a2cfa65047494bf2e23563ba",
+        "approval": "preview_only",
+        "note": "무릎과 전완 지지, 옆구리 등척성 유지. 시작과 종료는 자세 진입·해제이며 반복 운동이 아닙니다.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "stationary-bike",
+    "app_id": "c1",
+    "name_ko": "실내자전거",
+    "baseline_image_sha256": "a49b1c25ac7cbb10aaf1a9d6c5dc71f85147b28fbaad3aacc182c3174b2d64eb",
+    "eligible_previous_video_sha256": [
+      "b85be0057853cadd40f3864bfd54fba7cdb047e50a47849a4077a9cf51187bfd"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/stationary-bike-ht051.mp4",
+        "sha256": "463d65dba6c7ba3261860684624f1c246ae580a2b2679a6c4f44f2e9c94db64c",
+        "kind": "two",
+        "duration_s": 5.333333,
+        "bytes": 124715,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "a49b1c25ac7cbb10aaf1a9d6c5dc71f85147b28fbaad3aacc182c3174b2d64eb",
+        "approval": "preview_only",
+        "note": "두 크랭크 위치의 컷 안내이며 연속 페달링이나 케이던스 시범이 아닙니다.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "bench-dip",
+    "app_id": "bench-dip",
+    "name_ko": "벤치 딥스",
+    "baseline_image_sha256": "482a7366792bb0af707754249439c999fa26629841115ac886e1bb834c22aff8",
+    "eligible_previous_video_sha256": [
+      "4987e12ac53b7faa116f2686230dddd00c96286985af48219f6d9a0a7bf392c1"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/bench-dip-ht051.mp4",
+        "sha256": "64cf7785ce89ea73efe5631204352f8a619d3bda38134a0950bf8ffdfb1e8883",
+        "kind": "two",
+        "duration_s": 5.333333,
+        "bytes": 122519,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "482a7366792bb0af707754249439c999fa26629841115ac886e1bb834c22aff8",
+        "approval": "preview_only",
+        "note": "어깨에 불편함이 없는 범위에서만. 깊이를 강제하지 않으며 통증이 나면 중단.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "lying-ez-triceps-extension",
+    "app_id": "lying-ez-triceps-extension",
+    "name_ko": "라잉 EZ바 트라이셉스 익스텐션",
+    "baseline_image_sha256": "259975bfe1799d8ff72b05891fb3c8aa4c392ea1043b1d573029bcc54c1e4ee3",
+    "eligible_previous_video_sha256": [
+      "35ca019e5b1ae4f9db240c27b7edc9bafe2cdd7a6a15c9edcee7005553410114"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/lying-ez-triceps-extension-ht051.mp4",
+        "sha256": "f39da78e6fc728a5d2be1e9a533e797f5952911d930fd1fcd94109b75fd31562",
+        "kind": "two",
+        "duration_s": 6.5,
+        "bytes": 133494,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "259975bfe1799d8ff72b05891fb3c8aa4c392ea1043b1d573029bcc54c1e4ee3",
+        "approval": "preview_only",
+        "note": "평벤치 지지, 양발 바닥, EZ바를 두 손으로 들고 팔꿈치를 굽혔다 펴는 두 자세. 무거운 중량을 머리 쪽으로 무리하게 내리지 않음.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "cable-pushdown",
+    "app_id": "cable-pushdown",
+    "name_ko": "케이블 푸시다운",
+    "baseline_image_sha256": "8fef3fda8509281cd5ce7f0f1ee85884b6486b8e88fd7e0e6e6ea97230f3cd3b",
+    "eligible_previous_video_sha256": [
+      "1ce02a6b1c02b9e3226916349ef89234506affdc4e7a76e2b063d3f04627a720"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/cable-pushdown-ht051.mp4",
+        "sha256": "92c27d356a1220d0692956b1c39ee96c074be52ff29022a30e1817e9cc251a43",
+        "kind": "two",
+        "duration_s": 6.5,
+        "bytes": 115527,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "8fef3fda8509281cd5ce7f0f1ee85884b6486b8e88fd7e0e6e6ea97230f3cd3b",
+        "approval": "preview_only",
+        "note": "상단 풀리에서 손잡이까지 줄이 끊기지 않는 두 자세. 몸통 고정, 위팔은 옆구리 가까이, 수직으로 제어.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "assisted-dip",
+    "app_id": "assisted-dip",
+    "name_ko": "어시스트 딥스",
+    "baseline_image_sha256": "6f80e11c7466f5acf44fe9e7bf1f6e8a2c3672728760b1fbf98673d88087a816",
+    "eligible_previous_video_sha256": [
+      "21d58e1b4cb44436cad8d1e391355e9e922c209380c95817754e862c0c3d0cfe"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/assisted-dip-ht051.mp4",
+        "sha256": "eb3bb8c92de996ca5937edd0a2313abbded16ceedb16ded136426621ce1bf3c1",
+        "kind": "two",
+        "duration_s": 6.5,
+        "bytes": 127009,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "6f80e11c7466f5acf44fe9e7bf1f6e8a2c3672728760b1fbf98673d88087a816",
+        "approval": "preview_only",
+        "note": "보조 딥 머신 전용. 손잡이와 양 무릎의 패드 접촉을 유지하며, 두 번째 키는 어깨를 깊게 내리지 않는 비교 자세. 통증 시 중단.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "box-squat-bench",
+    "app_id": "a3",
+    "name_ko": "벤치 박스 스쿼트",
+    "baseline_image_sha256": "d13a37c9adec0e0a976120b1039ea1b26aeb31d74023e01b8206a921e1f8b7cc",
+    "eligible_previous_video_sha256": [
+      "ef56e7f2e7935d89911aef3aa98439ace5bde8b28bddd1a78b0742a46e112415"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/box-squat-bench-ht051.mp4",
+        "sha256": "4f7bab6472dd928944e1a5b349d4db9ca35c72c3066b70b30569ef5230e5d4d3",
+        "kind": "two",
+        "duration_s": 5.0,
+        "bytes": 92925,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "d13a37c9adec0e0a976120b1039ea1b26aeb31d74023e01b8206a921e1f8b7cc",
+        "approval": "preview_only",
+        "note": "서기 → 벤치에 가볍게 닿기 → 서기. 발과 벤치 형태를 유지하는 실제 두 자세 컷.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "towel-hamstring-curl",
+    "app_id": "a7",
+    "name_ko": "수건 햄스트링 컬",
+    "baseline_image_sha256": "ff57d2ea1d8241246e23c4d96e5e6bb12672fe078e99df970567c4336e4a8acd",
+    "eligible_previous_video_sha256": [
+      "79dcee20b4af162ef7eac0e307baf26a37c964fabc205d2bfbac170334e091f4"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/towel-hamstring-curl-ht051.mp4",
+        "sha256": "09c92dc9b0aeb09808216d12c1308022629f3b77b51296b3594c1cd468179c34",
+        "kind": "two",
+        "duration_s": 5.0,
+        "bytes": 120847,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "ff57d2ea1d8241246e23c4d96e5e6bb12672fe078e99df970567c4336e4a8acd",
+        "approval": "preview_only",
+        "note": "짧은 가동범위의 밀기와 당기기 비교. 발가락 대신 뒤꿈치로 수건을 미는 두 자세를 사용.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "dumbbell-floor-press",
+    "app_id": "b1",
+    "name_ko": "바닥 플로어 프레스",
+    "baseline_image_sha256": "4203b6a4bb17f84902f8d099c0ba675ef0e4709a4c9dac3b399be9c01cf7ee13",
+    "eligible_previous_video_sha256": [
+      "0c0f8499c8ade2d26f38bb343430272a4bb6fff22c272cacffa9c421528c052c"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/dumbbell-floor-press-ht051.mp4",
+        "sha256": "de0489621f5dac84dee34db5d29eefa941ea523c96d9f07462e131e4339f073a",
+        "kind": "two",
+        "duration_s": 4.5,
+        "bytes": 99426,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "4203b6a4bb17f84902f8d099c0ba675ef0e4709a4c9dac3b399be9c01cf7ee13",
+        "approval": "preview_only",
+        "note": "기존 영상에서 검수한 바닥 정렬 포즈를 추출해 새 타이밍과 안내로 편집.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "massage-ball-glute",
+    "app_id": "w1",
+    "name_ko": "마사지볼 엉덩이 풀기",
+    "baseline_image_sha256": "afbe818c037d0f0d968ec15266d423d860d1c89dbb3538b936cc4b813ee3471f",
+    "eligible_previous_video_sha256": [
+      "100b2310c48eb4f7e518b54a85c06448ecccf57e3b72d0a51262abbf92020e55"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/massage-ball-glute-ht051.mp4",
+        "sha256": "236f769c3d9745028666520f2722e57e4c41e5eaafb58f5357da59e48d84f297",
+        "kind": "two",
+        "duration_s": 6.5,
+        "bytes": 115165,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "afbe818c037d0f0d968ec15266d423d860d1c89dbb3538b936cc4b813ee3471f",
+        "approval": "preview_only",
+        "note": "척추·뼈가 아닌 한쪽 둔근 바깥 부위를 공으로 지지. 원본 두 자세 간 차이가 작아 작은 이동만 보임.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "cat-cow",
+    "app_id": "w2",
+    "name_ko": "고양이-소",
+    "baseline_image_sha256": "6133309639b0d0a8764d07ae648cdb2fae64abc2aba5cc82ef36d15406c2bb3d",
+    "eligible_previous_video_sha256": [
+      "d969bbab022ae65441899c622b43ab15dac9f0de9a1d72f2c80e96011361ece2"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/cat-cow-ht051.mp4",
+        "sha256": "879ce89eac64f767b9642216ff527bc955293e9450904d9874b8af87899a9734",
+        "kind": "two",
+        "duration_s": 6.5,
+        "bytes": 104744,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "6133309639b0d0a8764d07ae648cdb2fae64abc2aba5cc82ef36d15406c2bb3d",
+        "approval": "preview_only",
+        "note": "캣 자세는 기존 정측면 원본, 카우 자세는 같은 원본을 참고해 제작한 새 키. 고정 손·무릎과 반대되는 등 곡선, 목을 과하게 젖히지 않는 자세 비교.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "supine-knee-windshield-wiper",
+    "app_id": "w3",
+    "name_ko": "누워서 무릎 좌우 넘기기",
+    "baseline_image_sha256": "4afd4a480971c81154f4daab65f28b574633a2b797b9c11129a48f3e74516523",
+    "eligible_previous_video_sha256": [
+      "dff2680ec69f241094ab12b8668fe6cb4d39cdc345abdbf073c25379dc16f9d2"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/supine-knee-windshield-wiper-ht051.mp4",
+        "sha256": "a421ac92c9a9dd6ee0be105a212a2ec0e092db83a75e7e14d1de07eac7bb6b24",
+        "kind": "two",
+        "duration_s": 5.541667,
+        "bytes": 58825,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "4afd4a480971c81154f4daab65f28b574633a2b797b9c11129a48f3e74516523",
+        "approval": "preview_only",
+        "note": "등록된 한쪽 자세와 좌우 반전한 반대쪽 자세. 이동 중간이나 발 위치의 실제 연속 변화는 표시하지 않음.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "band-glute-bridge-abduction",
+    "app_id": "w4",
+    "name_ko": "웜업 밴드 브릿지 10회 + 무릎 벌리기 15회",
+    "baseline_image_sha256": "43c0670ca72f28406e8191dfcc1c575eaee0876d54541316f48bc0733cb5d594",
+    "eligible_previous_video_sha256": [
+      "e4634622c349985de384323f678120cb370c98d91bccb1ecbbc149a8cbe4883b"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/band-glute-bridge-abduction-ht051.mp4",
+        "sha256": "03dd3b869694f554e47b2be5245cc3511aa04635d63538ea02902d27d456765e",
+        "kind": "two",
+        "duration_s": 8.166667,
+        "bytes": 132031,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "43c0670ca72f28406e8191dfcc1c575eaee0876d54541316f48bc0733cb5d594",
+        "approval": "preview_only",
+        "note": "1부 브릿지는 기존 연속 동작에서 자세·리듬을 읽기 쉽게 안내. 2부 무릎 벌리기(골반·발 바닥 지지)는 별도 각도의 두 자세 비교이며 연속 촬영이 아님.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "band-pull-apart-external-rotation",
+    "app_id": "w5",
+    "name_ko": "세라밴드 풀어파트 15회 + 외회전 15회",
+    "baseline_image_sha256": "d817e11f287f6a9e89ba3788be970c25b087facbe7ed199befb103ae3720d234",
+    "eligible_previous_video_sha256": [
+      "8704dcfba16a3f69d09738bcae7719682c47a53dda61b1d3943eccca2e21bef2"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/band-pull-apart-external-rotation-ht051.mp4",
+        "sha256": "b758943106379e499e47293ca862afef0ff0ac6e9ef9242681a6d1bb72babf34",
+        "kind": "two",
+        "duration_s": 7.958333,
+        "bytes": 169811,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "d817e11f287f6a9e89ba3788be970c25b087facbe7ed199befb103ae3720d234",
+        "approval": "preview_only",
+        "note": "1부 풀어파트, 2부 팔꿈치를 옆구리에 둔 외회전. 각각 대표 자세를 컷으로 비교.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "foam-roller-thoracic-extension",
+    "app_id": "s1",
+    "name_ko": "폼롤러 흉추 펴기",
+    "baseline_image_sha256": "0444283e04c7f0dc382d434eacf37ca8e9927de6dc272d9704e6beaea3af2a70",
+    "eligible_previous_video_sha256": [
+      "24aa9f8834154341ab13adfcd2d0df0ee78fb3a2687bc472ec3a9fc42d3fd75c"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/foam-roller-thoracic-extension-ht051.mp4",
+        "sha256": "9bf945b4d7574ebd12da8b77d5c81898253c0419988f04600b9b713c7fb8dffb",
+        "kind": "two",
+        "duration_s": 5.416667,
+        "bytes": 82423,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "0444283e04c7f0dc382d434eacf37ca8e9927de6dc272d9704e6beaea3af2a70",
+        "approval": "preview_only",
+        "note": "교정된 HT-045 정지 장면 2개로 비교. 허리나 몸통을 변형한 보간 없음. 넓은 범위의 롤링이나 호흡 시간을 영상이 나타내지는 않음.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "foam-roller-quad",
+    "app_id": "s2",
+    "name_ko": "폼롤러 허벅지 앞",
+    "baseline_image_sha256": "52e403c776e9c302a598b98322c655a2dad20419b23751a487bd7185bfe06fbe",
+    "eligible_previous_video_sha256": [
+      "6092c3e34a3d74de9501331b2ce76218456bdcee509b8f56c0add1a855f0a1f7"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/foam-roller-quad-ht051.mp4",
+        "sha256": "9e91f819abb82f8eed8311e82c0cd96c08473da3c9c88acf0fa15bb7df6ff3e0",
+        "kind": "two",
+        "duration_s": 5.25,
+        "bytes": 63858,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "52e403c776e9c302a598b98322c655a2dad20419b23751a487bd7185bfe06fbe",
+        "approval": "preview_only",
+        "note": "허벅지 앞 두 지점의 대표 자세 비교. 롤러 회전 전체를 재현하지 않으며 무릎 바로 위를 피해요.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "bench-hip-flexor-stretch",
+    "app_id": "s3",
+    "name_ko": "벤치 끝 고관절 굴곡근 스트레칭",
+    "baseline_image_sha256": "e26f1b64121ab751c911b5a764a7f2470bf5d2a6ddf77c3dc218269a375757fc",
+    "eligible_previous_video_sha256": [
+      "c8a571f6915b058b1451c3d8963ac175d00020f1f1c8cae71c28c601f0619522"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/bench-hip-flexor-stretch-ht051.mp4",
+        "sha256": "258481772b834649709049fdc4c370e456a9ca8c5f1080af9966716a79303885",
+        "kind": "two",
+        "duration_s": 4.166667,
+        "bytes": 61727,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "e26f1b64121ab751c911b5a764a7f2470bf5d2a6ddf77c3dc218269a375757fc",
+        "approval": "preview_only",
+        "note": "수정본 사용. 골반을 벤치 끝에 두고 등을 지지합니다. 매달린 다리는 힘을 빼고 반동을 주지 않습니다.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "band-hamstring-stretch",
+    "app_id": "s4",
+    "name_ko": "밴드 햄스트링 스트레칭",
+    "baseline_image_sha256": "126c78191efc2b175a85c2bbf8ff996087444d2af2d112cdb97038e5af88c8b4",
+    "eligible_previous_video_sha256": [
+      "3f320728c977d96835c911db8c797c99c752010a44a48cf1b1f12fcf8ca43756"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/band-hamstring-stretch-ht051.mp4",
+        "sha256": "e48b646b394253f26c2ec85c0bc08062bab0963dbdce4ca48d92bdac69928161",
+        "kind": "two",
+        "duration_s": 4.166667,
+        "bytes": 65686,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "126c78191efc2b175a85c2bbf8ff996087444d2af2d112cdb97038e5af88c8b4",
+        "approval": "preview_only",
+        "note": "밴드는 발 아치·손목에 연결된 두 확인 자세만 사용합니다. 엄지발가락에 밴드를 걸지 않습니다.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "supine-figure-4-stretch",
+    "app_id": "s5",
+    "name_ko": "누워서 4자 엉덩이 스트레칭",
+    "baseline_image_sha256": "f31a54777501c69694842265328a2eaadb087cc08a04c8e30bdb56ed0768682f",
+    "eligible_previous_video_sha256": [
+      "235522e99dd37156749a798b651c6ec5e0668242355de549f407bbfcf4ad1b8d"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/supine-figure-4-stretch-ht051.mp4",
+        "sha256": "89ef5c7e6f1e5909c9ea3d67016bc19b3059517807295fd57d607ca46ec2c63d",
+        "kind": "two",
+        "duration_s": 4.166667,
+        "bytes": 41154,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "f31a54777501c69694842265328a2eaadb087cc08a04c8e30bdb56ed0768682f",
+        "approval": "preview_only",
+        "note": "형태가 확인된 단일 유지 자세에 준비·유지·풀기 안내를 붙였습니다. 화면에서 풀기 자체를 움직여 보여주지는 않습니다.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "foam-roller-chest-opener",
+    "app_id": "s6",
+    "name_ko": "폼롤러 가슴 열기",
+    "baseline_image_sha256": "77c781a7e3999a2c0a272c9ccf71d0c260a69639b406590978e8efd3520f07f7",
+    "eligible_previous_video_sha256": [
+      "3e8ac64b59a421d3b8dd81ca343a71039365f381d5cb1516449685359d487f0e"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/foam-roller-chest-opener-ht051.mp4",
+        "sha256": "4f32fc9b3937283143d52eeebfebb9c5a67c637ad731361776d332091c495fc2",
+        "kind": "two",
+        "duration_s": 4.166667,
+        "bytes": 84380,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "77c781a7e3999a2c0a272c9ccf71d0c260a69639b406590978e8efd3520f07f7",
+        "approval": "preview_only",
+        "note": "수정본 사용. 롤러를 머리·척추·골반 아래 길이 방향으로 놓고 낮은 V자 팔 자세를 비교합니다.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "cross-body-shoulder-stretch",
+    "app_id": "s7",
+    "name_ko": "크로스바디 어깨 뒤 스트레칭",
+    "baseline_image_sha256": "cc7417b5e8281ee58722fdec9860a7ba2d00d9bc394ab763f047a2167a7273f2",
+    "eligible_previous_video_sha256": [
+      "5c8661c0cc4421c92a3cee2197f566901264a3e854abe6892af1ddae7ca280d3"
+    ],
+    "set": {
+      "video": {
+        "path": "assets/exercises/videos/cross-body-shoulder-stretch-ht051.mp4",
+        "sha256": "c72aaf38430dfe303342a0b506eb59500203433944413e4a7750ecae468c139e",
+        "kind": "two",
+        "duration_s": 4.166667,
+        "bytes": 46785,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "cc7417b5e8281ee58722fdec9860a7ba2d00d9bc394ab763f047a2167a7273f2",
+        "approval": "preview_only",
+        "note": "수정본 사용. 팔꿈치를 직접 누르지 않고 위팔을 지지하며, 통증 없는 작은 범위로 제한합니다.",
+        "zip": "HT-051_Remaining_30.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  },
+  {
+    "id": "hanging-straight-leg-raise-arm-sling",
+    "app_id": "a8",
+    "name_ko": "암 슬링 레그레이즈(편 다리)",
+    "baseline_image_sha256": "7ae9fcb24acce6095f77d3325e155e7a1ae2b0d2f4ec1f638d352b0d82d643ed",
+    "eligible_previous_video_sha256": [
+      "7b23f2f4d739410be2deaa1a0ed7632ffe60d29bb55d1abaf4acaae3e65f381b",
+      "33979ad95080a4ac70e37d14c429c460ca437d0272e7648ce53d03baa9d7f53d"
+    ],
+    "set": {
+      "path": "assets/exercises/hanging-straight-leg-raise-arm-sling-ht050.webp",
+      "thumb": "assets/exercises/thumbs/hanging-straight-leg-raise-arm-sling-ht050.webp",
+      "sha256": "21536658acfea198d025c62dcad1a0a53ab300a81cdb7c437cd7e3b84c39d62c",
+      "remake_requested": false,
+      "video": {
+        "path": "assets/exercises/videos/hanging-straight-leg-raise-arm-sling-ht050.mp4",
+        "sha256": "c4371a4ca75647b060c818103e1695317e4ca41643394f3b598eee6cbd458b5c",
+        "kind": "two",
+        "duration_s": 4.5,
+        "bytes": 100623,
+        "width": 720,
+        "height": 900,
+        "source_image_sha256": "21536658acfea198d025c62dcad1a0a53ab300a81cdb7c437cd7e3b84c39d62c",
+        "approval": "preview_only",
+        "note": "무릎을 거의 편 채 낮게 들어 올린 자세를 보여주는 두 자세 비교.",
+        "zip": "HT-050_Hanging_Raises_Remake.zip",
+        "checked": "2026-12-07"
+      }
+    }
+  }
+]

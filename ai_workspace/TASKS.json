@@ -416,5 +416,17 @@
   "acceptance": "반영 15·보류 0, E2E 230/230 ×3, 운영 배포는 사용자 승인 후",
   "evidence": "evidence/ht045-checks.txt, ht045-before-after.webp, e2e-result.txt",
   "note": "승인 JSON 없음 → 15종 final_review pending_chatgpt. 운영 main 은 v18 · 2026-12-06 20:30 사용자 지시로 운영 배포(main b8cfb96), Pages 성공, 운영 sw.js v19·영상 38 확인"
+ },
+ {
+  "id": "HT-051",
+  "owner": "Claude",
+  "status": "READY_FOR_HANDOFF",
+  "dependsOn": [
+   "HT-045"
+  ],
+  "description": "HT-047~051 영상 최종 38종 반영(v20): 36종 video 객체만 교체, a8 두 항목은 HT-050 사선 그림·썸네일·영상 한 쌍씩(새 파일 이름), 연속 7·두 자세 31. 옵션 인덱스·이름·기록·운동량 그대로. 그림 URL 을 manifest 경로로",
+  "acceptance": "기준 v19 해시 대조 38/38, 보류 0, E2E 230/230 ×3, 운영 배포는 사용자 승인 후",
+  "evidence": "evidence/ht051-checks.txt, ht051-preview.webp, e2e-result.txt",
+  "note": "승인 JSON 없음(preview_only). a8 그림 final_review pending_chatgpt. 힙 쓰러스트 영상 안에 한국어 동작 안내 카드가 들어 있음(디자인 확인 필요). 운영 main 은 v19"
  }
 ]
