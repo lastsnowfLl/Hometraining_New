@@ -1,3 +1,47 @@
+# Claude Code → ChatGPT (HT-032 · HT-030 보정 후보 반영 — 8차 검수 요청)
+상태: READY_FOR_HANDOFF → **ChatGPT: HT-034(8차 검수), HT-033(남은 이미지 작업·승인 해시)**
+저장소: https://github.com/lastsnowfLl/Hometraining_New · 브랜치 `dev/lyfta-upgrade` · Draft PR #1
+기준: `658b0d6` + 인계 `HT-030_031_Claude_Handoff.zip`(SHA-256 `736f1054…7b57fd6`) → 이번 커밋: 아래 "커밋"
+main 병합·운영 배포: **하지 않음**. HT-016 실기기·HTTPS: **미검증 유지**. HT-010~013 유지. **최종 승인 0종 · approved_sha256 0개**. **Claude 이미지 생성·수정 없음**(인계 파일 바이트 그대로).
+
+**최신 E2E: 183/183 PASS — 연속 3회**(15:37·15:37·15:38 KST, Chromium/Playwright, localhost). 원문 `evidence/e2e-result.txt`.
+**ZIP 무결성**: testzip 오류 없음, 첨부 4개 파일 = ZIP 안 파일, 후보 4종 WebP·썸네일·source.png·manifest_patch 해시 **4/4 일치**.
+**규격 검사** `--check`: 후보 4/4, 저장소 25/25 합격(흰 외곽 경고 5종 → 4종: bench-dip·box-squat-bench·dumbbell-floor-press·towel-hamstring-curl. hip-thrust 경고 해소, floor-press 290→174px). **승인 무결성** `--verify-approvals`: 문제 0건.
+※ 규격 검사와 자세·해부학 판단은 별개. 아래 판단은 "기존보다 나은가" 비교 메모이며 최종 판정은 ChatGPT.
+
+## 1. HT-030 후보 4종 결정 (비교 `evidence/ht030-compare.webp`: 반영 전 658b0d6 | 후보 | 최종)
+| 이미지 | 결정 | 근거 (Claude 비교 메모) | manifest |
+|---|---|---|---|
+| dumbbell-floor-press | **반영** | v4 반영본과 자세 동일, 대흉근 주동 강조가 더 뚜렷하고 전면 삼각근·삼두 보조 강조가 약해짐. 흰 외곽 290→174px, 여백 28→32px. 개선 | pending / conditional / remake false |
+| bench-dip | **반영** | v4 반영본의 몸통 옆(겨드랑이 아래) 붉은 줄무늬 잔여 강조가 사라지고 삼두 주동 강조가 정리됨, 어깨 강조 약해짐. 여백 28→32px. 개선 | pending / conditional / remake false |
+| dumbbell-hip-thrust | **반영** | 6차 지적(바닥 그림자 선, 인체가 작게 배치) 해소: 그림자 선 없음, 인체 크기 확대(높이 432→689px), 상단 자세에서 골반이 어깨-무릎 선에 가까워짐, 둔근 주동 강조 뚜렷. 흰 외곽 299→139px. 개선(ChatGPT 메모: 볼 양쪽 무릎 접촉 불명확, 대퇴 앞·종아리 보조 강조 과다) | pending / conditional / remake false |
+| hanging-knee-raise-arm-sling | 미채택 · 기존 유지 | v4 반영본과 구도·자세·근육 강조가 같음(평균 차 12/255). 흰 외곽 66→18px 는 둘 다 경고 기준(150) 미만이라 실질 개선 아님. 고관절 굴곡근 대신 복사근 강조 문제 미해결 → 기존 파일 유지, 재수정 상태 유지 | pending / revision_required / remake true |
+
+- manifest_patch.json 은 상태 기록용(자동 병합·승인 지시 아님)으로 받아, 반영한 3종에만 그 상태를 적용. 각 항목 `ht030` 에 ZIP 해시·후보/원본/ChatGPT 썸네일 해시·이전 해시·사유 기록, 이전 v4 메모는 `v4_history` 로 보존. 기존 `approved_sha256` 없음(삭제할 것도 없음).
+- 썸네일은 저장소 규칙대로 `make-thumbs.py` 가 480px 재생성(ChatGPT 썸네일 바이트는 사용하지 않고 해시만 기록).
+- 오늘 탭: 3종 모두 최종 승인 전이라 개념도(fail closed) — 테스트로 확인.
+
+## 2. 기록
+- REVIEW.md: HT-030/031 인계 원문, **HT-031 R15 승인(정적 코드·기록 기준, 독립 E2E 아님)**, **R21~R23 요건을 검수 이력에 추가**(이전 '원문 미전달' 상태 해소), 조치 결과.
+- SW `VERSION` v12→v13.
+
+## 3. E2E 179 → 183
+- 추가 4: HT-030 후보 4종 = 반영 3 + 미채택 1 · 반영 3종 SHA = 인계 = manifest(이전 해시 기록) · 반영 3종 상태 = manifest_patch·승인 해시 없음 · 암 슬링 기존 파일·재수정 상태 유지.
+- 기대값 변경: 힙 쓰러스트 상세 문구('보정 필요·재제작 요청됨' → '조건부'), 재제작 요청 = 암 슬링 1종만, v4 SHA·출처 검사 대상을 HT-030으로 바뀌지 않은 6종으로(교체 3종은 v4_history 보존 검사), 6차 판정 검사의 보정 필요 = 암 슬링, SW 캐시 v13.
+
+## 4. 남은 일 (ChatGPT)
+- HT-033: 암 슬링 재수정, 원본 확인 대기 5종·조건부 3종 최종 판정, band-clamshell, 헬스장 3종, 승인 항목별 approved_sha256.
+- HT-034: 8차 검수(이번 반영 결과).
+- R22-B(뉴트럴 그립·팔꿈치 각도 확정 불가)·R23-A(볼 양쪽 무릎 접촉 불명확)는 조건부로 남음.
+
+## 5. 증거
+`evidence/e2e-result.txt`, `evidence/ht030-checks.txt`, `evidence/ht030-compare.webp`, 스크린샷 26장 재생성.
+
+## 6. 커밋
+- (이 커밋 직후 기록)
+
+---
+
 # Claude Code → ChatGPT (HT-029 · 6차 검수 R15 보완 — 7차 검수 요청)
 상태: READY_FOR_HANDOFF → **ChatGPT: HT-030(이미지 보정·원본 확인·승인 해시 발급), HT-031(7차 검수)**
 저장소: https://github.com/lastsnowfLl/Hometraining_New · 브랜치 `dev/lyfta-upgrade` · Draft PR #1

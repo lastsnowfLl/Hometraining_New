@@ -22,15 +22,11 @@
     "asset_type": "remake",
     "review": "pending",
     "reviewed_by": "chatgpt",
-    "remake_requested": true,
+    "remake_requested": false,
     "home_equipment": true,
-    "final_review": "revision_required",
-    "source": "HT-024 v4 (ChatGPT 재제작·보정) — 원본 a_high_detail_grayscale_anatomical_illustration_o.png",
-    "sha256": "cba8a7a667713995bc5e680513167c3ed3752688dd485f5077522c0863950a6f",
-    "v4_note": "새 원본에 무릎 사이 볼이 표현됨. 하단 수축 자세 분리. 둔근 중심 강조 및 복부 비강조 확인. 측면 시점이라 양쪽 무릎 접촉 및 정확한 골반 중립은 확정 불가. 약한 바닥 그림자/윤곽 잔여 가능. 최종 승인 보류.",
-    "technical_check": "pass",
-    "visual_check": "conditional",
-    "claude_compare_v4": "무릎 사이 볼 추가(요구 사항). 인체가 작게 배치되고 벤치~발 사이 바닥 그림자 선이 남음 — 품질 보완은 ChatGPT 요청",
+    "final_review": "conditional",
+    "source": "HT-030 (ChatGPT 보정) — 원본 덤벨_힙_쓰러스트_운동_일러스트.png",
+    "sha256": "0e3a1c62a3427b9196a95fed4b5e7debee5a944fcb44d3752b4b9a32e8094b59",
     "source_crop": [
       0,
       512,
@@ -44,6 +40,28 @@
       "note": "전체 해상도 WebP 원본 재조회 중 GitHub 연결 오류 — 이번 검수에서 approved_sha256 발급 안 함",
       "verdict": "revision_required",
       "summary": "보정 필요(ChatGPT 보정 대기)"
+    },
+    "ht030_note": "볼 표현 및 둔근 강조, 바닥 그림자 개선. 볼 양쪽 무릎 접촉 불명확, 대퇴 앞/종아리 보조 강조 과다.",
+    "v4_history": {
+      "v4_note": "새 원본에 무릎 사이 볼이 표현됨. 하단 수축 자세 분리. 둔근 중심 강조 및 복부 비강조 확인. 측면 시점이라 양쪽 무릎 접촉 및 정확한 골반 중립은 확정 불가. 약한 바닥 그림자/윤곽 잔여 가능. 최종 승인 보류.",
+      "claude_compare_v4": "무릎 사이 볼 추가(요구 사항). 인체가 작게 배치되고 벤치~발 사이 바닥 그림자 선이 남음 — 품질 보완은 ChatGPT 요청",
+      "technical_check": "pass",
+      "visual_check": "conditional"
+    },
+    "technical_check": "pass",
+    "ht030": {
+      "zip_sha256": "736f10542342772b89dc9f56a652d0b0825748136464a8cbeece4639e6b57fd6",
+      "candidate_sha256": "0e3a1c62a3427b9196a95fed4b5e7debee5a944fcb44d3752b4b9a32e8094b59",
+      "source_sha256": "00e099bd41e64960590103480628b5b7b69b2e0b4d9a7069d675b45fbead50e9",
+      "chatgpt_thumb_sha256": "2db053da7565d895cf24e17ed47c73e13978f0c9b1559d54e81e18593daab14a",
+      "chatgpt_final_review": "conditional",
+      "chatgpt_remake_requested": false,
+      "note": "볼 표현 및 둔근 강조, 바닥 그림자 개선. 볼 양쪽 무릎 접촉 불명확, 대퇴 앞/종아리 보조 강조 과다.",
+      "decision": "adopted",
+      "reason": "6차 지적(바닥 그림자 선, 인체가 작게 배치) 해소: 그림자 선 없음, 인체 크기 확대(높이 432→689px), 상단 자세에서 골반이 어깨-무릎 선에 가까워짐, 둔근 주동 강조 뚜렷. 흰 외곽 299→139px. 개선(ChatGPT 메모: 볼 양쪽 무릎 접촉 불명확, 대퇴 앞·종아리 보조 강조 과다)",
+      "checked": "2026-12-06",
+      "previous_sha256": "cba8a7a667713995bc5e680513167c3ed3752688dd485f5077522c0863950a6f",
+      "previous_source": "HT-024 v4 (ChatGPT 재제작·보정) — 원본 a_high_detail_grayscale_anatomical_illustration_o.png"
     }
   },
   {
@@ -258,6 +276,18 @@
       "note": "전체 해상도 WebP 원본 재조회 중 GitHub 연결 오류 — 이번 검수에서 approved_sha256 발급 안 함",
       "verdict": "revision_required",
       "summary": "보정 필요(ChatGPT 보정 대기)"
+    },
+    "ht030": {
+      "zip_sha256": "736f10542342772b89dc9f56a652d0b0825748136464a8cbeece4639e6b57fd6",
+      "candidate_sha256": "b8bd39c32d06d21530113fedd8ef8ab76879c47b843dc976aa290d075695f672",
+      "source_sha256": "0d19c00831d26783321ecc665b97da1f766682af33593d0aa969460ba6af5eea",
+      "chatgpt_thumb_sha256": "689c58d0b88cfd9dd42f4047a68cd77a6e762789f4f310797f9909f88f4f5701",
+      "chatgpt_final_review": "revision_required",
+      "chatgpt_remake_requested": true,
+      "note": "슬링 지지 및 손 비그립 표현. 고관절 굴곡근 대신 복사근 강조가 강해 재수정 요구 미해소.",
+      "decision": "not_adopted",
+      "reason": "v4 반영본과 구도·자세·근육 강조가 같음(평균 차 12/255). 흰 외곽 66→18px 는 둘 다 경고 기준(150) 미만이라 실질 개선 아님. 고관절 굴곡근 대신 복사근 강조 문제 미해결 → 기존 파일 유지, 재수정 상태 유지",
+      "checked": "2026-12-06"
     }
   },
   {
@@ -581,13 +611,9 @@
     "review": "pending",
     "reviewed_by": "chatgpt",
     "remake_requested": false,
-    "source": "HT-024 v4 (ChatGPT 재제작·보정) — 원본 벤치_딥_트라이셉스_운동_자세.png",
+    "source": "HT-030 (ChatGPT 보정) — 원본 벤치_딥_트라이셉스_해부_일러스트.png",
     "final_review": "conditional",
-    "sha256": "bc5f519f8222a8c3883a44f06cfb86945999e85a3a325b09c34bd4296427ee8f",
-    "v4_note": "골반 벤치 앞, 팔꿈치 굽힘. 어깨 신전 깊이 주의; 기본 루틴 제외.",
-    "technical_check": "pass",
-    "visual_check": "conditional_or_revision_required",
-    "claude_compare_v4": "HT-025 교체본보다 팔꿈치 굽힘이 얕아 어깨 신전 깊이가 줄어듦. 개선",
+    "sha256": "482a7366792bb0af707754249439c999fa26629841115ac886e1bb834c22aff8",
     "chatgpt_6th": {
       "review": "HT-027",
       "date": "2026-12-06",
@@ -595,6 +621,28 @@
       "note": "전체 해상도 WebP 원본 재조회 중 GitHub 연결 오류 — 이번 검수에서 approved_sha256 발급 안 함",
       "verdict": "conditional",
       "summary": "조건부"
+    },
+    "ht030_note": "골반 벤치 밖, 삼두 강조. 상완이 뒤로 크게 뻗어 어깨 신전 감소 조건 미충족 가능. 기본 루틴 제외.",
+    "v4_history": {
+      "v4_note": "골반 벤치 앞, 팔꿈치 굽힘. 어깨 신전 깊이 주의; 기본 루틴 제외.",
+      "claude_compare_v4": "HT-025 교체본보다 팔꿈치 굽힘이 얕아 어깨 신전 깊이가 줄어듦. 개선",
+      "technical_check": "pass",
+      "visual_check": "conditional_or_revision_required"
+    },
+    "technical_check": "pass",
+    "ht030": {
+      "zip_sha256": "736f10542342772b89dc9f56a652d0b0825748136464a8cbeece4639e6b57fd6",
+      "candidate_sha256": "482a7366792bb0af707754249439c999fa26629841115ac886e1bb834c22aff8",
+      "source_sha256": "39d951e6bf86efa0d3320157075014f22c62299e3cc89d1466945295d03bf118",
+      "chatgpt_thumb_sha256": "51f109b832632abf4bfae4406328fc4899857d4e73fae179f5aa42ba68ac4207",
+      "chatgpt_final_review": "conditional",
+      "chatgpt_remake_requested": false,
+      "note": "골반 벤치 밖, 삼두 강조. 상완이 뒤로 크게 뻗어 어깨 신전 감소 조건 미충족 가능. 기본 루틴 제외.",
+      "decision": "adopted",
+      "reason": "v4 반영본의 몸통 옆(겨드랑이 아래) 붉은 줄무늬 잔여 강조가 사라지고 삼두 주동 강조가 정리됨, 어깨 강조 약해짐. 여백 28→32px. 개선",
+      "checked": "2026-12-06",
+      "previous_sha256": "bc5f519f8222a8c3883a44f06cfb86945999e85a3a325b09c34bd4296427ee8f",
+      "previous_source": "HT-024 v4 (ChatGPT 재제작·보정) — 원본 벤치_딥_트라이셉스_운동_자세.png"
     }
   },
   {
@@ -821,17 +869,13 @@
       ]
     },
     "asset_type": "remake",
-    "source": "HT-024 v4 (ChatGPT 재제작·보정) — 원본 덤벨_플로어_프레스_자세_일러스트.png",
+    "source": "HT-030 (ChatGPT 보정) — 원본 덤벨_플로어_프레스_운동_해부도.png",
     "review": "pending",
     "reviewed_by": "chatgpt",
     "final_review": "conditional",
     "remake_requested": false,
     "home_equipment": true,
-    "sha256": "3b832f40380ffe718a1a4a1c38ec5d9bcffb1b89afc3f08a296bb5724fdd6541",
-    "v4_note": "가슴 주동근 및 팔꿈치 굽힘 확인. 원근상 뉴트럴 그립·30~45도 확정 불가.",
-    "technical_check": "pass",
-    "visual_check": "conditional_or_revision_required",
-    "claude_compare_v4": "HT-025 교체본과 비교해 나빠지지 않음(대흉근 주동, 삼두·전면 삼각근 보조 표현). 팔꿈치 각도는 원근상 확정 불가(v4 메모와 같음)",
+    "sha256": "4203b6a4bb17f84902f8d099c0ba675ef0e4709a4c9dac3b399be9c01cf7ee13",
     "chatgpt_6th": {
       "review": "HT-027",
       "date": "2026-12-06",
@@ -839,6 +883,28 @@
       "note": "전체 해상도 WebP 원본 재조회 중 GitHub 연결 오류 — 이번 검수에서 approved_sha256 발급 안 함",
       "verdict": "conditional",
       "summary": "조건부"
+    },
+    "ht030_note": "대흉근 주동, 상완 바닥 지지 표현. 원근상 뉴트럴 그립 및 팔꿈치 30~45도 확정 불가.",
+    "v4_history": {
+      "v4_note": "가슴 주동근 및 팔꿈치 굽힘 확인. 원근상 뉴트럴 그립·30~45도 확정 불가.",
+      "claude_compare_v4": "HT-025 교체본과 비교해 나빠지지 않음(대흉근 주동, 삼두·전면 삼각근 보조 표현). 팔꿈치 각도는 원근상 확정 불가(v4 메모와 같음)",
+      "technical_check": "pass",
+      "visual_check": "conditional_or_revision_required"
+    },
+    "technical_check": "pass",
+    "ht030": {
+      "zip_sha256": "736f10542342772b89dc9f56a652d0b0825748136464a8cbeece4639e6b57fd6",
+      "candidate_sha256": "4203b6a4bb17f84902f8d099c0ba675ef0e4709a4c9dac3b399be9c01cf7ee13",
+      "source_sha256": "0094eef5f384af1014e6949c32a1016a404c45907e22334fa2d05cb6bd7ef07c",
+      "chatgpt_thumb_sha256": "b2c078dc357562997bd6822641501fd706061f41152fd816b7299cce1b5e17a7",
+      "chatgpt_final_review": "conditional",
+      "chatgpt_remake_requested": false,
+      "note": "대흉근 주동, 상완 바닥 지지 표현. 원근상 뉴트럴 그립 및 팔꿈치 30~45도 확정 불가.",
+      "decision": "adopted",
+      "reason": "v4 반영본과 자세 동일, 대흉근 주동 강조가 더 뚜렷하고 전면 삼각근·삼두 보조 강조가 약해짐. 흰 외곽 290→174px, 여백 28→32px. 개선",
+      "checked": "2026-12-06",
+      "previous_sha256": "3b832f40380ffe718a1a4a1c38ec5d9bcffb1b89afc3f08a296bb5724fdd6541",
+      "previous_source": "HT-024 v4 (ChatGPT 재제작·보정) — 원본 덤벨_플로어_프레스_자세_일러스트.png"
     }
   }
 ]

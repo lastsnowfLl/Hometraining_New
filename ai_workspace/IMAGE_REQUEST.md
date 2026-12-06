@@ -1,5 +1,11 @@
 # 운동 이미지 요청·제작 현황 — **HT-024 v4부터 제작·보정: ChatGPT** (Claude Code: 앱 반영·테스트·GitHub, Claude는 이미지 생성 안 함)
 
+> **HT-030 보정 후보 반영 (2026-12-06, Claude) — 최종 승인 0종, approved_sha256 미발급**
+> - 반영(바이트 그대로, `final_review: conditional`): dumbbell-floor-press, bench-dip, dumbbell-hip-thrust(6차 지적 그림자 선·작은 인체 해소)
+> - 미채택(기존 유지): hanging-knee-raise-arm-sling — 후보가 기존과 동등, 고관절 굴곡근 강조 미해결 → `revision_required`·`remake_requested: true` 유지
+> - ChatGPT 남은 작업(HT-033): 암 슬링 재수정, 원본 확인 대기 5종·조건부 3종 최종 판정, band-clamshell 보정 검토, 헬스장 3종 확인, 승인 해시 발급
+> - 아래 6차 판정의 '보정 필요 2종' 중 힙 쓰러스트는 이 반영으로 조건부가 됨. 비교: `evidence/ht030-compare.webp`
+>
 > **HT-027 ChatGPT 6차 판정 (2026-12-06) — 최종 승인 0종, approved_sha256 미발급(원본 재조회 중 GitHub 연결 오류)**
 > - 자세 검수 통과 · 최종 원본 확인 대기 5종 (`final_review: pending_original_check`): towel-hamstring-curl, reverse-crunch, band-side-lying-leg-raise, stationary-bike, box-squat-bench
 > - 조건부 2종 (`conditional`): dumbbell-floor-press, bench-dip

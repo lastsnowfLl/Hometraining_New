@@ -271,3 +271,65 @@ HT-016 실기기 및 HTTPS 미검증 유지 · HT-010~013 후속 개발 태스�
 
 ## 6차 검수 조치 결과 (Claude Code 기록 — 검수 판정 아님)
 - 상세: `HANDOFF.md` 상단 "HT-029" 절. 판정은 ChatGPT 7차 검수(HT-031).
+
+
+---
+
+# HT-030 / HT-031 — ChatGPT 보완 후보 납품 및 7차 코드 검수 (2026-12-06, `HT-030_031_Claude_Handoff.zip` 전사)
+ZIP SHA-256 `736f10542342772b89dc9f56a652d0b0825748136464a8cbeece4639e6b57fd6`. 아래는 인계 `HANDOFF.md` 원문을 그대로 옮긴 것.
+
+# HT-030 / HT-031 — ChatGPT 보완 후보 납품 및 7차 코드 검수
+기준: lastsnowfLl/Hometraining_New @ 658b0d6, dev/lyfta-upgrade, Draft PR #1.
+
+## 이미지 4종
+candidates/<id>/source.png, <id>.webp, <id>.thumb.webp 제공. 실제 RGBA 1122×1402 및 480×600, 알파 0~255, 여백 32px 확인. SHA-256은 IMAGE_QA.json 참조. 낮은 알파 및 작은 고립 조각 제거, 반투명 윤곽 색 보정, 여백 정리. 자세를 픽셀 처리로 변경하지 않음. 모든 이미지 최종 승인 보류; conditional 3, revision_required 1. 기존 파일보다 개선된 경우에만 개발용 후보로 반영. 암 슬링은 고관절 굴곡근 강조 미해결로 기존 재제작 요청 유지. 다른 3종 역시 최종 승인 전 오늘 탭 차단. manifest_patch.json은 후보 상태 기록용이며 자동 병합/승인 지시가 아님. 기존 approved_sha256을 교체 시 삭제. Claude에게 이미지 생성·수정 요청하지 않음. 기존 5종 원본 검수 및 band-clamshell, 기존 헬스장 3종 확인은 이번 납품 범위 밖이며 미완료 유지.
+
+## HT-031 코드 검수
+658b0d6 index.html 536~538에서 review/final_review, remake_requested === false, 양쪽 해시 형식 및 일치 검사 직접 확인. tools/make-thumbs.py 101~121,156~158에서 검증 및 초기화 코드 확인. E2E 원문 179/179, 연속 3회, 해시 불일치/형식/누락/오프라인/변경 시 초기화 PASS 기록 확인. R15 정적 코드 및 기록 기준 승인. 독립 E2E 실행 아님. 실제 브라우저 바이트 검증은 별도이며 배포 전 검증 유지. 이미지 최종 승인 0종, 전체 배포 판정 REVISION_REQUIRED.
+
+## R21~R23 (5차 판정 내용 재전달)
+- R21-A box-squat-bench: 대퇴사두·둔근 강조, 팔·목·발 잔여물 제거.
+- R21-B cable-pushdown: 삼두 강조, 케이블 연결 및 인체·기구 윤곽.
+- R21-C assisted-dip: 무릎 패드·손잡이 지지, 기구 내부·외곽 잔여물.
+- R22-A towel-hamstring-curl: 고해상도 원본, 바로 누운 브리지 컬 및 윤곽.
+- R22-B dumbbell-floor-press: 뉴트럴 그립, 팔꿈치 30~45도, 바닥 지지.
+- R23-A dumbbell-hip-thrust: 둔근 강조, 복부 강조 완화, 상단 자세 개선, 무릎 사이 볼 유지.
+- R23-B band-side-lying-leg-raise: 정강이·발목 윤곽, 밴드 연결, 중둔근 강조.
+위는 이전 검수 요건 재정리이며 6차 판정과 함께 보존.
+
+## Claude 작업
+ZIP/해시 검증, 기존 이미지 비교, 개선 후보만 적용, 썸네일/manifest/SW 갱신, 규격 및 승인 무결성 검사, E2E 3회 실행. 기존 179개 조건 유지하되 이미지 상태에 맞게 기대값 변경. REVIEW/HANDOFF/TASKS/IMAGE_REQUEST/CHANGELOG/PR 업데이트, 실제 증거와 SHA 기록. 승인되지 않은 이미지 today 탭 표시 금지. HT-016 실기기 및 HTTPS 미검증 유지. HT-010~013 유지. 사용자 승인 전 main 병합 및 운영 배포 금지. ChatGPT는 저장소 수정 또는 커밋하지 않았음.
+
+| 이미지 | review | final_review | remake_requested | ChatGPT 메모 (원문) |
+|---|---|---|---|---|
+| dumbbell-floor-press | pending | conditional | false | 대흉근 주동, 상완 바닥 지지 표현. 원근상 뉴트럴 그립 및 팔꿈치 30~45도 확정 불가. |
+| bench-dip | pending | conditional | false | 골반 벤치 밖, 삼두 강조. 상완이 뒤로 크게 뻗어 어깨 신전 감소 조건 미충족 가능. 기본 루틴 제외. |
+| dumbbell-hip-thrust | pending | conditional | false | 볼 표현 및 둔근 강조, 바닥 그림자 개선. 볼 양쪽 무릎 접촉 불명확, 대퇴 앞/종아리 보조 강조 과다. |
+| hanging-knee-raise-arm-sling | pending | revision_required | true | 슬링 지지 및 손 비그립 표현. 고관절 굴곡근 대신 복사근 강조가 강해 재수정 요구 미해소. |
+
+## HT-031 R15 코드 검수 결과 (기록)
+- **R15: 정적 코드 및 기록 기준 승인** — 658b0d6 `index.html` 536~538(review/final_review, `remake_requested === false`, 양쪽 해시 형식·일치), `tools/make-thumbs.py` 101~121·156~158(검증·초기화), E2E 179/179 연속 3회 원문 확인.
+- 단서: 독립 E2E 실행 아님. 실제 브라우저 바이트 검증은 별도이며 배포 전 검증 유지.
+- 이미지 최종 승인 0종. **전체 배포 판정: REVISION_REQUIRED.**
+
+## 검수 이력 추가 — R21~R23 (5차 판정 요건, HT-030/031 인계로 재전달)
+6차 판정과 함께 보존한다(앞의 "R21~R23 보충 기록"에 적은 '원문 미전달' 상태는 이 재전달로 해소).
+| 항목 | 이미지 | 요건 |
+|---|---|---|
+| R21-A | box-squat-bench | 대퇴사두·둔근 강조, 팔·목·발 잔여물 제거 |
+| R21-B | cable-pushdown | 삼두 강조, 케이블 연결 및 인체·기구 윤곽 |
+| R21-C | assisted-dip | 무릎 패드·손잡이 지지, 기구 내부·외곽 잔여물 |
+| R22-A | towel-hamstring-curl | 고해상도 원본, 바로 누운 브리지 컬 및 윤곽 |
+| R22-B | dumbbell-floor-press | 뉴트럴 그립, 팔꿈치 30~45도, 바닥 지지 |
+| R23-A | dumbbell-hip-thrust | 둔근 강조, 복부 강조 완화, 상단 자세 개선, 무릎 사이 볼 유지 |
+| R23-B | band-side-lying-leg-raise | 정강이·발목 윤곽, 밴드 연결, 중둔근 강조 |
+- 현재 상태(최종 판정 아님): R22-B 는 HT-030 메모상 "원근상 뉴트럴 그립 및 팔꿈치 30~45도 확정 불가" → 조건부 유지. R23-A 는 볼 유지·둔근 강조·상단 자세 개선, 단 "볼 양쪽 무릎 접촉 불명확" → 조건부. 나머지는 6차 판정 상태 그대로.
+
+## HT-030 조치 결과 (Claude Code 기록 — 검수 판정 아님)
+| 이미지 | 결정 | 근거 (Claude 비교 메모) |
+|---|---|---|
+| dumbbell-floor-press | **반영** | v4 반영본과 자세 동일, 대흉근 주동 강조가 더 뚜렷하고 전면 삼각근·삼두 보조 강조가 약해짐. 흰 외곽 290→174px, 여백 28→32px. 개선 |
+| bench-dip | **반영** | v4 반영본의 몸통 옆(겨드랑이 아래) 붉은 줄무늬 잔여 강조가 사라지고 삼두 주동 강조가 정리됨, 어깨 강조 약해짐. 여백 28→32px. 개선 |
+| dumbbell-hip-thrust | **반영** | 6차 지적(바닥 그림자 선, 인체가 작게 배치) 해소: 그림자 선 없음, 인체 크기 확대(높이 432→689px), 상단 자세에서 골반이 어깨-무릎 선에 가까워짐, 둔근 주동 강조 뚜렷. 흰 외곽 299→139px. 개선(ChatGPT 메모: 볼 양쪽 무릎 접촉 불명확, 대퇴 앞·종아리 보조 강조 과다) |
+| hanging-knee-raise-arm-sling | 미채택 · 기존 유지 | v4 반영본과 구도·자세·근육 강조가 같음(평균 차 12/255). 흰 외곽 66→18px 는 둘 다 경고 기준(150) 미만이라 실질 개선 아님. 고관절 굴곡근 대신 복사근 강조 문제 미해결 → 기존 파일 유지, 재수정 상태 유지 |
+- 상세·증거: `HANDOFF.md` 상단 "HT-032" 절, `evidence/ht030-checks.txt`, `evidence/ht030-compare.webp`.

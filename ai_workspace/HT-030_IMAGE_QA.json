@@ -1,0 +1,134 @@
+[
+  {
+    "id": "dumbbell-floor-press",
+    "source": "덤벨_플로어_프레스_운동_해부도.png",
+    "sha256": "4203b6a4bb17f84902f8d099c0ba675ef0e4709a4c9dac3b399be9c01cf7ee13",
+    "thumb_sha256": "b2c078dc357562997bd6822641501fd706061f41152fd816b7299cce1b5e17a7",
+    "source_sha256": "0094eef5f384af1014e6949c32a1016a404c45907e22334fa2d05cb6bd7ef07c",
+    "size": [
+      1122,
+      1402
+    ],
+    "mode": "RGBA",
+    "alpha_range": [
+      0,
+      255
+    ],
+    "margin_px": 32,
+    "removed_small_component_pixels": 18,
+    "defringed_pixels": 9153,
+    "basic_check": "pass",
+    "review": "pending",
+    "final_review": "conditional",
+    "remake_requested": false,
+    "note": "대흉근 주동, 상완 바닥 지지 표현. 원근상 뉴트럴 그립 및 팔꿈치 30~45도 확정 불가.",
+    "claude_ht030": {
+      "decision": "adopted",
+      "reason": "v4 반영본과 자세 동일, 대흉근 주동 강조가 더 뚜렷하고 전면 삼각근·삼두 보조 강조가 약해짐. 흰 외곽 290→174px, 여백 28→32px. 개선",
+      "repo_sha256": "4203b6a4bb17f84902f8d099c0ba675ef0e4709a4c9dac3b399be9c01cf7ee13",
+      "manifest_review": "pending",
+      "manifest_final_review": "conditional",
+      "manifest_remake_requested": false,
+      "checked": "2026-12-06"
+    }
+  },
+  {
+    "id": "bench-dip",
+    "source": "벤치_딥_트라이셉스_해부_일러스트.png",
+    "sha256": "482a7366792bb0af707754249439c999fa26629841115ac886e1bb834c22aff8",
+    "thumb_sha256": "51f109b832632abf4bfae4406328fc4899857d4e73fae179f5aa42ba68ac4207",
+    "source_sha256": "39d951e6bf86efa0d3320157075014f22c62299e3cc89d1466945295d03bf118",
+    "size": [
+      1122,
+      1402
+    ],
+    "mode": "RGBA",
+    "alpha_range": [
+      0,
+      255
+    ],
+    "margin_px": 32,
+    "removed_small_component_pixels": 61,
+    "defringed_pixels": 15240,
+    "basic_check": "pass",
+    "review": "pending",
+    "final_review": "conditional",
+    "remake_requested": false,
+    "note": "골반 벤치 밖, 삼두 강조. 상완이 뒤로 크게 뻗어 어깨 신전 감소 조건 미충족 가능. 기본 루틴 제외.",
+    "claude_ht030": {
+      "decision": "adopted",
+      "reason": "v4 반영본의 몸통 옆(겨드랑이 아래) 붉은 줄무늬 잔여 강조가 사라지고 삼두 주동 강조가 정리됨, 어깨 강조 약해짐. 여백 28→32px. 개선",
+      "repo_sha256": "482a7366792bb0af707754249439c999fa26629841115ac886e1bb834c22aff8",
+      "manifest_review": "pending",
+      "manifest_final_review": "conditional",
+      "manifest_remake_requested": false,
+      "checked": "2026-12-06"
+    }
+  },
+  {
+    "id": "dumbbell-hip-thrust",
+    "source": "덤벨_힙_쓰러스트_운동_일러스트.png",
+    "sha256": "0e3a1c62a3427b9196a95fed4b5e7debee5a944fcb44d3752b4b9a32e8094b59",
+    "thumb_sha256": "2db053da7565d895cf24e17ed47c73e13978f0c9b1559d54e81e18593daab14a",
+    "source_sha256": "00e099bd41e64960590103480628b5b7b69b2e0b4d9a7069d675b45fbead50e9",
+    "size": [
+      1122,
+      1402
+    ],
+    "mode": "RGBA",
+    "alpha_range": [
+      0,
+      255
+    ],
+    "margin_px": 32,
+    "removed_small_component_pixels": 28,
+    "defringed_pixels": 11081,
+    "basic_check": "pass",
+    "review": "pending",
+    "final_review": "conditional",
+    "remake_requested": false,
+    "note": "볼 표현 및 둔근 강조, 바닥 그림자 개선. 볼 양쪽 무릎 접촉 불명확, 대퇴 앞/종아리 보조 강조 과다.",
+    "claude_ht030": {
+      "decision": "adopted",
+      "reason": "6차 지적(바닥 그림자 선, 인체가 작게 배치) 해소: 그림자 선 없음, 인체 크기 확대(높이 432→689px), 상단 자세에서 골반이 어깨-무릎 선에 가까워짐, 둔근 주동 강조 뚜렷. 흰 외곽 299→139px. 개선(ChatGPT 메모: 볼 양쪽 무릎 접촉 불명확, 대퇴 앞·종아리 보조 강조 과다)",
+      "repo_sha256": "0e3a1c62a3427b9196a95fed4b5e7debee5a944fcb44d3752b4b9a32e8094b59",
+      "manifest_review": "pending",
+      "manifest_final_review": "conditional",
+      "manifest_remake_requested": false,
+      "checked": "2026-12-06"
+    }
+  },
+  {
+    "id": "hanging-knee-raise-arm-sling",
+    "source": "행잉_니_레이즈_해부학_일러스트.png",
+    "sha256": "b8bd39c32d06d21530113fedd8ef8ab76879c47b843dc976aa290d075695f672",
+    "thumb_sha256": "689c58d0b88cfd9dd42f4047a68cd77a6e762789f4f310797f9909f88f4f5701",
+    "source_sha256": "0d19c00831d26783321ecc665b97da1f766682af33593d0aa969460ba6af5eea",
+    "size": [
+      1122,
+      1402
+    ],
+    "mode": "RGBA",
+    "alpha_range": [
+      0,
+      255
+    ],
+    "margin_px": 32,
+    "removed_small_component_pixels": 55,
+    "defringed_pixels": 20936,
+    "basic_check": "pass",
+    "review": "pending",
+    "final_review": "revision_required",
+    "remake_requested": true,
+    "note": "슬링 지지 및 손 비그립 표현. 고관절 굴곡근 대신 복사근 강조가 강해 재수정 요구 미해소.",
+    "claude_ht030": {
+      "decision": "not_adopted",
+      "reason": "v4 반영본과 구도·자세·근육 강조가 같음(평균 차 12/255). 흰 외곽 66→18px 는 둘 다 경고 기준(150) 미만이라 실질 개선 아님. 고관절 굴곡근 대신 복사근 강조 문제 미해결 → 기존 파일 유지, 재수정 상태 유지",
+      "repo_sha256": "0374ed1ba08c38ed8d646f0d2dc2c408fc309090a2ea26efb6b6ec061211d863",
+      "manifest_review": "pending",
+      "manifest_final_review": "revision_required",
+      "manifest_remake_requested": true,
+      "checked": "2026-12-06"
+    }
+  }
+]
