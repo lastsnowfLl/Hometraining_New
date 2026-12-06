@@ -343,5 +343,16 @@
   "dependsOn": [],
   "description": "[비차단 후속] 남은 이미지 경미한 시각 문제: floor-press 그립·팔꿈치(R22-B), bench-dip 어깨 신전, 암 슬링 고관절 굴곡근, band-clamshell 잔여물, 헬스장 3종 최종 검수, 흰 외곽 4종, hip-thrust 볼 접촉 메모",
   "note": "반복 검수 종료(사용자 지시 2026-12-06). 앱은 미승인 이미지를 개념도로 표시하므로 출시를 막지 않음. 개선본이 오면 apply-approvals.py 로 승인 반영만"
+ },
+ {
+  "id": "HT-037",
+  "owner": "Claude",
+  "status": "DONE",
+  "dependsOn": [
+   "HT-007"
+  ],
+  "description": "사용자 결정: 오늘 탭 그림 표시 조건을 라이브러리와 같게(등록 + 재제작 아님). SW v15, 테스트 기대값 변경, 운영 배포",
+  "evidence": "E2E 197/197 ×3, evidence/v15-today-library-same.webp",
+  "note": "최종 승인 기록·무결성 검사는 유지(상태 문구용)"
  }
 ]

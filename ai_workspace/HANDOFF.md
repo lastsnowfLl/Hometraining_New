@@ -1,3 +1,10 @@
+# HT-037 (2026-12-06 16:24 KST 사용자 결정) — 오늘 탭 그림 = 라이브러리와 동일, v15 배포
+- 오늘 탭 표시 조건: manifest 등록 + `remake_requested` 아님(`index.html` `imgToday`). 최종 승인(`imgFinal`)은 라이브러리 상태 문구·무결성 검사에만 사용. 재제작·미등록·manifest 실패·로드 실패는 fail closed 유지.
+- 루틴 18개 중 17개 그림(a8 행잉 니레이즈만 개념도). SW `v15`, 가이드 탭 `앱 버전 v15`.
+- E2E 197/197 연속 3회(16:30·16:30·16:31 KST). 표시 조건 관련 23개 테스트 기대값을 새 규칙으로 변경. 캡처 `evidence/v15-today-library-same.webp`.
+
+---
+
 # 배포 (HT-007, 2026-12-06) — main 병합·GitHub Pages
 사용자 지시(16:17 KST "검증해주고 병합 배포 해줘")로 `dev/lyfta-upgrade` → `main` 병합, Pages 자동 배포.
 - 운영 주소: https://lastsnowfll.github.io/Hometraining_New/ — 가이드 탭 맨 아래 `앱 버전 v14 · 오프라인 저장 완료`로 새 버전 확인.

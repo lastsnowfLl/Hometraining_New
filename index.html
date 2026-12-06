@@ -524,19 +524,21 @@ document.querySelectorAll('[data-safety]').forEach(el=>el.textContent=SAFETY);
 // 새 이미지 추가 절차: tools/make-thumbs.py 상단 설명 참고
 const IMG_BASE='assets/exercises/';
 // R15: 이미지 승인 상태는 assets/exercises/manifest.json 을 읽어 판단(코드에 따로 적지 않음).
-// R15 최종 승인 게이트(HT-024 v4 인계): 오늘 탭 실제 운동 이미지는
-//  review === 'approved' AND final_review === 'approved' AND remake_requested === false(누락도 불가)
-//  AND sha256·approved_sha256 모두 64자리 소문자 16진수 AND sha256 === approved_sha256 (HT-027 6차 검수 R15 보완)
-//  일 때만. 미등록·누락·임시·조건부·재제작·manifest 읽기 실패·이미지 로드 실패는 모두 fail closed(개념도/준비 중, 다른 이미지로 대체 안 함).
-//  승인 후 파일이 바뀌면 tools/make-thumbs.py 가 승인을 초기화(approved_sha256 불일치). 기존 미검수 이미지 일괄 승인 없음.
-//  라이브러리는 상태 문구와 함께 이미지 표시.
+// R15 최종 승인(imgFinal): review === 'approved' AND final_review === 'approved' AND remake_requested === false
+//  AND sha256·approved_sha256 모두 64자리 소문자 16진수 AND sha256 === approved_sha256 → 상태 문구 '최종 검수 완료'.
+//  승인 후 파일이 바뀌면 tools/make-thumbs.py 가 승인을 초기화. (승인 반영: tools/apply-approvals.py)
+// 오늘 탭 표시(imgToday): 2026-12-06 사용자 결정으로 라이브러리와 같게 — 등록 + 재제작 요청 아님.
+//  미등록·재제작·manifest 읽기 실패·이미지 로드 실패는 fail closed(개념도/준비 중, 다른 이미지로 대체 안 함).
 let IMG_META=null;
 const imgMeta=id=>IMG_META&&IMG_META[id]||null;
 const HEX64=/^[0-9a-f]{64}$/;
 const isHex64=v=>typeof v==='string'&&HEX64.test(v);
 const imgFinal=m=>!!m&&m.review==='approved'&&m.final_review==='approved'&&m.remake_requested===false
   &&isHex64(m.sha256)&&isHex64(m.approved_sha256)&&m.sha256===m.approved_sha256;
-const imgApproved=id=>imgFinal(imgMeta(id));
+const imgApproved=id=>imgFinal(imgMeta(id));   // ChatGPT 최종 승인(상태 문구용)
+// 오늘 탭 표시 조건(2026-12-06 사용자 결정 "라이브러리와 똑같이"): manifest 에 등록돼 있고 재제작 요청이 아닌 그림이면 표시.
+// 미등록·재제작 요청·manifest 읽기 실패·로드 실패는 계속 fail closed(개념도/준비 중, 다른 그림으로 대체 안 함).
+const imgToday=id=>{const m=imgMeta(id);return !!m&&m.remake_requested!==true};
 const imgProvisional=id=>{const m=imgMeta(id);return !!m&&m.review==='provisional'};
 const imgStatus=id=>{const m=imgMeta(id);if(!IMG_META)return '검수 상태 확인 중';if(!m)return '등록되지 않은 이미지';
   const base=imgFinal(m)?'생성 이미지 · 최종 검수 완료'
@@ -546,7 +548,7 @@ const imgStatus=id=>{const m=imgMeta(id);if(!IMG_META)return '검수 상태 확�
     :m.final_review==='pending_original_check'?'개선 후보 이미지 · 자세 검수 통과(최종 원본 확인 대기)'
     :m.final_review==='revision_required'?'개선 후보 이미지 · 보정 필요(ChatGPT 보정 대기)'
     :m.review==='approved'?'생성 이미지 · 1차 검수 완료':'생성 이미지 · 검수 대기';
-  return base+(imgFinal(m)?'':' · 최종 검수 대기(오늘 탭 미표시)')+(m.remake_requested?' · 재제작 요청됨':'')};
+  return base+(imgFinal(m)?'':' · 최종 검수 대기')+(m.remake_requested?' · 재제작 요청됨':'')};
 function loadImgMeta(){
   return fetch(IMG_BASE+'manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status))
     .then(list=>{const m={};(Array.isArray(list)?list:[]).forEach(x=>{if(x&&x.id)m[x.id]=x});IMG_META=m})
@@ -681,7 +683,7 @@ function openLib(id){
     ${x.goal?`<h3 style="margin:10px 0 4px">목적·효과</h3><div style="font-size:14px">${esc(x.goal)}</div>`:''}
     ${x.need?`<div class="muted" style="color:var(--warn)">${esc(x.need)}</div>`:''}
     ${x.variants?`<h3 style="margin:10px 0 4px">대체 동작</h3><div class="varSafe" style="margin:0 0 6px">${esc(VAR_SAFE)}</div>${x.variants.map(v=>`<div class="variant" data-variant="${esc(v.n)}" style="font-size:14px;margin:6px 0 10px"><b>· ${esc(v.n)}</b> — 장비: ${esc(v.eq.length?v.eq.map(q=>EQUIP[q]).join('·'):'맨몸')}${v.note?` <span class="muted">(${esc(v.note)})</span>`:''}
-      <div class="muted" style="font-size:12px">주동근: ${esc(v.p.join('·'))}${v.s.length?` · 보조근: ${esc(v.s.join('·'))}`:''} · 그림: ${v.img&&imgApproved(v.img)?'있음':v.img&&imgMeta(v.img)?'최종 검수 대기':'준비 중'}</div>
+      <div class="muted" style="font-size:12px">주동근: ${esc(v.p.join('·'))}${v.s.length?` · 보조근: ${esc(v.s.join('·'))}`:''} · 그림: ${v.img&&imgToday(v.img)?'있음':v.img&&imgMeta(v.img)?'재제작 중':'준비 중'}</div>
       <div style="font-size:13px">${esc(v.c)}</div>
       <a class="vlink" style="font-size:12px" href="https://www.youtube.com/results?search_query=${encodeURIComponent(v.yt)}" target="_blank" rel="noopener noreferrer">▶ 영상 찾기: ${esc(v.n)}</a></div>`).join('')}`:''}
     ${e?`<div class="good">내 루틴: ${esc(R[rk].name)} · ${e.s>1?e.s+'세트 × ':''}${esc(e.r)}${e.rest?` · 휴식 ${e.rest}초`:''}</div>`:''}
@@ -786,10 +788,10 @@ function sessWeight(e,x){
 function selVariant(id,sel){const L=LIB.find(x=>x.rt===id);return L&&L.variants&&L.variants.find(z=>(z.opts||[]).includes(+sel))||null}
 function todayPic(e,sel){
   const L=LIB.find(x=>x.rt===e.id);const v=selVariant(e.id,sel);
-  const cand=v?v.img:L&&L.img;const img=imgApproved(cand)?cand:null;   // 활성화 조건(R15 최종 게이트): LIB(또는 variant)에 img 지정 + manifest 등록 + ChatGPT 최종 승인 + 재제작 요청 아님
+  const cand=v?v.img:L&&L.img;const img=imgToday(cand)?cand:null;   // 활성화 조건(2026-12-06 사용자 결정): LIB(또는 variant)에 img 지정 + manifest 등록 + 재제작 요청 아님 (라이브러리와 동일)
   if(v){const label=`<div class="varTag">대체 동작: ${esc(v.n)}</div>`;
     if(img)return `${label}<div class="exPic" data-img="${esc(img)}">${imgHtml(img,v.n,false,(L.p||[])[0])}</div>${imgProvisional(img)?'<div class="provTag">임시 이미지 · 원본 교체 예정</div>':''}`;
-    return `${label}<div class="exPic noimg"><div class="prep"><b>${cand&&imgMeta(cand)?(imgMeta(cand).remake_requested?'대체 동작 그림 재제작 중':'대체 동작 그림 최종 검수 대기'):'대체 동작 그림 준비 중'}</b><span>${esc(v.n)}${v.note?' · '+esc(v.note):''}</span></div></div>`;}  // 원래 동작 그림을 쓰지 않음
+    return `${label}<div class="exPic noimg"><div class="prep"><b>${cand&&imgMeta(cand)?(imgMeta(cand).remake_requested?'대체 동작 그림 재제작 중':'대체 동작 그림 준비 중'):'대체 동작 그림 준비 중'}</b><span>${esc(v.n)}${v.note?' · '+esc(v.note):''}</span></div></div>`;}  // 원래 동작 그림을 쓰지 않음
   if(img)return `<div class="exPic" data-img="${esc(img)}">${imgHtml(img,e.n,false,(L.p||[])[0])}</div>${imgProvisional(img)?'<div class="provTag">임시 이미지 · 원본 교체 예정</div>':''}`;
   return `<div class="anim" data-anim="${e.id}"></div>`;
 }
@@ -957,7 +959,7 @@ $('#ib-add').onclick=()=>{
 /* ---------- data ---------- */
 $('#copyData').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({log:mem.log,inbody:mem.inbody,favorites:mem.favorites,equipment:mem.equipment},null,1));$('#dataMsg').textContent='클립보드에 복사했어요.'}catch(e){$('#dataMsg').textContent='이 화면에서는 복사가 막혀 있어요.'}};
 // 실기기 검증(HT-016)용: 지금 이 기기에서 쓰는 앱 버전 = 서비스워커 캐시 이름(sw.js VERSION)
-const APP_VERSION='v14';
+const APP_VERSION='v15';
 (function showVer(){const el=$('#appVer');if(!el)return;const base='앱 버전 '+APP_VERSION;
   if(!('caches' in window)){el.textContent=base+' · 오프라인 저장 미지원 브라우저';return}
   const scope=new URL('./',location.href).pathname;

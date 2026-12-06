@@ -1,13 +1,13 @@
-# HT-035 승인 6종 반영·통합 E2E — 연속 3회 실행 (Chromium/Playwright, localhost, 2026-12-06 KST)
+# v15 오늘 탭 = 라이브러리와 동일 — E2E 연속 3회 (Chromium/Playwright, localhost, 2026-12-06 KST)
 # run1: 197/197 passed
 # run2: 197/197 passed
 # run3: 197/197 passed
-# 192 → 197: 승인 해시 = 승인 JSON = 파일, 실제 manifest 오늘 탭 승인 6종 표시·미승인 0, 실제 manifest 오프라인 캐시 로드, 앱 버전 표시. 기존 192 조건 유지(승인 0종 전제였던 기대값 10개는 실제 승인 상태로 변경)
+# 사용자 결정(16:24 KST): 오늘 탭 그림 표시 조건을 라이브러리와 같게(등록 + 재제작 아님). 197개 유지, 표시 조건 관련 23개 기대값을 새 규칙으로 변경(승인 상태와 무관하게 표시, 재제작·미등록·manifest 실패·로드 실패는 계속 미표시)
 # 아래는 3회차 결과 원문
 PASS 구버전에서 기록 생성 — log=1 inbody=1
 PASS 구버전 서비스워커 캐시 v3 설치 — hometraining-v3
-PASS SW 업데이트: v14 활성화, 이 앱의 v3 캐시 삭제 — other-app-v1,hometraining-v2,hometraining-v14@/app/
-PASS R02: 같은 origin 다른 앱 캐시(other-app-v1, /hometraining/의 hometraining-v2) 보존 — other-app-v1,hometraining-v2,hometraining-v14@/app/
+PASS SW 업데이트: v15 활성화, 이 앱의 v3 캐시 삭제 — other-app-v1,hometraining-v2,hometraining-v15@/app/
+PASS R02: 같은 origin 다른 앱 캐시(other-app-v1, /hometraining/의 hometraining-v2) 보존 — other-app-v1,hometraining-v2,hometraining-v15@/app/
 PASS SW 프리캐시에 운동 이미지 50개(manifest 25종 썸네일+원본) — 50
 PASS 새 버전 UI 로드(라이브러리 탭 존재)
 PASS 기존 운동 기록 보존
@@ -43,12 +43,12 @@ PASS 기록 복사(백업)에 log/inbody/favorites/equipment 포함
 PASS 초기화: 기록 삭제, 즐겨찾기 유지
 PASS 기록 가져오기(복원): log/inbody/favorites 복원
 PASS 구버전 형식 백업 가져오기 호환
-PASS HT-016 준비: 가이드 탭에 앱 버전(= sw.js VERSION) + 오프라인 저장 완료 표시 — 앱 버전 v14 · 오프라인 저장 완료
+PASS HT-016 준비: 가이드 탭에 앱 버전(= sw.js VERSION) + 오프라인 저장 완료 표시 — 앱 버전 v15 · 오프라인 저장 완료
 PASS 오프라인: 앱 열림 + 운동 이미지 표시
-PASS R15/오프라인: manifest 승인 정보를 캐시에서 읽고, 오늘 탭 이미지 = 최종 승인 수(현재 0) · 나머지는 개념도 — {"meta":25,"ok":2,"expected":2,"anim":7}
-PASS R15(HT-027)/오프라인: 정상 승인 해시면 캐시 이미지 표시, 불일치·형식 오류·sha256 누락·remake_requested 누락이면 미표시(온라인과 같은 조건) — {"ok":{"gm":true,"ws":true,"loaded":true},"mismatch":{"gm":false,"ws":true,"loaded":null},"badfmt":{"gm":false,"ws":true,"loaded":null},"nosha":{"gm":false,"ws":true,"loaded":null},"noremake":{"gm":false,"ws":true,"loaded":null}}
-PASS HT-035(실제 manifest)/오프라인: 캐시된 manifest 로 승인 6종 판정, 6종 모두 SW 캐시에서 로드, 그 밖 표시 0 — {"got":{"dumbbell-hip-thrust":true,"box-squat-bench":true,"band-side-lying-leg-raise":true,"towel-hamstring-curl":true,"reverse-crunch":true,"stationary-bike":true},"approved":6}
-PASS HT-034(가상 승인 6종)/오프라인: 승인 6종 모두 SW 캐시에서 로드되고, 그 밖의 이미지는 표시 안 됨 — {"dumbbell-hip-thrust":true,"box-squat-bench":true,"band-side-lying-leg-raise":true,"towel-hamstring-curl":true,"reverse-crunch":true,"stationary-bike":true}
+PASS 오프라인: manifest 를 캐시에서 읽고, 오늘 탭 이미지 = 등록·재제작 아님 수(라이브러리와 동일) · 나머지는 개념도 — {"meta":25,"ok":8,"expected":8,"anim":1}
+PASS 오프라인: 오늘 탭 표시는 승인 해시 상태와 무관(라이브러리와 동일) — 캐시 이미지 로드, remake_requested true 면만 미표시(온라인과 같은 규칙) — {"ok":{"gm":true,"ws":true,"loaded":true},"mismatch":{"gm":true,"ws":true,"loaded":true},"badfmt":{"gm":true,"ws":true,"loaded":true},"nosha":{"gm":true,"ws":true,"loaded":true},"noremake":{"gm":true,"ws":true,"loaded":true},"remake":{"gm":false,"ws":true,"loaded":null}}
+PASS HT-035(실제 manifest)/오프라인: 캐시된 manifest(승인 6종 기록) 사용, 오늘 탭 그림 모두 SW 캐시에서 로드(승인 6종 포함), 재제작(암 슬링) 표시 0 — {"got":{"dumbbell-hip-thrust":true,"dumbbell-good-morning-hug":true,"box-squat-bench":true,"band-clamshell":true,"band-side-lying-leg-raise":true,"straight-leg-raise":true,"towel-hamstring-curl":true,"reverse-crunch":true,"dead-bug":true,"wall-squat":true,"dumbbell-lying-leg-curl":true,"dumbbell-neutral-grip-bench-press":true,"dumbbell-floor-fly":true,"knee-push-up":true,"prone-t-w-raise":true,"band-row":true,"crunch":true,"knee-side-plank":true,"stationary-bike":true},"approved":6}
+PASS HT-034(가상 승인 6종)/오프라인: 승인 6종 모두 SW 캐시에서 로드, 재제작(암 슬링) 표시 0 — {"dumbbell-hip-thrust":true,"dumbbell-good-morning-hug":true,"box-squat-bench":true,"band-clamshell":true,"band-side-lying-leg-raise":true,"straight-leg-raise":true,"towel-hamstring-curl":true,"reverse-crunch":true,"dead-bug":true,"dumbbell-neutral-grip-bench-press":true,"dumbbell-floor-fly":true,"knee-push-up":true,"prone-t-w-raise":true,"band-row":true,"crunch":true,"knee-side-plank":true,"stationary-bike":true}
 PASS 롤백: 구버전이 새 데이터(favorites 포함)로 정상 동작
 PASS 360px: 가로 스크롤 없음
 PASS 360px: 하단 탭 5개 텍스트 잘림 없음
@@ -74,7 +74,7 @@ PASS R16: 모든 대체 동작에 자세 설명·주동근·영상 검색어·�
 PASS R16: 이미지 공유 대체 동작(a8 바닥 리버스 크런치)의 근육 = 원 운동(b7) 근육
 PASS R16/HT-021: manifest 근육 정보 = LIB(대체 동작은 variant) 주동근·보조근
 PASS R15: 앱이 읽은 승인 정보 = manifest 전체 항목
-PASS R03/R15: 상태 표시 = manifest (최종 검수 완료/대기·조건부·임시·재제작 요청) — "개선 후보 이미지 · 조건부(최종 승인 전) · 최종 검수 대기(오늘 탭 미표시)"
+PASS R03/R15: 상태 표시 = manifest (최종 검수 완료/대기·조건부·임시·재제작 요청) — "개선 후보 이미지 · 조건부(최종 승인 전) · 최종 검수 대기"
 PASS HT-024 v4: QA 12종 = 반영 9 + 미채택 3, 임시(provisional) 0개, 재제작 요청 = 암 슬링 니레이즈 1종만(HT-030) — {"adopt":["towel-hamstring-curl","reverse-crunch","dumbbell-floor-press","bench-dip","band-side-lying-leg-raise","dumbbell-hip-thrust","hanging-knee-raise-arm-sling","stationary-bike","box-squat-bench"],"keep":["lying-ez-triceps-extension","cable-pushdown","assisted-dip"],"remake":["hanging-knee-raise-arm-sling"]}
 PASS HT-024 v4: 반영 9종 중 HT-030으로 교체되지 않은 6종 파일 SHA-256 = v4 QA 해시 = manifest sha256
 PASS HT-024 v4: v4 그대로인 6종 = v4 출처·비교 메모 + review pending 또는 HT-035 최종 승인, HT-030 교체 3종은 v4 기록을 v4_history 로 보존
@@ -161,42 +161,42 @@ PASS R07: b5 팔꿈치 굴곡근·b8 어깨 안정근 보조
 PASS R08: 즐겨찾기 필터에서 해제되어 버튼이 사라지면 다음 카드로 포커스 — {"gone":true,"focus":"b6"}
 PASS R08: 마지막 즐겨찾기 해제 → 목록 제목으로 포커스 — libTitle
 PASS R08: 상세 열면 포커스가 시트로, 닫으면 열었던 카드로 복원 — modalCard → b6
-PASS R15(최종 게이트)/R12: 오늘 탭 A·B·C — ChatGPT 최종 승인 이미지만 표시, 나머지(Claude 검수·조건부·재제작)는 개념도 — {"got":{"A":{"ex":["a1","a2","a3","a4","a5","a6","a7","a8","a9"],"pics":["dumbbell-hip-thrust","band-side-lying-leg-raise"],"anim":7},"B":{"ex":["b1","b2","b3","b4","b5","b6","b7","b8"],"pics":["reverse-crunch"],"anim":7},"C":{"ex":["c1"],"pics":["stationary-bike"],"anim":0}},"exp":{"A":{"pics":["dumbbell-hip-thrust","band-side-lying-leg-raise"],"anim":7},"B":{"pics":["reverse-crunch"],"anim":7},"C":{"pics":["stationary-bike"],"anim":0}}}
-PASS HT-035(실제 manifest): 루틴 A 기본 동작 = 승인 이미지 2장(힙 쓰러스트·밴드 사이드 레그 레이즈), 나머지 7개 개념도(미승인 일괄 표시 없음) — {"imgsA":["dumbbell-hip-thrust","band-side-lying-leg-raise"],"animA":7}
+PASS 오늘 탭 A·B·C — 라이브러리와 같은 그림 표시(등록·재제작 아님), 재제작·미등록은 개념도 — {"got":{"A":{"ex":["a1","a2","a3","a4","a5","a6","a7","a8","a9"],"pics":["dumbbell-hip-thrust","dumbbell-good-morning-hug","wall-squat","band-clamshell","band-side-lying-leg-raise","straight-leg-raise","dumbbell-lying-leg-curl","dead-bug"],"anim":1},"B":{"ex":["b1","b2","b3","b4","b5","b6","b7","b8"],"pics":["dumbbell-neutral-grip-bench-press","dumbbell-floor-fly","knee-push-up","prone-t-w-raise","band-row","crunch","reverse-crunch","knee-side-plank"],"anim":0},"C":{"ex":["c1"],"pics":["stationary-bike"],"anim":0}},"exp":{"A":{"pics":["dumbbell-hip-thrust","dumbbell-good-morning-hug","wall-squat","band-clamshell","band-side-lying-leg-raise","straight-leg-raise","dumbbell-lying-leg-curl","dead-bug"],"anim":1},"B":{"pics":["dumbbell-neutral-grip-bench-press","dumbbell-floor-fly","knee-push-up","prone-t-w-raise","band-row","crunch","reverse-crunch","knee-side-plank"],"anim":0},"C":{"pics":["stationary-bike"],"anim":0}}}
+PASS 루틴 A 기본 동작 = 라이브러리와 같은 그림 8장, 재제작 중인 a8(암 슬링)만 개념도 — {"imgsA":["dumbbell-hip-thrust","dumbbell-good-morning-hug","wall-squat","band-clamshell","band-side-lying-leg-raise","straight-leg-raise","dumbbell-lying-leg-curl","dead-bug"],"animA":1}
 PASS HT-035(실제 manifest): a1 힙 쓰러스트 승인 이미지가 오늘 탭에 로드되고 개념도는 없음
-PASS R12/R15: 대체 동작(플로어 프레스) 선택 — 원래 운동 이미지를 쓰지 않고, 최종 승인 전이라 "최종 검수 대기" 표시 — {"tag":"대체 동작: 바닥 플로어 프레스","img":"","anim":false,"pend":true}
+PASS R12: 대체 동작(플로어 프레스) 선택 — 그 동작 그림(dumbbell-floor-press) 표시, 원래 운동(벤치프레스) 그림·개념도 미사용 — {"tag":"대체 동작: 바닥 플로어 프레스","img":"dumbbell-floor-press","anim":false,"pend":false}
 PASS R12(3차): 대체 동작 그림이 없으면 원래 운동 개념도(SVG)도 쓰지 않음
-PASS R12/R16: 원래 동작으로 바꾸면 원래 운동명·원래 운동 그림 규칙(승인 이미지면 이미지, 아니면 개념도) — {"tag":false,"title":"1. 덤벨 벤치프레스 (뉴트럴 그립)","img":"","anim":true}
+PASS R12/R16: 원래 동작으로 바꾸면 원래 운동명·원래 운동 그림 규칙(등록 그림이면 그림, 재제작·미등록이면 개념도) — {"tag":false,"title":"1. 덤벨 벤치프레스 (뉴트럴 그립)","img":"dumbbell-neutral-grip-bench-press","anim":false}
 PASS R12(3차): a3 박스 스쿼트 선택 시 벽 스쿼트 그림 대신 "대체 동작" 표시 — {"tag":"대체 동작: 벤치 박스 스쿼트","anim":false}
 PASS HT-035/R12: a8 대체 동작(바닥 리버스 크런치) — 승인 이미지 표시, 행잉(미승인) 이미지·개념도·대기 문구 없음 — {"tag":"대체 동작: 바닥 리버스 크런치","img":"reverse-crunch","anim":false,"va8t":false,"va8hang":false}
 PASS R16/HT-035: a3 박스 스쿼트 선택 → 승인 이미지(box-squat-bench) + 자세 설명·영상 검색어는 그 동작 것, 벽 스쿼트 그림 미사용 — {"img":"box-squat-bench","pend":false,"wall":false,"cue":"벤치(쿠션 올림) 앞에 서서 엉덩이를 뒤로 빼며 살짝 앉았다가 바로 일어나기. 무릎은 발끝 방향으로, 안쪽으로 모이지 않게. 털썩 주저앉지 않기","yt":"https://www.youtube.com/results?search_query=벤치 박스 스쿼트 자세"}
 PASS R16/HT-035: 대체 동작(수건 햄컬) → 승인 이미지(towel-hamstring-curl) 표시 + 그 동작의 자세 설명·영상 검색어, 대기 문구 없음 — {"img":"towel-hamstring-curl","prov":false,"yt":"query=수건 햄스트링 컬 슬라이드"}
 PASS R16: 대체 동작 선택 시 주 제목 = 대체 운동명, "원래 운동" 보조 표기, 통증 시 중단·무통 범위 안내 — {"title":"7. 수건 햄스트링 컬","orig":"원래 운동: 덤벨 레그컬 (벤치에 엎드려)","safe":"대체 동작도 통증이 생기면 바로 멈추세요. 통증 없는 범위까지만 움직이고, 그래도 아프면 그 동작은 빼세요."}
-PASS R16: b1 플로어 프레스 선택 → 임시 표시 없음(교체됨) + 그 동작 영상 검색어 — {"img":"","prov":false,"yt":"https://www.youtube.com/results?search_query=덤벨 플로어 프레스 뉴트럴 그립"}
+PASS R16: b1 플로어 프레스 선택 → 그 동작 그림 + 임시 표시 없음 + 그 동작 영상 검색어 — {"img":"dumbbell-floor-press","prov":false,"yt":"https://www.youtube.com/results?search_query=덤벨 플로어 프레스 뉴트럴 그립"}
 PASS R15: (가상) review·final_review approved + 승인 해시가 있으면 오늘 탭 표시 — a2·a3 — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"a3pic":true,"failInfo":null,"pe":[]}
-PASS R15: manifest review가 approved가 아니면 오늘 탭 비활성(개념도), 다른 운동은 그대로 — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":false,"a2anim":true,"a3pic":true,"failInfo":null,"pe":[]}
+PASS 오늘 탭(라이브러리와 동일): review 가 approved 아님(pending_review) 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"a3pic":true,"failInfo":null,"pe":[]}
 PASS R15: remake_requested 이미지는 오늘 탭 비활성 — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":false,"a2anim":true,"a3pic":true,"failInfo":null,"pe":[]}
-PASS R15(최종 게이트): review approved만으로는 오늘 탭 미표시 — final_review pending_chatgpt — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":false,"a2anim":true,"a3pic":true,"failInfo":null,"pe":[]}
-PASS R15(최종 게이트): final_review approved라도 review가 approved가 아니면 미표시 — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":false,"a2anim":true,"a3pic":true,"failInfo":null,"pe":[]}
-PASS R15(최종 게이트): 조건부(final_review conditional)는 오늘 탭 미표시 — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":false,"a2anim":true,"a3pic":true,"failInfo":null,"pe":[]}
-PASS R15(최종 게이트): 임시 이미지(provisional)는 오늘 탭 미표시 — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":false,"a2anim":true,"a3pic":true,"failInfo":null,"pe":[]}
-PASS R15(최종 게이트): 승인 해시(approved_sha256)가 없으면 승인 무효 → 미표시 — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":false,"a2anim":true,"a3pic":true,"failInfo":null,"pe":[]}
-PASS R15(HT-027): 승인 해시 불일치(sha256 ≠ approved_sha256) → 오늘 탭 미표시 — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":false,"a2anim":true,"a3pic":true,"failInfo":null,"pe":[]}
-PASS R15(HT-027): 해시 형식 오류(대문자, 값은 서로 같음) → 오늘 탭 미표시 — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":false,"a2anim":true,"a3pic":true,"failInfo":null,"pe":[]}
-PASS R15(HT-027): 해시 형식 오류(63자리) → 오늘 탭 미표시 — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":false,"a2anim":true,"a3pic":true,"failInfo":null,"pe":[]}
-PASS R15(HT-027): manifest sha256 누락 → 오늘 탭 미표시 — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":false,"a2anim":true,"a3pic":true,"failInfo":null,"pe":[]}
-PASS R15(HT-027): remake_requested 누락 → 오늘 탭 미표시(false 명시 필요) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":false,"a2anim":true,"a3pic":true,"failInfo":null,"pe":[]}
+PASS 오늘 탭(라이브러리와 동일): final_review pending_chatgpt 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"a3pic":true,"failInfo":null,"pe":[]}
+PASS 오늘 탭(라이브러리와 동일): review pending + final_review approved 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"a3pic":true,"failInfo":null,"pe":[]}
+PASS 오늘 탭(라이브러리와 동일): final_review conditional 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"a3pic":true,"failInfo":null,"pe":[]}
+PASS 오늘 탭(라이브러리와 동일): 임시 이미지(provisional) 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"a3pic":true,"failInfo":null,"pe":[]}
+PASS 오늘 탭(라이브러리와 동일): approved_sha256 없음 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"a3pic":true,"failInfo":null,"pe":[]}
+PASS 오늘 탭(라이브러리와 동일): 승인 해시 불일치 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"a3pic":true,"failInfo":null,"pe":[]}
+PASS 오늘 탭(라이브러리와 동일): 해시 형식 오류(대문자) 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"a3pic":true,"failInfo":null,"pe":[]}
+PASS 오늘 탭(라이브러리와 동일): 해시 형식 오류(63자리) 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"a3pic":true,"failInfo":null,"pe":[]}
+PASS 오늘 탭(라이브러리와 동일): manifest sha256 누락 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"a3pic":true,"failInfo":null,"pe":[]}
+PASS 오늘 탭(라이브러리와 동일): remake_requested 필드 누락(재제작 요청 true 아님) 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"a3pic":true,"failInfo":null,"pe":[]}
 PASS R15(최종 게이트): 가상 manifest에서 승인 조건을 모두 채우면 오늘 탭 표시(기본 동작 a1·대체 동작 a7) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"a3pic":true,"failInfo":null,"pe":[]}
 PASS R15(fail closed): 승인 이미지 로드 실패 → "불러오지 못했어요"만 표시, 다른 이미지·개념도로 대체 안 함 — {"failed":true,"otherImg":false,"anim":false,"txt":"이미지를 불러오지 못했어요햄스트링 · 연결 후 다시 열어 주세요"}
 PASS R15: manifest에 등록되지 않은 이미지는 오늘 탭 비활성 — {"a7prep":true,"a7cue":true,"a7img":false,"a1pic":true,"a2pic":false,"a2anim":true,"a3pic":true,"failInfo":null,"pe":[]}
 PASS R12/R16: 대체 동작 이미지가 미등록이면 "대체 동작 그림 준비 중" + 그 동작 자세 설명(원래 운동 그림·개념도 미사용) — {"a7prep":true,"a7cue":true,"a7img":false,"a1pic":true,"a2pic":false,"a2anim":true,"a3pic":true,"failInfo":null,"pe":[]}
 PASS R15: manifest를 읽지 못하면 오늘 탭 이미지 전부 비활성(개념도), 앱 오류 없음 — {"a7prep":true,"a7cue":true,"a7img":false,"a1pic":false,"a2pic":false,"a2anim":true,"a3pic":false,"failInfo":null,"pe":[]}
-PASS HT-035(실제 manifest): 오늘 탭 승인 6종 표시·로드 — A 대체 선택 5장, A 기본 2장, B 리버스 크런치, C 실내 자전거 — {"A":[{"img":"dumbbell-hip-thrust","ok":true},{"img":"box-squat-bench","ok":true},{"img":"band-side-lying-leg-raise","ok":true},{"img":"towel-hamstring-curl","ok":true},{"img":"reverse-crunch","ok":true}],"Abase":[{"img":"dumbbell-hip-thrust","ok":true},{"img":"band-side-lying-leg-raise","ok":true}],"B":[{"img":"reverse-crunch","ok":true}],"C":[{"img":"stationary-bike","ok":true}]}
-PASS HT-035(실제 manifest): 미승인 이미지(floor-press·bench-dip·암 슬링·clamshell·헬스장 3종 등) 오늘 탭 표시 0 — ["dumbbell-hip-thrust","box-squat-bench","band-side-lying-leg-raise","towel-hamstring-curl","reverse-crunch","stationary-bike"]
-PASS HT-034(가상 승인 6종): 루틴 A 대체 동작 선택 시 벤치 박스 스쿼트·수건 햄스트링 컬·바닥 리버스 크런치 + 힙 쓰러스트·밴드 사이드 레그 레이즈 이미지 표시·로드 — [{"img":"dumbbell-hip-thrust","ok":true},{"img":"box-squat-bench","ok":true},{"img":"band-side-lying-leg-raise","ok":true},{"img":"towel-hamstring-curl","ok":true},{"img":"reverse-crunch","ok":true}]
-PASS HT-034(가상 승인 6종): 기본 동작으로 돌리면 대체 동작 이미지는 사라지고 원래 운동(벽 스쿼트·라잉 레그 컬·암 슬링, 미승인)은 개념도 — ["dumbbell-hip-thrust","band-side-lying-leg-raise"]
-PASS HT-034(가상 승인 6종): 루틴 B 리버스 크런치(b7)·루틴 C 실내 자전거(c1) 표시 — {"B":[{"img":"reverse-crunch","ok":true}],"C":[{"img":"stationary-bike","ok":true}]}
-PASS HT-034(가상 승인 6종): 오늘 탭에 나온 이미지는 승인 6종뿐 — 미승인(floor-press·bench-dip·암 슬링·clamshell·헬스장 3종 등) 표시 0 — ["dumbbell-hip-thrust","box-squat-bench","band-side-lying-leg-raise","towel-hamstring-curl","reverse-crunch","stationary-bike"]
+PASS HT-035(실제 manifest): 오늘 탭 승인 6종 포함 표시·로드 — A 대체 선택 시 박스 스쿼트·수건 햄컬·바닥 리버스 크런치, A 기본 힙 쓰러스트·밴드 사이드, B 리버스 크런치, C 실내 자전거 — {"A":["dumbbell-hip-thrust","dumbbell-good-morning-hug","box-squat-bench","band-clamshell","band-side-lying-leg-raise","straight-leg-raise","towel-hamstring-curl","reverse-crunch","dead-bug"],"B":["dumbbell-neutral-grip-bench-press","dumbbell-floor-fly","knee-push-up","prone-t-w-raise","band-row","crunch","reverse-crunch","knee-side-plank"],"C":["stationary-bike"]}
+PASS 오늘 탭(실제 manifest): 표시 그림 = 등록·재제작 아님뿐, 재제작(암 슬링) 0 — 라이브러리와 동일 — ["dumbbell-hip-thrust","dumbbell-good-morning-hug","box-squat-bench","band-clamshell","band-side-lying-leg-raise","straight-leg-raise","towel-hamstring-curl","reverse-crunch","dead-bug","wall-squat","dumbbell-lying-leg-curl","dumbbell-neutral-grip-bench-press","dumbbell-floor-fly","knee-push-up","prone-t-w-raise","band-row","crunch","knee-side-plank","stationary-bike"]
+PASS HT-034(가상 승인 6종): 루틴 A 대체 동작 선택 시 벤치 박스 스쿼트·수건 햄스트링 컬·바닥 리버스 크런치 + 힙 쓰러스트·밴드 사이드 레그 레이즈 이미지 표시·로드 — [{"img":"dumbbell-hip-thrust","ok":true},{"img":"dumbbell-good-morning-hug","ok":true},{"img":"box-squat-bench","ok":true},{"img":"band-clamshell","ok":true},{"img":"band-side-lying-leg-raise","ok":true},{"img":"straight-leg-raise","ok":true},{"img":"towel-hamstring-curl","ok":true},{"img":"reverse-crunch","ok":true},{"img":"dead-bug","ok":true}]
+PASS HT-034(가상 승인 6종): 기본 동작으로 돌리면 대체 동작 이미지는 사라지고 원래 운동(벽 스쿼트·라잉 레그 컬·암 슬링, 미승인)은 개념도 — ["dumbbell-hip-thrust","dumbbell-good-morning-hug","wall-squat","band-clamshell","band-side-lying-leg-raise","straight-leg-raise","dumbbell-lying-leg-curl","dead-bug"]
+PASS HT-034(가상 승인 6종): 루틴 B 리버스 크런치(b7)·루틴 C 실내 자전거(c1) 표시 — {"B":[{"img":"dumbbell-neutral-grip-bench-press","ok":true},{"img":"dumbbell-floor-fly","ok":true},{"img":"knee-push-up","ok":true},{"img":"prone-t-w-raise","ok":true},{"img":"band-row","ok":true},{"img":"crunch","ok":true},{"img":"reverse-crunch","ok":true},{"img":"knee-side-plank","ok":true}],"C":[{"img":"stationary-bike","ok":true}]}
+PASS HT-034(가상 승인 6종): 오늘 탭 그림은 모두 로드, 재제작(암 슬링) 표시 0 — ["dumbbell-hip-thrust","dumbbell-good-morning-hug","box-squat-bench","band-clamshell","band-side-lying-leg-raise","straight-leg-raise","towel-hamstring-curl","reverse-crunch","dead-bug","wall-squat","dumbbell-lying-leg-curl","dumbbell-neutral-grip-bench-press","dumbbell-floor-fly","knee-push-up","prone-t-w-raise","band-row","crunch","knee-side-plank","stationary-bike"]
 PASS R11: 느린 네트워크 — 빈 칸 대신 "이미지 불러오는 중" 표시 — {"loaders":4,"visibleBlank":false}
 PASS R11: 로드 완료 후 이미지 표시·로딩 표시 제거
 PASS R11: 로드 실패 — "이미지를 불러오지 못했어요" 명시
