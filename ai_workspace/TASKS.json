@@ -342,7 +342,7 @@
   "status": "BACKLOG",
   "dependsOn": [],
   "description": "[비차단 후속] 남은 이미지 경미한 시각 문제: floor-press 그립·팔꿈치(R22-B), bench-dip 어깨 신전, 암 슬링 고관절 굴곡근, band-clamshell 잔여물, 헬스장 3종 최종 검수, 흰 외곽 4종, hip-thrust 볼 접촉 메모",
-  "note": "반복 검수 종료(사용자 지시 2026-12-06). 앱은 미승인 이미지를 개념도로 표시하므로 출시를 막지 않음. 개선본이 오면 apply-approvals.py 로 승인 반영만"
+  "note": "반복 검수 종료(사용자 지시 2026-12-06). 앱은 미승인 이미지를 개념도로 표시하므로 출시를 막지 않음. 개선본이 오면 apply-approvals.py 로 승인 반영만 · 암 슬링은 HT-041 재제작본으로 교체됨"
  },
  {
   "id": "HT-037",
@@ -362,5 +362,35 @@
   "dependsOn": [],
   "description": "운동 동작 영상(이미지→영상, 반복 재생) 25종 — 시범 2종(힙 쓰러스트·벤치프레스) 먼저. 요청서 ai_workspace/VIDEO_REQUEST.md",
   "note": "사용자 선택(16:49): 3번 AI 영상 방식. 납품 후 Claude 가 앱 연결(화면에 보일 때만 재생, 실패 시 정지 그림, 본 영상만 오프라인 저장)"
+ },
+ {
+  "id": "HT-038",
+  "owner": "Claude",
+  "status": "DONE",
+  "dependsOn": [
+   "HT-037"
+  ],
+  "description": "사용자 지적(16:37 '기존 이미지는 움직였는데 지금은 고정형'): 오늘 탭 그림 아래 '▶ 동작 보기' — 움직이는 막대 인형으로 전환, 다시 누르면 그림. 대체 동작에는 버튼 없음. SW v16",
+  "evidence": "E2E 199/199 ×3(16:44~16:45), evidence/412-motion-toggle.webp",
+  "note": "표시 방식 질문에 답이 없어 추천안(버튼 전환)으로 진행. 운영 배포는 사용자 확인 대기"
+ },
+ {
+  "id": "HT-039",
+  "owner": "ChatGPT",
+  "status": "DONE",
+  "dependsOn": [],
+  "description": "준비운동 5·마무리 7 그림 12종 — 요청서 ai_workspace/IMAGE_REQUEST_WARMUP_COOLDOWN.md",
+  "note": "HT-041로 납품, 앱 반영 완료"
+ },
+ {
+  "id": "HT-041",
+  "owner": "Claude",
+  "status": "DONE",
+  "dependsOn": [
+   "HT-039"
+  ],
+  "description": "이미지 13종 반영: 준비운동 5·마무리 7 신규(체크 항목에 그림 + 동작 보기), 암 슬링 니레이즈 재제작본 교체(remake 해제). 쉬는 날 화면 그림 로드 누락 버그 수정. SW v17",
+  "evidence": "E2E 204/204 ×3, evidence/ht041-checks.txt, ht041-images-13.webp, 412-rest-cooldown.webp",
+  "note": "승인 JSON 없음 → 13종 final_review pending_chatgpt. 확인 필요: w5 밴드를 손바닥으로 잡은 듯(앱 문구 '손목에 감아 쥐지 않기'), s2 손바닥 지지(앱 문구 '팔뚝으로'), s3 흰 외곽 190px. 운영 배포는 사용자 확인 대기"
  }
 ]
