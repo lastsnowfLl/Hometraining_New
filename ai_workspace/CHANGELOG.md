@@ -20,3 +20,4 @@
 2026-12-06 (Claude Code): HT-035 승인 6종 반영·최종 통합 — ChatGPT 승인 JSON(6종)을 apply-approvals.py 로 해시 대조 후 반영(towel-hamstring-curl·reverse-crunch·band-side-lying-leg-raise·stationary-bike·box-squat-bench·dumbbell-hip-thrust), 오늘 탭 실제 그림 활성화(대체 동작 포함), 미승인 개념도 유지. SW v14, 가이드 탭에 앱 버전·오프라인 저장 상태 표시(실기기 확인용), HT-016 안내서 추가. 남은 이미지 사항은 HT-036(비차단)으로 분리, 반복 검수 종료. E2E 192→197, 연속 3회 197/197.
 2026-12-06 (Claude Code): HT-007 사용자 승인으로 main 병합·GitHub Pages 배포. dev 브랜치는 main 과 공통 조상이 없어(main = 초기 업로드 커밋 0a6aa53) 병합 커밋으로 연결 — 결과 트리는 dev 그대로(main 의 파일은 모두 dev 에 같거나 새 버전으로 있음). 병합 전 E2E 재확인.
 2026-12-06 (Claude Code): HT-037 사용자 결정으로 오늘 탭 그림 = 라이브러리와 동일(등록 + 재제작 아님) — 루틴 18개 중 17개 그림. SW v15. E2E 197/197 ×3. 운영 배포.
+2026-12-06 (Claude Code): HT-040 운동 동작 영상 요청서(VIDEO_REQUEST.md) — 정지 그림을 첫 장면으로 한 반복 영상 25종, 시범 2종 먼저.

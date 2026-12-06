@@ -354,5 +354,13 @@
   "description": "사용자 결정: 오늘 탭 그림 표시 조건을 라이브러리와 같게(등록 + 재제작 아님). SW v15, 테스트 기대값 변경, 운영 배포",
   "evidence": "E2E 197/197 ×3, evidence/v15-today-library-same.webp",
   "note": "최종 승인 기록·무결성 검사는 유지(상태 문구용)"
+ },
+ {
+  "id": "HT-040",
+  "owner": "ChatGPT",
+  "status": "TODO",
+  "dependsOn": [],
+  "description": "운동 동작 영상(이미지→영상, 반복 재생) 25종 — 시범 2종(힙 쓰러스트·벤치프레스) 먼저. 요청서 ai_workspace/VIDEO_REQUEST.md",
+  "note": "사용자 선택(16:49): 3번 AI 영상 방식. 납품 후 Claude 가 앱 연결(화면에 보일 때만 재생, 실패 시 정지 그림, 본 영상만 오프라인 저장)"
  }
 ]
