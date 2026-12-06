@@ -36,7 +36,8 @@ ChatGPT 승인 JSON 의 approved_sha256 은 아래 값과 같아야 반영된다
 `apply-approvals.py --apply` → `make-thumbs.py --verify-approvals` → SW VERSION v13→v14 → 실제 오늘 탭 화면 캡처(6종) → 실제 manifest 기준 표시·오프라인 테스트로 전환 → E2E 3회 → 문서·PR.
 
 ## 6. 커밋
-- (이 커밋 직후 기록)
+- `4132367` HT-035 준비(도구·테스트·문서, manifest 변경 없음)
+- (다음 커밋) HANDOFF 커밋 SHA 기록
 
 ---
 
