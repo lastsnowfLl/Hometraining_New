@@ -239,6 +239,21 @@ const shot = async (pg, file, opts = {}) => {
     }, { gm: GMo, ws: WSo, hg: shaOf(GMo), hw: shaOf(WSo) });
     ok('R15(HT-027)/오프라인: 정상 승인 해시면 캐시 이미지 표시, 불일치·형식 오류·sha256 누락·remake_requested 누락이면 미표시(온라인과 같은 조건)', off.ok.gm && off.ok.loaded === true && off.ok.ws && ['mismatch', 'badfmt', 'nosha', 'noremake'].every(k => !off[k].gm && off[k].ws), JSON.stringify(off));
   }
+  { // HT-034/오프라인: (가상) 승인 6종을 화면 메모리에만 넣고 캐시(SW)에서 이미지 로드 확인 후 원복
+    const six = ['towel-hamstring-curl', 'reverse-crunch', 'band-side-lying-leg-raise', 'stationary-bike', 'box-squat-bench', 'dumbbell-hip-thrust'];
+    const offSix = await page.evaluate(async (six) => {
+      const orig = IMG_META, w0 = JSON.stringify(mem.weights), k0 = curKey;
+      const m = JSON.parse(JSON.stringify(orig)); six.forEach(id => Object.assign(m[id], { review: 'approved', final_review: 'approved', remake_requested: false, approved_sha256: m[id].sha256 })); IMG_META = m;
+      const got = {};
+      for (const [key, wts] of [['A', { a3: 1, a7: 1, a8: 2 }], ['B', {}], ['C', {}]]) {
+        curKey = key; mem.weights = wts; renderToday();
+        for (const e of document.querySelectorAll('#todayBody .exPic[data-img]')) { e.scrollIntoView({ block: 'center' }); for (let t = 0; t < 40; t++) { const i = e.querySelector('img'); if (!i || i.classList.contains('ok') || e.querySelector('.failed')) break; await new Promise(z => setTimeout(z, 100)); } }   // loading=lazy
+        document.querySelectorAll('#todayBody .exPic[data-img]').forEach(e => { got[e.dataset.img] = !!(e.querySelector('img') || {}).classList?.contains('ok'); });
+      }
+      IMG_META = orig; mem.weights = JSON.parse(w0); curKey = k0; renderToday(); return got;
+    }, six);
+    ok('HT-034(가상 승인 6종)/오프라인: 승인 6종 모두 SW 캐시에서 로드되고, 그 밖의 이미지는 표시 안 됨', six.every(id => offSix[id] === true) && Object.keys(offSix).every(id => six.includes(id)), JSON.stringify(offSix));
+  }
   await ctx.setOffline(false);
 
   // ---------- 6. 롤백(구버전으로 되돌려도 데이터 사용 가능) ----------
@@ -378,6 +393,14 @@ const shot = async (pg, file, opts = {}) => {
   ok('HT-024 v4: 반영 9종 중 HT-030으로 교체되지 않은 6종 파일 SHA-256 = v4 QA 해시 = manifest sha256', V4_NOW.length === 6 && V4_NOW.every(id => { const m = MANIFEST.find(z => z.id === id), q = QA4.find(z => z.id === id); return SHA(path.join(NEW, m.path)) === q.sha256 && m.sha256 === q.sha256; }), V4_NOW.filter(id => SHA(path.join(NEW, MANIFEST.find(z => z.id === id).path)) !== QA4.find(z => z.id === id).sha256).join(','));
   const R6 = { pose: ['towel-hamstring-curl', 'reverse-crunch', 'band-side-lying-leg-raise', 'stationary-bike', 'box-squat-bench'], cond: ['dumbbell-floor-press', 'bench-dip'], rev: ['hanging-knee-raise-arm-sling'] };
   ok('HT-024 v4: v4 그대로인 6종 = v4 출처·비교 메모 + review pending(최종 승인 아님), HT-030 교체 3종은 v4 기록을 v4_history 로 보존', V4_NOW.every(id => { const m = MANIFEST.find(z => z.id === id); return m.review === 'pending' && /v4/.test(m.source) && m.v4_note && m.claude_compare_v4; }) && HT30_ADOPT.every(id => { const h = MANIFEST.find(z => z.id === id).v4_history; return h && h.v4_note && h.claude_compare_v4; }));
+  { // HT-034: 승인 대상 6종의 앱 매핑(기본 동작 img / 대체 동작 variants[].img) 확인
+    const html = fs.readFileSync(path.join(NEW, 'index.html'), 'utf8');
+    const lib = id => (html.match(new RegExp("\\{id:'" + id + "',m:'[^\\n]*")) || [''])[0];   // LIB 항목(m: 부위 키가 바로 뒤)
+    const base = (id, img) => new RegExp("\\{id:'" + id + "'[^\\n]*?,img:'" + img + "'").test(lib(id).replace(/variants:\[.*$/, ''));
+    const vari = (id, n, img) => lib(id).includes("{n:'" + n + "',img:'" + img + "'");
+    const MAP = { a1: base('a1', 'dumbbell-hip-thrust'), a3v: vari('a3', '벤치 박스 스쿼트', 'box-squat-bench'), a5: base('a5', 'band-side-lying-leg-raise'), a7v: vari('a7', '수건 햄스트링 컬', 'towel-hamstring-curl'), a8v: vari('a8', '바닥 리버스 크런치', 'reverse-crunch'), b7: base('b7', 'reverse-crunch'), c1: base('c1', 'stationary-bike') };
+    ok('HT-034: 승인 대상 6종 매핑 — a1·a5·b7·c1 기본 동작, a3(벤치 박스 스쿼트)·a7(수건 햄스트링 컬)·a8(바닥 리버스 크런치) 대체 동작', Object.values(MAP).every(Boolean), JSON.stringify(MAP));
+  }
   ok('HT-030: 후보 4종 = 반영 3(floor-press·bench-dip·hip-thrust) + 미채택 1(암 슬링)', QA30.length === 4 && JSON.stringify(HT30_ADOPT.sort()) === JSON.stringify(['bench-dip', 'dumbbell-floor-press', 'dumbbell-hip-thrust']), JSON.stringify(HT30_ADOPT));
   ok('HT-030: 반영 3종 파일 SHA-256 = 인계 QA 해시 = manifest sha256, 이전 해시 기록', HT30_ADOPT.every(id => { const m = MANIFEST.find(z => z.id === id), q = QA30.find(z => z.id === id); return SHA(path.join(NEW, m.path)) === q.sha256 && m.sha256 === q.sha256 && m.ht030.decision === 'adopted' && /^[0-9a-f]{64}$/.test(m.ht030.previous_sha256) && m.ht030.previous_sha256 !== q.sha256; }));
   ok('HT-030: 반영 3종 상태 = manifest_patch(review pending · final_review conditional · remake_requested false), 승인 해시 없음', HT30_ADOPT.every(id => { const m = MANIFEST.find(z => z.id === id); return m.review === 'pending' && m.final_review === 'conditional' && m.remake_requested === false && !('approved_sha256' in m) && /HT-030/.test(m.source); }));
@@ -421,6 +444,35 @@ const shot = async (pg, file, opts = {}) => {
     const after = JSON.parse(fs.readFileSync(MF, 'utf8'))[0];
     const vAfter = cp.spawnSync('python3', [path.join(NEW, 'tools/make-thumbs.py'), '--verify-approvals', MF], { encoding: 'utf8' });
     ok('R15(HT-027): 승인 후 파일이 바뀌면 make-thumbs.py 가 승인 초기화(final_review pending_chatgpt, approved_sha256 삭제, sha256 갱신) → 무결성 통과', gen.status === 0 && /승인 초기화/.test(gen.stdout) && after.final_review === 'pending_chatgpt' && after.review === 'pending' && !('approved_sha256' in after) && after.sha256 === SHA(path.join(NEW, other.path)) && after.approval_reset && vAfter.status === 0, JSON.stringify({ st: gen.status, out: gen.stdout.trim().split('\n').slice(-2), fr: after.final_review, reset: after.approval_reset }));
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+  { // HT-033/034: 승인 JSON 반영 도구(tools/apply-approvals.py) — 가상 저장소에서만 시험(실제 manifest 에는 ChatGPT 승인 JSON 없이 쓰지 않음)
+    const cp = require('child_process');
+    const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'ht-apply-')); fs.mkdirSync(path.join(tmp, 'assets/exercises'), { recursive: true });
+    const two = ['wall-squat', 'crunch'].map(id => JSON.parse(JSON.stringify(MANIFEST.find(m => m.id === id))));
+    two.forEach(m => { fs.copyFileSync(path.join(NEW, m.path), path.join(tmp, m.path)); delete m.approved_sha256; m.review = 'pending'; m.final_review = 'pending_chatgpt'; });
+    const MF = path.join(tmp, 'assets/exercises/manifest.json'), AJ = path.join(tmp, 'approval.json');
+    const reset = () => fs.writeFileSync(MF, JSON.stringify(two, null, 2));
+    const H = id => SHA(path.join(NEW, MANIFEST.find(m => m.id === id).path));
+    const run = (list, expect, apply) => { reset(); fs.writeFileSync(AJ, JSON.stringify(list)); const r = cp.spawnSync('python3', [path.join(NEW, 'tools/apply-approvals.py'), AJ, '--expect', expect, ...(apply ? ['--apply'] : [])], { encoding: 'utf8', env: { ...process.env, HT_ROOT: tmp } }); return { ...r, man: JSON.parse(fs.readFileSync(MF, 'utf8')) }; };
+    const good = [{ id: 'wall-squat', approved_sha256: H('wall-squat') }, { id: 'crunch', approved_sha256: H('crunch') }];
+    const untouched = r => r.man.every(m => m.final_review === 'pending_chatgpt' && !('approved_sha256' in m));
+    const dry = run(good, 'wall-squat,crunch', false);
+    ok('HT-034: 승인 JSON 검사(쓰기 없음) — 해시 일치하면 통과, manifest 그대로', dry.status === 0 && /모두 통과/.test(dry.stdout) && untouched(dry), dry.stdout.trim().split('\n').pop());
+    const app = run(good, 'wall-squat,crunch', true);
+    fs.writeFileSync(MF, JSON.stringify(app.man));
+    const vf = cp.spawnSync('python3', [path.join(NEW, 'tools/make-thumbs.py'), '--verify-approvals', MF], { encoding: 'utf8' });
+    ok('HT-034: 승인 JSON 반영(--apply) → review·final_review approved, remake_requested false, approved_sha256 = 파일 해시, 무결성 통과, 앱 게이트 통과', app.status === 0 && app.man.every(m => FINAL_OK(m) && m.approved_sha256 === H(m.id) && m.approval && m.approval.by === 'chatgpt') && vf.status === 0, app.stdout.trim().split('\n').pop());
+    const bad = {
+      mismatch: run([{ id: 'wall-squat', approved_sha256: H('crunch') }, good[1]], 'wall-squat,crunch', true),
+      upper: run([{ id: 'wall-squat', approved_sha256: H('wall-squat').toUpperCase() }, good[1]], 'wall-squat,crunch', true),
+      missing: run([good[0]], 'wall-squat,crunch', true),
+      extra: run(good, 'wall-squat', true),
+      dup: run([good[0], good[0], good[1]], 'wall-squat,crunch', true),
+      notApproved: run([{ ...good[0], final_review: 'conditional' }, good[1]], 'wall-squat,crunch', true),
+      unknown: run([...good, { id: 'no-such-image', approved_sha256: '0'.repeat(64) }], 'wall-squat,crunch,no-such-image', true),
+    };
+    ok('HT-034: 해시 불일치·형식 오류·목록 누락/초과·중복·승인 아닌 상태·없는 id → 전부 거부, 일부도 반영하지 않음(manifest 그대로)', Object.values(bad).every(r => r.status === 1 && /변경 없음/.test(r.stdout) && untouched(r)), Object.entries(bad).map(([k, r]) => k + ':' + r.status).join(' '));
     fs.rmSync(tmp, { recursive: true, force: true });
   }
   const chk = require('child_process').spawnSync('python3', [path.join(NEW, 'tools/make-thumbs.py'), '--check', ...MANIFEST.map(m => path.join(NEW, m.path))], { encoding: 'utf8' });
@@ -800,6 +852,33 @@ const shot = async (pg, file, opts = {}) => {
   ok('R12/R16: 대체 동작 이미지가 미등록이면 "대체 동작 그림 준비 중" + 그 동작 자세 설명(원래 운동 그림·개념도 미사용)', mc.a7prep && mc.a7cue, JSON.stringify(mc));
   mc = await manCase('fail', 'fail');
   ok('R15: manifest를 읽지 못하면 오늘 탭 이미지 전부 비활성(개념도), 앱 오류 없음', !mc.a2pic && mc.a2anim && !mc.a3pic && !mc.pe.length, JSON.stringify(mc));
+
+  // ---- HT-034: (가상) 8차 승인 6종만 최종 승인했을 때 오늘 탭 표시 — 기본·대체 동작, 미승인은 계속 비활성 ----
+  const HT034_OK = ['towel-hamstring-curl', 'reverse-crunch', 'band-side-lying-leg-raise', 'stationary-bike', 'box-squat-bench', 'dumbbell-hip-thrust'];
+  const HT034_NO = ['dumbbell-floor-press', 'bench-dip', 'hanging-knee-raise-arm-sling', 'band-clamshell', 'lying-ez-triceps-extension', 'cable-pushdown', 'assisted-dip'];
+  const todaySix = async (cx) => {
+    const w = await cx.newPage(); const pe = []; w.on('pageerror', e => pe.push(e.message));
+    await w.goto(URL + 'index.html#today'); await w.waitForSelector('#todayBody .card'); await w.waitForFunction(() => IMG_META !== null);
+    const r = await w.evaluate(async () => {
+      const shot = async (key, weights) => { curKey = key; mem.weights = weights; renderToday();
+        const els = [...document.querySelectorAll('#todayBody .exPic[data-img]')];
+        for (const e of els) { e.scrollIntoView({ block: 'center' }); for (let t = 0; t < 40; t++) { const i = e.querySelector('img'); if (!i || i.classList.contains('ok') || e.querySelector('.failed')) break; await new Promise(z => setTimeout(z, 100)); } }   // loading=lazy: 화면에 보일 때 로드
+        return els.map(e => ({ img: e.dataset.img, ok: !!(e.querySelector('img') || {}).classList?.contains('ok') })); };
+      return { A: await shot('A', { a3: 1, a7: 1, a8: 2 }), Abase: await shot('A', {}), B: await shot('B', {}), C: await shot('C', {}) };
+    });
+    await w.close(); return { ...r, pe };
+  };
+  {
+    const cx = await browser.newContext({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block' });
+    await cx.route('**/assets/exercises/manifest.json', rt => { const m = JSON.parse(JSON.stringify(MANIFEST)); HT034_OK.forEach(id => { const x = m.find(z => z.id === id); x.review = 'approved'; x.final_review = 'approved'; x.remake_requested = false; x.approved_sha256 = x.sha256; }); return rt.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(m) }); });
+    const r = await todaySix(cx); await cx.close();
+    const shown = [...r.A, ...r.Abase, ...r.B, ...r.C];
+    const imgsA = r.A.map(x => x.img), imgsAb = r.Abase.map(x => x.img);
+    ok('HT-034(가상 승인 6종): 루틴 A 대체 동작 선택 시 벤치 박스 스쿼트·수건 햄스트링 컬·바닥 리버스 크런치 + 힙 쓰러스트·밴드 사이드 레그 레이즈 이미지 표시·로드', ['dumbbell-hip-thrust', 'box-squat-bench', 'band-side-lying-leg-raise', 'towel-hamstring-curl', 'reverse-crunch'].every(id => r.A.some(x => x.img === id && x.ok)) && !r.pe.length, JSON.stringify(r.A));
+    ok('HT-034(가상 승인 6종): 기본 동작으로 돌리면 대체 동작 이미지는 사라지고 원래 운동(벽 스쿼트·라잉 레그 컬·암 슬링, 미승인)은 개념도', !imgsAb.some(id => ['box-squat-bench', 'towel-hamstring-curl', 'reverse-crunch'].includes(id)) && imgsAb.includes('dumbbell-hip-thrust') && imgsAb.includes('band-side-lying-leg-raise'), JSON.stringify(imgsAb));
+    ok('HT-034(가상 승인 6종): 루틴 B 리버스 크런치(b7)·루틴 C 실내 자전거(c1) 표시', r.B.some(x => x.img === 'reverse-crunch' && x.ok) && r.C.some(x => x.img === 'stationary-bike' && x.ok), JSON.stringify({ B: r.B, C: r.C }));
+    ok('HT-034(가상 승인 6종): 오늘 탭에 나온 이미지는 승인 6종뿐 — 미승인(floor-press·bench-dip·암 슬링·clamshell·헬스장 3종 등) 표시 0', shown.every(x => HT034_OK.includes(x.img)) && !shown.some(x => HT034_NO.includes(x.img)), JSON.stringify([...new Set(shown.map(x => x.img))]));
+  }
 
   // ---- R11: 이미지 로딩/실패 상태(서비스워커 우회, 네트워크 지연·실패 재현) ----
   for (const mode of ['slow', 'fail']) {

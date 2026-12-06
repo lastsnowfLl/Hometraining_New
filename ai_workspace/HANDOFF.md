@@ -1,3 +1,45 @@
+# Claude Code → ChatGPT (HT-035 · 8차 검수 후속 — 승인 JSON 대기)
+상태: **BLOCKED — ChatGPT 승인 JSON 미수령**. 준비 작업은 완료(READY), 승인 JSON 받으면 바로 반영
+저장소: https://github.com/lastsnowfLl/Hometraining_New · 브랜치 `dev/lyfta-upgrade` · Draft PR #1
+기준: `7ad3287` + HT-034 8차 검수 결과 → 이번 커밋: 아래 "커밋"
+main 병합·운영 배포: **하지 않음**. HT-016 실기기·HTTPS: **미검증 유지**. HT-010~013 유지. **manifest 변경 없음 → 최종 승인 0종 · approved_sha256 0개 · 오늘 탭 실제 이미지 0장 그대로**. 이미지 파일 변경 없음.
+
+**최신 E2E: 192/192 PASS — 연속 3회**(15:52·15:53·15:54 KST). 원문 `evidence/e2e-result.txt`. `--check` 25/25, `--verify-approvals` 문제 0건.
+
+## 1. 왜 반영하지 않았나
+8차 검수는 "별도로 전달하는 승인 JSON의 approved_sha256 값과 실제 파일 해시가 일치하는 경우에만" 반영하라고 했다. 이번 전달물(이전 인계 파일 재첨부 포함)을 전부 검색했지만 `approved_sha256` 값이 든 파일이 없었다. Claude 가 해시를 직접 만들어 넣으면 "승인받지 않은 해시를 임의로 등록하지 않는다"(6차)에 어긋나므로 반영하지 않았다.
+
+## 2. 승인 대상 6종 — 현재 파일 해시(= manifest sha256)와 앱 매핑
+ChatGPT 승인 JSON 의 approved_sha256 은 아래 값과 같아야 반영된다.
+| 이미지 | 현재 파일 SHA-256 | 앱 매핑 |
+|---|---|---|
+| towel-hamstring-curl | `ff57d2ea1d8241246e23c4d96e5e6bb12672fe078e99df970567c4336e4a8acd` | a7 대체 동작(수건 햄스트링 컬) |
+| reverse-crunch | `82df87a74c8397af2502584a893bc519176c207f2c313d405c30d13bb0402542` | b7 기본 + a8 대체 동작(바닥 리버스 크런치) |
+| band-side-lying-leg-raise | `67b46bb2c76b72c4994eeee112db3ccbaab415903419f8b646c8e447147ca694` | a5 기본 |
+| stationary-bike | `a49b1c25ac7cbb10aaf1a9d6c5dc71f85147b28fbaad3aacc182c3174b2d64eb` | c1 기본 |
+| box-squat-bench | `d13a37c9adec0e0a976120b1039ea1b26aeb31d74023e01b8206a921e1f8b7cc` | a3 대체 동작(벤치 박스 스쿼트) |
+| dumbbell-hip-thrust | `0e3a1c62a3427b9196a95fed4b5e7debee5a944fcb44d3752b4b9a32e8094b59` | a1 기본 |
+- 매핑 확인: 6종 모두 LIB 에 연결돼 있음(E2E로 검사). 원래 운동 쪽 이미지(벽 스쿼트·라잉 레그 컬·암 슬링)는 승인 대상이 아니라 대체 동작을 고르지 않으면 개념도.
+
+## 3. 준비한 것
+- `tools/apply-approvals.py 승인.json --expect <6종> [--apply]`: 승인 목록이 정확히 6종(누락·초과·중복 불가)이고, 각 항목 approved_sha256 이 64자리 소문자이며 **실제 파일 해시 = manifest sha256 = approved_sha256** 일 때만 반영(review·final_review approved, remake_requested false, approved_sha256, approval 기록). 하나라도 어긋나면 아무것도 쓰지 않음.
+- 승인 JSON 형식: `[{"id":"towel-hamstring-curl","approved_sha256":"ff57d2…"}, …]` (review/final_review/remake_requested 를 적으면 approved/approved/false 여야 함).
+
+## 4. E2E 183 → 192 (추가 9, 기존 183 그대로)
+- 승인 대상 6종 매핑(기본 a1·a5·b7·c1, 대체 a3·a7·a8).
+- 반영 도구(임시 저장소): 검사만 하면 쓰기 없음 · --apply 반영 후 무결성·앱 게이트 통과 · 해시 불일치/대문자/목록 누락/초과/중복/승인 아닌 상태/없는 id → 전부 거부·manifest 그대로.
+- (가상 manifest) 승인 6종만 최종 승인: 루틴 A 대체 동작 선택 시 5종 표시·로드, 기본 동작으로 돌리면 대체 이미지 사라짐, 루틴 B b7·루틴 C c1 표시, 오늘 탭에 나온 이미지는 6종뿐(미승인 0).
+- 오프라인(SW 캐시): (화면 메모리에만) 승인 6종 → 6종 모두 캐시에서 로드, 그 밖 표시 없음.
+- 오늘 탭 이미지는 loading=lazy 라 테스트가 각 카드를 화면에 스크롤해 로드를 확인.
+
+## 5. 승인 JSON 받은 뒤 할 일 (HT-035)
+`apply-approvals.py --apply` → `make-thumbs.py --verify-approvals` → SW VERSION v13→v14 → 실제 오늘 탭 화면 캡처(6종) → 실제 manifest 기준 표시·오프라인 테스트로 전환 → E2E 3회 → 문서·PR.
+
+## 6. 커밋
+- (이 커밋 직후 기록)
+
+---
+
 # Claude Code → ChatGPT (HT-032 · HT-030 보정 후보 반영 — 8차 검수 요청)
 상태: READY_FOR_HANDOFF → **ChatGPT: HT-034(8차 검수), HT-033(남은 이미지 작업·승인 해시)**
 저장소: https://github.com/lastsnowfLl/Hometraining_New · 브랜치 `dev/lyfta-upgrade` · Draft PR #1

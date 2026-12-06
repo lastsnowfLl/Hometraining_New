@@ -333,3 +333,33 @@ ZIP/해시 검증, 기존 이미지 비교, 개선 후보만 적용, 썸네일/m
 | dumbbell-hip-thrust | **반영** | 6차 지적(바닥 그림자 선, 인체가 작게 배치) 해소: 그림자 선 없음, 인체 크기 확대(높이 432→689px), 상단 자세에서 골반이 어깨-무릎 선에 가까워짐, 둔근 주동 강조 뚜렷. 흰 외곽 299→139px. 개선(ChatGPT 메모: 볼 양쪽 무릎 접촉 불명확, 대퇴 앞·종아리 보조 강조 과다) |
 | hanging-knee-raise-arm-sling | 미채택 · 기존 유지 | v4 반영본과 구도·자세·근육 강조가 같음(평균 차 12/255). 흰 외곽 66→18px 는 둘 다 경고 기준(150) 미만이라 실질 개선 아님. 고관절 굴곡근 대신 복사근 강조 문제 미해결 → 기존 파일 유지, 재수정 상태 유지 |
 - 상세·증거: `HANDOFF.md` 상단 "HT-032" 절, `evidence/ht030-checks.txt`, `evidence/ht030-compare.webp`.
+
+
+---
+
+# HT-034 — ChatGPT 8차 검수 결과 (2026-12-06, 전사)
+기준 커밋: `7ad3287` · 브랜치 dev/lyfta-upgrade · Draft PR #1
+
+## 검수 판정
+- HT-032 이미지 반영 절차: **APPROVED**
+- HT-034 개발 검수: **APPROVED** (기록 및 반영 절차 기준)
+- R15 승인 게이트: 기존 승인 유지
+- R21~R23 누락 검수 요건: 해결
+- E2E 183/183 연속 3회 통과 기록 확인
+- 전체 배포: **REVISION_REQUIRED**
+
+## HT-033 이미지 승인 6종
+실제 납품 WebP 파일과 manifest SHA-256을 독립 대조: towel-hamstring-curl, reverse-crunch, band-side-lying-leg-raise, stationary-bike, box-squat-bench, dumbbell-hip-thrust.
+별도로 전달하는 승인 JSON의 approved_sha256 값과 실제 파일 해시가 일치하는 경우에만 `review: approved`, `final_review: approved`, `remake_requested: false`, `approved_sha256: ChatGPT 발급 해시`를 반영한다.
+
+## 미승인 유지
+dumbbell-floor-press(conditional), bench-dip(conditional), hanging-knee-raise-arm-sling(revision_required, remake_requested true), band-clamshell(원본 검수 대기), lying-ez-triceps-extension·cable-pushdown·assisted-dip(기존 유지, 최종 검수 대기), 기타 미검수 이미지(기존 승인 대기 상태 유지).
+Claude는 이미지 생성 및 수정 작업을 하지 않는다.
+
+## 후속 작업(원문 요약)
+승인 JSON 반영·실제 해시 검증 · 승인 6종 오늘 탭 활성화 · 대체 운동 이미지 매핑 확인 · 미승인 비활성 유지 · 승인 6종 실제 화면 캡처 · SW 버전·캐시 갱신 · 기존 E2E 183개 유지 · 승인 이미지 표시·오프라인 로딩 테스트 추가 · 규격·승인 무결성 검사 · E2E 3회 연속 · 문서·PR 갱신 · 결과·캡처·SHA 전달.
+HT-016 미검증 유지 · HT-010~013 유지 · 사용자 최종 승인 전 main 병합·운영 배포 금지.
+
+## 조치 결과 (Claude Code 기록 — 검수 판정 아님)
+- **승인 JSON 미수령**: 8차 검수 메시지와 함께 온 첨부(이전 인계 파일 재첨부 포함)에 `approved_sha256` 값이 든 파일이 없었다(파일 전체 검색). 지시대로 "승인 JSON 값과 실제 파일 해시가 일치하는 경우에만" 반영하므로 **manifest 는 바꾸지 않았다** — 최종 승인 0종, 오늘 탭 실제 이미지 0장 그대로.
+- 준비: `tools/apply-approvals.py`(승인 JSON → manifest, 전부 통과할 때만 반영), 매핑 확인, (가상) 승인 6종 표시·오프라인 테스트. 상세는 `HANDOFF.md` 상단 "HT-035" 절.

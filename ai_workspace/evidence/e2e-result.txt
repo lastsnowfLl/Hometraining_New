@@ -1,8 +1,9 @@
-# HT-030/031 반영 E2E — 연속 3회 실행 (Chromium/Playwright, localhost, 2026-12-06 KST)
-# run1: 183/183 passed
-# run2: 183/183 passed
-# run3: 183/183 passed
-# 179 → 183: HT-030 후보 4종 반영/미채택·SHA·상태·암 슬링 재수정 유지 검사 추가, 힙 쓰러스트 상태 기대값 변경(보정 필요 → 조건부), SW v13
+# HT-034 후속(승인 JSON 대기) E2E — 연속 3회 실행 (Chromium/Playwright, localhost, 2026-12-06 KST)
+# run1: 192/192 passed
+# run2: 192/192 passed
+# run3: 192/192 passed
+# 183 → 192: 승인 대상 6종 매핑, 승인 JSON 반영 도구(검사·반영·거부 7종), (가상) 승인 6종 오늘 탭 표시(대체 동작 포함)·미승인 비표시·오프라인 캐시 로드
+# 실제 manifest 승인 0종 그대로 — ChatGPT 승인 JSON 미수령
 # 아래는 3회차 결과 원문
 PASS 구버전에서 기록 생성 — log=1 inbody=1
 PASS 구버전 서비스워커 캐시 v3 설치 — hometraining-v3
@@ -46,6 +47,7 @@ PASS 구버전 형식 백업 가져오기 호환
 PASS 오프라인: 앱 열림 + 운동 이미지 표시
 PASS R15/오프라인: manifest 승인 정보를 캐시에서 읽고, 오늘 탭 이미지 = 최종 승인 수(현재 0) · 나머지는 개념도 — {"meta":25,"ok":0,"expected":0,"anim":9}
 PASS R15(HT-027)/오프라인: 정상 승인 해시면 캐시 이미지 표시, 불일치·형식 오류·sha256 누락·remake_requested 누락이면 미표시(온라인과 같은 조건) — {"ok":{"gm":true,"ws":true,"loaded":true},"mismatch":{"gm":false,"ws":true,"loaded":null},"badfmt":{"gm":false,"ws":true,"loaded":null},"nosha":{"gm":false,"ws":true,"loaded":null},"noremake":{"gm":false,"ws":true,"loaded":null}}
+PASS HT-034(가상 승인 6종)/오프라인: 승인 6종 모두 SW 캐시에서 로드되고, 그 밖의 이미지는 표시 안 됨 — {"dumbbell-hip-thrust":true,"box-squat-bench":true,"band-side-lying-leg-raise":true,"towel-hamstring-curl":true,"reverse-crunch":true,"stationary-bike":true}
 PASS 롤백: 구버전이 새 데이터(favorites 포함)로 정상 동작
 PASS 360px: 가로 스크롤 없음
 PASS 360px: 하단 탭 5개 텍스트 잘림 없음
@@ -75,6 +77,7 @@ PASS R03/R15: 상태 표시 = manifest (최종 검수 완료/대기·조건부·
 PASS HT-024 v4: QA 12종 = 반영 9 + 미채택 3, 임시(provisional) 0개, 재제작 요청 = 암 슬링 니레이즈 1종만(HT-030) — {"adopt":["towel-hamstring-curl","reverse-crunch","dumbbell-floor-press","bench-dip","band-side-lying-leg-raise","dumbbell-hip-thrust","hanging-knee-raise-arm-sling","stationary-bike","box-squat-bench"],"keep":["lying-ez-triceps-extension","cable-pushdown","assisted-dip"],"remake":["hanging-knee-raise-arm-sling"]}
 PASS HT-024 v4: 반영 9종 중 HT-030으로 교체되지 않은 6종 파일 SHA-256 = v4 QA 해시 = manifest sha256
 PASS HT-024 v4: v4 그대로인 6종 = v4 출처·비교 메모 + review pending(최종 승인 아님), HT-030 교체 3종은 v4 기록을 v4_history 로 보존
+PASS HT-034: 승인 대상 6종 매핑 — a1·a5·b7·c1 기본 동작, a3(벤치 박스 스쿼트)·a7(수건 햄스트링 컬)·a8(바닥 리버스 크런치) 대체 동작 — {"a1":true,"a3v":true,"a5":true,"a7v":true,"a8v":true,"b7":true,"c1":true}
 PASS HT-030: 후보 4종 = 반영 3(floor-press·bench-dip·hip-thrust) + 미채택 1(암 슬링) — ["bench-dip","dumbbell-floor-press","dumbbell-hip-thrust"]
 PASS HT-030: 반영 3종 파일 SHA-256 = 인계 QA 해시 = manifest sha256, 이전 해시 기록
 PASS HT-030: 반영 3종 상태 = manifest_patch(review pending · final_review conditional · remake_requested false), 승인 해시 없음
@@ -92,6 +95,9 @@ PASS R15(HT-027): --verify-approvals 실제 파일 ≠ manifest sha256(=approved
 최종 승인 무결성: 문제 1건
 PASS R15(HT-027): --verify-approvals remake_requested 누락·true, review 미승인 → 실패 — good:0 mismatch:1 none:1 upper:1 short:1 nosha:1 stale:1 noremake:1 remake:1 review:1
 PASS R15(HT-027): 승인 후 파일이 바뀌면 make-thumbs.py 가 승인 초기화(final_review pending_chatgpt, approved_sha256 삭제, sha256 갱신) → 무결성 통과 — {"st":0,"out":["승인 초기화: wall-squat — 승인 해시 불일치(approved de2f364723c2 ≠ sha256 9eb915273189)","1개 썸네일 생성"],"fr":"pending_chatgpt","reset":"승인 해시 불일치(approved de2f364723c2 ≠ sha256 9eb915273189)"}
+PASS HT-034: 승인 JSON 검사(쓰기 없음) — 해시 일치하면 통과, manifest 그대로 — 승인 반영 검사: 2건 모두 통과 (쓰기 없음, --apply 로 반영)
+PASS HT-034: 승인 JSON 반영(--apply) → review·final_review approved, remake_requested false, approved_sha256 = 파일 해시, 무결성 통과, 앱 게이트 통과 — 승인 반영: 2건 — wall-squat, crunch
+PASS HT-034: 해시 불일치·형식 오류·목록 누락/초과·중복·승인 아닌 상태·없는 id → 전부 거부, 일부도 반영하지 않음(manifest 그대로) — mismatch:1 upper:1 missing:1 extra:1 dup:1 notApproved:1 unknown:1
 PASS HT-024: 이미지 규격 검사 전체 합격(경고는 기록) + 여백 보정 2종은 흰 외곽·여백 경고 없음 — bench-dip.webp [경고: 흰 외곽(반투명 밝은 가장자리) 175px — 어두운 카드에서 흰 테 확인(이미지 보정은 ChatGPT 요청)] | box-squat-bench.webp [경고: 흰 외곽(반투명 밝은 가장자리) 283px — 어두운 카드에서 흰 테 확인(이미지 보정은 ChatGPT 요청)] | towel-hamstring-curl.webp [경고: 흰 외곽(반투명 밝은 가장자리) 152px — 어두운 카드에서 흰 테 확인(이미지 보정은 ChatGPT 요청)] | dumbbell-floor-press.webp [경고: 흰 외곽(반투명 밝은 가장자리) 174px — 어두운 카드에서 흰 테 확인(이미지 보정은 ChatGPT 요청)]
 PASS R17: 실내자전거 주동근 = 대퇴사두·둔근, 심폐 지구력은 목적 필드
 PASS R03: SW가 manifest의 모든 이미지를 자동 프리캐시
@@ -183,10 +189,14 @@ PASS R15(fail closed): 승인 이미지 로드 실패 → "불러오지 못했�
 PASS R15: manifest에 등록되지 않은 이미지는 오늘 탭 비활성 — {"a7prep":true,"a7cue":true,"a7img":false,"a1pic":false,"a2pic":false,"a2anim":true,"a3pic":true,"failInfo":null,"pe":[]}
 PASS R12/R16: 대체 동작 이미지가 미등록이면 "대체 동작 그림 준비 중" + 그 동작 자세 설명(원래 운동 그림·개념도 미사용) — {"a7prep":true,"a7cue":true,"a7img":false,"a1pic":false,"a2pic":false,"a2anim":true,"a3pic":true,"failInfo":null,"pe":[]}
 PASS R15: manifest를 읽지 못하면 오늘 탭 이미지 전부 비활성(개념도), 앱 오류 없음 — {"a7prep":true,"a7cue":true,"a7img":false,"a1pic":false,"a2pic":false,"a2anim":true,"a3pic":false,"failInfo":null,"pe":[]}
+PASS HT-034(가상 승인 6종): 루틴 A 대체 동작 선택 시 벤치 박스 스쿼트·수건 햄스트링 컬·바닥 리버스 크런치 + 힙 쓰러스트·밴드 사이드 레그 레이즈 이미지 표시·로드 — [{"img":"dumbbell-hip-thrust","ok":true},{"img":"box-squat-bench","ok":true},{"img":"band-side-lying-leg-raise","ok":true},{"img":"towel-hamstring-curl","ok":true},{"img":"reverse-crunch","ok":true}]
+PASS HT-034(가상 승인 6종): 기본 동작으로 돌리면 대체 동작 이미지는 사라지고 원래 운동(벽 스쿼트·라잉 레그 컬·암 슬링, 미승인)은 개념도 — ["dumbbell-hip-thrust","band-side-lying-leg-raise"]
+PASS HT-034(가상 승인 6종): 루틴 B 리버스 크런치(b7)·루틴 C 실내 자전거(c1) 표시 — {"B":[{"img":"reverse-crunch","ok":true}],"C":[{"img":"stationary-bike","ok":true}]}
+PASS HT-034(가상 승인 6종): 오늘 탭에 나온 이미지는 승인 6종뿐 — 미승인(floor-press·bench-dip·암 슬링·clamshell·헬스장 3종 등) 표시 0 — ["dumbbell-hip-thrust","box-squat-bench","band-side-lying-leg-raise","towel-hamstring-curl","reverse-crunch","stationary-bike"]
 PASS R11: 느린 네트워크 — 빈 칸 대신 "이미지 불러오는 중" 표시 — {"loaders":4,"visibleBlank":false}
 PASS R11: 로드 완료 후 이미지 표시·로딩 표시 제거
 PASS R11: 로드 실패 — "이미지를 불러오지 못했어요" 명시
 PASS CSP 위반 없음
 PASS 콘솔/페이지 오류 없음
 
-183/183 passed
+192/192 passed
