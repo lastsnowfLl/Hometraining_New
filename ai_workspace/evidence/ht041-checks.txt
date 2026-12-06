@@ -1,0 +1,51 @@
+# HT-041 이미지 13종 인계 검증 (2026-12-06 KST)
+10387399-Hometraining_Images_01.zip SHA-256 c4629be675eec05c9aaaae4ebf2ca95e0e19fe8e8328b6953174e44228076b5a
+60b1b5cd-Hometraining_Images_03.zip SHA-256 ba9aab35b02394708b6b2080fe79958d4ea36e05cf37aa342c994362da167cc2
+d2e8ad5e-Hometraining_Images_Complete_13.zip SHA-256 84da32373448056422b78130d17eff8b353a5b04d03e69029f3bac35af45913c
+da183ced-Hometraining_Images_02.zip SHA-256 f5dbf67ec543f6fadb0137f2b3878e9b600a8bef6ad07cb9b0d05cd82d3433b6
+testzip 4개 모두 오류 없음. 01·02·03 분할본 = Complete_13 의 같은 파일(cmp 동일) → Complete_13 사용
+SHA-256 13/13 일치(IMAGE_QA.json), 원본 1122×1402 RGBA, 썸네일 480×600 RGBA
+썸네일은 저장소 규칙대로 make-thumbs.py 로 재생성
+
+## make-thumbs.py --check (manifest 37종)
+합격 assets/exercises/dumbbell-hip-thrust.webp
+합격 assets/exercises/dumbbell-good-morning-hug.webp
+합격 assets/exercises/wall-squat.webp
+합격 assets/exercises/band-clamshell.webp
+합격 assets/exercises/band-side-lying-leg-raise.webp
+합격 assets/exercises/straight-leg-raise.webp
+합격 assets/exercises/dumbbell-lying-leg-curl.webp
+합격 assets/exercises/hanging-knee-raise-arm-sling.webp
+합격 assets/exercises/dead-bug.webp
+합격 assets/exercises/dumbbell-neutral-grip-bench-press.webp
+합격 assets/exercises/dumbbell-floor-fly.webp
+합격 assets/exercises/knee-push-up.webp
+합격 assets/exercises/prone-t-w-raise.webp
+합격 assets/exercises/band-row.webp
+합격 assets/exercises/crunch.webp
+합격 assets/exercises/reverse-crunch.webp
+합격 assets/exercises/knee-side-plank.webp
+합격 assets/exercises/stationary-bike.webp
+합격 assets/exercises/bench-dip.webp [경고: 흰 외곽(반투명 밝은 가장자리) 175px — 어두운 카드에서 흰 테 확인(이미지 보정은 ChatGPT 요청)]
+합격 assets/exercises/lying-ez-triceps-extension.webp
+합격 assets/exercises/cable-pushdown.webp
+합격 assets/exercises/assisted-dip.webp
+합격 assets/exercises/box-squat-bench.webp [경고: 흰 외곽(반투명 밝은 가장자리) 283px — 어두운 카드에서 흰 테 확인(이미지 보정은 ChatGPT 요청)]
+합격 assets/exercises/towel-hamstring-curl.webp [경고: 흰 외곽(반투명 밝은 가장자리) 152px — 어두운 카드에서 흰 테 확인(이미지 보정은 ChatGPT 요청)]
+합격 assets/exercises/dumbbell-floor-press.webp [경고: 흰 외곽(반투명 밝은 가장자리) 174px — 어두운 카드에서 흰 테 확인(이미지 보정은 ChatGPT 요청)]
+합격 assets/exercises/massage-ball-glute.webp
+합격 assets/exercises/cat-cow.webp
+합격 assets/exercises/supine-knee-windshield-wiper.webp
+합격 assets/exercises/band-glute-bridge-abduction.webp
+합격 assets/exercises/band-pull-apart-external-rotation.webp
+합격 assets/exercises/foam-roller-thoracic-extension.webp
+합격 assets/exercises/foam-roller-quad.webp
+합격 assets/exercises/bench-hip-flexor-stretch.webp [경고: 흰 외곽(반투명 밝은 가장자리) 190px — 어두운 카드에서 흰 테 확인(이미지 보정은 ChatGPT 요청)]
+합격 assets/exercises/band-hamstring-stretch.webp
+합격 assets/exercises/supine-figure-4-stretch.webp
+합격 assets/exercises/foam-roller-chest-opener.webp
+합격 assets/exercises/cross-body-shoulder-stretch.webp
+
+## --verify-approvals
+최종 승인 무결성: 문제 0건
+승인 JSON 없음 → 13종 모두 final_review pending_chatgpt, approved_sha256 없음

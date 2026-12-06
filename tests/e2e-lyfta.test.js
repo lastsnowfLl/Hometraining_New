@@ -24,7 +24,7 @@ async function saveFailEvidence(tag) {
 const ok = (name, cond, info = '') => { results.push({ name, pass: !!cond, info: String(info) }); console.log((cond ? 'PASS ' : 'FAIL ') + name + (info ? ' — ' + info : '')); };
 const link = (target) => { fs.rmSync(S + '/srv/app', { force: true }); fs.symlinkSync(target, S + '/srv/app'); };
 const KEY = 'ht-plan-v1';
-const CACHE = 'hometraining-v16@/app/';
+const CACHE = 'hometraining-v17@/app/';
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(NEW, 'assets/exercises/manifest.json'), 'utf8'));
 // R15 최종 게이트(HT-024 v4): 앱 index.html 의 imgFinal 과 같은 규칙(review·final_review 모두 approved + 승인 해시 기록) — 테스트가 manifest 에서 기대값을 따로 계산
 // 오늘 탭 표시 규칙(2026-12-06 사용자 결정 '라이브러리와 똑같이'): manifest 등록 + 재제작 요청 아님
@@ -36,13 +36,14 @@ const FINAL_OK = m => !!m && m.review === 'approved' && m.final_review === 'appr
 const APPROVALS = JSON.parse(fs.readFileSync(path.join(NEW, 'ai_workspace/HT-035_approvals.json'), 'utf8'));   // ChatGPT 최종 승인 JSON(HT-035)
 const APPROVED_IDS = APPROVALS.map(a => a.id);
 const QA30 = JSON.parse(fs.readFileSync(path.join(NEW, 'ai_workspace/HT-030_IMAGE_QA.json'), 'utf8'));   // HT-030 보정 후보 QA(+Claude 반영 결과)
+const QA41 = JSON.parse(fs.readFileSync(path.join(NEW, 'ai_workspace/HT-041_IMAGE_QA.json'), 'utf8'));   // HT-041 준비·마무리 12 + 암 슬링 재제작
 const HT30_ADOPT = QA30.filter(q => q.claude_ht030.decision === 'adopted').map(q => q.id);
 const QA4 = JSON.parse(fs.readFileSync(path.join(NEW, 'ai_workspace/HT-024_IMAGE_QA.json'), 'utf8'));   // v4 인계 QA(+Claude 반영 결과)
 const noMine = async (pg) => { if (await pg.$('#libMine.on')) await pg.click('#libMine'); };
 // R11: 캡처 전 화면의 이미지 로드·decode 완료(로딩 표시 없음)까지 기다리고, 페이드 전환은 끝난 상태로 캡처
 const shot = async (pg, file, opts = {}) => {
   await pg.evaluate(() => document.querySelectorAll('img[loading="lazy"]').forEach(i => { i.loading = 'eager'; }));   // 화면 밖 lazy 이미지도 로드한 뒤 캡처(카드가 길어져도 대기 시간 초과 없게)
-  await pg.waitForFunction(() => !document.querySelector('.prep.loading') && [...document.querySelectorAll('img')].every(i => i.classList.contains('ok') || !i.dataset.fallback), null, { timeout: 8000 });
+  await pg.waitForFunction(() => !document.querySelector('.prep.loading') && [...document.querySelectorAll('img')].every(i => i.classList.contains('ok') || !i.dataset.fallback), null, { timeout: 20000 });
   await pg.evaluate(() => Promise.all([...document.querySelectorAll('img')].map(i => i.decode().catch(() => {}))));
   await pg.screenshot({ path: file, animations: 'disabled', ...opts });
 };
@@ -93,7 +94,7 @@ const shot = async (pg, file, opts = {}) => {
   await page.evaluate(async () => { for (let i = 0; i < 100; i++) { const k = await caches.keys(); if (k.includes('hometraining-v5@/app/') && !k.includes('hometraining-v3')) return; await new Promise(r => setTimeout(r, 150)); } });
   await page.reload();
   const keys = await page.evaluate(() => caches.keys());
-  ok('SW 업데이트: v16 활성화, 이 앱의 v3 캐시 삭제', keys.includes(CACHE) && !keys.includes('hometraining-v3'), keys.join(','));
+  ok('SW 업데이트: v17 활성화, 이 앱의 v3 캐시 삭제', keys.includes(CACHE) && !keys.includes('hometraining-v3'), keys.join(','));
   ok('R02: 같은 origin 다른 앱 캐시(other-app-v1, /hometraining/의 hometraining-v2) 보존', keys.includes('other-app-v1') && keys.includes('hometraining-v2'), keys.join(','));
   const cached = await page.evaluate(async (C) => (await (await caches.open(C)).keys()).map(r => new URL(r.url).pathname), CACHE);
   ok(`SW 프리캐시에 운동 이미지 ${MANIFEST.length * 2}개(manifest ${MANIFEST.length}종 썸네일+원본)`, cached.filter(p => p.includes('/assets/exercises/') && p.endsWith('.webp')).length === MANIFEST.length * 2, cached.filter(p => p.endsWith('.webp')).length);
@@ -221,12 +222,12 @@ const shot = async (pg, file, opts = {}) => {
   await page.goto(URL + 'index.html#today'); await page.waitForSelector('#todayBody .card');
   await page.evaluate(() => { curKey = 'A'; renderToday(); });
   const offExp = R_A_FINAL();
-  await page.evaluate(async () => { for (const e of document.querySelectorAll('#todayBody .exPic[data-img]')) { e.scrollIntoView({ block: 'center' }); for (let t = 0; t < 40; t++) { const i = e.querySelector('img'); if (!i || i.classList.contains('ok') || e.querySelector('.failed')) break; await new Promise(z => setTimeout(z, 100)); } } window.scrollTo(0, 0); });   // loading=lazy: 카드마다 화면에 보이게 해서 로드
-  await page.waitForFunction((n) => document.querySelectorAll('#todayBody .exPic img.ok').length >= n, offExp, { timeout: 8000 }).catch(() => {});
-  const offGot = await page.evaluate(() => ({ meta: !!IMG_META && Object.keys(IMG_META).length, ok: document.querySelectorAll('#todayBody .exPic img.ok').length }));
+  await page.evaluate(async () => { for (const e of document.querySelectorAll('#todayBody .ex .exPic[data-img]')) { e.scrollIntoView({ block: 'center' }); for (let t = 0; t < 40; t++) { const i = e.querySelector('img'); if (!i || i.classList.contains('ok') || e.querySelector('.failed')) break; await new Promise(z => setTimeout(z, 100)); } } window.scrollTo(0, 0); });   // loading=lazy: 카드마다 화면에 보이게 해서 로드
+  await page.waitForFunction((n) => document.querySelectorAll('#todayBody .ex .exPic img.ok').length >= n, offExp, { timeout: 8000 }).catch(() => {});
+  const offGot = await page.evaluate(() => ({ meta: !!IMG_META && Object.keys(IMG_META).length, ok: document.querySelectorAll('#todayBody .ex .exPic img.ok').length }));
   const offAnim = await page.evaluate(() => [...document.querySelectorAll('#todayBody [data-anim]')].filter(el => /^a\d$/.test(el.dataset.anim)).length);
   ok('오프라인: manifest 를 캐시에서 읽고, 오늘 탭 이미지 = 등록·재제작 아님 수(라이브러리와 동일) · 나머지는 개념도', offGot.meta > 0 && offGot.ok === offExp && offAnim === 9 - offExp, JSON.stringify({ ...offGot, expected: offExp, anim: offAnim }));
-  await page.evaluate(() => { const i = document.querySelector('#todayBody .exPic img.ok'); if (i) i.closest('.ex').scrollIntoView({ block: 'start' }); });
+  await page.evaluate(() => { const i = document.querySelector('#todayBody .ex .exPic img.ok'); if (i) i.closest('.ex').scrollIntoView({ block: 'start' }); });
   await shot(page, S + '/shots/412-offline-today.png');
   { // R15(HT-027): 오프라인에서도 같은 승인 조건(가상 승인 정보를 화면 메모리에만 넣고 확인 후 원복)
     const GMo = 'dumbbell-good-morning-hug', WSo = 'wall-squat';
@@ -237,7 +238,7 @@ const shot = async (pg, file, opts = {}) => {
         const m = JSON.parse(JSON.stringify(orig));
         for (const [id, h] of [[gm, hg], [ws, hw]]) Object.assign(m[id], { review: 'approved', final_review: 'approved', remake_requested: false, sha256: h, approved_sha256: h });
         mut(m); IMG_META = m; curKey = 'A'; renderToday();
-        const sel = id => document.querySelector('#todayBody .exPic[data-img="' + id + '"]');
+        const sel = id => document.querySelector('#todayBody .ex .exPic[data-img="' + id + '"]');
         let loaded = null;
         if (sel(gm)) { for (let t = 0; t < 50 && loaded === null; t++) { const i = sel(gm).querySelector('img'); if (i && i.classList.contains('ok')) loaded = true; else if (sel(gm).querySelector('.failed')) loaded = false; else await new Promise(r => setTimeout(r, 100)); } }
         out[label] = { gm: !!sel(gm), ws: !!sel(ws), loaded };
@@ -257,12 +258,12 @@ const shot = async (pg, file, opts = {}) => {
       const w0 = JSON.stringify(mem.weights), k0 = curKey, got = {};
       for (const [key, wts] of [['A', { a3: 1, a7: 1, a8: 2 }], ['A', {}], ['B', {}], ['C', {}]]) {
         curKey = key; mem.weights = wts; renderToday();
-        for (const e of document.querySelectorAll('#todayBody .exPic[data-img]')) { e.scrollIntoView({ block: 'center' }); for (let t = 0; t < 40; t++) { const i = e.querySelector('img'); if (!i || i.classList.contains('ok') || e.querySelector('.failed')) break; await new Promise(z => setTimeout(z, 100)); } }
-        document.querySelectorAll('#todayBody .exPic[data-img]').forEach(e => { got[e.dataset.img] = !!(e.querySelector('img') || {}).classList?.contains('ok'); });
+        for (const e of document.querySelectorAll('#todayBody .ex .exPic[data-img]')) { e.scrollIntoView({ block: 'center' }); for (let t = 0; t < 40; t++) { const i = e.querySelector('img'); if (!i || i.classList.contains('ok') || e.querySelector('.failed')) break; await new Promise(z => setTimeout(z, 100)); } }
+        document.querySelectorAll('#todayBody .ex .exPic[data-img]').forEach(e => { got[e.dataset.img] = !!(e.querySelector('img') || {}).classList?.contains('ok'); });
       }
       mem.weights = JSON.parse(w0); curKey = k0; renderToday(); return { got, approved: Object.values(IMG_META).filter(m => m.final_review === 'approved').length };
     });
-    ok('HT-035(실제 manifest)/오프라인: 캐시된 manifest(승인 6종 기록) 사용, 오늘 탭 그림 모두 SW 캐시에서 로드(승인 6종 포함), 재제작(암 슬링) 표시 0', offReal.approved === 6 && APPROVED_IDS.every(id => offReal.got[id] === true) && Object.values(offReal.got).every(v => v === true) && !('hanging-knee-raise-arm-sling' in offReal.got) && Object.keys(offReal.got).length >= 15, JSON.stringify(offReal));
+    ok('HT-035(실제 manifest)/오프라인: 캐시된 manifest(승인 6종 기록) 사용, 오늘 탭 그림 모두 SW 캐시에서 로드(승인 6종 포함), 재제작 요청 그림 표시 0', offReal.approved === 6 && APPROVED_IDS.every(id => offReal.got[id] === true) && Object.values(offReal.got).every(v => v === true) && Object.keys(offReal.got).every(id => TODAY_OK(MANIFEST.find(m => m.id === id))) && Object.keys(offReal.got).length >= 15, JSON.stringify(offReal));
   }
   { // HT-034/오프라인: (가상) 승인 6종을 화면 메모리에만 넣고 캐시(SW)에서 이미지 로드 확인 후 원복
     const six = ['towel-hamstring-curl', 'reverse-crunch', 'band-side-lying-leg-raise', 'stationary-bike', 'box-squat-bench', 'dumbbell-hip-thrust'];
@@ -272,12 +273,12 @@ const shot = async (pg, file, opts = {}) => {
       const got = {};
       for (const [key, wts] of [['A', { a3: 1, a7: 1, a8: 2 }], ['B', {}], ['C', {}]]) {
         curKey = key; mem.weights = wts; renderToday();
-        for (const e of document.querySelectorAll('#todayBody .exPic[data-img]')) { e.scrollIntoView({ block: 'center' }); for (let t = 0; t < 40; t++) { const i = e.querySelector('img'); if (!i || i.classList.contains('ok') || e.querySelector('.failed')) break; await new Promise(z => setTimeout(z, 100)); } }   // loading=lazy
-        document.querySelectorAll('#todayBody .exPic[data-img]').forEach(e => { got[e.dataset.img] = !!(e.querySelector('img') || {}).classList?.contains('ok'); });
+        for (const e of document.querySelectorAll('#todayBody .ex .exPic[data-img]')) { e.scrollIntoView({ block: 'center' }); for (let t = 0; t < 40; t++) { const i = e.querySelector('img'); if (!i || i.classList.contains('ok') || e.querySelector('.failed')) break; await new Promise(z => setTimeout(z, 100)); } }   // loading=lazy
+        document.querySelectorAll('#todayBody .ex .exPic[data-img]').forEach(e => { got[e.dataset.img] = !!(e.querySelector('img') || {}).classList?.contains('ok'); });
       }
       IMG_META = orig; mem.weights = JSON.parse(w0); curKey = k0; renderToday(); return got;
     }, six);
-    ok('HT-034(가상 승인 6종)/오프라인: 승인 6종 모두 SW 캐시에서 로드, 재제작(암 슬링) 표시 0', six.every(id => offSix[id] === true) && !('hanging-knee-raise-arm-sling' in offSix), JSON.stringify(offSix));
+    ok('HT-034(가상 승인 6종)/오프라인: 승인 6종 모두 SW 캐시에서 로드, 재제작(암 슬링) 표시 0', six.every(id => offSix[id] === true) && Object.keys(offSix).every(id => TODAY_OK(MANIFEST.find(m => m.id === id))), JSON.stringify(offSix));
   }
   await ctx.setOffline(false);
 
@@ -394,15 +395,17 @@ const shot = async (pg, file, opts = {}) => {
   // ---- R03: manifest · 파일 · LIB · SW 일치 ----
   await q.waitForFunction(() => IMG_META !== null);
   const libImgs = await q.evaluate(() => ({ img: LIB.filter(x => x.img).map(x => ({ id: x.id, img: x.img })), metaIds: Object.keys(IMG_META).sort(), status: Object.fromEntries(LIB.filter(x => x.img).map(x => [x.img, imgStatus(x.img)])),
-    vars: LIB.flatMap(x => (x.variants || []).map(v => ({ owner: x.id, rt: x.rt, n: v.n, img: v.img || null, p: v.p, s: v.s, c: v.c, yt: v.yt, note: v.note }))), c1: LIB.find(x => x.id === 'c1') }));
+    vars: LIB.flatMap(x => (x.variants || []).map(v => ({ owner: x.id, rt: x.rt, n: v.n, img: v.img || null, p: v.p, s: v.s, c: v.c, yt: v.yt, note: v.note }))), c1: LIB.find(x => x.id === 'c1'), warm: [...WARMUP, WARMUP_B, ...COOLDOWN].filter(x => x.img).map(x => ({ id: x.id, img: x.img })) }));
   const manIds = MANIFEST.map(x => x.id).sort();
   const dims = await q.evaluate(async (paths) => Promise.all(paths.map(p => new Promise(r => { const i = new Image(); i.onload = () => r([p, i.naturalWidth, i.naturalHeight]); i.onerror = () => r([p, 0, 0]); i.src = p; }))), MANIFEST.map(x => x.path));
   ok('HT-015: manifest 원본은 모두 납품 규격 1122×1402 (RGBA·투명은 tools/make-thumbs.py가 검사)', dims.every(([, w, h]) => w === 1122 && h === 1402), JSON.stringify(dims.filter(([, w, h]) => w !== 1122 || h !== 1402)));
   const reqIds = [...fs.readFileSync(path.join(NEW, 'ai_workspace/IMAGE_REQUEST.md'), 'utf8').matchAll(/\| ([\w-]+)\.webp \|/g)].map(m => m[1]);
   ok('HT-015: 요청 목록 중 실제 파일이 없는 이미지는 manifest에 등록되지 않음', reqIds.every(id => fs.existsSync(path.join(NEW, 'assets/exercises', id + '.webp')) || !MANIFEST.some(m => m.id === id)) && reqIds.length >= 18, reqIds.length);
   ok('R03: manifest의 원본·썸네일 파일 모두 존재', MANIFEST.every(x => fs.existsSync(path.join(NEW, x.path)) && x.thumb && fs.existsSync(path.join(NEW, x.thumb))));
-  const usedIds = [...new Set([...libImgs.img.map(x => x.img), ...libImgs.vars.filter(v => v.img).map(v => v.img)])].sort();
-  ok('R03: LIB·대체 동작 이미지 = manifest 목록, 없는 이미지 참조 없음', JSON.stringify(usedIds) === JSON.stringify(manIds), usedIds.join(','));
+  const usedIds = [...new Set([...libImgs.img.map(x => x.img), ...libImgs.vars.filter(v => v.img).map(v => v.img), ...libImgs.warm.map(x => x.img)])].sort();
+  ok('HT-041: 준비운동 5·마무리 7 그림 = manifest(app_id = 항목 id, asset_type warmup/cooldown)', libImgs.warm.length === 12 && libImgs.warm.every(x => { const m = MANIFEST.find(z => z.id === x.img); return m && m.app_id === x.id && /^(warmup|cooldown)$/.test(m.asset_type); }), JSON.stringify(libImgs.warm));
+  ok('HT-041: 납품 13종 파일 SHA-256 = 인계 QA = manifest sha256, 승인 해시 없음(승인 JSON 미수령)', QA41.length === 13 && QA41.every(q => { const m = MANIFEST.find(z => z.id === q.id); return m && m.app_id === q.app_id && SHA(path.join(NEW, m.path)) === q.sha256 && m.sha256 === q.sha256 && !('approved_sha256' in m) && m.final_review === 'pending_chatgpt'; }));
+  ok('R03: LIB·대체 동작·준비/마무리 이미지 = manifest 목록, 없는 이미지 참조 없음', JSON.stringify(usedIds) === JSON.stringify(manIds), usedIds.join(','));
   ok('R03: 운동 이미지의 app_id = LIB 운동', libImgs.img.every(x => MANIFEST.find(m => m.id === x.img).app_id === x.id));
   const varOk = libImgs.vars.filter(v => v.img).every(v => { const m = MANIFEST.find(z => z.id === v.img); return (m.app_id === v.owner && m.variant === v.n) || (m.shared_with || []).some(w => w.app_id === v.owner && w.variant === v.n); });
   ok('R16: 대체 동작 이미지는 manifest에 그 대체 동작으로 등록(variant) 또는 공유(shared_with) 명시', varOk && libImgs.vars.filter(v => v.img).length === 4, JSON.stringify(libImgs.vars.map(v => v.n + ':' + v.img)));
@@ -413,11 +416,12 @@ const shot = async (pg, file, opts = {}) => {
   ok('R15: 앱이 읽은 승인 정보 = manifest 전체 항목', JSON.stringify(libImgs.metaIds) === JSON.stringify(manIds));
   ok('R03/R15: 상태 표시 = manifest (최종 검수 완료/대기·조건부·임시·재제작 요청)', Object.entries(libImgs.status).every(([id, t]) => { const m = MANIFEST.find(z => z.id === id); const fin = FINAL_OK({ ...m, remake_requested: false }); return t.includes('재제작 요청됨') === !!m.remake_requested && t.includes('최종 검수 완료') === fin && t.includes('최종 검수 대기') === !fin && t.includes('임시 이미지') === (m.review === 'provisional') && t.includes('조건부') === (m.review === 'conditional' || m.final_review === 'conditional'); }) && libImgs.status['bench-dip'].includes('조건부'), JSON.stringify(libImgs.status['bench-dip']));
   const V4_ADOPT = QA4.filter(q => q.claude_v4 && q.claude_v4.decision === 'adopted').map(q => q.id), V4_KEEP = QA4.filter(q => q.claude_v4 && q.claude_v4.decision === 'not_adopted').map(q => q.id);
-  ok('HT-024 v4: QA 12종 = 반영 9 + 미채택 3, 임시(provisional) 0개, 재제작 요청 = 암 슬링 니레이즈 1종만(HT-030)', QA4.length === 12 && V4_ADOPT.length === 9 && V4_KEEP.length === 3 && !MANIFEST.some(m => m.review === 'provisional') && JSON.stringify(MANIFEST.filter(m => m.remake_requested).map(m => m.id).sort()) === JSON.stringify(['hanging-knee-raise-arm-sling']), JSON.stringify({ adopt: V4_ADOPT, keep: V4_KEEP, remake: MANIFEST.filter(m => m.remake_requested).map(m => m.id) }));
-  const V4_NOW = V4_ADOPT.filter(id => !HT30_ADOPT.includes(id));
-  ok('HT-024 v4: 반영 9종 중 HT-030으로 교체되지 않은 6종 파일 SHA-256 = v4 QA 해시 = manifest sha256', V4_NOW.length === 6 && V4_NOW.every(id => { const m = MANIFEST.find(z => z.id === id), q = QA4.find(z => z.id === id); return SHA(path.join(NEW, m.path)) === q.sha256 && m.sha256 === q.sha256; }), V4_NOW.filter(id => SHA(path.join(NEW, MANIFEST.find(z => z.id === id).path)) !== QA4.find(z => z.id === id).sha256).join(','));
-  const R6 = { pose: ['towel-hamstring-curl', 'reverse-crunch', 'band-side-lying-leg-raise', 'stationary-bike', 'box-squat-bench'], cond: ['dumbbell-floor-press', 'bench-dip'], rev: ['hanging-knee-raise-arm-sling'] };
-  ok('HT-024 v4: v4 그대로인 6종 = v4 출처·비교 메모 + review pending 또는 HT-035 최종 승인, HT-030 교체 3종은 v4 기록을 v4_history 로 보존', V4_NOW.every(id => { const m = MANIFEST.find(z => z.id === id); return (m.review === 'pending' || FINAL_OK(m)) && /v4/.test(m.source) && m.v4_note && m.claude_compare_v4; }) && HT30_ADOPT.every(id => { const h = MANIFEST.find(z => z.id === id).v4_history; return h && h.v4_note && h.claude_compare_v4; }));
+  ok('HT-024 v4: QA 12종 = 반영 9 + 미채택 3, 임시(provisional) 0개, 재제작 요청 0(암 슬링은 HT-041 재제작본 반영)', QA4.length === 12 && V4_ADOPT.length === 9 && V4_KEEP.length === 3 && !MANIFEST.some(m => m.review === 'provisional') && MANIFEST.filter(m => m.remake_requested).length === 0, JSON.stringify({ adopt: V4_ADOPT, keep: V4_KEEP, remake: MANIFEST.filter(m => m.remake_requested).map(m => m.id) }));
+  const HT41_REPL = MANIFEST.filter(m => m.ht041 && m.ht041.previous_sha256).map(m => m.id);
+  const V4_NOW = V4_ADOPT.filter(id => !HT30_ADOPT.includes(id) && !HT41_REPL.includes(id));
+  ok('HT-024 v4: 반영 9종 중 HT-030·HT-041로 교체되지 않은 5종 파일 SHA-256 = v4 QA 해시 = manifest sha256', V4_NOW.length === 5 && V4_NOW.every(id => { const m = MANIFEST.find(z => z.id === id), q = QA4.find(z => z.id === id); return SHA(path.join(NEW, m.path)) === q.sha256 && m.sha256 === q.sha256; }), V4_NOW.filter(id => SHA(path.join(NEW, MANIFEST.find(z => z.id === id).path)) !== QA4.find(z => z.id === id).sha256).join(','));
+  const R6 = { pose: ['towel-hamstring-curl', 'reverse-crunch', 'band-side-lying-leg-raise', 'stationary-bike', 'box-squat-bench'], cond: ['dumbbell-floor-press', 'bench-dip'], rev: [] };
+  ok('HT-024 v4: v4 그대로인 5종 = v4 출처·비교 메모 + review pending 또는 HT-035 최종 승인, HT-030 교체 3종은 v4 기록을 v4_history 로 보존', V4_NOW.every(id => { const m = MANIFEST.find(z => z.id === id); return (m.review === 'pending' || FINAL_OK(m)) && /v4/.test(m.source) && m.v4_note && m.claude_compare_v4; }) && HT30_ADOPT.every(id => { const h = MANIFEST.find(z => z.id === id).v4_history; return h && h.v4_note && h.claude_compare_v4; }));
   { // HT-034: 승인 대상 6종의 앱 매핑(기본 동작 img / 대체 동작 variants[].img) 확인
     const html = fs.readFileSync(path.join(NEW, 'index.html'), 'utf8');
     const lib = id => (html.match(new RegExp("\\{id:'" + id + "',m:'[^\\n]*")) || [''])[0];   // LIB 항목(m: 부위 키가 바로 뒤)
@@ -429,8 +433,8 @@ const shot = async (pg, file, opts = {}) => {
   ok('HT-030: 후보 4종 = 반영 3(floor-press·bench-dip·hip-thrust) + 미채택 1(암 슬링)', QA30.length === 4 && JSON.stringify(HT30_ADOPT.sort()) === JSON.stringify(['bench-dip', 'dumbbell-floor-press', 'dumbbell-hip-thrust']), JSON.stringify(HT30_ADOPT));
   ok('HT-030: 반영 3종 파일 SHA-256 = 인계 QA 해시 = manifest sha256, 이전 해시 기록', HT30_ADOPT.every(id => { const m = MANIFEST.find(z => z.id === id), q = QA30.find(z => z.id === id); return SHA(path.join(NEW, m.path)) === q.sha256 && m.sha256 === q.sha256 && m.ht030.decision === 'adopted' && /^[0-9a-f]{64}$/.test(m.ht030.previous_sha256) && m.ht030.previous_sha256 !== q.sha256; }));
   ok('HT-030/035: 반영 3종 — floor-press·bench-dip 은 conditional(승인 해시 없음), hip-thrust 는 HT-035 최종 승인', HT30_ADOPT.every(id => { const m = MANIFEST.find(z => z.id === id); return /HT-030/.test(m.source) && m.remake_requested === false && (APPROVED_IDS.includes(id) ? FINAL_OK(m) : m.review === 'pending' && m.final_review === 'conditional' && !('approved_sha256' in m)); }) && APPROVED_IDS.includes('dumbbell-hip-thrust'));
-  ok('HT-030: 암 슬링 니레이즈는 기존 파일 유지(후보와 해시 다름, v4 해시 그대로) + revision_required·remake_requested 유지', (() => { const m = MANIFEST.find(z => z.id === 'hanging-knee-raise-arm-sling'), q = QA30.find(z => z.id === m.id), q4 = QA4.find(z => z.id === m.id); return SHA(path.join(NEW, m.path)) !== q.sha256 && SHA(path.join(NEW, m.path)) === q4.sha256 && m.final_review === 'revision_required' && m.remake_requested === true && m.ht030.decision === 'not_adopted' && m.ht030.reason; })());
-  ok('HT-027 6차 판정 반영: 자세 통과 5종(→ HT-035 최종 승인) · 조건부 2종 conditional · 보정 필요 중 암 슬링 revision_required+remake_requested 유지(힙 쓰러스트는 HT-030 조건부)', R6.pose.every(id => { const m = MANIFEST.find(z => z.id === id); return FINAL_OK(m) && m.chatgpt_6th.verdict === 'pose_passed_pending_original'; }) && R6.cond.every(id => { const m = MANIFEST.find(z => z.id === id); return m.final_review === 'conditional' && m.remake_requested === false && m.chatgpt_6th.verdict === 'conditional'; }) && R6.rev.every(id => { const m = MANIFEST.find(z => z.id === id); return m.final_review === 'revision_required' && m.remake_requested === true && m.chatgpt_6th.verdict === 'revision_required'; }));
+  ok('HT-030/041: 암 슬링 니레이즈 — HT-030 후보는 미채택 기록 유지, HT-041 재제작본으로 교체(remake_requested 해제, 최종 승인 대기)', (() => { const m = MANIFEST.find(z => z.id === 'hanging-knee-raise-arm-sling'), q = QA30.find(z => z.id === m.id), q41 = QA41.find(z => z.id === m.id); return SHA(path.join(NEW, m.path)) === q41.sha256 && SHA(path.join(NEW, m.path)) !== q.sha256 && m.ht030.decision === 'not_adopted' && m.ht041.decision === 'adopted' && m.ht041.previous_sha256 === QA4.find(z => z.id === m.id).sha256 && m.remake_requested === false && m.final_review === 'pending_chatgpt' && !('approved_sha256' in m); })());
+  ok('HT-027 6차 판정 반영: 자세 통과 5종(→ HT-035 최종 승인) · 조건부 2종 conditional · 보정 필요였던 2종은 HT-030(힙 쓰러스트)·HT-041(암 슬링)로 교체', R6.pose.every(id => { const m = MANIFEST.find(z => z.id === id); return FINAL_OK(m) && m.chatgpt_6th.verdict === 'pose_passed_pending_original'; }) && R6.cond.every(id => { const m = MANIFEST.find(z => z.id === id); return m.final_review === 'conditional' && m.remake_requested === false && m.chatgpt_6th.verdict === 'conditional'; }) && R6.rev.every(id => { const m = MANIFEST.find(z => z.id === id); return m.final_review === 'revision_required' && m.remake_requested === true && m.chatgpt_6th.verdict === 'revision_required'; }));
   ok('HT-027: 미채택 3종 기존 유지 동의 · band-clamshell 보정 검토 기록 · 6차 시점 approved_sha256 미발급 기록 · 승인 해시는 HT-035 승인 6종에만', V4_KEEP.every(id => MANIFEST.find(z => z.id === id).chatgpt_6th.verdict === 'keep_existing') && MANIFEST.find(z => z.id === 'band-clamshell').chatgpt_6th.verdict === 'correction_review' && MANIFEST.filter(m => 'approved_sha256' in m).every(m => APPROVED_IDS.includes(m.id)) && MANIFEST.filter(m => m.chatgpt_6th).every(m => m.chatgpt_6th.approved_sha256_issued === false));
   ok('HT-024 v4: 미채택 3종은 기존 파일 유지(해시가 v4와 다름) + 사유 기록', V4_KEEP.every(id => { const m = MANIFEST.find(z => z.id === id), q = QA4.find(z => z.id === id); return m.v4_candidate && m.v4_candidate.decision === 'not_adopted' && m.v4_candidate.reason && SHA(path.join(NEW, m.path)) !== q.sha256 && m.v4_candidate.sha256 === q.sha256; }), V4_KEEP.join(','));
   ok('HT-024 v4: manifest 모든 항목 sha256 = 실제 파일 해시', MANIFEST.every(m => m.sha256 === SHA(path.join(NEW, m.path))));
@@ -781,18 +785,18 @@ const shot = async (pg, file, opts = {}) => {
   await u.goto(URL + 'index.html#today'); await u.waitForSelector('#todayBody .card');
   const todayAll = {};
   for (const k of ['A', 'B', 'C']) {
-    todayAll[k] = await u.evaluate((k) => { mem.weights = {}; curKey = k; renderToday(); return { ex: R[k].ex.map(e => e.id), pics: [...document.querySelectorAll('#todayBody .exPic[data-img]')].map(p => p.dataset.img), anim: [...document.querySelectorAll('#todayBody [data-anim]')].filter(el => R[k].ex.some(e => e.id === el.dataset.anim)).length }; }, k);  // 준비/마무리 체크리스트 그림은 제외
-    await u.waitForFunction(() => [...document.querySelectorAll('#todayBody .exPic img')].every(i => i.classList.contains('ok')));
+    todayAll[k] = await u.evaluate((k) => { mem.weights = {}; curKey = k; renderToday(); return { ex: R[k].ex.map(e => e.id), pics: [...document.querySelectorAll('#todayBody .ex .exPic[data-img]')].map(p => p.dataset.img), anim: [...document.querySelectorAll('#todayBody [data-anim]')].filter(el => R[k].ex.some(e => e.id === el.dataset.anim)).length }; }, k);  // 준비/마무리 체크리스트 그림은 제외
+    await u.waitForFunction(() => [...document.querySelectorAll('#todayBody .ex .exPic img')].every(i => i.classList.contains('ok')));
   }
   const baseImg = id => MANIFEST.find(m => m.app_id === id && !m.variant);
   const expToday = k => { const ex = todayAll[k].ex; const pics = ex.filter(id => TODAY_OK(baseImg(id))).map(id => baseImg(id).id); return { pics, anim: ex.length - pics.length }; };
   ok('오늘 탭 A·B·C — 라이브러리와 같은 그림 표시(등록·재제작 아님), 재제작·미등록은 개념도', ['A', 'B', 'C'].every(k => todayAll[k].anim === expToday(k).anim && JSON.stringify(todayAll[k].pics) === JSON.stringify(expToday(k).pics)), JSON.stringify({ got: todayAll, exp: { A: expToday('A'), B: expToday('B'), C: expToday('C') } }));
   await u.evaluate(() => { curKey = 'A'; renderToday(); });
-  await u.waitForFunction(() => [...document.querySelectorAll('#todayBody .exPic img')].every(i => i.classList.contains('ok')));
-  { const imgsA = await u.evaluate(() => [...document.querySelectorAll('#todayBody .exPic[data-img]')].map(e => e.dataset.img)); const animA = await u.evaluate(() => [...document.querySelectorAll('#todayBody [data-anim]')].filter(el => /^a\d$/.test(el.dataset.anim)).length);
+  await u.waitForFunction(() => [...document.querySelectorAll('#todayBody .ex .exPic img')].every(i => i.classList.contains('ok')));
+  { const imgsA = await u.evaluate(() => [...document.querySelectorAll('#todayBody .ex .exPic[data-img]')].map(e => e.dataset.img)); const animA = await u.evaluate(() => [...document.querySelectorAll('#todayBody [data-anim]')].filter(el => /^a\d$/.test(el.dataset.anim)).length);
     const expA = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9'].map(id => MANIFEST.find(m => m.app_id === id && !m.variant)).filter(TODAY_OK).map(m => m.id);
-    ok('루틴 A 기본 동작 = 라이브러리와 같은 그림 8장, 재제작 중인 a8(암 슬링)만 개념도', JSON.stringify(imgsA) === JSON.stringify(expA) && expA.length === 8 && animA === 1 && !imgsA.includes('hanging-knee-raise-arm-sling'), JSON.stringify({ imgsA, animA })); }
-  ok('HT-035(실제 manifest): a1 힙 쓰러스트 승인 이미지가 오늘 탭에 로드되고 개념도는 없음', !(await u.$('#todayBody [data-anim="a1"]')) && await u.evaluate(() => { const i = document.querySelector('#todayBody .exPic[data-img="dumbbell-hip-thrust"] img'); return !!i && i.classList.contains('ok') && i.naturalWidth > 0; }));
+    ok('루틴 A 기본 동작 = 라이브러리와 같은 그림 9장(a8 암 슬링 재제작본 포함), 개념도 0', JSON.stringify(imgsA) === JSON.stringify(expA) && expA.length === 9 && animA === 0, JSON.stringify({ imgsA, animA })); }
+  ok('HT-035(실제 manifest): a1 힙 쓰러스트 승인 이미지가 오늘 탭에 로드되고 개념도는 없음', !(await u.$('#todayBody [data-anim="a1"]')) && await u.evaluate(() => { const i = document.querySelector('#todayBody .ex .exPic[data-img="dumbbell-hip-thrust"] img'); return !!i && i.classList.contains('ok') && i.naturalWidth > 0; }));
   await u.evaluate(() => { mem.weights.b1 = 2; curKey = 'B'; renderToday(); }); // 플로어 프레스 선택(전용 이미지 교체됨, 최종 검수 대기)
   const vb = await u.evaluate(() => { const ex = document.querySelector('[data-ex="b1"]').closest('.ex'); return { tag: (ex.querySelector('.varTag') || {}).textContent || '', img: (ex.querySelector('.exPic[data-img]') || {}).dataset?.img || '', anim: !!ex.querySelector('[data-anim]'), pend: /대체 동작 그림/.test(ex.textContent) }; });
   ok('R12: 대체 동작(플로어 프레스) 선택 — 그 동작 그림(dumbbell-floor-press) 표시, 원래 운동(벤치프레스) 그림·개념도 미사용', /플로어 프레스/.test(vb.tag) && vb.img === 'dumbbell-floor-press' && !vb.pend && !vb.anim, JSON.stringify(vb));
@@ -890,7 +894,7 @@ const shot = async (pg, file, opts = {}) => {
     await w.goto(URL + 'index.html#today'); await w.waitForSelector('#todayBody .card'); await w.waitForFunction(() => IMG_META !== null);
     const r = await w.evaluate(async () => {
       const shot = async (key, weights) => { curKey = key; mem.weights = weights; renderToday();
-        const els = [...document.querySelectorAll('#todayBody .exPic[data-img]')];
+        const els = [...document.querySelectorAll('#todayBody .ex .exPic[data-img]')];
         for (const e of els) { e.scrollIntoView({ block: 'center' }); for (let t = 0; t < 40; t++) { const i = e.querySelector('img'); if (!i || i.classList.contains('ok') || e.querySelector('.failed')) break; await new Promise(z => setTimeout(z, 100)); } }   // loading=lazy: 화면에 보일 때 로드
         return els.map(e => ({ img: e.dataset.img, ok: !!(e.querySelector('img') || {}).classList?.contains('ok') })); };
       return { A: await shot('A', { a3: 1, a7: 1, a8: 2 }), Abase: await shot('A', {}), B: await shot('B', {}), C: await shot('C', {}) };
@@ -903,7 +907,7 @@ const shot = async (pg, file, opts = {}) => {
     const shown = [...r.A, ...r.Abase, ...r.B, ...r.C];
     const want = { A: ['dumbbell-hip-thrust', 'box-squat-bench', 'band-side-lying-leg-raise', 'towel-hamstring-curl', 'reverse-crunch'], Abase: ['dumbbell-hip-thrust', 'band-side-lying-leg-raise'], B: ['reverse-crunch'], C: ['stationary-bike'] };
     ok('HT-035(실제 manifest): 오늘 탭 승인 6종 포함 표시·로드 — A 대체 선택 시 박스 스쿼트·수건 햄컬·바닥 리버스 크런치, A 기본 힙 쓰러스트·밴드 사이드, B 리버스 크런치, C 실내 자전거', Object.entries(want).every(([k, ids]) => ids.every(id => r[k].some(x => x.img === id && x.ok))) && shown.every(x => x.ok) && !r.pe.length, JSON.stringify({ A: r.A.map(x => x.img), B: r.B.map(x => x.img), C: r.C.map(x => x.img) }));
-    ok('오늘 탭(실제 manifest): 표시 그림 = 등록·재제작 아님뿐, 재제작(암 슬링) 0 — 라이브러리와 동일', shown.every(x => TODAY_OK(MANIFEST.find(m => m.id === x.img))) && !shown.some(x => x.img === 'hanging-knee-raise-arm-sling'), JSON.stringify([...new Set(shown.map(x => x.img))]));
+    ok('오늘 탭(실제 manifest): 표시 그림 = 등록·재제작 아님뿐 — 라이브러리와 동일', shown.every(x => TODAY_OK(MANIFEST.find(m => m.id === x.img))) && shown.length > 0, JSON.stringify([...new Set(shown.map(x => x.img))]));
   }
   {
     const cx = await browser.newContext({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block' });
@@ -914,7 +918,7 @@ const shot = async (pg, file, opts = {}) => {
     ok('HT-034(가상 승인 6종): 루틴 A 대체 동작 선택 시 벤치 박스 스쿼트·수건 햄스트링 컬·바닥 리버스 크런치 + 힙 쓰러스트·밴드 사이드 레그 레이즈 이미지 표시·로드', ['dumbbell-hip-thrust', 'box-squat-bench', 'band-side-lying-leg-raise', 'towel-hamstring-curl', 'reverse-crunch'].every(id => r.A.some(x => x.img === id && x.ok)) && !r.pe.length, JSON.stringify(r.A));
     ok('HT-034(가상 승인 6종): 기본 동작으로 돌리면 대체 동작 이미지는 사라지고 원래 운동(벽 스쿼트·라잉 레그 컬·암 슬링, 미승인)은 개념도', !imgsAb.some(id => ['box-squat-bench', 'towel-hamstring-curl', 'reverse-crunch'].includes(id)) && imgsAb.includes('dumbbell-hip-thrust') && imgsAb.includes('band-side-lying-leg-raise'), JSON.stringify(imgsAb));
     ok('HT-034(가상 승인 6종): 루틴 B 리버스 크런치(b7)·루틴 C 실내 자전거(c1) 표시', r.B.some(x => x.img === 'reverse-crunch' && x.ok) && r.C.some(x => x.img === 'stationary-bike' && x.ok), JSON.stringify({ B: r.B, C: r.C }));
-    ok('HT-034(가상 승인 6종): 오늘 탭 그림은 모두 로드, 재제작(암 슬링) 표시 0', shown.every(x => x.ok) && !shown.some(x => x.img === 'hanging-knee-raise-arm-sling'), JSON.stringify([...new Set(shown.map(x => x.img))]));
+    ok('HT-034(가상 승인 6종): 오늘 탭 그림은 모두 로드, 재제작 요청 그림 표시 0', shown.every(x => x.ok) && shown.every(x => TODAY_OK(MANIFEST.find(m => m.id === x.img))), JSON.stringify([...new Set(shown.map(x => x.img))]));
   }
 
   { // 사용자 요청(16:37): 그림 ↔ 움직이는 동작 전환 버튼 — 기본 동작에만, 대체 동작에는 없음
@@ -935,6 +939,28 @@ const shot = async (pg, file, opts = {}) => {
     await cx.close();
     ok('동작 보기: 기본은 그림, 버튼을 누르면 움직이는 막대 인형으로 바뀌고 다시 누르면 그림으로', before.btn && before.boxHidden && before.picShown && before.boxDisp === 'none' && on.svg && on.boxDisp !== 'none' && on.picDisp === 'none' && /그림 보기/.test(on.label) && off.boxDisp === 'none' && off.picDisp !== 'none' && /동작 보기/.test(off.label) && !pe.length, JSON.stringify({ before, on, off, pe }));
     ok('동작 보기: 대체 동작(박스 스쿼트)에는 버튼 없음(원래 운동 움직임을 보여 주지 않음), 그 카드에 개념도도 없음', !varBtn && conceptN === 0, JSON.stringify({ varBtn, conceptN }));
+  }
+
+  { // HT-041: 준비운동·마무리 그림 — 운동일(A)·쉬는 날(R) 모두 로드, 동작 보기 버튼 동작
+    const cx = await browser.newContext({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block' });
+    const w = await cx.newPage(); const pe = []; w.on('pageerror', e => pe.push(e.message));
+    await w.goto(URL + 'index.html#today'); await w.waitForSelector('#todayBody .card'); await w.waitForFunction(() => IMG_META !== null);
+    const res = {};
+    for (const key of ['A', 'B', 'R']) {
+      res[key] = await w.evaluate(async (k) => { curKey = k; renderToday();
+        const els = [...document.querySelectorAll('#todayBody .chk .exPic[data-img]')];
+        for (const e of els) { e.scrollIntoView({ block: 'center' }); for (let t = 0; t < 40; t++) { const i = e.querySelector('img'); if (!i || i.classList.contains('ok') || e.querySelector('.failed')) break; await new Promise(z => setTimeout(z, 100)); } }
+        return { imgs: els.map(e => e.dataset.img), ok: els.filter(e => (e.querySelector('img') || {}).classList?.contains('ok')).length, anim: document.querySelectorAll('#todayBody .chk [data-anim]').length }; }, key);
+    }
+    await w.evaluate(() => { curKey = 'A'; renderToday(); document.querySelector('[data-motion="w2"]').scrollIntoView({ block: 'center' }); });
+    await w.click('[data-motion="w2"]'); await w.waitForTimeout(400);
+    const mv = await w.evaluate(() => { const c = document.querySelector('[data-motion="w2"]').closest('.chk'); return { svg: !!c.querySelector('[data-motion-box="w2"] svg'), pic: getComputedStyle(c.querySelector('.exPic')).display, checked: c.querySelector('input').checked }; });
+    await w.evaluate(() => { curKey = 'R'; renderToday(); });
+    await shot(w, S + '/shots/412-rest-cooldown.png');
+    await cx.close();
+    ok('HT-041: 루틴 A 준비 4·마무리 7, 루틴 B 준비 5·마무리 7 그림 표시·로드(막대 인형 대신)', res.A.imgs.length === 11 && res.A.ok === 11 && res.B.imgs.length === 12 && res.B.ok === 12 && res.A.anim === 0 && !pe.length, JSON.stringify(res));
+    ok('HT-041: 쉬는 날 화면 마무리 7 그림도 로드(이전엔 로드 처리 누락으로 계속 "불러오는 중")', res.R.imgs.length === 7 && res.R.ok === 7, JSON.stringify(res.R));
+    ok('HT-041: 준비운동 동작 보기 버튼 → 움직이는 그림, 체크박스는 바뀌지 않음', mv.svg && mv.pic === 'none' && !mv.checked, JSON.stringify(mv));
   }
 
   // ---- R11: 이미지 로딩/실패 상태(서비스워커 우회, 네트워크 지연·실패 재현) ----

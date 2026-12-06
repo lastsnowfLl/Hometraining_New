@@ -316,20 +316,20 @@ if(!mem.start||!/^\d{4}-\d{2}-\d{2}$/.test(mem.start)){const t=new Date();mem.st
 
 /* ---------- data ---------- */
 const WARMUP=[
-  {id:'w1',t:'마사지볼 엉덩이 풀기 · 좌우 30~60초',d:'바닥에 앉아 엉덩이 바깥(중둔근·이상근) 아래에 공을 두고 천천히 앞뒤로. 손은 바닥에 펴서 짚기. 다친 발 발바닥은 엄지발가락 부위 피하기'},
-  {id:'w2',t:'고양이-소 · 10회',d:'등을 둥글게 말았다가 천천히 펴기. 아픈 무릎 아래 두꺼운 쿠션, 손가락은 펴서 짚기'},
-  {id:'w3',t:'누워서 무릎 좌우 넘기기 · 10회',d:'무릎 세우고 누워 두 무릎을 함께 좌우로 천천히. 고관절 주변 풀기'},
-  {id:'w4',t:'웜업 밴드 브릿지 10회 + 무릎 벌리기 15회',d:'밴드를 무릎 위에 걸고. 엉덩이 근육 먼저 깨우기, 무릎이 안으로 모이지 않게'},
+  {id:'w1',img:'massage-ball-glute',t:'마사지볼 엉덩이 풀기 · 좌우 30~60초',d:'바닥에 앉아 엉덩이 바깥(중둔근·이상근) 아래에 공을 두고 천천히 앞뒤로. 손은 바닥에 펴서 짚기. 다친 발 발바닥은 엄지발가락 부위 피하기'},
+  {id:'w2',img:'cat-cow',t:'고양이-소 · 10회',d:'등을 둥글게 말았다가 천천히 펴기. 아픈 무릎 아래 두꺼운 쿠션, 손가락은 펴서 짚기'},
+  {id:'w3',img:'supine-knee-windshield-wiper',t:'누워서 무릎 좌우 넘기기 · 10회',d:'무릎 세우고 누워 두 무릎을 함께 좌우로 천천히. 고관절 주변 풀기'},
+  {id:'w4',img:'band-glute-bridge-abduction',t:'웜업 밴드 브릿지 10회 + 무릎 벌리기 15회',d:'밴드를 무릎 위에 걸고. 엉덩이 근육 먼저 깨우기, 무릎이 안으로 모이지 않게'},
 ];
-const WARMUP_B={id:'w5',t:'세라밴드 풀어파트 15회 + 외회전 15회',d:'밴드를 손목에 감아 쥐지 않기. 날개뼈를 뒤·아래로 모으는 느낌 — 어깨 찝힘 예방'};
+const WARMUP_B={id:'w5',img:'band-pull-apart-external-rotation',t:'세라밴드 풀어파트 15회 + 외회전 15회',d:'밴드를 손목에 감아 쥐지 않기. 날개뼈를 뒤·아래로 모으는 느낌 — 어깨 찝힘 예방'};
 const COOLDOWN=[
-  {id:'s1',t:'폼롤러 흉추 펴기 · 1분',d:'폼롤러를 날개뼈 아래 가로로 두고, 양손으로 머리 받친 채 등 윗부분만 천천히 뒤로. 허리는 꺾지 않기'},
-  {id:'s2',t:'폼롤러 허벅지 앞 · 좌우 30~60초',d:'팔뚝으로 버티고 엎드려 굴리기(손 쥐지 않음). 아픈 쪽은 무릎 바로 위 10cm는 굴리지 않기'},
-  {id:'s3',t:'벤치 끝 고관절 굴곡근 스트레칭 · 좌우 30초',d:'벤치 끝에 누워 한쪽 무릎을 팔로 감싸 가슴 쪽으로, 반대 다리는 벤치 밖으로 늘어뜨리기. 무릎 꿇는 자세가 없어 무릎에 안전'},
-  {id:'s4',t:'밴드 햄스트링 스트레칭 · 좌우 30초',d:'누워서 세라밴드를 발바닥에 걸고(다친 발은 아치에, 엄지발가락 피해서) 다리를 천천히 들어올리기. 밴드는 손목에 감기'},
-  {id:'s5',t:'누워서 4자 엉덩이 스트레칭 · 좌우 30초',d:'발목을 반대 무릎 위에 올리고 두 다리를 가슴 쪽으로. 고관절 주변 긴장 완화'},
-  {id:'s6',t:'폼롤러 가슴 열기 · 1분',d:'폼롤러를 척추 따라 세로로 두고 누워 팔을 옆으로 내려놓기. 팔은 어깨보다 낮게(허리 쪽), 억지로 누르지 않기 — 어깨 앞쪽 보호'},
-  {id:'s7',t:'크로스바디 어깨 뒤 스트레칭 · 좌우 30초',d:'팔을 가슴 앞으로 가로질러 반대 팔뚝으로 살짝 당기기. 어깨 뒤가 뻣뻣하면 앞으로 밀리는 데 도움. 찝히면 높이를 낮추기'},
+  {id:'s1',img:'foam-roller-thoracic-extension',t:'폼롤러 흉추 펴기 · 1분',d:'폼롤러를 날개뼈 아래 가로로 두고, 양손으로 머리 받친 채 등 윗부분만 천천히 뒤로. 허리는 꺾지 않기'},
+  {id:'s2',img:'foam-roller-quad',t:'폼롤러 허벅지 앞 · 좌우 30~60초',d:'팔뚝으로 버티고 엎드려 굴리기(손 쥐지 않음). 아픈 쪽은 무릎 바로 위 10cm는 굴리지 않기'},
+  {id:'s3',img:'bench-hip-flexor-stretch',t:'벤치 끝 고관절 굴곡근 스트레칭 · 좌우 30초',d:'벤치 끝에 누워 한쪽 무릎을 팔로 감싸 가슴 쪽으로, 반대 다리는 벤치 밖으로 늘어뜨리기. 무릎 꿇는 자세가 없어 무릎에 안전'},
+  {id:'s4',img:'band-hamstring-stretch',t:'밴드 햄스트링 스트레칭 · 좌우 30초',d:'누워서 세라밴드를 발바닥에 걸고(다친 발은 아치에, 엄지발가락 피해서) 다리를 천천히 들어올리기. 밴드는 손목에 감기'},
+  {id:'s5',img:'supine-figure-4-stretch',t:'누워서 4자 엉덩이 스트레칭 · 좌우 30초',d:'발목을 반대 무릎 위에 올리고 두 다리를 가슴 쪽으로. 고관절 주변 긴장 완화'},
+  {id:'s6',img:'foam-roller-chest-opener',t:'폼롤러 가슴 열기 · 1분',d:'폼롤러를 척추 따라 세로로 두고 누워 팔을 옆으로 내려놓기. 팔은 어깨보다 낮게(허리 쪽), 억지로 누르지 않기 — 어깨 앞쪽 보호'},
+  {id:'s7',img:'cross-body-shoulder-stretch',t:'크로스바디 어깨 뒤 스트레칭 · 좌우 30초',d:'팔을 가슴 앞으로 가로질러 반대 팔뚝으로 살짝 당기기. 어깨 뒤가 뻣뻣하면 앞으로 밀리는 데 도움. 찝히면 높이를 낮추기'},
 ];
 const R={
  A:{name:'루틴 A',full:'하체 + 코어',min:'40~45분',ex:[
@@ -801,7 +801,7 @@ function todayPic(e,sel){
 // 그림 ↔ 움직이는 동작(막대 인형) 전환. 기본 동작에만(대체 동작은 원래 운동 움직임을 보여 주면 안 되므로 버튼 없음)
 function motionHtml(id){return `<div class="anim motion" data-motion-box="${id}" hidden></div><div class="motionRow"><button type="button" class="btn ghost sm motionBtn" data-motion="${id}" aria-pressed="false">▶ 동작 보기</button></div>`}
 $('#todayBody').addEventListener('click',ev=>{const b=ev.target.closest('[data-motion]');if(!b)return;
-  const ex=b.closest('.ex')||document;const id=b.dataset.motion;const box=ex.querySelector(`[data-motion-box="${id}"]`);const pic=ex.querySelector('.exPic[data-img]');if(!box)return;
+  const ex=b.closest('.ex,.chk')||document;const id=b.dataset.motion;const box=ex.querySelector(`[data-motion-box="${id}"]`);const pic=ex.querySelector('.exPic[data-img]');if(!box)return;
   const show=box.hidden;if(show&&!box.firstChild)mountAnim(box,id);if(show&&!animRun){animRun=true;requestAnimationFrame(animLoop)}
   box.hidden=!show;if(pic)pic.hidden=show;b.textContent=show?'■ 그림 보기':'▶ 동작 보기';b.setAttribute('aria-pressed',show?'true':'false')});
 function summarize(key,x){
@@ -840,7 +840,7 @@ function renderPick(){
     b.onclick=()=>{curKey=k;renderToday()};el.appendChild(b)});
 }
 function chkList(items,arr,kind){
-  return items.map((it,i)=>`<div class="chk ${arr.includes(i)?'done':''}"><input type="checkbox" id="${kind}${i}" data-k="${kind}" data-i="${i}" ${arr.includes(i)?'checked':''}><div style="flex:1"><label for="${kind}${i}"><b style="font-weight:500">${esc(it.t)}</b>${it.d?`<br><span class="muted">${esc(it.d)}</span>`:''}</label>${it.id?`<div class="anim" data-anim="${it.id}"></div><a class="vlink" href="https://www.youtube.com/results?search_query=${encodeURIComponent(ytQuery[it.id]||it.t)}" target="_blank" rel="noopener noreferrer">▶ 유튜브에서 영상 찾아보기</a>`:''}</div></div>`).join('');
+  return items.map((it,i)=>`<div class="chk ${arr.includes(i)?'done':''}"><input type="checkbox" id="${kind}${i}" data-k="${kind}" data-i="${i}" ${arr.includes(i)?'checked':''}><div style="flex:1"><label for="${kind}${i}"><b style="font-weight:500">${esc(it.t)}</b>${it.d?`<br><span class="muted">${esc(it.d)}</span>`:''}</label>${it.id?`${it.img&&imgToday(it.img)?`<div class="exPic" data-img="${esc(it.img)}">${imgHtml(it.img,it.t,false,'')}</div>${AN[it.id]?motionHtml(it.id):''}`:`<div class="anim" data-anim="${it.id}"></div>`}<a class="vlink" href="https://www.youtube.com/results?search_query=${encodeURIComponent(ytQuery[it.id]||it.t)}" target="_blank" rel="noopener noreferrer">▶ 유튜브에서 영상 찾아보기</a>`:''}</div></div>`).join('');
 }
 function renderToday(){
   renderPick();
@@ -852,6 +852,7 @@ function renderToday(){
     h=`<div class="card"><h2>오늘은 쉬는 날</h2><p class="muted">회복도 훈련이에요. 원하면 마무리 스트레칭만 가볍게.</p>${chkList(COOLDOWN,s.cool,'cool')}</div>`;
     $('#todayBody').innerHTML=pendingCard()+h;
     document.querySelectorAll('#todayBody [data-anim]').forEach(el=>mountAnim(el,el.dataset.anim));
+    bindImgFallback($('#todayBody'));   // 쉬는 날 화면도 그림 로드 처리(마무리 스트레칭 그림)
     bindToday();save();return;
   }
   // progress
@@ -968,7 +969,7 @@ $('#ib-add').onclick=()=>{
 /* ---------- data ---------- */
 $('#copyData').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({log:mem.log,inbody:mem.inbody,favorites:mem.favorites,equipment:mem.equipment},null,1));$('#dataMsg').textContent='클립보드에 복사했어요.'}catch(e){$('#dataMsg').textContent='이 화면에서는 복사가 막혀 있어요.'}};
 // 실기기 검증(HT-016)용: 지금 이 기기에서 쓰는 앱 버전 = 서비스워커 캐시 이름(sw.js VERSION)
-const APP_VERSION='v16';
+const APP_VERSION='v17';
 (function showVer(){const el=$('#appVer');if(!el)return;const base='앱 버전 '+APP_VERSION;
   if(!('caches' in window)){el.textContent=base+' · 오프라인 저장 미지원 브라우저';return}
   const scope=new URL('./',location.href).pathname;
