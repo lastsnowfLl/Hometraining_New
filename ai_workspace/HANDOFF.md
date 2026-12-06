@@ -1,3 +1,10 @@
+# HT-053 (2026-12-07 05:11 KST) — HT-052 연속 영상 31종 반영, v21 (dev 만, 운영 배포 대기)
+- 기준 v20 대조: 포스터 해시 31/31, 이전 영상 해시 31/31, 이미 적용 0, 충돌 0 → 31종 video 교체(`-ht052.mp4`), 이전 31개 파일 삭제. 영상 38 = 모두 연속, 앱에서 '두 자세 보기' 버튼 없어짐(코드 경로는 유지·테스트).
+- 요청 규격과 다른 점(반영은 함): 밝은 배경(#f4f4f4) 7종 — assisted-dip, cable-pushdown, cat-cow, hanging-knee-raise-arm-sling, hanging-straight-leg-raise-arm-sling, lying-ez-triceps-extension, supine-knee-windshield-wiper. 영상 안 글자(제목·단계 안내) 14종 — band-glute-bridge-abduction, band-hamstring-stretch, band-pull-apart-external-rotation, bench-dip, bench-hip-flexor-stretch, cross-body-shoulder-stretch, crunch, foam-roller-chest-opener, foam-roller-quad, foam-roller-thoracic-extension, knee-side-plank, prone-t-w-raise, stationary-bike, supine-figure-4-stretch. 두 운동 묶음(w4·w5)은 11초.
+- E2E 232/232 연속 3회(05:19·05:21·05:23 KST), 운영 v20 → v21 갱신 시 기록·인바디·무게·세션 보존.
+
+---
+
 # HT-051 (2026-12-07 00:28 KST) — 영상 최종 38종 반영, v20 (dev 만, 운영 배포 대기)
 - 기준 v19(`fb981d4`) 대조: 기준 그림 해시 38/38 일치, 현재 영상 해시 38/38 허용 목록 포함, 새 파일 해시·규격·디코딩 38/38 → **반영 38 · 보류 0**.
 - 36종은 `video` 객체만 교체(새 이름 `<id>-ht047~051.mp4`), a8 두 항목은 HT-050 사선 그림·썸네일·영상(`-ht050`) 한 쌍씩 + 이전 승인 해시 없음. 이름·옵션 인덱스·기록·운동량 그대로. 영상 38 = 연속 7 + 두 자세 31.

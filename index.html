@@ -1010,7 +1010,7 @@ $('#ib-add').onclick=()=>{
 /* ---------- data ---------- */
 $('#copyData').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({log:mem.log,inbody:mem.inbody,favorites:mem.favorites,equipment:mem.equipment},null,1));$('#dataMsg').textContent='클립보드에 복사했어요.'}catch(e){$('#dataMsg').textContent='이 화면에서는 복사가 막혀 있어요.'}};
 // 실기기 검증(HT-016)용: 지금 이 기기에서 쓰는 앱 버전 = 서비스워커 캐시 이름(sw.js VERSION)
-const APP_VERSION='v20';
+const APP_VERSION='v21';
 (function showVer(){const el=$('#appVer');if(!el)return;const base='앱 버전 '+APP_VERSION;
   if(!('caches' in window)){el.textContent=base+' · 오프라인 저장 미지원 브라우저';return}
   const scope=new URL('./',location.href).pathname;

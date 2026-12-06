@@ -432,11 +432,33 @@
  {
   "id": "HT-052",
   "owner": "ChatGPT",
-  "status": "TODO",
+  "status": "DONE",
   "dependsOn": [
    "HT-051"
   ],
   "description": "'두 자세 보기' 31종을 연속 동작 영상으로 — 요청서 ai_workspace/VIDEO_REQUEST_HT052_MOTION_31.md",
-  "note": "사용자 요청(2026-12-07 00:56). 납품 후 Claude 가 반영·테스트, 배포는 사용자 승인"
+  "note": "HT-052_Continuous_31.zip 납품 — HT-053 로 반영"
+ },
+ {
+  "id": "HT-053",
+  "owner": "Claude",
+  "status": "READY_FOR_HANDOFF",
+  "dependsOn": [
+   "HT-052"
+  ],
+  "description": "연속 영상 31종 반영(v21): 38개 모두 연속 영상, '두 자세 보기' 버튼 없어짐. 정지 그림·옵션·기록 그대로",
+  "acceptance": "기준 해시 31/31, 충돌 0, E2E 232/232 ×3, 운영 배포는 사용자 승인 후",
+  "evidence": "evidence/ht052-checks.txt, ht052-all31-midframes.webp, e2e-result.txt",
+  "note": "요청 규격과 다른 점: 밝은 배경 7종(assisted-dip, cable-pushdown, cat-cow, hanging-knee, hanging-straight, lying-ez, supine-knee-windshield), 영상 안 글자 14종 — 사용자 확인 필요. 수정 요청서 VIDEO_REQUEST_HT054_FIX.md"
+ },
+ {
+  "id": "HT-054",
+  "owner": "ChatGPT",
+  "status": "TODO",
+  "dependsOn": [
+   "HT-053"
+  ],
+  "description": "HT-052 영상 21종 규격 수정(배경 #161618, 영상 안 글자 제거) — 요청서 ai_workspace/VIDEO_REQUEST_HT054_FIX.md",
+  "note": "사용자가 필요하다고 할 때 전달"
  }
 ]

@@ -24,7 +24,7 @@ async function saveFailEvidence(tag) {
 const ok = (name, cond, info = '') => { results.push({ name, pass: !!cond, info: String(info) }); console.log((cond ? 'PASS ' : 'FAIL ') + name + (info ? ' — ' + info : '')); };
 const link = (target) => { fs.rmSync(S + '/srv/app', { force: true }); fs.symlinkSync(target, S + '/srv/app'); };
 const KEY = 'ht-plan-v1';
-const CACHE = 'hometraining-v20@/app/';
+const CACHE = 'hometraining-v21@/app/';
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(NEW, 'assets/exercises/manifest.json'), 'utf8'));
 // R15 최종 게이트(HT-024 v4): 앱 index.html 의 imgFinal 과 같은 규칙(review·final_review 모두 approved + 승인 해시 기록) — 테스트가 manifest 에서 기대값을 따로 계산
 // 오늘 탭 표시 규칙(2026-12-06 사용자 결정 '라이브러리와 똑같이'): manifest 등록 + 재제작 요청 아님
@@ -96,7 +96,7 @@ const shot = async (pg, file, opts = {}) => {
   await page.evaluate(async () => { for (let i = 0; i < 100; i++) { const k = await caches.keys(); if (k.includes('hometraining-v5@/app/') && !k.includes('hometraining-v3')) return; await new Promise(r => setTimeout(r, 150)); } });
   await page.reload();
   const keys = await page.evaluate(() => caches.keys());
-  ok('SW 업데이트: v20 활성화, 이 앱의 v3 캐시 삭제', keys.includes(CACHE) && !keys.includes('hometraining-v3'), keys.join(','));
+  ok('SW 업데이트: v21 활성화, 이 앱의 v3 캐시 삭제', keys.includes(CACHE) && !keys.includes('hometraining-v3'), keys.join(','));
   ok('R02: 같은 origin 다른 앱 캐시(other-app-v1, /hometraining/의 hometraining-v2) 보존', keys.includes('other-app-v1') && keys.includes('hometraining-v2'), keys.join(','));
   const cached = await page.evaluate(async (C) => (await (await caches.open(C)).keys()).map(r => new URL(r.url).pathname), CACHE);
   ok(`SW 프리캐시에 운동 이미지 ${MANIFEST.length * 2}개(manifest ${MANIFEST.length}종 썸네일+원본)`, cached.filter(p => p.includes('/assets/exercises/') && p.endsWith('.webp')).length === MANIFEST.length * 2, cached.filter(p => p.endsWith('.webp')).length);
@@ -956,6 +956,9 @@ const shot = async (pg, file, opts = {}) => {
   }
 
   // ---- HT-040: 운동 영상 37종 — 등록·재생·정지·실패·동작 줄이기·오프라인(한 번 재생한 영상만) ----
+  // HT-052 이후 실제 manifest 는 38개 모두 연속(motion). '두 자세 보기' 동작은 화면 메모리에서 일부 항목만 kind two 로 바꿔 계속 시험(코드 경로 회귀 유지)
+  const TWO_IDS = ['wall-squat', 'band-clamshell', 'dumbbell-neutral-grip-bench-press', 'crunch', 'hanging-straight-leg-raise-arm-sling'];
+  const asTwo = (pg) => pg.evaluate(ids => { ids.forEach(i => { if (IMG_META[i] && IMG_META[i].video) IMG_META[i].video.kind = 'two'; }); if (document.querySelector('#tabs button.on[data-v="today"]')) renderToday(); }, TWO_IDS);
   const vstate = (pg, id, root = '#todayBody') => pg.evaluate(([id, root]) => { const v = document.querySelector(`${root} video.exVid[data-vid="${id}"]`); if (!v) return { none: true }; const pic = v.closest('.exPic,.hero'); const img = pic && pic.querySelector('img'); return { src: !!v.getAttribute('src'), paused: v.paused, on: v.classList.contains('on'), t: +v.currentTime.toFixed(2), kind: v.dataset.kind, imgOk: !!(img && img.classList.contains('ok')) }; }, [id, root]);
   const toView = (pg, id) => pg.evaluate(id => { const e = document.querySelector(`#todayBody .exPic[data-img="${id}"]`); e.scrollIntoView({ block: 'center' }); }, id);
   const playing = (pg, id, root = '#todayBody') => pg.waitForFunction(([id, root]) => { const v = document.querySelector(`${root} video.exVid[data-vid="${id}"]`); return v && !v.paused && v.classList.contains('on') && v.currentTime > 0.3; }, [id, root], { timeout: 10000 }).then(() => true).catch(() => false);
@@ -963,7 +966,7 @@ const shot = async (pg, file, opts = {}) => {
     const cp = require('child_process');
     const VQA = JSON.parse(fs.readFileSync(path.join(NEW, 'ai_workspace/HT-040_VIDEO_QA.json'), 'utf8'));
     const VIDS = MANIFEST.filter(m => m.video);
-    ok('HT-040: 영상 37종(HT-045·HT-051 로 교체된 항목은 이전 해시 기록) + 편 다리 1 = 38, 연속 7 + 두 자세 31, 해시·원본 그림 일치', VIDS.length === 38 && VIDS.filter(m => m.video.kind === 'motion').length === 7 && VIDS.filter(m => m.video.kind === 'two').length === 31 && VQA.every(q => { const m = MANIFEST.find(z => z.id === q.id); if (m && m.ht045) return m.ht045.previous.video_sha256 === q.sha256 && m.video.sha256 !== q.sha256; if (m && m.ht051) return m.ht051.previous.video_sha256 === q.sha256 && m.video.sha256 !== q.sha256; return m && m.video && SHA(path.join(NEW, m.video.path)) === q.sha256 && m.video.sha256 === q.sha256 && m.video.source_image_sha256 === q.source_image_sha256 && SHA(path.join(NEW, m.path)) === q.source_image_sha256 && m.sha256 === q.source_image_sha256 && (q.method === 'motion' ? 'motion' : 'two') === m.video.kind; }), JSON.stringify({ n: VIDS.length }));
+    ok('HT-040: 영상 37종(HT-045·HT-051 로 교체된 항목은 이전 해시 기록) + 편 다리 1 = 38, HT-052 후 38개 모두 연속, 해시·원본 그림 일치', VIDS.length === 38 && VIDS.every(m => m.video.kind === 'motion') && VQA.every(q => { const m = MANIFEST.find(z => z.id === q.id); if (m && m.ht045) return m.ht045.previous.video_sha256 === q.sha256 && m.video.sha256 !== q.sha256; if (m && m.ht051) return m.ht051.previous.video_sha256 === q.sha256 && m.video.sha256 !== q.sha256; return m && m.video && SHA(path.join(NEW, m.video.path)) === q.sha256 && m.video.sha256 === q.sha256 && m.video.source_image_sha256 === q.source_image_sha256 && SHA(path.join(NEW, m.path)) === q.source_image_sha256 && m.sha256 === q.source_image_sha256 && (q.method === 'motion' ? 'motion' : 'two') === m.video.kind; }), JSON.stringify({ n: VIDS.length }));
     const vv = cp.spawnSync('python3', [path.join(NEW, 'tools/make-thumbs.py'), '--verify-videos'], { encoding: 'utf8' });
     ok('HT-040: make-thumbs.py --verify-videos 통과(영상·원본 그림 해시)', vv.status === 0 && /문제 0건/.test(vv.stdout), vv.stdout.trim());
     { // 그림이 바뀌면 영상 연결 해제(임시 저장소)
@@ -984,7 +987,7 @@ const shot = async (pg, file, opts = {}) => {
     const cx = await browser.newContext({ viewport: { width: 412, height: 915 } });
     const w = await cx.newPage(); const pe = [], ce = []; w.on('pageerror', e => pe.push(e.message)); w.on('console', m => { if (m.type() === 'error') ce.push(m.text()); });
     await w.goto(URL + 'index.html#today'); await w.waitForSelector('#todayBody .card');
-    await w.evaluate(() => navigator.serviceWorker.ready); await w.reload(); await w.waitForSelector('#todayBody .card'); await w.waitForFunction(() => IMG_META !== null && !!navigator.serviceWorker.controller);
+    await w.evaluate(() => navigator.serviceWorker.ready); await w.reload(); await w.waitForSelector('#todayBody .card'); await w.waitForFunction(() => IMG_META !== null && !!navigator.serviceWorker.controller); await asTwo(w);
     const c0 = await w.evaluate(async () => { const out = {}; for (const k of await caches.keys()) out[k] = (await (await caches.open(k)).keys()).map(r => r.url.split('/').pop()); return out; });
     const mp4InInstall = Object.entries(c0).filter(([k]) => !k.includes('media@')).some(([, v]) => v.some(u => /\.mp4/.test(u)));
     ok('HT-040: 설치 직후 영상은 하나도 미리 받지 않음(앱 캐시에 mp4 0, 그림은 저장)', !mp4InInstall && Object.values(c0).flat().some(u => /\.webp/.test(u)), JSON.stringify(Object.fromEntries(Object.entries(c0).map(([k, v]) => [k, v.filter(u => /mp4/.test(u)).length + '/' + v.length]))));
@@ -1008,7 +1011,7 @@ const shot = async (pg, file, opts = {}) => {
     ok('HT-040: 재생한 영상만 저장(힙 쓰러스트·벽 스쿼트 있음, 안 본 플로어 프레스·크런치 없음)', media.some(u => /^dumbbell-hip-thrust.*\.mp4$/.test(u)) && media.some(u => /^wall-squat.*\.mp4$/.test(u)) && !media.some(u => /^dumbbell-floor-press/.test(u)) && !media.some(u => /^crunch/.test(u)), JSON.stringify(media));
     const recBefore = await w.evaluate(() => JSON.stringify({ log: mem.log, inbody: mem.inbody }));
     await cx.setOffline(true);
-    await w.reload(); await w.waitForSelector('#todayBody .card'); await w.waitForFunction(() => IMG_META !== null);
+    await w.reload(); await w.waitForSelector('#todayBody .card'); await w.waitForFunction(() => IMG_META !== null); await asTwo(w);
     await w.evaluate(() => { curKey = 'A'; mem.weights = {}; renderToday(); });
     await toView(w, 'dumbbell-hip-thrust'); const offA1 = await playing(w, 'dumbbell-hip-thrust');
     await toView(w, 'wall-squat'); await w.click('#todayBody [data-vidbtn="wall-squat"]'); const offWs = await playing(w, 'wall-squat');
@@ -1028,7 +1031,7 @@ const shot = async (pg, file, opts = {}) => {
     await cx.route('**/videos/dumbbell-hip-thrust*.mp4*', rt => rt.fulfill({ status: 404, body: 'x' }));
     await cx.route('**/videos/wall-squat*.mp4*', rt => rt.fulfill({ status: 200, contentType: 'video/mp4', body: 'not a video' }));
     const w = await cx.newPage(); const pe = []; w.on('pageerror', e => pe.push(e.message));
-    await w.goto(URL + 'index.html#today'); await w.waitForSelector('#todayBody .card'); await w.waitForFunction(() => IMG_META !== null);
+    await w.goto(URL + 'index.html#today'); await w.waitForSelector('#todayBody .card'); await w.waitForFunction(() => IMG_META !== null); await asTwo(w);
     await w.evaluate(() => { curKey = 'A'; mem.weights = {}; renderToday(); });
     await w.evaluate(() => document.querySelector('#todayBody .exPic[data-img="dumbbell-hip-thrust"]').scrollIntoView({ block: 'center' })); await w.waitForTimeout(1500);
     const f1 = await w.evaluate(() => { const pic = document.querySelector('#todayBody .exPic[data-img="dumbbell-hip-thrust"]'); return { video: !!pic.querySelector('video'), imgOk: pic.querySelector('img').classList.contains('ok') }; });
@@ -1054,7 +1057,7 @@ const shot = async (pg, file, opts = {}) => {
     // D. 운동 상세(라이브러리)
     const cx = await browser.newContext({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block' });
     const w = await cx.newPage();
-    await w.goto(URL + 'index.html#lib'); await w.waitForSelector('#libGrid .lopen'); await w.waitForFunction(() => IMG_META !== null);
+    await w.goto(URL + 'index.html#lib'); await w.waitForSelector('#libGrid .lopen'); await w.waitForFunction(() => IMG_META !== null); await asTwo(w);
     await w.click('.lopen[data-lib="a1"]'); const d1 = await playing(w, 'dumbbell-hip-thrust', '#modalCard');
     await w.screenshot({ path: S + '/shots/412-video-detail-a1.png' });
     await w.evaluate(() => hideModal()); await w.waitForTimeout(300);
@@ -1071,10 +1074,10 @@ const shot = async (pg, file, opts = {}) => {
     const H45 = QA45.map(q => q.id);
     ok('HT-045: 15종 그림·썸네일·영상 해시 = 인계 QA = manifest(HT-051 로 바뀐 항목은 이전 해시로 확인), 승인 해시 없음', QA45.length === 15 && QA45.every(q => { const m = MANIFEST.find(z => z.id === q.id), v = VQA45.find(z => z.id === q.id); if (m && m.ht051) return v && m.ht051.previous.video_sha256 === v.sha256 && (q.app_id === 'a8' ? m.ht051.previous.sha256 === q.sha256 : m.sha256 === q.sha256) && !('approved_sha256' in m); return m && v && SHA(path.join(NEW, m.path)) === q.sha256 && m.sha256 === q.sha256 && SHA(path.join(NEW, m.thumb)) === q.thumb_sha256 && SHA(path.join(NEW, m.video.path)) === v.sha256 && m.video.sha256 === v.sha256 && m.video.source_image_sha256 === q.sha256 && m.video.kind === 'two' && !('approved_sha256' in m) && m.ht045.decision === 'adopted'; }), JSON.stringify(H45));
     ok('HT-045: 이전 영상 해시는 다시 쓰지 않음(15종 모두 영상 해시 바뀜, 새 편 다리 항목 제외)', QA45.filter(q => q.id !== 'hanging-straight-leg-raise-arm-sling').every(q => { const m = MANIFEST.find(z => z.id === q.id); return m.ht045.previous.video_sha256 && m.ht045.previous.video_sha256 !== m.video.sha256; }));
-    ok('HT-051: 영상 수 38 = 연속 7 + 두 자세 31', MANIFEST.filter(m => m.video).length === 38 && MANIFEST.filter(m => m.video && m.video.kind === 'motion').length === 7);
+    ok('HT-052: 영상 수 38 = 모두 연속(두 자세 0)', MANIFEST.filter(m => m.video).length === 38 && MANIFEST.filter(m => m.video && m.video.kind === 'motion').length === 38);
     const cx = await browser.newContext({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block' });
     const w = await cx.newPage(); const pe = []; w.on('pageerror', e => pe.push(e.message));
-    await w.goto(URL + 'index.html#today'); await w.waitForSelector('#todayBody .card'); await w.waitForFunction(() => IMG_META !== null);
+    await w.goto(URL + 'index.html#today'); await w.waitForSelector('#todayBody .card'); await w.waitForFunction(() => IMG_META !== null); await asTwo(w);
     const a1 = await w.evaluate(() => { const out = {}; curKey = 'A';
       delete mem.weights.a1; renderToday(); const sel = () => document.querySelector('select[data-w="a1"]');
       out.order = [...sel().options].map(o => o.value + ':' + o.textContent); out.newDefault = sel().value;
@@ -1107,7 +1110,7 @@ const shot = async (pg, file, opts = {}) => {
     // 새 영상 재생 실패 → 새 정지 그림, 막대그림 없음
     const c3 = await browser.newContext({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block' });
     await c3.route('**/videos/crunch*.mp4*', rt => rt.fulfill({ status: 404, body: 'x' }));
-    const q3 = await c3.newPage(); await q3.goto(URL + 'index.html#today'); await q3.waitForSelector('#todayBody .card'); await q3.waitForFunction(() => IMG_META !== null);
+    const q3 = await c3.newPage(); await q3.goto(URL + 'index.html#today'); await q3.waitForSelector('#todayBody .card'); await q3.waitForFunction(() => IMG_META !== null); await asTwo(q3);
     await q3.evaluate(() => { curKey = 'B'; mem.weights = {}; renderToday(); document.querySelector('#todayBody .exPic[data-img="crunch"]').scrollIntoView({ block: 'center' }); });
     await q3.click('#todayBody [data-vidbtn="crunch"]'); await q3.waitForTimeout(1500);
     const f3 = await q3.evaluate(() => { const ex = document.querySelector('[data-ex="b6"]').closest('.ex'); const img = ex.querySelector('.exPic[data-img] img'); return { video: !!ex.querySelector('video'), imgOk: !!img && img.classList.contains('ok'), src: img && img.getAttribute('src'), stick: !!ex.querySelector('[data-anim],[data-motion]'), btn: (ex.querySelector('[data-vidbtn]') || {}).textContent }; });
@@ -1118,6 +1121,24 @@ const shot = async (pg, file, opts = {}) => {
     const dec = await q4.evaluate(async (list) => { const out = {}; for (const p of list) { const v = document.createElement('video'); v.muted = true; v.src = p; document.body.appendChild(v); out[p.split('/').pop()] = await new Promise(res => { const t = setTimeout(() => res('timeout'), 6000); v.onerror = () => { clearTimeout(t); res('error'); }; v.play().then(() => setTimeout(() => { clearTimeout(t); res(v.currentTime > 0.2 && v.videoWidth === 720 ? 'ok' : 'stall'); }, 600)).catch(() => { clearTimeout(t); res('playfail'); }); }); v.remove(); } return out; }, QA45.map(q => MANIFEST.find(m => m.id === q.id).video.path));
     await c4.close();
     ok('HT-045: 교체 영상 15종 모두 브라우저에서 디코딩·재생(720 폭, 시간 진행)', Object.values(dec).length === 15 && Object.values(dec).every(x => x === 'ok'), JSON.stringify(dec));
+  }
+
+  // ---- HT-052: '두 자세' 31종 → 연속 영상(실제 manifest) ----
+  {
+    const U52 = JSON.parse(fs.readFileSync(path.join(NEW, 'ai_workspace/HT-052_manifest_updates.json'), 'utf8'));
+    ok('HT-052: 31종 영상 해시 = 인계 = manifest, 이전 영상 해시·포스터(정지 그림) 해시 일치 기록, 정지 그림은 그대로', U52.length === 31 && U52.every(u => { const m = MANIFEST.find(z => z.id === u.id); return m && m.video.sha256 === u.video.sha256 && SHA(path.join(NEW, m.video.path)) === u.video.sha256 && /-ht052\.mp4$/.test(m.video.path) && m.video.kind === 'motion' && m.ht052.previous.video_sha256 === u.previous_video_sha256 && m.sha256 === u.required_poster_sha256 && SHA(path.join(NEW, m.path)) === u.required_poster_sha256; }));
+    const cx = await browser.newContext({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block' });
+    const w = await cx.newPage(); const pe = []; w.on('pageerror', e => pe.push(e.message));
+    await w.goto(URL + 'index.html#today'); await w.waitForSelector('#todayBody .card'); await w.waitForFunction(() => IMG_META !== null);
+    const res = await w.evaluate(async () => { const out = { played: [], notPlayed: [], btns: 0 };
+      for (const [k, wts] of [['A', {}], ['A', { a3: 1, a7: 1, a8: 1 }], ['B', {}], ['B', { b1: 2 }], ['C', {}]]) { curKey = k; mem.weights = wts; renderToday();
+        out.btns += document.querySelectorAll('#todayBody [data-vidbtn]').length;
+        for (const v of document.querySelectorAll('#todayBody video.exVid')) { if (out.played.includes(v.dataset.vid)) continue; v.scrollIntoView({ block: 'center' });
+          let okp = false; for (let t = 0; t < 60 && !okp; t++) { okp = !v.paused && v.classList.contains('on') && v.currentTime > 0.2; if (!okp) await new Promise(z => setTimeout(z, 100)); }
+          (okp ? out.played : out.notPlayed).push(v.dataset.vid); } }
+      mem.weights = {}; renderToday(); return out; });
+    await cx.close();
+    ok('HT-052(실제 manifest): 오늘 탭 A·B·C(대체 동작 포함)·준비/마무리 영상이 화면에 보이면 모두 저절로 재생, "두 자세 보기" 버튼 0', res.notPlayed.length === 0 && res.played.length >= 33 && res.btns === 0 && !pe.length, JSON.stringify({ n: res.played.length, notPlayed: res.notPlayed, btns: res.btns }));
   }
 
   // ---- R11: 이미지 로딩/실패 상태(서비스워커 우회, 네트워크 지연·실패 재현) ----
