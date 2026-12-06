@@ -1,3 +1,11 @@
+# HT-045 (2026-12-06 20:17 KST) — 운동 수정본 반영, v19 (dev 만, 운영 배포 대기)
+- 반영 15 · 보류 0: a2 굿모닝, a6 SLR, a7 레그컬, a8 니레이즈, a8 편 다리 레그레이즈(신규 `hanging-straight-leg-raise-arm-sling`, app_id a8, 옵션 1), a9 데드버그, s1·s3·s6·s7, b1·b3·b6·b8, b4 T·W. 그림·썸네일(인계 파일 그대로)·영상(kind two) 운동별 교체, manifest sha256·video.source_image_sha256 갱신, 이전 approved_sha256 없음(재사용 안 함). 이전 영상 해시는 `ht045.previous` 에만 기록, 앱은 새 해시 URL 만 씀(SW 가 옛 영상 저장본 정리).
+- 앱: `optional/HT-043_illustration_video_only.patch` → `app_changes.patch` 적용. 막대그림·'동작 보기' 제거(그림 없으면 '운동 그림 준비 중'), 영상 실패 시 새 정지 그림. 힙 쓰러스트 w = [10kg×1, 10kg×2, 맨몸, 5kg×1, 7kg×1], 표시 순서 2·3·4·0·1, 새 기본 2, 기존 선택·과거 세션 인덱스 그대로. 굿모닝 고정 참고 링크. a8 옵션 0 니레이즈 / 1 편 다리 전용 / 2 리버스 크런치, 편 다리 항목이 없거나 해시 불일치면 준비 중 또는 그림만.
+- 영상 38 = 연속 6 + 두 자세 32. SW·앱 v19.
+- E2E 230/230 연속 3회(20:24·20:25·20:27 KST). 운영 v18 → v19 갱신 시 기록·무게·세션 보존 통과.
+
+---
+
 # HT-042 (2026-12-06 19:02 KST 사용자 지시) — 운동 영상 37종 반영, v18 (dev 만, 실기기 확인 대기)
 - 반영 37 · 보류 0: 영상 해시·규격·원본 그림 해시(저장소 WebP = manifest) 모두 일치. `evidence/ht040-video-checks.txt`.
 - 파일 `assets/exercises/videos/<id>.mp4`(3.0MB), manifest `video{path, sha256, kind motion|two, source_image_sha256, …}`.

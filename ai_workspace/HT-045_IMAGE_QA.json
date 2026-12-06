@@ -1,0 +1,198 @@
+[
+  {
+    "id": "dumbbell-good-morning-hug",
+    "app_id": "a2",
+    "sha256": "988d274ebcce86a5c5bdacb6d8c28f363a1eb7596dfd66aa9f593bc8309aabca",
+    "thumb_sha256": "fe4042dc2cb175b612b47259a2ef51c18370c8f18a7c006fd7b238adc9235288",
+    "size": [
+      1122,
+      1402
+    ],
+    "mode": "RGBA",
+    "review": "candidate",
+    "note": "서 있는 자세 ↔ 무릎을 살짝 풀고 골반을 뒤로 보내는 힙힌지."
+  },
+  {
+    "id": "straight-leg-raise",
+    "app_id": "a6",
+    "sha256": "9636e7b26c312d584ba326a6e6aca21c4a019039cfa7716aba2986e3e8acd89c",
+    "thumb_sha256": "6532ba393a1f89eff10b874a724afc65e41b8e2a9e2601ed20a64bc7541cc9ea",
+    "size": [
+      1122,
+      1402
+    ],
+    "mode": "RGBA",
+    "review": "candidate",
+    "note": "한쪽 무릎은 세우고 반대쪽 다리는 편 상태로 반대 무릎 높이까지만 올립니다."
+  },
+  {
+    "id": "dumbbell-lying-leg-curl",
+    "app_id": "a7",
+    "sha256": "1d42149bb83163d35599d4b1d18b9073551b6a0a4604cdb245f6e0fb08445f8f",
+    "thumb_sha256": "9ea12dec9523d697c4411d5599e7939f58ce1738ce3a5c5aaa1b807d5d50ffb9",
+    "size": [
+      1122,
+      1402
+    ],
+    "mode": "RGBA",
+    "review": "candidate",
+    "note": "길이 방향 벤치 지지와 무릎 굽힘 비교. 발이 불편하거나 보조자 없으면 수건 옵션을 사용."
+  },
+  {
+    "id": "hanging-knee-raise-arm-sling",
+    "app_id": "a8",
+    "sha256": "c8549bf2941f32cd42da008dd0ab26edf3454a62095668743252021832196ade",
+    "thumb_sha256": "bff7ee60f2170450b0fb481d484957b9aa7e60d970992b79a60ce5853a4dfcde",
+    "size": [
+      1122,
+      1402
+    ],
+    "mode": "RGBA",
+    "review": "candidate",
+    "note": "암 슬링에 팔꿈치를 받친 무릎 굽힌 니레이즈만. 편 다리 레그레이즈에는 사용하지 않음."
+  },
+  {
+    "id": "hanging-straight-leg-raise-arm-sling",
+    "app_id": "a8",
+    "sha256": "7ae9fcb24acce6095f77d3325e155e7a1ae2b0d2f4ec1f638d352b0d82d643ed",
+    "thumb_sha256": "4f9dca8fd64c9acb2e86cd5a1d9e508653304f4655b32b11eb5c810e94ef9e6b",
+    "size": [
+      1122,
+      1402
+    ],
+    "mode": "RGBA",
+    "review": "candidate",
+    "note": "두 팔을 슬링으로 지지하고 두 다리를 낮게 드는 편 다리 변형. a8 옵션 1에만 연결.",
+    "variant_option_index": 1
+  },
+  {
+    "id": "dead-bug",
+    "app_id": "a9",
+    "sha256": "352e5058da100aead7e6cff2a5306f7249dee15bb8c96d676b6caf68c8a608ba",
+    "thumb_sha256": "ba5350e512c8099bae9ea99759cfed33392890c20c64461c64d086938fb16df9",
+    "size": [
+      1122,
+      1402
+    ],
+    "mode": "RGBA",
+    "review": "candidate",
+    "note": "허리를 매트에 유지한 채 반대쪽 팔과 다리를 움직입니다."
+  },
+  {
+    "id": "foam-roller-thoracic-extension",
+    "app_id": "s1",
+    "sha256": "0444283e04c7f0dc382d434eacf37ca8e9927de6dc272d9704e6beaea3af2a70",
+    "thumb_sha256": "3dcb93a8f76e1188da7d4fb38093917f66deeaaf9f0a04554c27a25be3835f7f",
+    "size": [
+      1122,
+      1402
+    ],
+    "mode": "RGBA",
+    "review": "candidate",
+    "note": "롤러는 윗등 아래 가로. 발과 골반을 두고 작은 흉추 신전 자세 비교."
+  },
+  {
+    "id": "bench-hip-flexor-stretch",
+    "app_id": "s3",
+    "sha256": "e26f1b64121ab751c911b5a764a7f2470bf5d2a6ddf77c3dc218269a375757fc",
+    "thumb_sha256": "5a3b3357bd57d765e5d888855cfb4cf0ebc0bbd9a9edd739f0a95d1856f9b8c6",
+    "size": [
+      1122,
+      1402
+    ],
+    "mode": "RGBA",
+    "review": "candidate",
+    "note": "벤치 끝 지지에서 반대쪽 다리를 자연스럽게 내리는 자세 비교."
+  },
+  {
+    "id": "foam-roller-chest-opener",
+    "app_id": "s6",
+    "sha256": "77c781a7e3999a2c0a272c9ccf71d0c260a69639b406590978e8efd3520f07f7",
+    "thumb_sha256": "6f90c2602cad9f7e4f950faa665c9571fc1a1dd9d2d479bd8e53f3d813a121be",
+    "size": [
+      1122,
+      1402
+    ],
+    "mode": "RGBA",
+    "review": "candidate",
+    "note": "긴 롤러는 척추 방향. 팔은 어깨보다 낮고 손바닥 위로."
+  },
+  {
+    "id": "cross-body-shoulder-stretch",
+    "app_id": "s7",
+    "sha256": "cc7417b5e8281ee58722fdec9860a7ba2d00d9bc394ab763f047a2167a7273f2",
+    "thumb_sha256": "a510ecca2fee62ee421167cdc6f2aefe52d501e611086c3a956e2e1c623ef0e3",
+    "size": [
+      1122,
+      1402
+    ],
+    "mode": "RGBA",
+    "review": "candidate",
+    "note": "반대 팔로 위팔 지지, 팔꿈치 관절을 당기지 않음."
+  },
+  {
+    "id": "dumbbell-neutral-grip-bench-press",
+    "app_id": "b1",
+    "sha256": "498e80e91e24dba0d96efe6682f9cff3b0b5a82ae9569dc0cb61d6f0fcf85058",
+    "thumb_sha256": "3a5abb67ef6247135f1b0fe3300f3a3a3a7dd297f89ad24fc5c2cfaf17b04484",
+    "size": [
+      1122,
+      1402
+    ],
+    "mode": "RGBA",
+    "review": "candidate",
+    "note": "벤치가 머리·등·골반을 길이 방향으로 지지. 양손 뉴트럴 그립."
+  },
+  {
+    "id": "knee-push-up",
+    "app_id": "b3",
+    "sha256": "9793cb9f62905e88a6b0324a0a5b7303d790603b854ca8763a34afce9b685055",
+    "thumb_sha256": "6dce66fc0b42e01da7dcc71c8a020d0bad921c93c881a1b0a5383121d9c94f19",
+    "size": [
+      1122,
+      1402
+    ],
+    "mode": "RGBA",
+    "review": "candidate",
+    "note": "손바닥과 쿠션 댄 무릎으로 지지하고 몸통 일직선 유지."
+  },
+  {
+    "id": "crunch",
+    "app_id": "b6",
+    "sha256": "7b4b133764989f8296cb3b25ae4068404155c0de3f77b0a52232efae2e6a98aa",
+    "thumb_sha256": "e2247d6425eac19e2979796f40069a2e7d8be9c0616f4b160e5da6b5b0548d00",
+    "size": [
+      1122,
+      1402
+    ],
+    "mode": "RGBA",
+    "review": "candidate",
+    "note": "허리는 바닥에 두고 견갑골을 소폭 들어 올립니다. 싯업 아님."
+  },
+  {
+    "id": "knee-side-plank",
+    "app_id": "b8",
+    "sha256": "eeeea45c8cf37b781864a4e8b7d9e1efa51d8853a2cfa65047494bf2e23563ba",
+    "thumb_sha256": "9b70a10eccadbd6f56b433f472b9a60115755158bb3b6aa80fe162bad61717cf",
+    "size": [
+      1122,
+      1402
+    ],
+    "mode": "RGBA",
+    "review": "candidate",
+    "note": "팔뚝·굽힌 무릎 지지. 들어 올린 유지 자세와 내려온 자세를 비교."
+  },
+  {
+    "id": "prone-t-w-raise",
+    "app_id": "b4",
+    "sha256": "22b971ea8c0ac42272e9a0e6a53ae6683ef38444cb6b2b8d4989c1a4859fe180",
+    "thumb_sha256": "a37392c0876058e2152f35b5703e6adae3581a311949de70b3bd76fb627e1669",
+    "size": [
+      1122,
+      1402
+    ],
+    "mode": "RGBA",
+    "review": "candidate",
+    "note": "벤치 길이 방향의 맨손 T 자세."
+  }
+]

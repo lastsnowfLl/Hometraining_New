@@ -1,14 +1,15 @@
-# v18 운동 영상 37종 — E2E 연속 3회 (Chromium/Playwright, localhost, 2026-12-06 KST)
-# run1: 220/220 passed
-# run2: 220/220 passed
-# run3: 220/220 passed
-# 204 → 220: 영상 등록·해시·원본 그림 대조, 그림 변경 시 연결 해제, 설치 때 영상 미저장, 연속 영상 화면 안 재생/밖 정지, 두 자세 버튼 재생·정지, 재생한 영상만 저장·오프라인 재생, 안 본 영상 오프라인 시 정지 그림, 404·깨진 파일 시 정지 그림, 동작 줄이기, 운동 상세, 기록 유지. 테스트 서버에 mp4·Range(206) 추가(GitHub Pages 와 같게)
+# v19 HT-045 운동 수정본 — E2E 연속 3회 (2026-12-06 KST)
+# run1: 230/230 passed
+# run2: 230/230 passed
+# run3: 230/230 passed
+# 추가 확인: 운영 v18(1e850fb) → v19 갱신 228/230 — 실패 2개는 최초 v3 전제 테스트(캐시 이름 v3·favorites 미존재)로 해당 없음, 기록·인바디·무게 선택·세션 보존 통과
+# 220 → 230: HT-045 해시·두 자세·이전 영상 미재사용, 힙 쓰러스트 중량 순서·기본값·기존/과거 인덱스 보존, 굿모닝 고정 링크, a8 옵션별 전용 미디어·미등록/해시 불일치 시 준비 중, 영상 실패 시 새 정지 그림, 15종 디코딩, 막대그림 0
 # 아래는 3회차 결과 원문
 PASS 구버전에서 기록 생성 — log=1 inbody=1
 PASS 구버전 서비스워커 캐시 v3 설치 — hometraining-v3
-PASS SW 업데이트: v18 활성화, 이 앱의 v3 캐시 삭제 — other-app-v1,hometraining-v2,hometraining-v18@/app/,hometraining-media@/app/
-PASS R02: 같은 origin 다른 앱 캐시(other-app-v1, /hometraining/의 hometraining-v2) 보존 — other-app-v1,hometraining-v2,hometraining-v18@/app/,hometraining-media@/app/
-PASS SW 프리캐시에 운동 이미지 74개(manifest 37종 썸네일+원본) — 74
+PASS SW 업데이트: v19 활성화, 이 앱의 v3 캐시 삭제 — other-app-v1,hometraining-v2,hometraining-v19@/app/,hometraining-media@/app/
+PASS R02: 같은 origin 다른 앱 캐시(other-app-v1, /hometraining/의 hometraining-v2) 보존 — other-app-v1,hometraining-v2,hometraining-v19@/app/,hometraining-media@/app/
+PASS SW 프리캐시에 운동 이미지 76개(manifest 38종 썸네일+원본) — 76
 PASS 새 버전 UI 로드(라이브러리 탭 존재)
 PASS 기존 운동 기록 보존
 PASS 기존 인바디 보존
@@ -43,9 +44,9 @@ PASS 기록 복사(백업)에 log/inbody/favorites/equipment 포함
 PASS 초기화: 기록 삭제, 즐겨찾기 유지
 PASS 기록 가져오기(복원): log/inbody/favorites 복원
 PASS 구버전 형식 백업 가져오기 호환
-PASS HT-016 준비: 가이드 탭에 앱 버전(= sw.js VERSION) + 오프라인 저장 완료 표시 — 앱 버전 v18 · 오프라인 저장 완료
+PASS HT-016 준비: 가이드 탭에 앱 버전(= sw.js VERSION) + 오프라인 저장 완료 표시 — 앱 버전 v19 · 오프라인 저장 완료
 PASS 오프라인: 앱 열림 + 운동 이미지 표시
-PASS 오프라인: manifest 를 캐시에서 읽고, 오늘 탭 이미지 = 등록·재제작 아님 수(라이브러리와 동일) · 나머지는 개념도 — {"meta":37,"ok":9,"expected":9,"anim":0}
+PASS 오프라인: manifest 를 캐시에서 읽고, 오늘 탭 이미지 = 등록·재제작 아님 수(라이브러리와 동일) · 나머지는 개념도 — {"meta":38,"ok":9,"expected":9,"anim":0}
 PASS 오프라인: 오늘 탭 표시는 승인 해시 상태와 무관(라이브러리와 동일) — 캐시 이미지 로드, remake_requested true 면만 미표시(온라인과 같은 규칙) — {"ok":{"gm":true,"ws":true,"loaded":true},"mismatch":{"gm":true,"ws":true,"loaded":true},"badfmt":{"gm":true,"ws":true,"loaded":true},"nosha":{"gm":true,"ws":true,"loaded":true},"noremake":{"gm":true,"ws":true,"loaded":true},"remake":{"gm":false,"ws":true,"loaded":null}}
 PASS HT-035(실제 manifest)/오프라인: 캐시된 manifest(승인 6종 기록) 사용, 오늘 탭 그림 모두 SW 캐시에서 로드(승인 6종 포함), 재제작 요청 그림 표시 0 — {"got":{"dumbbell-hip-thrust":true,"dumbbell-good-morning-hug":true,"box-squat-bench":true,"band-clamshell":true,"band-side-lying-leg-raise":true,"straight-leg-raise":true,"towel-hamstring-curl":true,"reverse-crunch":true,"dead-bug":true,"wall-squat":true,"dumbbell-lying-leg-curl":true,"hanging-knee-raise-arm-sling":true,"dumbbell-neutral-grip-bench-press":true,"dumbbell-floor-fly":true,"knee-push-up":true,"prone-t-w-raise":true,"band-row":true,"crunch":true,"knee-side-plank":true,"stationary-bike":true},"approved":6}
 PASS HT-034(가상 승인 6종)/오프라인: 승인 6종 모두 SW 캐시에서 로드, 재제작(암 슬링) 표시 0 — {"dumbbell-hip-thrust":true,"dumbbell-good-morning-hug":true,"box-squat-bench":true,"band-clamshell":true,"band-side-lying-leg-raise":true,"straight-leg-raise":true,"towel-hamstring-curl":true,"reverse-crunch":true,"dead-bug":true,"dumbbell-neutral-grip-bench-press":true,"dumbbell-floor-fly":true,"knee-push-up":true,"prone-t-w-raise":true,"band-row":true,"crunch":true,"knee-side-plank":true,"stationary-bike":true}
@@ -68,11 +69,11 @@ PASS HT-015: manifest 원본은 모두 납품 규격 1122×1402 (RGBA·투명은
 PASS HT-015: 요청 목록 중 실제 파일이 없는 이미지는 manifest에 등록되지 않음 — 22
 PASS R03: manifest의 원본·썸네일 파일 모두 존재
 PASS HT-041: 준비운동 5·마무리 7 그림 = manifest(app_id = 항목 id, asset_type warmup/cooldown) — [{"id":"w1","img":"massage-ball-glute"},{"id":"w2","img":"cat-cow"},{"id":"w3","img":"supine-knee-windshield-wiper"},{"id":"w4","img":"band-glute-bridge-abduction"},{"id":"w5","img":"band-pull-apart-external-rotation"},{"id":"s1","img":"foam-roller-thoracic-extension"},{"id":"s2","img":"foam-roller-quad"},{"id":"s3","img":"bench-hip-flexor-stretch"},{"id":"s4","img":"band-hamstring-stretch"},{"id":"s5","img":"supine-figure-4-stretch"},{"id":"s6","img":"foam-roller-chest-opener"},{"id":"s7","img":"cross-body-shoulder-stretch"}]
-PASS HT-041: 납품 13종 파일 SHA-256 = 인계 QA = manifest sha256, 승인 해시 없음(승인 JSON 미수령)
-PASS R03: LIB·대체 동작·준비/마무리 이미지 = manifest 목록, 없는 이미지 참조 없음 — assisted-dip,band-clamshell,band-glute-bridge-abduction,band-hamstring-stretch,band-pull-apart-external-rotation,band-row,band-side-lying-leg-raise,bench-dip,bench-hip-flexor-stretch,box-squat-bench,cable-pushdown,cat-cow,cross-body-shoulder-stretch,crunch,dead-bug,dumbbell-floor-fly,dumbbell-floor-press,dumbbell-good-morning-hug,dumbbell-hip-thrust,dumbbell-lying-leg-curl,dumbbell-neutral-grip-bench-press,foam-roller-chest-opener,foam-roller-quad,foam-roller-thoracic-extension,hanging-knee-raise-arm-sling,knee-push-up,knee-side-plank,lying-ez-triceps-extension,massage-ball-glute,prone-t-w-raise,reverse-crunch,stationary-bike,straight-leg-raise,supine-figure-4-stretch,supine-knee-windshield-wiper,towel-hamstring-curl,wall-squat
+PASS HT-041: 납품 13종 파일 SHA-256 = 인계 QA = manifest sha256(HT-045 로 교체된 항목은 이전 해시 기록 확인), 승인 해시 없음(승인 JSON 미수령)
+PASS R03: LIB·대체 동작·준비/마무리 이미지 = manifest 목록, 없는 이미지 참조 없음 — assisted-dip,band-clamshell,band-glute-bridge-abduction,band-hamstring-stretch,band-pull-apart-external-rotation,band-row,band-side-lying-leg-raise,bench-dip,bench-hip-flexor-stretch,box-squat-bench,cable-pushdown,cat-cow,cross-body-shoulder-stretch,crunch,dead-bug,dumbbell-floor-fly,dumbbell-floor-press,dumbbell-good-morning-hug,dumbbell-hip-thrust,dumbbell-lying-leg-curl,dumbbell-neutral-grip-bench-press,foam-roller-chest-opener,foam-roller-quad,foam-roller-thoracic-extension,hanging-knee-raise-arm-sling,hanging-straight-leg-raise-arm-sling,knee-push-up,knee-side-plank,lying-ez-triceps-extension,massage-ball-glute,prone-t-w-raise,reverse-crunch,stationary-bike,straight-leg-raise,supine-figure-4-stretch,supine-knee-windshield-wiper,towel-hamstring-curl,wall-squat
 PASS R03: 운동 이미지의 app_id = LIB 운동
-PASS R16: 대체 동작 이미지는 manifest에 그 대체 동작으로 등록(variant) 또는 공유(shared_with) 명시 — ["벤치 박스 스쿼트:box-squat-bench","수건 햄스트링 컬:towel-hamstring-curl","바닥 리버스 크런치:reverse-crunch","바닥 플로어 프레스:dumbbell-floor-press"]
-PASS R16: 모든 대체 동작에 자세 설명·주동근·영상 검색어·안전 메모 — ["벤치 박스 스쿼트","수건 햄스트링 컬","바닥 리버스 크런치","바닥 플로어 프레스"]
+PASS R16: 대체 동작 이미지는 manifest에 그 대체 동작으로 등록(variant) 또는 공유(shared_with) 명시 — ["벤치 박스 스쿼트:box-squat-bench","수건 햄스트링 컬:towel-hamstring-curl","암 슬링 레그레이즈(편 다리):hanging-straight-leg-raise-arm-sling","바닥 리버스 크런치:reverse-crunch","바닥 플로어 프레스:dumbbell-floor-press"]
+PASS R16: 모든 대체 동작에 자세 설명·주동근·영상 검색어·안전 메모 — ["벤치 박스 스쿼트","수건 햄스트링 컬","암 슬링 레그레이즈(편 다리)","바닥 리버스 크런치","바닥 플로어 프레스"]
 PASS R16: 이미지 공유 대체 동작(a8 바닥 리버스 크런치)의 근육 = 원 운동(b7) 근육
 PASS R16/HT-021: manifest 근육 정보 = LIB(대체 동작은 variant) 주동근·보조근
 PASS R15: 앱이 읽은 승인 정보 = manifest 전체 항목
@@ -84,7 +85,7 @@ PASS HT-034: 승인 대상 6종 매핑 — a1·a5·b7·c1 기본 동작, a3(벤�
 PASS HT-030: 후보 4종 = 반영 3(floor-press·bench-dip·hip-thrust) + 미채택 1(암 슬링) — ["bench-dip","dumbbell-floor-press","dumbbell-hip-thrust"]
 PASS HT-030: 반영 3종 파일 SHA-256 = 인계 QA 해시 = manifest sha256, 이전 해시 기록
 PASS HT-030/035: 반영 3종 — floor-press·bench-dip 은 conditional(승인 해시 없음), hip-thrust 는 HT-035 최종 승인
-PASS HT-030/041: 암 슬링 니레이즈 — HT-030 후보는 미채택 기록 유지, HT-041 재제작본으로 교체(remake_requested 해제, 최종 승인 대기)
+PASS HT-030/041/045: 암 슬링 니레이즈 — HT-030 후보 미채택 기록·HT-041 교체 기록 유지, 지금 파일은 HT-045 수정본(remake 해제, 최종 승인 대기)
 PASS HT-027 6차 판정 반영: 자세 통과 5종(→ HT-035 최종 승인) · 조건부 2종 conditional · 보정 필요였던 2종은 HT-030(힙 쓰러스트)·HT-041(암 슬링)로 교체
 PASS HT-027: 미채택 3종 기존 유지 동의 · band-clamshell 보정 검토 기록 · 6차 시점 approved_sha256 미발급 기록 · 승인 해시는 HT-035 승인 6종에만
 PASS HT-024 v4: 미채택 3종은 기존 파일 유지(해시가 v4와 다름) + 사유 기록 — lying-ez-triceps-extension,cable-pushdown,assisted-dip
@@ -98,11 +99,11 @@ PASS R15(HT-027): --verify-approvals 해시 형식 오류(대문자·길이)·sh
 PASS R15(HT-027): --verify-approvals 실제 파일 ≠ manifest sha256(=approved)이면 실패 — 승인 무효 wall-squat — 파일 해시 변경(manifest sha256 ffffffffffff→파일 de2f364723c2)
 최종 승인 무결성: 문제 1건
 PASS R15(HT-027): --verify-approvals remake_requested 누락·true, review 미승인 → 실패 — good:0 mismatch:1 none:1 upper:1 short:1 nosha:1 stale:1 noremake:1 remake:1 review:1
-PASS R15(HT-027): 승인 후 파일이 바뀌면 make-thumbs.py 가 승인 초기화(final_review pending_chatgpt, approved_sha256 삭제, sha256 갱신) → 무결성 통과 — {"st":0,"out":["영상 연결 해제: wall-squat — 영상 파일 없음 / 원본 그림이 바뀜(영상 원본 해시 불일치)","1개 썸네일 생성"],"fr":"pending_chatgpt","reset":"승인 해시 불일치(approved de2f364723c2 ≠ sha256 9eb915273189)"}
+PASS R15(HT-027): 승인 후 파일이 바뀌면 make-thumbs.py 가 승인 초기화(final_review pending_chatgpt, approved_sha256 삭제, sha256 갱신) → 무결성 통과 — {"st":0,"out":["영상 연결 해제: wall-squat — 영상 파일 없음 / 원본 그림이 바뀜(영상 원본 해시 불일치)","1개 썸네일 생성"],"fr":"pending_chatgpt","reset":"승인 해시 불일치(approved de2f364723c2 ≠ sha256 7b4b13376498)"}
 PASS HT-034: 승인 JSON 검사(쓰기 없음) — 해시 일치하면 통과, manifest 그대로 — 승인 반영 검사: 2건 모두 통과 (쓰기 없음, --apply 로 반영)
 PASS HT-034: 승인 JSON 반영(--apply) → review·final_review approved, remake_requested false, approved_sha256 = 파일 해시, 무결성 통과, 앱 게이트 통과 — 승인 반영: 2건 — wall-squat, crunch
 PASS HT-034: 해시 불일치·형식 오류·목록 누락/초과·중복·승인 아닌 상태·없는 id → 전부 거부, 일부도 반영하지 않음(manifest 그대로) — mismatch:1 upper:1 missing:1 extra:1 dup:1 notApproved:1 unknown:1
-PASS HT-024: 이미지 규격 검사 전체 합격(경고는 기록) + 여백 보정 2종은 흰 외곽·여백 경고 없음 — bench-dip.webp [경고: 흰 외곽(반투명 밝은 가장자리) 175px — 어두운 카드에서 흰 테 확인(이미지 보정은 ChatGPT 요청)] | box-squat-bench.webp [경고: 흰 외곽(반투명 밝은 가장자리) 283px — 어두운 카드에서 흰 테 확인(이미지 보정은 ChatGPT 요청)] | towel-hamstring-curl.webp [경고: 흰 외곽(반투명 밝은 가장자리) 152px — 어두운 카드에서 흰 테 확인(이미지 보정은 ChatGPT 요청)] | dumbbell-floor-press.webp [경고: 흰 외곽(반투명 밝은 가장자리) 174px — 어두운 카드에서 흰 테 확인(이미지 보정은 ChatGPT 요청)] | bench-hip-flexor-stretch.webp [경고: 흰 외곽(반투명 밝은 가장자리) 190px — 어두운 카드에서 흰 테 확인(이미지 보정은 ChatGPT 요청)]
+PASS HT-024: 이미지 규격 검사 전체 합격(경고는 기록) + 여백 보정 2종은 흰 외곽·여백 경고 없음 — dumbbell-good-morning-hug.webp [경고: 평평한 밝은 면 124개 — 체커보드 잔여물인지 눈으로 확인] | hanging-knee-raise-arm-sling.webp [경고: 평평한 밝은 면 313개 — 체커보드 잔여물인지 눈으로 확인] | dumbbell-neutral-grip-bench-press.webp [경고: 평평한 밝은 면 98개 — 체커보드 잔여물인지 눈으로 확인] | knee-push-up.webp [경고: 평평한 밝은 면 51개 — 체커보드 잔여물인지 눈으로 확인] | crunch.webp [경고: 평평한 밝은 면 93개 — 체커보드 잔여물인지 눈으로 확인] | knee-side-plank.webp [경고: 평평한 밝은 면 105개 — 체커보드 잔여물인지 눈으로 확인] | bench-dip.webp [경고: 흰 외곽(반투명 밝은 가장자리) 175px — 어두운 카드에서 흰 테 확인(이미지 보정은 ChatGPT 요청)] | box-squat-bench.webp [경고: 흰 외곽(반투명 밝은 가장자리) 283px — 어두운 카드에서 흰 테 확인(이미지 보정은 ChatGPT 요청)] | towel-hamstring-curl.webp [경고: 흰 외곽(반투명 밝은 가장자리) 152px — 어두운 카드에서 흰 테 확인(이미지 보정은 ChatGPT 요청)] | dumbbell-floor-press.webp [경고: 흰 외곽(반투명 밝은 가장자리) 174px — 어두운 카드에서 흰 테 확인(이미지 보정은 ChatGPT 요청)] | foam-roller-thoracic-extension.webp [경고: 평평한 밝은 면 163개 — 체커보드 잔여물인지 눈으로 확인] | bench-hip-flexor-stretch.webp [경고: 평평한 밝은 면 99개 — 체커보드 잔여물인지 눈으로 확인] | cross-body-shoulder-stretch.webp [경고: 평평한 밝은 면 95개 — 체커보드 잔여물인지 눈으로 확인] | hanging-straight-leg-raise-arm-sling.webp [경고: 평평한 밝은 면 103개 — 체커보드 잔여물인지 눈으로 확인]
 PASS R17: 실내자전거 주동근 = 대퇴사두·둔근, 심폐 지구력은 목적 필드
 PASS R03: SW가 manifest의 모든 이미지를 자동 프리캐시
 PASS HT-015: 이미지 없는 라이브러리 운동 0종
@@ -175,55 +176,65 @@ PASS R16/HT-035: a3 박스 스쿼트 선택 → 승인 이미지(box-squat-bench
 PASS R16/HT-035: 대체 동작(수건 햄컬) → 승인 이미지(towel-hamstring-curl) 표시 + 그 동작의 자세 설명·영상 검색어, 대기 문구 없음 — {"img":"towel-hamstring-curl","prov":false,"yt":"query=수건 햄스트링 컬 슬라이드"}
 PASS R16: 대체 동작 선택 시 주 제목 = 대체 운동명, "원래 운동" 보조 표기, 통증 시 중단·무통 범위 안내 — {"title":"7. 수건 햄스트링 컬","orig":"원래 운동: 덤벨 레그컬 (벤치에 엎드려)","safe":"대체 동작도 통증이 생기면 바로 멈추세요. 통증 없는 범위까지만 움직이고, 그래도 아프면 그 동작은 빼세요."}
 PASS R16: b1 플로어 프레스 선택 → 그 동작 그림 + 임시 표시 없음 + 그 동작 영상 검색어 — {"img":"dumbbell-floor-press","prov":false,"yt":"https://www.youtube.com/results?search_query=덤벨 플로어 프레스 뉴트럴 그립"}
-PASS R15: (가상) review·final_review approved + 승인 해시가 있으면 오늘 탭 표시 — a2·a3 — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"a3pic":true,"failInfo":null,"pe":[]}
-PASS 오늘 탭(라이브러리와 동일): review 가 approved 아님(pending_review) 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"a3pic":true,"failInfo":null,"pe":[]}
-PASS R15: remake_requested 이미지는 오늘 탭 비활성 — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":false,"a2anim":true,"a3pic":true,"failInfo":null,"pe":[]}
-PASS 오늘 탭(라이브러리와 동일): final_review pending_chatgpt 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"a3pic":true,"failInfo":null,"pe":[]}
-PASS 오늘 탭(라이브러리와 동일): review pending + final_review approved 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"a3pic":true,"failInfo":null,"pe":[]}
-PASS 오늘 탭(라이브러리와 동일): final_review conditional 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"a3pic":true,"failInfo":null,"pe":[]}
-PASS 오늘 탭(라이브러리와 동일): 임시 이미지(provisional) 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"a3pic":true,"failInfo":null,"pe":[]}
-PASS 오늘 탭(라이브러리와 동일): approved_sha256 없음 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"a3pic":true,"failInfo":null,"pe":[]}
-PASS 오늘 탭(라이브러리와 동일): 승인 해시 불일치 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"a3pic":true,"failInfo":null,"pe":[]}
-PASS 오늘 탭(라이브러리와 동일): 해시 형식 오류(대문자) 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"a3pic":true,"failInfo":null,"pe":[]}
-PASS 오늘 탭(라이브러리와 동일): 해시 형식 오류(63자리) 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"a3pic":true,"failInfo":null,"pe":[]}
-PASS 오늘 탭(라이브러리와 동일): manifest sha256 누락 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"a3pic":true,"failInfo":null,"pe":[]}
-PASS 오늘 탭(라이브러리와 동일): remake_requested 필드 누락(재제작 요청 true 아님) 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"a3pic":true,"failInfo":null,"pe":[]}
-PASS R15(최종 게이트): 가상 manifest에서 승인 조건을 모두 채우면 오늘 탭 표시(기본 동작 a1·대체 동작 a7) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"a3pic":true,"failInfo":null,"pe":[]}
+PASS R15: (가상) review·final_review approved + 승인 해시가 있으면 오늘 탭 표시 — a2·a3 — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"stickAny":0,"a3pic":true,"failInfo":null,"pe":[]}
+PASS 오늘 탭(라이브러리와 동일): review 가 approved 아님(pending_review) 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"stickAny":0,"a3pic":true,"failInfo":null,"pe":[]}
+PASS R15: remake_requested 이미지는 오늘 탭 비활성 — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":false,"a2anim":true,"stickAny":0,"a3pic":true,"failInfo":null,"pe":[]}
+PASS 오늘 탭(라이브러리와 동일): final_review pending_chatgpt 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"stickAny":0,"a3pic":true,"failInfo":null,"pe":[]}
+PASS 오늘 탭(라이브러리와 동일): review pending + final_review approved 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"stickAny":0,"a3pic":true,"failInfo":null,"pe":[]}
+PASS 오늘 탭(라이브러리와 동일): final_review conditional 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"stickAny":0,"a3pic":true,"failInfo":null,"pe":[]}
+PASS 오늘 탭(라이브러리와 동일): 임시 이미지(provisional) 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"stickAny":0,"a3pic":true,"failInfo":null,"pe":[]}
+PASS 오늘 탭(라이브러리와 동일): approved_sha256 없음 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"stickAny":0,"a3pic":true,"failInfo":null,"pe":[]}
+PASS 오늘 탭(라이브러리와 동일): 승인 해시 불일치 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"stickAny":0,"a3pic":true,"failInfo":null,"pe":[]}
+PASS 오늘 탭(라이브러리와 동일): 해시 형식 오류(대문자) 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"stickAny":0,"a3pic":true,"failInfo":null,"pe":[]}
+PASS 오늘 탭(라이브러리와 동일): 해시 형식 오류(63자리) 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"stickAny":0,"a3pic":true,"failInfo":null,"pe":[]}
+PASS 오늘 탭(라이브러리와 동일): manifest sha256 누락 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"stickAny":0,"a3pic":true,"failInfo":null,"pe":[]}
+PASS 오늘 탭(라이브러리와 동일): remake_requested 필드 누락(재제작 요청 true 아님) 이어도 표시(최종 승인은 상태 문구에만 반영) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"stickAny":0,"a3pic":true,"failInfo":null,"pe":[]}
+PASS R15(최종 게이트): 가상 manifest에서 승인 조건을 모두 채우면 오늘 탭 표시(기본 동작 a1·대체 동작 a7) — {"a7prep":false,"a7cue":true,"a7img":true,"a1pic":true,"a2pic":true,"a2anim":false,"stickAny":0,"a3pic":true,"failInfo":null,"pe":[]}
 PASS R15(fail closed): 승인 이미지 로드 실패 → "불러오지 못했어요"만 표시, 다른 이미지·개념도로 대체 안 함 — {"failed":true,"otherImg":false,"anim":false,"txt":"이미지를 불러오지 못했어요햄스트링 · 연결 후 다시 열어 주세요"}
-PASS R15: manifest에 등록되지 않은 이미지는 오늘 탭 비활성 — {"a7prep":true,"a7cue":true,"a7img":false,"a1pic":true,"a2pic":false,"a2anim":true,"a3pic":true,"failInfo":null,"pe":[]}
-PASS R12/R16: 대체 동작 이미지가 미등록이면 "대체 동작 그림 준비 중" + 그 동작 자세 설명(원래 운동 그림·개념도 미사용) — {"a7prep":true,"a7cue":true,"a7img":false,"a1pic":true,"a2pic":false,"a2anim":true,"a3pic":true,"failInfo":null,"pe":[]}
-PASS R15: manifest를 읽지 못하면 오늘 탭 이미지 전부 비활성(개념도), 앱 오류 없음 — {"a7prep":true,"a7cue":true,"a7img":false,"a1pic":false,"a2pic":false,"a2anim":true,"a3pic":false,"failInfo":null,"pe":[]}
+PASS R15: manifest에 등록되지 않은 이미지는 오늘 탭 비활성 — {"a7prep":true,"a7cue":true,"a7img":false,"a1pic":true,"a2pic":false,"a2anim":true,"stickAny":0,"a3pic":true,"failInfo":null,"pe":[]}
+PASS R12/R16: 대체 동작 이미지가 미등록이면 "대체 동작 그림 준비 중" + 그 동작 자세 설명(원래 운동 그림·개념도 미사용) — {"a7prep":true,"a7cue":true,"a7img":false,"a1pic":true,"a2pic":false,"a2anim":true,"stickAny":0,"a3pic":true,"failInfo":null,"pe":[]}
+PASS R15: manifest를 읽지 못하면 오늘 탭 이미지 전부 비활성(개념도), 앱 오류 없음 — {"a7prep":true,"a7cue":true,"a7img":false,"a1pic":false,"a2pic":false,"a2anim":true,"stickAny":0,"a3pic":false,"failInfo":null,"pe":[]}
 PASS HT-035(실제 manifest): 오늘 탭 승인 6종 포함 표시·로드 — A 대체 선택 시 박스 스쿼트·수건 햄컬·바닥 리버스 크런치, A 기본 힙 쓰러스트·밴드 사이드, B 리버스 크런치, C 실내 자전거 — {"A":["dumbbell-hip-thrust","dumbbell-good-morning-hug","box-squat-bench","band-clamshell","band-side-lying-leg-raise","straight-leg-raise","towel-hamstring-curl","reverse-crunch","dead-bug"],"B":["dumbbell-neutral-grip-bench-press","dumbbell-floor-fly","knee-push-up","prone-t-w-raise","band-row","crunch","reverse-crunch","knee-side-plank"],"C":["stationary-bike"]}
 PASS 오늘 탭(실제 manifest): 표시 그림 = 등록·재제작 아님뿐 — 라이브러리와 동일 — ["dumbbell-hip-thrust","dumbbell-good-morning-hug","box-squat-bench","band-clamshell","band-side-lying-leg-raise","straight-leg-raise","towel-hamstring-curl","reverse-crunch","dead-bug","wall-squat","dumbbell-lying-leg-curl","hanging-knee-raise-arm-sling","dumbbell-neutral-grip-bench-press","dumbbell-floor-fly","knee-push-up","prone-t-w-raise","band-row","crunch","knee-side-plank","stationary-bike"]
 PASS HT-034(가상 승인 6종): 루틴 A 대체 동작 선택 시 벤치 박스 스쿼트·수건 햄스트링 컬·바닥 리버스 크런치 + 힙 쓰러스트·밴드 사이드 레그 레이즈 이미지 표시·로드 — [{"img":"dumbbell-hip-thrust","ok":true},{"img":"dumbbell-good-morning-hug","ok":true},{"img":"box-squat-bench","ok":true},{"img":"band-clamshell","ok":true},{"img":"band-side-lying-leg-raise","ok":true},{"img":"straight-leg-raise","ok":true},{"img":"towel-hamstring-curl","ok":true},{"img":"reverse-crunch","ok":true},{"img":"dead-bug","ok":true}]
 PASS HT-034(가상 승인 6종): 기본 동작으로 돌리면 대체 동작 이미지는 사라지고 원래 운동(벽 스쿼트·라잉 레그 컬·암 슬링, 미승인)은 개념도 — ["dumbbell-hip-thrust","dumbbell-good-morning-hug","wall-squat","band-clamshell","band-side-lying-leg-raise","straight-leg-raise","dumbbell-lying-leg-curl","hanging-knee-raise-arm-sling","dead-bug"]
 PASS HT-034(가상 승인 6종): 루틴 B 리버스 크런치(b7)·루틴 C 실내 자전거(c1) 표시 — {"B":[{"img":"dumbbell-neutral-grip-bench-press","ok":true},{"img":"dumbbell-floor-fly","ok":true},{"img":"knee-push-up","ok":true},{"img":"prone-t-w-raise","ok":true},{"img":"band-row","ok":true},{"img":"crunch","ok":true},{"img":"reverse-crunch","ok":true},{"img":"knee-side-plank","ok":true}],"C":[{"img":"stationary-bike","ok":true}]}
 PASS HT-034(가상 승인 6종): 오늘 탭 그림은 모두 로드, 재제작 요청 그림 표시 0 — ["dumbbell-hip-thrust","dumbbell-good-morning-hug","box-squat-bench","band-clamshell","band-side-lying-leg-raise","straight-leg-raise","towel-hamstring-curl","reverse-crunch","dead-bug","wall-squat","dumbbell-lying-leg-curl","hanging-knee-raise-arm-sling","dumbbell-neutral-grip-bench-press","dumbbell-floor-fly","knee-push-up","prone-t-w-raise","band-row","crunch","knee-side-plank","stationary-bike"]
-PASS 동작 보기(막대 인형, a3 벽 스쿼트 — 연속 영상이 없는 운동): 기본은 그림, 버튼을 누르면 움직이는 막대 인형으로 바뀌고 다시 누르면 그림으로 — {"before":{"btn":true,"boxHidden":true,"picShown":true,"boxDisp":"none"},"on":{"svg":true,"boxDisp":"flex","picDisp":"none","label":"■ 그림 보기"},"off":{"boxDisp":"none","picDisp":"flex","label":"▶ 동작 보기"},"pe":[]}
-PASS 동작 보기: 대체 동작(박스 스쿼트)에는 버튼 없음(원래 운동 움직임을 보여 주지 않음), 그 카드에 개념도도 없음 — {"varBtn":false,"conceptN":0}
+PASS HT-043: 오늘 탭 A·B·C·쉬는 날 막대그림·막대그림 버튼 0 — {"A":0,"B":0,"C":0,"R":0}
 PASS HT-041: 루틴 A 준비 4·마무리 7, 루틴 B 준비 5·마무리 7 그림 표시·로드(막대 인형 대신) — {"A":{"imgs":["massage-ball-glute","cat-cow","supine-knee-windshield-wiper","band-glute-bridge-abduction","foam-roller-thoracic-extension","foam-roller-quad","bench-hip-flexor-stretch","band-hamstring-stretch","supine-figure-4-stretch","foam-roller-chest-opener","cross-body-shoulder-stretch"],"ok":11,"anim":0},"B":{"imgs":["massage-ball-glute","cat-cow","supine-knee-windshield-wiper","band-glute-bridge-abduction","band-pull-apart-external-rotation","foam-roller-thoracic-extension","foam-roller-quad","bench-hip-flexor-stretch","band-hamstring-stretch","supine-figure-4-stretch","foam-roller-chest-opener","cross-body-shoulder-stretch"],"ok":12,"anim":0},"R":{"imgs":["foam-roller-thoracic-extension","foam-roller-quad","bench-hip-flexor-stretch","band-hamstring-stretch","supine-figure-4-stretch","foam-roller-chest-opener","cross-body-shoulder-stretch"],"ok":7,"anim":0}}
 PASS HT-041: 쉬는 날 화면 마무리 7 그림도 로드(이전엔 로드 처리 누락으로 계속 "불러오는 중") — {"imgs":["foam-roller-thoracic-extension","foam-roller-quad","bench-hip-flexor-stretch","band-hamstring-stretch","supine-figure-4-stretch","foam-roller-chest-opener","cross-body-shoulder-stretch"],"ok":7,"anim":0}
-PASS HT-041: 준비운동 동작 보기 버튼 → 움직이는 그림, 체크박스는 바뀌지 않음 — {"svg":true,"pic":"none","checked":false}
-PASS HT-040: 영상 37종 등록 = 연속 12 + 두 자세 25, 영상 파일 해시 = QA = manifest, 원본 그림 해시 = 지금 그림·manifest — {"n":37}
-PASS HT-040: make-thumbs.py --verify-videos 통과(영상·원본 그림 해시) — 영상 무결성: 37개 등록 · 문제 0건
+PASS HT-040: 영상 37종(HT-045 교체 14종은 이전 해시 기록) + 편 다리 1 = 38, 연속 6 + 두 자세 32, 해시·원본 그림 일치 — {"n":38}
+PASS HT-040: make-thumbs.py --verify-videos 통과(영상·원본 그림 해시) — 영상 무결성: 38개 등록 · 문제 0건
 PASS HT-040: 원본 그림이 바뀌면 make-thumbs.py 가 영상 연결 해제(video → video_stale, 정지 그림만) — 1개 썸네일 생성
 PASS HT-040: 서비스워커 설치 목록에 영상 없음(webp 만), 영상은 별도 저장소(media)·Range 응답
-PASS HT-040: 설치 직후 영상은 하나도 미리 받지 않음(앱 캐시에 mp4 0, 그림은 저장) — {"hometraining-v18@/app/":"0/82","hometraining-media@/app/":"1/1"}
+PASS HT-040: 설치 직후 영상은 하나도 미리 받지 않음(앱 캐시에 mp4 0, 그림은 저장) — {"hometraining-v19@/app/":"0/84","hometraining-media@/app/":"0/0"}
 PASS HT-040: 연속 영상(힙 쓰러스트) — 화면에 보이면 소리 없이 반복 재생, 정지 그림 위에 겹침 — {"src":true,"paused":false,"on":true,"t":0.33,"kind":"motion","imgOk":true}
-PASS HT-040: 두 자세 영상(벽 스쿼트) — 누르기 전엔 받지도 재생하지도 않음, "▶ 두 자세 보기" 누르면 재생, 다시 누르면 멈추고 그림 — {"ws0":{"src":false,"paused":true,"on":false,"t":0,"kind":"two","imgOk":true},"ws1":{"src":true,"paused":false,"on":true,"t":0.34,"kind":"two","imgOk":true},"ws2":{"src":true,"paused":true,"on":false,"t":0.41,"kind":"two","imgOk":true},"btnTxt0":"▶ 두 자세 보기","btnTxt1":"■ 그림 보기"}
-PASS HT-040: 화면 밖으로 나간 연속 영상은 멈춤 — {"src":true,"paused":true,"on":true,"t":0.8,"kind":"motion","imgOk":true}
-PASS HT-040: 재생한 영상만 저장(힙 쓰러스트·벽 스쿼트 있음, 안 본 플로어 프레스·크런치 없음) — ["foam-roller-thoracic-extension.mp4","cat-cow.mp4","dumbbell-hip-thrust.mp4","band-glute-bridge-abduction.mp4","dumbbell-good-morning-hug.mp4","wall-squat.mp4"]
+PASS HT-040: 두 자세 영상(벽 스쿼트) — 누르기 전엔 받지도 재생하지도 않음, "▶ 두 자세 보기" 누르면 재생, 다시 누르면 멈추고 그림 — {"ws0":{"src":false,"paused":true,"on":false,"t":0,"kind":"two","imgOk":true},"ws1":{"src":true,"paused":false,"on":true,"t":0.34,"kind":"two","imgOk":true},"ws2":{"src":true,"paused":true,"on":false,"t":0.38,"kind":"two","imgOk":true},"btnTxt0":"▶ 두 자세 보기","btnTxt1":"■ 그림 보기"}
+PASS HT-040: 화면 밖으로 나간 연속 영상은 멈춤 — {"src":true,"paused":true,"on":true,"t":0.79,"kind":"motion","imgOk":true}
+PASS HT-040: 재생한 영상만 저장(힙 쓰러스트·벽 스쿼트 있음, 안 본 플로어 프레스·크런치 없음) — ["band-glute-bridge-abduction.mp4","dumbbell-hip-thrust.mp4","cat-cow.mp4","wall-squat.mp4"]
 PASS HT-040/오프라인: 한 번 재생한 영상(힙 쓰러스트·벽 스쿼트)은 오프라인에서도 재생 — {"offA1":true,"offWs":true}
-PASS HT-040/오프라인: 안 본 두 자세 영상(클램쉘)은 "영상을 불러오지 못했어요" + 정지 그림 유지, 안 본 연속 영상(크런치)은 요청 없이 정지 그림 — {"offClam":{"btn":"영상을 불러오지 못했어요","disabled":true,"video":false,"imgOk":true},"offCrunch":{"src":false,"paused":true,"on":false,"t":0,"kind":"motion","imgOk":true}}
+PASS HT-040/오프라인: 안 본 두 자세 영상(클램쉘)은 "영상을 불러오지 못했어요" + 정지 그림 유지, 안 본 연속 영상(크런치)은 요청 없이 정지 그림 — {"offClam":{"btn":"영상을 불러오지 못했어요","disabled":true,"video":false,"imgOk":true},"offCrunch":{"src":false,"paused":true,"on":false,"t":0,"kind":"two","imgOk":true}}
 PASS HT-040: 영상 재생·오프라인 전환 후에도 운동 기록·인바디 그대로, 페이지 오류 0 — {"pe":[],"ce":[]}
 PASS HT-040: 연속 영상 404 → 영상 제거, 정지 그림 그대로 — {"video":false,"imgOk":true}
 PASS HT-040: 두 자세 영상이 깨진 파일 → "영상을 불러오지 못했어요", 정지 그림 그대로 — {"video":false,"imgOk":true,"btn":"영상을 불러오지 못했어요","disabled":true}
 PASS HT-040: 동작 줄이기 설정이면 연속 영상도 자동 재생 안 함(정지 그림), "▶ 동작 영상 보기" 누르면 재생 — {"r0":{"src":false,"paused":true,"on":false,"t":0,"kind":"motion","imgOk":true},"bt":"▶ 동작 영상 보기","r1":true}
 PASS HT-040: 운동 상세 — 연속 영상은 바로 반복 재생, 두 자세 영상은 버튼 누를 때만 — {"d1":true,"b1a":{"src":false,"paused":true,"on":false,"t":0,"kind":"two","imgOk":true},"b1p":true,"closed":true}
+PASS HT-045: 15종 그림·썸네일·영상 해시 = 인계 QA = manifest, 영상 원본 = 새 그림, 모두 두 자세(kind two), 승인 해시 없음 — ["dumbbell-good-morning-hug","straight-leg-raise","dumbbell-lying-leg-curl","hanging-knee-raise-arm-sling","hanging-straight-leg-raise-arm-sling","dead-bug","foam-roller-thoracic-extension","bench-hip-flexor-stretch","foam-roller-chest-opener","cross-body-shoulder-stretch","dumbbell-neutral-grip-bench-press","knee-push-up","crunch","knee-side-plank","prone-t-w-raise"]
+PASS HT-045: 이전 영상 해시는 다시 쓰지 않음(15종 모두 영상 해시 바뀜, 새 편 다리 항목 제외)
+PASS HT-045: 영상 수 38 = 연속 6 + 두 자세 32
+PASS HT-045: 힙 쓰러스트 중량 — 표시 순서 맨몸·5kg×1·7kg×1·10kg×1·10kg×2, 새 선택 기본 맨몸(인덱스 2) — {"order":["2:맨몸","3:5kg×1","4:7kg×1","0:10kg×1","1:10kg×2"],"newDefault":"2","keep1":"1:10kg×2","keep0":"0","past":"10kg×2","past0":"10kg×1"}
+PASS HT-045: 힙 쓰러스트 — 기존 선택 인덱스(0·1)와 과거 세션 저장 인덱스는 다시 매핑하지 않음(1 = 10kg×2, 0 = 10kg×1) — {"order":["2:맨몸","3:5kg×1","4:7kg×1","0:10kg×1","1:10kg×2"],"newDefault":"2","keep1":"1:10kg×2","keep0":"0","past":"10kg×2","past0":"10kg×1"}
+PASS HT-045: 굿모닝 — 유튜브 검색 대신 고정 참고 영상 https://www.youtube.com/watch?v=Hoapumvdu5A, 이름 "가슴에 덤벨을 안은 힙힌지 (굿모닝 변형)" — {"a":[{"href":"https://www.youtube.com/watch?v=Hoapumvdu5A","t":"▶ 굿모닝 참고 영상 (케틀벨 시범)"}],"title":"2. 가슴에 덤벨을 안은 힙힌지 (굿모닝 변형)\n      3세트 × 10~12 · 휴식 75초\n      "}
+PASS HT-045: a8 옵션 0 = 니레이즈 그림·영상, 옵션 1 = 편 다리 레그레이즈 전용 그림·영상(니레이즈 재사용 없음), 옵션 2 = 리버스 크런치 그대로 — {"0":{"img":"hanging-knee-raise-arm-sling","vid":"hanging-knee-raise-arm-sling","prep":false,"btn":true},"1":{"img":"hanging-straight-leg-raise-arm-sling","vid":"hanging-straight-leg-raise-arm-sling","prep":false,"btn":true},"2":{"img":"reverse-crunch","vid":"reverse-crunch","prep":false,"btn":false}}
+PASS HT-045: a7 수건 햄스트링 컬·b1 플로어 프레스 대체 옵션 유지 — {"a7":"towel-hamstring-curl","b1":"dumbbell-floor-press"}
+PASS HT-045: 편 다리 항목 미등록이면 옵션 1은 "준비 중"(니레이즈 그림·영상·막대그림 없음) — {"img":null,"vid":null,"prep":true,"knee":false,"stick":false}
+PASS HT-045: 편 다리 영상 원본 해시 불일치면 그 영상만 빼고 새 정지 그림(니레이즈 영상 대체 없음) — {"img":"hanging-straight-leg-raise-arm-sling","vid":null,"prep":false,"knee":false,"stick":false}
+PASS HT-045: 굿모닝 영상 재생 실패 → 새 정지 그림 표시, 막대그림 없음 — {"video":false,"imgOk":true,"src":"assets/exercises/thumbs/dumbbell-good-morning-hug.webp","stick":false,"btn":"영상을 불러오지 못했어요"}
+PASS HT-045: 교체 영상 15종 모두 브라우저에서 디코딩·재생(720 폭, 시간 진행) — {"dumbbell-good-morning-hug.mp4":"ok","straight-leg-raise.mp4":"ok","dumbbell-lying-leg-curl.mp4":"ok","hanging-knee-raise-arm-sling.mp4":"ok","hanging-straight-leg-raise-arm-sling.mp4":"ok","dead-bug.mp4":"ok","foam-roller-thoracic-extension.mp4":"ok","bench-hip-flexor-stretch.mp4":"ok","foam-roller-chest-opener.mp4":"ok","cross-body-shoulder-stretch.mp4":"ok","dumbbell-neutral-grip-bench-press.mp4":"ok","knee-push-up.mp4":"ok","crunch.mp4":"ok","knee-side-plank.mp4":"ok","prone-t-w-raise.mp4":"ok"}
 PASS R11: 느린 네트워크 — 빈 칸 대신 "이미지 불러오는 중" 표시 — {"loaders":4,"visibleBlank":false}
 PASS R11: 로드 완료 후 이미지 표시·로딩 표시 제거
 PASS R11: 로드 실패 — "이미지를 불러오지 못했어요" 명시
 PASS CSP 위반 없음
 PASS 콘솔/페이지 오류 없음
 
-220/220 passed
+230/230 passed
