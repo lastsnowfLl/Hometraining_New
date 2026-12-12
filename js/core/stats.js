@@ -12,7 +12,9 @@ function dateKey(d) {
 // 배열 또는 기록 객체에서 세션 목록을 얻는다.
 const list = r => Array.isArray(r) ? r : r?.sessions ?? [];
 // 한국 시간 기준 이번 주 완료 횟수와 달성률을 계산한다.
-export function weeklyProgress(records, weeklyTarget = 4, now = new Date()) {
+export function weeklyProgress(records, now = new Date(), legacyNow = new Date()) {
+  // 이전 화면의 숫자 목표 인자는 무시한다.
+  if (typeof now === "number") now = legacyNow;
   const n = new Date(now),
     today = dateKey(n),
     mid = new Date(`${today}T00:00:00+09:00`),
@@ -28,8 +30,8 @@ export function weeklyProgress(records, weeklyTarget = 4, now = new Date()) {
   }));
   return {
     done: days.length,
-    target: weeklyTarget,
-    rate: weeklyTarget > 0 ? days.length / weeklyTarget : 0,
+    target: 7,
+    rate: days.length / 7,
     days
   };
 }

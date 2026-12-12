@@ -8,7 +8,9 @@ stationary_bike band_pull_apart band_external_rotation seated_thoracic_rotation 
 standing_hip_circle supine_figure4_stretch supine_hamstring_band_stretch \
 wall_chest_stretch massage_ball_upper_back supine_heel_slide \
 band_good_morning band_terminal_knee_extension seated_band_lat_pulldown \
-band_curl band_pallof_press strap_hanging_knee_raise".split(" ").map((s, i) => `ex_${String(i + 1).padStart(2, "0")}_${s}`);
+band_curl band_pallof_press strap_hanging_knee_raise \
+incline_db_press chest_supported_db_row lying_db_triceps_extension seated_db_hammer_curl \
+db_romanian_deadlift side_plank supine_spinal_twist massage_ball_glute".split(" ").map((s, i) => `ex_${String(i + 1).padStart(2, "0")}_${s}`);
 const allowed = {
   category: "warmup strength conditioning cooldown",
   pattern: "push-horizontal push-vertical pull-horizontal raise bridge hip-abduction hip-extension core cardio mobility stretch release \
@@ -77,6 +79,15 @@ export async function loadData() {
       && e.defaults.reps === null
       && Number.isFinite(e.defaults.durationSec)
       && e.defaults.durationSec > 0, `${w}.defaults`);
+  }
+  const routineIds = ["day1_upper_a", "day2_lower_a", "day3_cardio_core", "day4_upper_b",
+    "day5_lower_b", "day6_upper_c", "day7_stretch"];
+  const kinds = ["strength", "strength", "cardio", "strength", "strength", "strength", "recovery"];
+  check(Array.isArray(routines) && routines.length === routineIds.length
+    && new Set(routines.map(r => r.id)).size === routineIds.length, "routine IDs");
+  for (const r of routines) {
+    const i = routineIds.indexOf(r.id);
+    check(i >= 0 && r.day === i + 1 && r.kind === kinds[i], `${r.id}.kind/day`);
   }
   for (const r of routines)
     for (const b of r.blocks) {

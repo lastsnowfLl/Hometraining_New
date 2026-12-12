@@ -11,8 +11,7 @@ const defaults = () => ({
 // 기본 사용자 설정을 만든다.
 const settings = () => ({
   sound: true,
-  vibrate: true,
-  weeklyTarget: 4
+  vibrate: true
 });
 // 저장값을 읽고 손상된 원본을 별도 보관한다.
 function read(key, fallback, valid) {
@@ -88,21 +87,13 @@ export function clearActive() {
 }
 // 기본값과 저장된 사용자 설정을 합친다.
 export function getSettings() {
-  return {
-    ...settings(),
-    ...read(keys.settings, settings, v => v
-      && typeof v === "object"
-      && [4, 5].includes(v.weeklyTarget))
-  };
+  const { weeklyTarget, ...saved } = read(keys.settings, settings,
+    v => v && typeof v === "object" && !Array.isArray(v));
+  return { ...settings(), ...saved };
 }
-// 주간 목표를 확인하고 사용자 설정을 저장한다.
+// 이전 주간 목표를 제외하고 설정을 저장한다.
 export function saveSettings(s) {
-  const v = {
-    ...getSettings(),
-    ...s
-  };
-  if (![4, 5].includes(v.weeklyTarget))
-    throw new Error("주간 목표는 4 또는 5");
+  const { weeklyTarget, ...v } = { ...getSettings(), ...s };
   return write(keys.settings, v);
 }
 // 전체 기록을 JSON 백업 Blob으로 반환한다.

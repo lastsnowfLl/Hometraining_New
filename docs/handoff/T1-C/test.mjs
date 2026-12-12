@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';import {pathToFileURL} from 'node:url';
 const root=process.argv[2];const c=await import(pathToFileURL(root+'/js/core/index.js'));const m=new Map();globalThis.localStorage={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};globalThis.fetch=async p=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(root+'/'+p))});
 const {exercises,exercisesById:by,routines}=await c.loadData();let count=0;function test(name,fn){return Promise.resolve().then(fn).then(()=>{console.log('PASS '+name);count++})}
-await test('1 IDs',()=>assert.equal(exercises.length,31));await test('2 paths',()=>exercises.forEach(e=>{assert.equal(e.media.gifUrl,`assets/gifs/${e.id}.gif`);assert.equal(e.media.posterUrl,`assets/gifs/${e.id}.jpg`)}));await test('3 enums, 6 defaults, 10 references',()=>assert.equal(routines.length,5));await test('4 safety flags',()=>exercises.forEach(e=>{assert.equal(e.safety.impact,false);assert.equal(e.safety.toeLoad,false)}));await test('5 pain modifications',()=>exercises.forEach(e=>{const areas=e.painModifications.map(m=>m.area);for(const [k,v,a] of [['finger','none','finger'],['knee','none','rightKnee'],['shoulder','none','shoulder']])if(e.safety[k]!==v)assert(areas.includes(a));if(/ex_(10|16)_/.test(e.id))assert(areas.includes('toe'))}));await test('7 load',()=>exercises.forEach(e=>assert((e.load.type.startsWith('dumbbell')?[5,7,10]:e.load.type==='plate'?[5,10,20]:[null]).includes(e.load.suggestedKg))));await test('8 loop',()=>exercises.forEach(e=>{assert.equal(e.media.loopDurationSec,Object.values(e.tempo).reduce((a,b)=>a+b));assert(e.media.loopDurationSec>=2&&e.media.loopDurationSec<=8)}));await test('9 cues and guides',()=>exercises.forEach(e=>{assert.equal(Object.keys(e.phaseCues).length,4);assert(Object.values(e.phaseCues).every(s=>s.length<=60));for(const [k,n] of [['setup',2],['keyCues',3],['mistakes',2]])assert(e.guide[k].length>=1&&e.guide[k].length<=n)}));
-await test('11 duration',()=>routines.forEach(r=>{const steps=c.flattenRoutine(r,by);const min=c.estimateMinutes(steps,by);assert(min>=38&&min<=45);assert.equal(r.blocks[0].type,'warmup');assert.equal(steps[0].exerciseId,exercises[24].id);console.log(r.id,min, 'steps',steps.length)}));
+await test('1 IDs',()=>assert.equal(exercises.length,39));await test('2 paths',()=>exercises.forEach(e=>{assert.equal(e.media.gifUrl,`assets/gifs/${e.id}.gif`);assert.equal(e.media.posterUrl,`assets/gifs/${e.id}.jpg`)}));await test('3 enums, 6 defaults, 10 references',()=>assert.equal(routines.length,7));await test('4 safety flags',()=>exercises.forEach(e=>{assert.equal(e.safety.impact,false);assert.equal(e.safety.toeLoad,false)}));await test('5 pain modifications',()=>exercises.forEach(e=>{const areas=e.painModifications.map(m=>m.area);for(const [k,v,a] of [['finger','none','finger'],['knee','none','rightKnee'],['shoulder','none','shoulder']])if(e.safety[k]!==v)assert(areas.includes(a));if(/ex_(10|16)_/.test(e.id))assert(areas.includes('toe'))}));await test('7 load',()=>exercises.forEach(e=>assert((e.load.type.startsWith('dumbbell')?[5,7,10]:e.load.type==='plate'?[5,10,20]:[null]).includes(e.load.suggestedKg))));await test('8 loop',()=>exercises.forEach(e=>{assert.equal(e.media.loopDurationSec,Object.values(e.tempo).reduce((a,b)=>a+b));assert(e.media.loopDurationSec>=2&&e.media.loopDurationSec<=8)}));await test('9 cues and guides',()=>exercises.forEach(e=>{assert.equal(Object.keys(e.phaseCues).length,4);assert(Object.values(e.phaseCues).every(s=>s.length<=60));for(const [k,n] of [['setup',2],['keyCues',3],['mistakes',2]])assert(e.guide[k].length>=1&&e.guide[k].length<=n)}));
+await test('11 duration',()=>routines.forEach(r=>{const steps=c.flattenRoutine(r,by);const min=c.estimateMinutes(steps,by);assert(r.kind==='recovery'?min>=30&&min<=40:min>=55&&min<=65);assert.equal(r.blocks[0].type,'warmup');assert.equal(steps[0].exerciseId,exercises[24].id);console.log(r.id,min, 'steps',steps.length)}));
 function skipTo(s,id){while(s.current().step && s.current().step.exerciseId!==id)s.skipStep();assert.equal(s.current().step.exerciseId,id)}
-await test('session reload, rest, previous weight, backup',async()=>{let s=await c.startSession(routines[0].id);skipTo(s,exercises[0].id);s.completeSet({weightKg:5,reps:11});assert.equal(s.current().phase,'rest');const before=s.current().remainingMs;s=await c.resumeSession();assert.equal(s.current().phase,'rest');assert(Math.abs(before-s.current().remainingMs)<1000);s.pause();const left=s.current().remainingMs;s=await c.resumeSession();assert.equal(s.current().remainingMs,left);s.resume();s.skipRest();assert.equal(s.current().step.exerciseId,exercises[3].id);assert(s.swapExercise(exercises[5].id));s.completeSet({reps:10});const record=s.finish({pain:{finger:1},memo:'test'});assert.equal(record.sets[1].swappedFrom,exercises[3].id);assert.equal(c.lastSetOf(c.getRecords(),exercises[0].id).weightKg,5);s=await c.startSession(routines[0].id);skipTo(s,exercises[0].id);assert.equal(s.current().step.weightKg,5);s.abandon();const backup=c.exportBackup();assert.deepEqual(await c.importBackup(backup),{added:0,skipped:1})});
-await test('expired rest recovery',async()=>{let s=await c.startSession(routines[0].id);skipTo(s,exercises[0].id);s.completeSet({reps:10});let a=c.getActive();a.phaseEndsAt=Date.now()-100;c.saveActive(a);s=await c.resumeSession();assert.equal(s.current().phase,'ready');assert.equal(s.current().step.exerciseId,exercises[3].id);s.abandon()});
+await test('session reload, rest, previous weight, backup',async()=>{let s=await c.startSession(routines[0].id);skipTo(s,exercises[0].id);s.completeSet({weightKg:5,reps:11});assert.equal(s.current().phase,'rest');const before=s.current().remainingMs;s=await c.resumeSession();assert.equal(s.current().phase,'rest');assert(Math.abs(before-s.current().remainingMs)<1000);s.pause();const left=s.current().remainingMs;s=await c.resumeSession();assert.equal(s.current().remainingMs,left);s.resume();s.skipRest();assert.equal(s.current().step.exerciseId,exercises[27].id);assert(s.swapExercise(exercises[3].id));s.completeSet({reps:10});const record=s.finish({pain:{finger:1},memo:'test'});assert.equal(record.sets[1].swappedFrom,exercises[27].id);assert.equal(c.lastSetOf(c.getRecords(),exercises[0].id).weightKg,5);s=await c.startSession(routines[0].id);skipTo(s,exercises[0].id);assert.equal(s.current().step.weightKg,5);s.abandon();const backup=c.exportBackup();assert.deepEqual(await c.importBackup(backup),{added:0,skipped:1})});
+await test('expired rest recovery',async()=>{let s=await c.startSession(routines[0].id);skipTo(s,exercises[0].id);s.completeSet({reps:10});let a=c.getActive();a.phaseEndsAt=Date.now()-100;c.saveActive(a);s=await c.resumeSession();assert.equal(s.current().phase,'ready');assert.equal(s.current().step.exerciseId,exercises[27].id);s.abandon()});
 await test('KST week',()=>{const r=[{endedAt:'2026-12-06T14:59:59Z',routineId:'a'},{endedAt:'2026-12-06T15:00:00Z',routineId:'b'},{endedAt:'2026-12-07T01:00:00Z',routineId:'b'}];assert.equal(c.weeklyProgress(r,4,new Date('2026-12-12T00:00:00Z')).done,2)});
 await test('timer completion',async()=>{let done=0;const t=c.createTimer({onDone:()=>done++});t.start(30);await new Promise(r=>setTimeout(r,300));assert.equal(done,1);assert.equal(t.state().remainingMs,0)});
 await test('corruption recovery',()=>{m.set('ht2.records','bad');assert.deepEqual(c.getRecords(),[]);assert([...m.keys()].some(k=>k.startsWith('ht2.records.broken-')))});console.log('PASS GROUPS',count);
@@ -16,10 +16,10 @@ await test('warmup and cooldown rules',()=>routines.forEach(r=>{
  const first=r.blocks[0], last=r.blocks.at(-1), steps=c.flattenRoutine(r,by);
  assert.equal(first.format,'straight'); assert.equal(last.format,'straight');
  assert.deepEqual(first.items.slice(0,3).map(i=>i.exerciseId),[exercises[24].id,exercises[19].id,exercises[15].id]);
- assert(first.items[2].durationSec>=120&&first.items[2].durationSec<=180);
- if([1,4].includes(r.day))assert(first.items.slice(3).some(i=>exercises.slice(16,19).some(e=>e.id===i.exerciseId)));
+ assert(first.items[2].durationSec>=120&&first.items[2].durationSec<=300);
+ if([1,4,6].includes(r.day))assert(first.items.slice(3).some(i=>exercises.slice(16,19).some(e=>e.id===i.exerciseId)));
  assert.equal(last.type,'cooldown');assert(new Set(last.items.map(i=>i.exerciseId)).size>=2);
- assert(last.items.every(i=>exercises.slice(20,24).some(e=>e.id===i.exerciseId)));
+ assert(last.items.every(i=>by[i.exerciseId].category=== "cooldown"));
  assert(c.estimateMinutes(steps.filter(s=>s.blockType==='warmup'),by)>=4);
  assert(c.estimateMinutes(steps.filter(s=>s.blockType==='cooldown'),by)>=3);
  assert(!/큐브바이크|큐바이크|엑사이더/.test(JSON.stringify(r)));
@@ -33,10 +33,30 @@ await test('bilateral timed stretch duration and resume',async()=>{
 });
 await test('six new strength exercises used and progression',()=>{
  const used=new Set(routines.flatMap(r=>r.blocks.flatMap(b=>b.items.map(i=>i.exerciseId))));
- for(const e of exercises.slice(25)){assert(used.has(e.id));assert.equal(e.category,'strength');}
+ for(const e of exercises.slice(25,37)){assert(used.has(e.id));assert.equal(e.category,'strength');}
  for(const e of exercises.filter(e=>e.category==='strength')) assert(e.progression && e.progression.length<=120);
  const strap=exercises[30];assert.equal(strap.id,'ex_31_strap_hanging_knee_raise');
  assert(strap.equipment.includes('ab-straps'));assert.equal(strap.safety.finger,'none');
  assert.equal(strap.safety.shoulder,'caution');assert(strap.painModifications.some(p=>p.area==='shoulder'&&p.alternativeId===exercises[8].id));
+});
+await test('weekly seven and legacy settings',()=>{
+ const now=new Date(); const records=Array.from({length:3},()=>({endedAt:now.toISOString(),routineId:'day1_upper_a'}));
+ for(const result of [c.weeklyProgress(records,now),c.weeklyProgress(records,4),c.weeklyProgress(records,4,now)]){
+  assert.equal(result.done,3);assert.equal(result.target,7);assert.equal(result.rate,3/7);
+ }
+ m.set('ht2.settings',JSON.stringify({sound:false,vibrate:true,weeklyTarget:5}));
+ assert.deepEqual(c.getSettings(),{sound:false,vibrate:true});
+ c.saveSettings({weeklyTarget:4,vibrate:false});assert(!('weeklyTarget' in JSON.parse(m.get('ht2.settings'))));
+});
+await test('1320 second timed step through deadline',async()=>{
+ const s=await c.startSession('day3_cardio_core');
+ while(s.current().step && s.current().step.durationSec!==1320)s.skipStep();
+ assert.equal(s.current().step.durationSec,1320);
+ const realNow=Date.now;let offset=0;Date.now=()=>realNow()+offset;
+ try {
+  s.startWork();assert(s.current().remainingMs>1319000);
+  offset=660000;await new Promise(r=>setTimeout(r,300));assert(s.current().remainingMs>659000);assert.equal(s.current().phase,'work');
+  offset=1320001;await new Promise(r=>setTimeout(r,300));assert.equal(s.completedSets().at(-1).durationSec,1320);assert.notEqual(s.current().phase,'work');
+ } finally {Date.now=realNow;s.abandon();}
 });
 console.log('FINAL PASS GROUPS',count);

@@ -137,7 +137,15 @@
                           "ex_28_seated_band_lat_pulldown",
                           "ex_29_band_curl",
                           "ex_30_band_pallof_press",
-                          "ex_31_strap_hanging_knee_raise"
+                          "ex_31_strap_hanging_knee_raise",
+                          "ex_32_incline_db_press",
+                          "ex_33_chest_supported_db_row",
+                          "ex_34_lying_db_triceps_extension",
+                          "ex_35_seated_db_hammer_curl",
+                          "ex_36_db_romanian_deadlift",
+                          "ex_37_side_plank",
+                          "ex_38_supine_spinal_twist",
+                          "ex_39_massage_ball_glute"
                         ]
                       },
                       "sets": {
