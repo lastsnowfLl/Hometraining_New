@@ -1,5 +1,9 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-12 — T18-C 통합 (Claude)
+
+- data/exercises.json: 39종 shortName만 추가(다른 값 변화 없음 확인). validate.mjs 경고 0, FINAL PASS GROUPS 33. 화면은 아직 name 6자 자르기 → T18-G 대기.
+
 ## 2026-12-12 — v2.4 되돌리기·취소 설계 (Claude)
 
 - 사용자: 잘못 눌렀을 때 취소 방법? 현재는 '운동 종료'가 기록 저장, 세트 되돌리기 없음. → T19-C(`undoLastSet`, `canUndo`), T19-G(휴식 화면 되돌리기, 메뉴 '저장하고 끝내기'/'운동 취소' 시트, 완료 화면 '저장하지 않고 나가기', confirm 사용 금지).

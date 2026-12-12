@@ -5,6 +5,7 @@
     {
       "id": "ex_01_floor_press",
       "name": "플로어 체스트 프레스",
+      "shortName": "플로어 프레스",
       "nameEn": "Floor Chest Press",
       "category": "strength",
       "pattern": "push-horizontal",
@@ -96,6 +97,7 @@
     {
       "id": "ex_02_close_grip_floor_press",
       "name": "클로즈 그립 플로어 프레스",
+      "shortName": "클로즈 프레스",
       "nameEn": "Close Grip Floor Press",
       "category": "strength",
       "pattern": "push-horizontal",
@@ -187,6 +189,7 @@
     {
       "id": "ex_03_standing_squeeze_press",
       "name": "스탠딩 체스트 스퀴즈 프레스",
+      "shortName": "스퀴즈 프레스",
       "nameEn": "Standing Squeeze Press",
       "category": "strength",
       "pattern": "push-horizontal",
@@ -278,6 +281,7 @@
     {
       "id": "ex_04_bent_over_band_row",
       "name": "벤트 오버 밴드 로우",
+      "shortName": "밴드 로우",
       "nameEn": "Bent Over Band Row",
       "category": "strength",
       "pattern": "pull-horizontal",
@@ -374,6 +378,7 @@
     {
       "id": "ex_05_incline_reverse_fly",
       "name": "인클라인 리버스 플라이",
+      "shortName": "리버스 플라이",
       "nameEn": "Incline Reverse Fly",
       "category": "strength",
       "pattern": "raise",
@@ -466,6 +471,7 @@
     {
       "id": "ex_06_superman_pull_down",
       "name": "슈퍼맨 풀 다운",
+      "shortName": "슈퍼맨 풀다운",
       "nameEn": "Superman Pull Down",
       "category": "strength",
       "pattern": "pull-horizontal",
@@ -552,6 +558,7 @@
     {
       "id": "ex_07_seated_arnold_press",
       "name": "시티드 아놀드 프레스",
+      "shortName": "아놀드 프레스",
       "nameEn": "Seated Arnold Press",
       "category": "strength",
       "pattern": "push-vertical",
@@ -642,6 +649,7 @@
     {
       "id": "ex_08_alternating_lateral_raise",
       "name": "얼터네이팅 레터럴 레이즈",
+      "shortName": "레터럴 레이즈",
       "nameEn": "Alternating Lateral Raise",
       "category": "strength",
       "pattern": "raise",
@@ -732,6 +740,7 @@
     {
       "id": "ex_09_dead_bug_hold",
       "name": "데드버그 덤벨 홀드",
+      "shortName": "데드버그",
       "nameEn": "Dead Bug Dumbbell Hold",
       "category": "strength",
       "pattern": "core",
@@ -825,6 +834,7 @@
     {
       "id": "ex_10_incline_push_up",
       "name": "인클라인 푸시업",
+      "shortName": "인클라인 푸시업",
       "nameEn": "Incline Push Up",
       "category": "strength",
       "pattern": "push-horizontal",
@@ -921,6 +931,7 @@
     {
       "id": "ex_11_banded_plate_hip_thrust",
       "name": "힙업밴드 원판 힙 쓰러스트",
+      "shortName": "힙 쓰러스트",
       "nameEn": "Banded Plate Hip Thrust",
       "category": "strength",
       "pattern": "bridge",
@@ -1014,6 +1025,7 @@
     {
       "id": "ex_12_banded_glute_bridge",
       "name": "힙업밴드 글루트 브릿지",
+      "shortName": "글루트 브릿지",
       "nameEn": "Banded Glute Bridge",
       "category": "strength",
       "pattern": "bridge",
@@ -1100,6 +1112,7 @@
     {
       "id": "ex_13_single_leg_glute_bridge",
       "name": "원레그 글루트 브릿지",
+      "shortName": "원레그 브릿지",
       "nameEn": "Single Leg Glute Bridge",
       "category": "strength",
       "pattern": "bridge",
@@ -1186,6 +1199,7 @@
     {
       "id": "ex_14_banded_clamshell",
       "name": "사이드 라잉 클램쉘",
+      "shortName": "클램쉘",
       "nameEn": "Banded Clamshell",
       "category": "strength",
       "pattern": "hip-abduction",
@@ -1271,6 +1285,7 @@
     {
       "id": "ex_15_prone_bench_kickback",
       "name": "프론 벤치 글루트 킥백",
+      "shortName": "벤치 킥백",
       "nameEn": "Prone Bench Kickback",
       "category": "strength",
       "pattern": "hip-extension",
@@ -1357,6 +1372,7 @@
     {
       "id": "ex_16_stationary_bike",
       "name": "실내자전거",
+      "shortName": "실내자전거",
       "nameEn": "Stationary Bike",
       "category": "conditioning",
       "pattern": "cardio",
@@ -1449,6 +1465,7 @@
     {
       "id": "ex_17_band_pull_apart",
       "name": "밴드 풀어파트",
+      "shortName": "풀어파트",
       "nameEn": "Band Pull Apart",
       "category": "warmup",
       "pattern": "mobility",
@@ -1538,6 +1555,7 @@
     {
       "id": "ex_18_band_external_rotation",
       "name": "밴드 어깨 외회전",
+      "shortName": "어깨 외회전",
       "nameEn": "Band External Rotation",
       "category": "warmup",
       "pattern": "mobility",
@@ -1625,6 +1643,7 @@
     {
       "id": "ex_19_seated_thoracic_rotation",
       "name": "벤치에 앉아 등 돌리기",
+      "shortName": "등 돌리기",
       "nameEn": "Seated Thoracic Rotation",
       "category": "warmup",
       "pattern": "mobility",
@@ -1708,6 +1727,7 @@
     {
       "id": "ex_20_standing_hip_circle",
       "name": "벽 짚고 고관절 원 그리기",
+      "shortName": "고관절 원",
       "nameEn": "Standing Hip Circle",
       "category": "warmup",
       "pattern": "mobility",
@@ -1796,6 +1816,7 @@
     {
       "id": "ex_21_supine_figure4_stretch",
       "name": "누워서 4자 둔근 스트레칭",
+      "shortName": "4자 스트레칭",
       "nameEn": "Supine Figure Four Stretch",
       "category": "cooldown",
       "pattern": "stretch",
@@ -1876,6 +1897,7 @@
     {
       "id": "ex_22_supine_hamstring_band_stretch",
       "name": "누워서 밴드 햄스트링 스트레칭",
+      "shortName": "햄스트링",
       "nameEn": "Supine Hamstring Band Stretch",
       "category": "cooldown",
       "pattern": "stretch",
@@ -1967,6 +1989,7 @@
     {
       "id": "ex_23_wall_chest_stretch",
       "name": "벽 가슴 스트레칭",
+      "shortName": "가슴 스트레칭",
       "nameEn": "Wall Chest Stretch",
       "category": "cooldown",
       "pattern": "stretch",
@@ -2052,6 +2075,7 @@
     {
       "id": "ex_24_massage_ball_upper_back",
       "name": "벽에 기대 마사지볼 등 풀기",
+      "shortName": "마사지볼 등",
       "nameEn": "Wall Massage Ball Upper Back Release",
       "category": "cooldown",
       "pattern": "release",
@@ -2132,6 +2156,7 @@
     {
       "id": "ex_25_supine_heel_slide",
       "name": "누워서 발뒤꿈치 미끄러뜨리기",
+      "shortName": "발뒤꿈치 밀기",
       "nameEn": "Supine Heel Slide",
       "category": "warmup",
       "pattern": "mobility",
@@ -2216,6 +2241,7 @@
     {
       "id": "ex_26_band_good_morning",
       "name": "밴드 굿모닝",
+      "shortName": "굿모닝",
       "nameEn": "Band Good Morning",
       "category": "strength",
       "pattern": "hinge",
@@ -2307,6 +2333,7 @@
     {
       "id": "ex_27_band_terminal_knee_extension",
       "name": "밴드 무릎 끝 펴기(TKE)",
+      "shortName": "무릎 끝 펴기",
       "nameEn": "Band Terminal Knee Extension",
       "category": "strength",
       "pattern": "knee-extension",
@@ -2391,6 +2418,7 @@
     {
       "id": "ex_28_seated_band_lat_pulldown",
       "name": "앉아서 밴드 랫 풀다운",
+      "shortName": "랫 풀다운",
       "nameEn": "Seated Band Lat Pulldown",
       "category": "strength",
       "pattern": "pull-vertical",
@@ -2483,6 +2511,7 @@
     {
       "id": "ex_29_band_curl",
       "name": "밴드 컬",
+      "shortName": "밴드 컬",
       "nameEn": "Band Curl",
       "category": "strength",
       "pattern": "curl",
@@ -2566,6 +2595,7 @@
     {
       "id": "ex_30_band_pallof_press",
       "name": "밴드 팔로프 프레스",
+      "shortName": "팔로프 프레스",
       "nameEn": "Band Pallof Press",
       "category": "strength",
       "pattern": "anti-rotation",
@@ -2656,6 +2686,7 @@
     {
       "id": "ex_31_strap_hanging_knee_raise",
       "name": "암 슬링 행잉 니 레이즈",
+      "shortName": "행잉 니 레이즈",
       "nameEn": "Ab Strap Hanging Knee Raise",
       "category": "strength",
       "pattern": "core",
@@ -2742,6 +2773,7 @@
     {
       "id": "ex_32_incline_db_press",
       "name": "인클라인 덤벨 프레스",
+      "shortName": "인클라인 프레스",
       "nameEn": "Incline Dumbbell Press",
       "category": "strength",
       "pattern": "push-horizontal",
@@ -2834,6 +2866,7 @@
     {
       "id": "ex_33_chest_supported_db_row",
       "name": "인클라인 벤치 엎드려 덤벨 로우",
+      "shortName": "엎드려 로우",
       "nameEn": "Chest Supported Dumbbell Row",
       "category": "strength",
       "pattern": "pull-horizontal",
@@ -2921,6 +2954,7 @@
     {
       "id": "ex_34_lying_db_triceps_extension",
       "name": "누워서 덤벨 트라이셉스 익스텐션",
+      "shortName": "트라이셉스",
       "nameEn": "Lying Dumbbell Triceps Extension",
       "category": "strength",
       "pattern": "push-vertical",
@@ -3010,6 +3044,7 @@
     {
       "id": "ex_35_seated_db_hammer_curl",
       "name": "앉아서 덤벨 해머 컬",
+      "shortName": "해머 컬",
       "nameEn": "Seated Dumbbell Hammer Curl",
       "category": "strength",
       "pattern": "curl",
@@ -3094,6 +3129,7 @@
     {
       "id": "ex_36_db_romanian_deadlift",
       "name": "덤벨 루마니안 데드리프트",
+      "shortName": "루마니안 데드",
       "nameEn": "Dumbbell Romanian Deadlift",
       "category": "strength",
       "pattern": "hinge",
@@ -3186,6 +3222,7 @@
     {
       "id": "ex_37_side_plank",
       "name": "사이드 플랭크",
+      "shortName": "사이드 플랭크",
       "nameEn": "Side Plank",
       "category": "strength",
       "pattern": "core",
@@ -3268,6 +3305,7 @@
     {
       "id": "ex_38_supine_spinal_twist",
       "name": "누워서 척추 비틀기",
+      "shortName": "척추 비틀기",
       "nameEn": "Supine Spinal Twist",
       "category": "cooldown",
       "pattern": "stretch",
@@ -3348,6 +3386,7 @@
     {
       "id": "ex_39_massage_ball_glute",
       "name": "누워서 마사지볼 둔근 풀기",
+      "shortName": "마사지볼 둔근",
       "nameEn": "Supine Glute Massage Ball Release",
       "category": "cooldown",
       "pattern": "release",
