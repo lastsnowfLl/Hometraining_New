@@ -1,5 +1,10 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-12 — T16-C 통합 (Claude)
+
+- js/core/storage.js·session.js·index.js(discardActive), test.mjs. validate.mjs 통과, FINAL PASS GROUPS 33.
+- 브라우저(저장소 앱, 미리보기 보정 없이): 옛 버전 active(없어진 루틴·빈 steps) → 홈 정상 표시, 오류 0. 정상 active가 있을 때 다른 루틴 시작은 아직 무반응 — T16-G 대기.
+
 ## 2026-12-12 — '시작이 안 됨' 원인 (Claude)
 
 - 재현: ① 진행 중 운동이 있으면 startSession throw → 버튼 무반응(오류 처리 없음). ② 옛 버전 active(없어진 루틴·빈 steps)가 남으면 홈 빈 화면(`reading 'durationSec'`). → T16-C(core: 무효 active 정리, discardActive), T16-G(시작 전 확인 시트, try/catch).

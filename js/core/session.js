@@ -48,7 +48,7 @@ function build(a, by) {
         complete({
           durationSec: step().durationSec
         });
-      else if (a.phase === "rest")
+      else if (!closed && a.phase === "rest")
         advance();
     }
   });
@@ -158,7 +158,7 @@ function build(a, by) {
     startWork,
     // 현재 휴식 시간을 연장한다.
     addRest(sec) {
-      if (a.phase !== "rest" || !Number.isFinite(sec) || sec <= 0)
+      if (closed || a.phase !== "rest" || !Number.isFinite(sec) || sec <= 0)
         return;
       if (a.paused)
         a.pausedRemainingMs += sec * 1000;
@@ -171,12 +171,12 @@ function build(a, by) {
     },
     // 현재 휴식을 건너뛴다.
     skipRest() {
-      if (a.phase === "rest")
+      if (!closed && a.phase === "rest")
         advance();
     },
     // 현재 세트를 건너뛴다.
     skipStep() {
-      if (["ready", "work", "rest"].includes(a.phase))
+      if (!closed && ["ready", "work", "rest"].includes(a.phase))
         advance(false);
     },
     // 현재 블록의 남은 동일 종목을 지정된 대체 운동으로 바꾼다.
@@ -275,6 +275,7 @@ function build(a, by) {
     },
     // 진행 중인 세션을 폐기한다.
     abandon() {
+      if (closed) return;
       stop();
       closed = true;
       clearActive();
@@ -344,8 +345,20 @@ export async function resumeSession() {
     live = null;
     return null;
   }
-  const { exercisesById } = await loadData();
+  const { routines, exercisesById } = await loadData();
+  if (!routines.some(r => r.id === a.routineId)
+    || a.steps.some(step => !Object.hasOwn(exercisesById, step.exerciseId))) {
+    discardActive();
+    return null;
+  }
   live?._detach();
   live = build(a, exercisesById);
   return live;
+}
+
+// 진행 중인 운동만 버리고 타이머를 정지한다. 완료 기록은 유지한다.
+export function discardActive() {
+  live?._detach();
+  live = null;
+  clearActive();
 }

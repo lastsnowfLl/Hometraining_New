@@ -73,8 +73,12 @@ export function getActive() {
   return read(keys.active, () => null, v => v === null
     || typeof v.routineId === "string"
     && Array.isArray(v.steps)
+    && v.steps.length > 0
+    && v.steps.every(step => step && typeof step.exerciseId === "string")
     && Array.isArray(v.sets)
     && Number.isInteger(v.stepIndex)
+    && v.stepIndex >= 0
+    && (v.phase === "done" ? v.stepIndex <= v.steps.length : v.stepIndex < v.steps.length)
     && ["ready", "work", "rest", "done"].includes(v.phase));
 }
 // 진행 중인 운동 상태를 저장한다.

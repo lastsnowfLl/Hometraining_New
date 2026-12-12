@@ -116,4 +116,65 @@ await test('calendar empty and invalid month', () => {
   assert.equal(calendar(null).summary.total, 0);
   assert.equal(c.monthCalendar(null, null, 2026, 12, calendarNow).summary.total, 0);
 });
+await test('stale active invalid structure is removed', async () => {
+  const s = await c.startSession(routines[0].id);
+  const valid = c.getActive();
+  s.abandon();
+  for (const patch of [
+    {routineId:'day5_full_circuit', steps:[], stepIndex:3},
+    {stepIndex:-1}, {stepIndex:valid.steps.length},
+    {steps:[null]}, {steps:[{}]}, {steps:[{exerciseId:42}]}
+  ]) {
+    c.saveActive({...valid, ...patch});
+    assert.equal(c.getActive(), null);
+    assert.equal(m.has('ht2.active'), false);
+    assert.equal(await c.resumeSession(), null);
+  }
+  c.saveActive({...valid, phase:'done', stepIndex:valid.steps.length});
+  assert.equal(c.getActive().phase, 'done');
+  c.discardActive();
+});
+await test('stale routine or exercise reference is removed', async () => {
+  const s = await c.startSession(routines[0].id);
+  const valid = c.getActive();
+  s.abandon();
+  for (const patch of [
+    {routineId:'day5_full_circuit'},
+    {steps:[...valid.steps.slice(0,-1), {...valid.steps.at(-1), exerciseId:'missing'}]},
+    {steps:[{exerciseId:'toString'}]}
+  ]) {
+    c.saveActive({...valid, ...patch});
+    assert(c.getActive());
+    assert.equal(await c.resumeSession(), null);
+    assert.equal(m.has('ht2.active'), false);
+  }
+});
+await test('valid active resumes unchanged and blocks another start', async () => {
+  const s = await c.startSession(routines[0].id);
+  s.skipStep();
+  const before = c.getActive();
+  const restored = await c.resumeSession();
+  assert.deepEqual(c.getActive(), before);
+  assert.equal(restored.current().step.exerciseId, before.steps[before.stepIndex].exerciseId);
+  await assert.rejects(c.startSession(routines[1].id), /진행 중인 운동을 먼저 종료하세요/);
+  c.discardActive();
+});
+await test('discard active stops timer, preserves records and allows new start', async () => {
+  const records = c.getRecords();
+  const s = await c.startSession(routines[2].id);
+  skipTo(s, exercises[15].id);
+  s.startWork();
+  let ticks = 0;
+  s.on('tick', () => ticks++);
+  c.discardActive();
+  assert.equal(c.getActive(), null);
+  assert.deepEqual(c.getRecords(), records);
+  const next = await c.startSession(routines[1].id);
+  s.skipStep(); s.abandon();
+  await new Promise(resolve => setTimeout(resolve, 350));
+  assert.equal(ticks, 0);
+  assert.equal(c.getActive().routineId, routines[1].id);
+  assert.deepEqual(c.getRecords(), records);
+  next.abandon();
+});
 console.log('FINAL PASS GROUPS',count);
