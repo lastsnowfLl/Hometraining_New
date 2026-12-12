@@ -2,7 +2,7 @@
 
 작성: Claude (PM·테크 리드) · 2026-12-12
 대상: 화면을 만드는 Gemini. 색·글꼴·크기 값은 `css/tokens.css`의 변수만 쓴다.
-화면 시안: `docs/design/mock-home.jpg`, `mock-run.jpg`, `mock-rest.jpg` (모양을 그대로 따라 만든다). 시안과 이 문서가 다르면 이 문서를 따른다.
+화면 시안: `docs/design/mock-all.jpg` (홈·실행·휴식 3장을 한 장에 모은 이미지, 낱장은 `mock-home.jpg`·`mock-run.jpg`·`mock-rest.jpg`). 배치를 그대로 따라 만든다. 시안과 이 문서가 다르면 이 문서를 따른다.
 
 ---
 
