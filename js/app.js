@@ -1,280 +1,293 @@
-// 앱 엔트리 포인트 · 해시 라우팅 · Screen Wake Lock
-// 통합 시 연결된 실제 코어 모듈 (수정 금지)
-import * as core from './core/index.js';
-import { playBeep, formatTimerShort, formatElapsed, closeSheet } from './ui/components.js';
+// HT2 앱 엔트리 및 해시 라우터 (v2.2: #/calendar 추가)
 import {
   renderHomeView,
+  renderCalendarView,
   renderRunView,
   renderDoneView,
   renderHistoryView
 } from './ui/views.js';
+import { formatTimerShort, formatElapsed } from './ui/components.js';
 
-let appData = null;
-let currentSession = null;
-let sessionUnsubs = [];
-let wakeLock = null;
-let sessionStartedAtMs = Date.now();
+let core = null;
+let data = null;
+let activeSession = null;
 let elapsedTimerId = null;
-let isSessionPaused = false;
-let currentRestTotalMs = 0;
-let sideSwitchTriggeredKey = null;
-let sideSwitchBannerTimer = null;
+let sessionStartMs = 0;
+let elapsedMs = 0;
+let isPaused = false;
+let restTotalMs = 0;
+let audioCtx = null;
 
-// Screen Wake Lock 요청 (운동 중 화면 꺼짐 방지)
-async function requestWakeLock() {
-  if (!('wakeLock' in navigator)) return;
+// 코어 모듈 로드 (통합 환경에서는 ./core/index.js, 단독 실행 시 ./core/_mock.js)
+async function loadCoreModule() {
+  // 통합: 실제 코어만 쓴다. 실패 시 목업으로 바꾸면 기록이 저장되지 않는 것처럼 보이므로 오류를 그대로 낸다(Claude, T15 통합).
+  return await import('./core/index.js');
+}
+
+function playBeep() {
   try {
-    wakeLock = await navigator.wakeLock.request('screen');
+    const settings = core?.getSettings ? core.getSettings() : { sound: true, vibrate: true };
+    if (settings.vibrate && navigator.vibrate) {
+      navigator.vibrate(60);
+    }
+    if (!settings.sound) return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!audioCtx) audioCtx = new AudioCtx();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = 880;
+    gain.gain.value = 0.08;
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.09);
   } catch (_) {
-    // 미지원 또는 권한 거부 시 무시
+    // 오디오 자동재생 제한 시 무시
   }
 }
 
-function releaseWakeLock() {
-  if (wakeLock) {
-    wakeLock.release().catch(() => {});
-    wakeLock = null;
-  }
-}
-
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && location.hash === '#/run') {
-    requestWakeLock();
-  }
-});
-
-// 경과 시간 표시 타이머
-function startElapsedClock() {
-  stopElapsedClock();
+function startElapsedTicker() {
+  stopElapsedTicker();
+  if (!sessionStartMs) sessionStartMs = Date.now() - elapsedMs;
   elapsedTimerId = setInterval(() => {
-    if (isSessionPaused) return;
+    if (isPaused) return;
+    elapsedMs = Date.now() - sessionStartMs;
     const el = document.getElementById('run-elapsed-text');
-    if (el) el.textContent = formatElapsed(Date.now() - sessionStartedAtMs);
+    if (el) el.textContent = formatElapsed(elapsedMs);
   }, 1000);
 }
 
-function stopElapsedClock() {
+function stopElapsedTicker() {
   if (elapsedTimerId) {
     clearInterval(elapsedTimerId);
     elapsedTimerId = null;
   }
 }
 
-// 기존 세션 이벤트 구독 해제
-function unbindSessionEvents() {
-  sessionUnsubs.forEach((unsub) => {
-    if (typeof unsub === 'function') unsub();
-  });
-  sessionUnsubs = [];
+function parseHash() {
+  const raw = (window.location.hash || '#/home').replace(/^#/, '');
+  const [pathPart, queryPart] = raw.split('?');
+  const path = pathPart || '/home';
+  const params = new URLSearchParams(queryPart || '');
+  return { path, params };
 }
 
-// 세션 이벤트 연결
-function syncSideSwitchInitialState(cur) {
-  if (sideSwitchBannerTimer) {
-    clearTimeout(sideSwitchBannerTimer);
-    sideSwitchBannerTimer = null;
-  }
-  if (cur?.phase === 'work' && cur.step?.mode === 'time' && cur.step?.perSide) {
-    const halfMs = (cur.step.durationSec || 0) * 1000;
-    const key = `${cur.step.index}:${cur.step.exerciseId}`;
-    sideSwitchTriggeredKey = cur.remainingMs <= halfMs ? key : null;
-  } else {
-    sideSwitchTriggeredKey = null;
-  }
+function updateNavBar(path) {
+  const navBar = document.getElementById('nav-bar');
+  if (!navBar) return;
+  const hideNav = path === '/run' || path === '/done';
+  navBar.style.display = hideNav ? 'none' : '';
+  const items = navBar.querySelectorAll('.nav-item');
+  items.forEach((el) => {
+    const target = el.dataset.route;
+    const isActive = path === target || (path === '' && target === '/home');
+    el.classList.toggle('active', isActive);
+    if (isActive) el.setAttribute('aria-current', 'page');
+    else el.removeAttribute('aria-current');
+  });
 }
 
 function bindSessionEvents(session) {
-  unbindSessionEvents();
-  isSessionPaused = false;
-  syncSideSwitchInitialState(session.current());
+  let prevSide = null;
+  let bannerTimer = null;
 
-  const activeRaw = core.getActive();
-  sessionStartedAtMs = activeRaw?.startedAt ? new Date(activeRaw.startedAt).getTime() : Date.now();
-
-  const u1 = session.on('change', () => {
-    const cur = session.current();
-    syncSideSwitchInitialState(cur);
-    if (cur?.phase === 'rest') {
-      currentRestTotalMs = Math.max(cur.remainingMs || 0, (cur.step?.restAfterSec || 0) * 1000);
+  session.on('change', () => {
+    const st = session.current();
+    if (st?.phase === 'rest') {
+      restTotalMs = st.remainingMs || 0;
     }
-    if (location.hash === '#/run') renderRoute();
+    prevSide = null;
+    if (parseHash().path === '/run') {
+      renderCurrentRoute();
+    }
   });
 
-  const u2 = session.on('tick', () => {
-    const cur = session.current();
+  session.on('tick', () => {
+    const st = session.current();
+    if (!st) return;
     const timerEl = document.getElementById('live-timer-text');
-    if (timerEl && cur) {
-      timerEl.textContent = formatTimerShort(cur.remainingMs);
-      if (cur.phase === 'rest' && cur.remainingMs <= 1000 && cur.remainingMs > 0) {
-        timerEl.classList.toggle('flash');
+    if (timerEl) {
+      timerEl.textContent = formatTimerShort(st.remainingMs);
+    }
+    if (st.phase === 'rest' && restTotalMs > 0) {
+      const fill = document.getElementById('rest-progress-fill');
+      if (fill) {
+        const ratio = Math.max(0, Math.min(100, (st.remainingMs / restTotalMs) * 100));
+        fill.style.width = `${ratio}%`;
       }
     }
-    // 좌우 시간형 운동 중간 전환 안내 (T5-G)
-    if (cur?.phase === 'work' && cur.step?.mode === 'time' && cur.step?.perSide) {
-      const halfMs = (cur.step.durationSec || 0) * 1000;
-      const key = `${cur.step.index}:${cur.step.exerciseId}`;
-      const sideLabel = document.getElementById('side-direction-label');
-      if (cur.remainingMs <= halfMs) {
-        if (sideLabel) sideLabel.textContent = '오른쪽';
-        if (sideSwitchTriggeredKey !== key && cur.remainingMs > 0) {
-          sideSwitchTriggeredKey = key;
-          playBeep(core.getSettings(), 200);
-          const banner = document.getElementById('side-switch-banner');
-          if (banner) {
-            banner.classList.add('visible');
-            if (sideSwitchBannerTimer) clearTimeout(sideSwitchBannerTimer);
-            sideSwitchBannerTimer = setTimeout(() => {
-              banner.classList.remove('visible');
-              sideSwitchBannerTimer = null;
-            }, 2000);
-          }
+    if (st.phase === 'work' && st.step?.perSide) {
+      const halfMs = (st.step.durationSec || 0) * 1000;
+      const curSide = st.remainingMs <= halfMs ? '오른쪽' : '왼쪽';
+      const lbl = document.getElementById('side-direction-label');
+      if (lbl) lbl.textContent = curSide;
+      if (prevSide === '왼쪽' && curSide === '오른쪽') {
+        playBeep();
+        const banner = document.getElementById('side-switch-banner');
+        if (banner) {
+          banner.classList.add('show');
+          if (bannerTimer) clearTimeout(bannerTimer);
+          bannerTimer = setTimeout(() => banner.classList.remove('show'), 2500);
         }
-      } else if (sideLabel) {
-        sideLabel.textContent = '왼쪽';
       }
-    }
-    const barFill = document.getElementById('rest-progress-fill');
-    if (barFill && cur && cur.phase === 'rest') {
-      if (cur.remainingMs > currentRestTotalMs) currentRestTotalMs = cur.remainingMs;
-      const ratio = currentRestTotalMs > 0 ? Math.max(0, Math.min(100, (cur.remainingMs / currentRestTotalMs) * 100)) : 0;
-      barFill.style.width = `${ratio}%`;
+      prevSide = curSide;
     }
   });
 
-  const u3 = session.on('beep', () => {
-    playBeep(core.getSettings());
-  });
+  session.on('beep', playBeep);
 
-  const u4 = session.on('done', () => {
-    releaseWakeLock();
-    stopElapsedClock();
-    location.hash = '#/done';
+  session.on('done', () => {
+    stopElapsedTicker();
+    window.location.hash = '#/done';
   });
-
-  sessionUnsubs = [u1, u2, u3, u4].filter((fn) => typeof fn === 'function');
 }
 
-// 하단 탭바 활성화 상태 갱신
-function updateNavBar(hash) {
-  const navBar = document.getElementById('nav-bar');
-  const isRunOrDone = hash === '#/run' || hash === '#/done';
-  navBar.style.display = isRunOrDone ? 'none' : 'flex';
-
-  document.getElementById('nav-home')?.classList.toggle('active', hash === '#/home');
-  document.getElementById('nav-history')?.classList.toggle('active', hash === '#/history');
+async function handleStartRoutine(routineId) {
+  if (!core) return;
+  activeSession = await core.startSession(routineId);
+  elapsedMs = 0;
+  sessionStartMs = Date.now();
+  isPaused = false;
+  restTotalMs = 0;
+  bindSessionEvents(activeSession);
+  startElapsedTicker();
+  window.location.hash = '#/run';
 }
 
-// 라우터
-async function renderRoute() {
-  closeSheet();
-  const container = document.getElementById('view-container');
-  const hash = location.hash || '#/home';
-  updateNavBar(hash);
-
-  if (hash === '#/run') {
-    if (!currentSession) {
-      currentSession = await core.resumeSession();
-      if (currentSession) bindSessionEvents(currentSession);
+async function handleResume() {
+  if (!activeSession && core?.resumeSession) {
+    activeSession = await core.resumeSession();
+    if (activeSession) {
+      bindSessionEvents(activeSession);
     }
-    if (!currentSession) {
-      location.hash = '#/home';
-      return;
-    }
-    const cur = currentSession.current();
-    if (cur?.phase === 'rest' && currentRestTotalMs <= 0) {
-      currentRestTotalMs = Math.max(cur.remainingMs || 0, (cur.step?.restAfterSec || 0) * 1000);
-    }
-    requestWakeLock();
-    startElapsedClock();
-    renderRunView(container, {
-      core,
-      data: appData,
-      session: currentSession,
-      elapsedMs: Date.now() - sessionStartedAtMs,
-      isPaused: isSessionPaused,
-      restTotalMs: currentRestTotalMs,
-      onTogglePause: () => {
-        if (!currentSession) return;
-        if (isSessionPaused) {
-          currentSession.resume();
-          isSessionPaused = false;
-        } else {
-          currentSession.pause();
-          isSessionPaused = true;
-        }
-        renderRoute();
-      },
-      onGoHome: () => {
-        releaseWakeLock();
-        stopElapsedClock();
-        location.hash = '#/home';
-      },
-      onGoDone: () => {
-        releaseWakeLock();
-        stopElapsedClock();
-        location.hash = '#/done';
-      }
-    });
-  } else if (hash === '#/done') {
-    releaseWakeLock();
-    stopElapsedClock();
-    if (!currentSession) {
-      currentSession = await core.resumeSession();
-    }
-    renderDoneView(container, {
-      data: appData,
-      session: currentSession,
-      elapsedMs: Date.now() - sessionStartedAtMs,
-      onSaved: () => {
-        unbindSessionEvents();
-        currentSession = null;
-        currentRestTotalMs = 0;
-        location.hash = '#/home';
-      }
-    });
-  } else if (hash === '#/history') {
-    releaseWakeLock();
-    stopElapsedClock();
-    renderHistoryView(container, {
-      core,
-      data: appData,
-      onStartFirst: async () => {
-        const firstRoutine = appData.routines[0];
-        if (!firstRoutine) return;
-        currentSession = await core.startSession(firstRoutine.id);
-        bindSessionEvents(currentSession);
-        location.hash = '#/run';
-      }
-    });
-  } else {
-    releaseWakeLock();
-    stopElapsedClock();
-    const active = currentSession || (await core.resumeSession());
-    renderHomeView(container, {
-      core,
-      data: appData,
-      activeSession: active,
-      onStartRoutine: async (routineId) => {
-        currentSession = await core.startSession(routineId);
-        bindSessionEvents(currentSession);
-        location.hash = '#/run';
-      },
-      onResume: () => {
-        if (active) {
-          currentSession = active;
-          bindSessionEvents(currentSession);
-          location.hash = '#/run';
-        }
-      }
-    });
+  }
+  if (activeSession) {
+    isPaused = false;
+    startElapsedTicker();
+    window.location.hash = '#/run';
   }
 }
 
+function handleTogglePause() {
+  if (!activeSession) return;
+  isPaused = !isPaused;
+  if (isPaused) {
+    activeSession.pause();
+  } else {
+    sessionStartMs = Date.now() - elapsedMs;
+    activeSession.resume();
+  }
+  renderCurrentRoute();
+}
+
+function renderCurrentRoute() {
+  const container = document.getElementById('view-container');
+  if (!container || !core || !data) return;
+
+  const { path, params } = parseHash();
+  updateNavBar(path);
+
+  if (path === '/calendar') {
+    renderCalendarView(container, {
+      core,
+      data,
+      onGoHome: () => {
+        window.location.hash = '#/home';
+      },
+      onOpenHistory: (recordId) => {
+        window.location.hash = recordId
+          ? `#/history?id=${encodeURIComponent(recordId)}`
+          : '#/history';
+      }
+    });
+    return;
+  }
+
+  if (path === '/history') {
+    const focusRecordId = params.get('id') || null;
+    renderHistoryView(container, {
+      core,
+      data,
+      focusRecordId,
+      onStartFirst: () => {
+        const first = data.routines.find((r) => r.day === 1) || data.routines[0];
+        if (first) handleStartRoutine(first.id);
+      }
+    });
+    return;
+  }
+
+  if (path === '/run') {
+    if (!activeSession) {
+      window.location.hash = '#/home';
+      return;
+    }
+    renderRunView(container, {
+      core,
+      data,
+      session: activeSession,
+      elapsedMs,
+      isPaused,
+      restTotalMs,
+      onTogglePause: handleTogglePause,
+      onGoHome: () => {
+        window.location.hash = '#/home';
+      },
+      onGoDone: () => {
+        stopElapsedTicker();
+        window.location.hash = '#/done';
+      }
+    });
+    return;
+  }
+
+  if (path === '/done') {
+    if (!activeSession) {
+      window.location.hash = '#/home';
+      return;
+    }
+    renderDoneView(container, {
+      data,
+      session: activeSession,
+      elapsedMs,
+      onSaved: () => {
+        activeSession = null;
+        stopElapsedTicker();
+        elapsedMs = 0;
+        sessionStartMs = 0;
+        window.location.hash = '#/home';
+      }
+    });
+    return;
+  }
+
+  // 기본: #/home
+  renderHomeView(container, {
+    core,
+    data,
+    activeSession,
+    onStartRoutine: handleStartRoutine,
+    onResume: handleResume
+  });
+}
+
 async function init() {
-  appData = await core.loadData();
-  window.addEventListener('hashchange', renderRoute);
-  if (!location.hash) location.hash = '#/home';
-  else renderRoute();
+  core = await loadCoreModule();
+  data = await core.loadData();
+
+  if (core.getActive && core.getActive() && core.resumeSession) {
+    activeSession = await core.resumeSession();
+    if (activeSession) bindSessionEvents(activeSession);
+  }
+
+  window.addEventListener('hashchange', renderCurrentRoute);
+  if (!window.location.hash) {
+    window.location.hash = '#/home';
+  } else {
+    renderCurrentRoute();
+  }
 }
 
 init();

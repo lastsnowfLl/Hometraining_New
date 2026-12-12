@@ -309,7 +309,65 @@ export async function resumeSession() {
   return activeSessionInstance;
 }
 
-let mockRecords = [];
+// 이번 달(2026-12) 테스트용 샘플 기록 (같은 날 2개 기록 포함)
+let mockRecords = [
+  {
+    id: "s-20261212-0752",
+    routineId: "day3_cardio_core",
+    startedAt: "2026-12-12T06:55:00+09:00",
+    endedAt: "2026-12-12T07:52:00+09:00",
+    sets: Array.from({ length: 18 }, (_, i) => ({
+      exerciseId: i < 15 ? "ex_16_stationary_bike" : "ex_31_strap_hanging_knee_raise",
+      setIndex: i + 1,
+      weightKg: null,
+      reps: i < 15 ? null : 12,
+      durationSec: i < 15 ? 40 : null,
+      completedAt: "2026-12-12T07:50:00+09:00"
+    })),
+    pain: { finger: 0, rightKnee: 0, toe: 0, shoulder: 0 },
+    memo: "유산소와 코어 완료"
+  },
+  {
+    id: "s-20261210-1910",
+    routineId: "day7_recovery",
+    startedAt: "2026-12-10T18:35:00+09:00",
+    endedAt: "2026-12-10T19:10:00+09:00",
+    sets: [
+      { exerciseId: "ex_23_wall_chest_stretch", setIndex: 1, weightKg: null, reps: null, durationSec: 45, completedAt: "2026-12-10T18:50:00+09:00" },
+      { exerciseId: "ex_23_wall_chest_stretch", setIndex: 2, weightKg: null, reps: null, durationSec: 45, completedAt: "2026-12-10T19:05:00+09:00" }
+    ],
+    pain: { finger: 0, rightKnee: 0, toe: 0, shoulder: 0 },
+    memo: "저녁 스트레칭 추가"
+  },
+  {
+    id: "s-20261210-0745",
+    routineId: "day2_lower_a",
+    startedAt: "2026-12-10T06:48:00+09:00",
+    endedAt: "2026-12-10T07:45:00+09:00",
+    sets: [
+      { exerciseId: "ex_11_banded_plate_hip_thrust", setIndex: 1, weightKg: 10, reps: 12, completedAt: "2026-12-10T07:10:00+09:00" },
+      { exerciseId: "ex_11_banded_plate_hip_thrust", setIndex: 2, weightKg: 10, reps: 12, completedAt: "2026-12-10T07:15:00+09:00" },
+      { exerciseId: "ex_11_banded_plate_hip_thrust", setIndex: 3, weightKg: 10, reps: 12, completedAt: "2026-12-10T07:20:00+09:00" },
+      { exerciseId: "ex_11_banded_plate_hip_thrust", setIndex: 4, weightKg: 10, reps: 12, completedAt: "2026-12-10T07:25:00+09:00" }
+    ],
+    pain: { finger: 0, rightKnee: 0, toe: 0, shoulder: 0 },
+    memo: ""
+  },
+  {
+    id: "s-20261209-0740",
+    routineId: "day1_upper_a",
+    startedAt: "2026-12-09T06:40:00+09:00",
+    endedAt: "2026-12-09T07:40:00+09:00",
+    sets: [
+      { exerciseId: "ex_01_floor_press", setIndex: 1, weightKg: 7, reps: 12, completedAt: "2026-12-09T07:05:00+09:00" },
+      { exerciseId: "ex_01_floor_press", setIndex: 2, weightKg: 7, reps: 12, completedAt: "2026-12-09T07:10:00+09:00" },
+      { exerciseId: "ex_01_floor_press", setIndex: 3, weightKg: 7, reps: 11, completedAt: "2026-12-09T07:15:00+09:00" },
+      { exerciseId: "ex_01_floor_press", setIndex: 4, weightKg: 7, reps: 10, completedAt: "2026-12-09T07:20:00+09:00" }
+    ],
+    pain: { finger: 0, rightKnee: 0, toe: 0, shoulder: 1 },
+    memo: ""
+  }
+];
 let mockActive = null;
 let mockSettings = { sound: true, vibrate: true };
 
@@ -568,3 +626,89 @@ export const routines = [
     ]
   }
 ];
+
+// 월간 달력 데이터 생성 (v2.2 규격: 월요일 시작)
+export function monthCalendar(records = [], routineList = routines, year, month) {
+  const kstNow = new Date(Date.now() + 9 * 60 * 60 * 1000);
+  const y = year || kstNow.getUTCFullYear();
+  const m = month || (kstNow.getUTCMonth() + 1);
+  const todayStr = kstNow.toISOString().slice(0, 10);
+
+  const routineMap = new Map((routineList || []).map((r) => [r.id, r]));
+  const byDate = new Map();
+
+  (records || []).forEach((rec) => {
+    const rawDate = rec.startedAt || rec.endedAt || '';
+    const dStr = rawDate.slice(0, 10);
+    if (!dStr) return;
+    const rt = routineMap.get(rec.routineId);
+    const entry = {
+      id: rec.id,
+      routineId: rec.routineId,
+      day: rt ? rt.day : null,
+      kind: rt ? (rt.kind || null) : null,
+      name: rt ? rt.name : rec.routineId,
+      endedAt: rec.endedAt || rec.startedAt,
+      setCount: (rec.sets || []).length
+    };
+    if (!byDate.has(dStr)) byDate.set(dStr, []);
+    byDate.get(dStr).push(entry);
+  });
+
+  byDate.forEach((arr) => {
+    arr.sort((a, b) => new Date(a.endedAt) - new Date(b.endedAt));
+  });
+
+  const firstDay = new Date(Date.UTC(y, m - 1, 1));
+  const lastDay = new Date(Date.UTC(y, m, 0));
+  const startOffset = (firstDay.getUTCDay() + 6) % 7; // 월=0 .. 일=6
+  const startMs = Date.UTC(y, m - 1, 1 - startOffset);
+  const totalCells = Math.ceil((startOffset + lastDay.getUTCDate()) / 7) * 7;
+
+  const weeks = [];
+  let total = 0;
+  let strength = 0;
+  let cardio = 0;
+  let recovery = 0;
+  let activeDays = 0;
+  let longestStreak = 0;
+  let curStreak = 0;
+
+  for (let i = 0; i < totalCells; i += 7) {
+    const week = [];
+    for (let j = 0; j < 7; j++) {
+      const dt = new Date(startMs + (i + j) * 86400000);
+      const dStr = dt.toISOString().slice(0, 10);
+      const inMonth = dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1;
+      const isToday = dStr === todayStr;
+      const isFuture = dStr > todayStr;
+      const sessions = byDate.get(dStr) || [];
+
+      if (inMonth) {
+        if (sessions.length > 0) {
+          activeDays++;
+          curStreak++;
+          if (curStreak > longestStreak) longestStreak = curStreak;
+          sessions.forEach((s) => {
+            total++;
+            if (s.kind === 'strength') strength++;
+            else if (s.kind === 'cardio') cardio++;
+            else if (s.kind === 'recovery') recovery++;
+          });
+        } else {
+          curStreak = 0;
+        }
+      }
+
+      week.push({ date: dStr, inMonth, isToday, isFuture, sessions });
+    }
+    weeks.push(week);
+  }
+
+  return {
+    year: y,
+    month: m,
+    weeks,
+    summary: { total, strength, cardio, recovery, activeDays, longestStreak }
+  };
+}

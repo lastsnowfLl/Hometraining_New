@@ -1,5 +1,11 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-12 — T15-G 통합 (Claude)
+
+- 적용: index.html(하단 탭 홈·달력·기록), js/app.js(#/calendar, #/history?id=), js/ui/views.js(renderCalendarView, 날짜 시트, 기록 자동 펼침), css/style.css, js/core/_mock.js.
+- **통합 수정(Claude):** ① index.html에서 빠진 CSP·robots noindex 메타 복구. ② app.js `loadCoreModule`이 실패 시 _mock.js로 바꾸던 부분 제거(가짜 데이터로 저장된 것처럼 보일 위험). Gemini는 다음 납품에서 이 두 가지를 유지해야 함.
+- 확인(390·320, 오류 0): 빈 달 문구, 기록 5개 → 요약 '5회 · 근력 2 · 유산소 1 · 회복 1 · 최장 연속 4일', 날짜별 원판 색·같은 날 '2'·이전 루틴 테두리 원, 오늘 밑줄, 오늘 누르면 시트(2개), 항목 → #/history?id=s2 해당 기록 펼침, 다음 달 비활성, 이전 달 이동, 하단 탭 3칸.
+
 ## 2026-12-12 — T14-G 통합 (Claude)
 
 - ex_33(인클라인 벤치 가슴 지지, 발바닥 전체), ex_37(골반 단계적 상승, 팔꿈치·발 옆면 지지) 통과 → GIF. **39종 GIF 모두 완료.**

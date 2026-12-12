@@ -1462,3 +1462,296 @@ textarea:focus-visible {
   flex-shrink: 0;
   max-width: 55%;
 }
+
+/* =====================================================================
+   T15-G: 월간 달력 화면 (#/calendar)
+   ===================================================================== */
+.calendar-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: var(--s-4) var(--s-4) var(--s-6);
+  gap: var(--s-4);
+}
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.calendar-month-btn {
+  background: transparent;
+  border: none;
+  color: var(--c-chalk);
+  font-size: var(--t-h1);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  min-height: var(--touch-min);
+  padding: 0 var(--s-2);
+  border-radius: var(--r-input);
+  cursor: pointer;
+}
+
+.calendar-month-btn:active {
+  background-color: var(--c-steel);
+}
+
+.calendar-nav-btn {
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  background: transparent;
+  border: none;
+  color: var(--c-chalk);
+  border-radius: var(--r-input);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.calendar-nav-btn:active:not(:disabled) {
+  background-color: var(--c-steel);
+}
+
+.calendar-nav-btn:disabled {
+  color: var(--c-chalk-3);
+  cursor: default;
+}
+
+.calendar-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-2);
+  font-size: var(--t-small);
+  color: var(--c-chalk-2);
+  line-height: var(--lh-body);
+}
+
+.cal-summary-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-1);
+}
+
+.cal-summary-num {
+  font-family: var(--font-num);
+  font-size: var(--t-body);
+  color: var(--c-chalk);
+  line-height: 1;
+}
+
+.cal-summary-sep {
+  color: var(--c-chalk-3);
+}
+
+.calendar-empty-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-1);
+  font-size: var(--t-small);
+  color: var(--c-chalk-2);
+}
+
+.calendar-empty-bar .btn-text {
+  color: var(--c-chalk);
+  padding-left: 0;
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  border-bottom: 1px solid var(--c-line);
+  padding-bottom: var(--s-2);
+}
+
+.calendar-weekday {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+  font-weight: 600;
+}
+
+.calendar-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.calendar-week-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--s-1);
+}
+
+.calendar-cell {
+  min-height: 58px;
+  padding: var(--s-1) 0;
+  background: transparent;
+  border: none;
+  border-radius: var(--r-input);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--s-2);
+  position: relative;
+}
+
+button.calendar-cell {
+  cursor: pointer;
+}
+
+button.calendar-cell:active {
+  background-color: var(--c-steel);
+}
+
+.calendar-date-num {
+  font-size: var(--t-caption);
+  line-height: 1;
+  color: var(--c-chalk);
+  padding-bottom: var(--s-1);
+  border-bottom: 2px solid transparent;
+}
+
+.calendar-cell.out-month .calendar-date-num {
+  color: var(--c-chalk-3);
+}
+
+.calendar-cell.is-today .calendar-date-num {
+  font-weight: 700;
+  border-bottom-color: var(--c-chalk);
+}
+
+.calendar-plate-slot {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.calendar-plate {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: var(--plate);
+}
+
+.calendar-plate.legacy {
+  background-color: transparent;
+  border: 2px solid var(--c-chalk-2);
+}
+
+.calendar-plate.today-empty {
+  background-color: transparent;
+  border: 1.5px dashed var(--c-chalk-2);
+}
+
+.calendar-plate-count {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 2px;
+  border-radius: 50%;
+  background-color: var(--c-iron);
+  border: 1px solid var(--c-line);
+  color: var(--c-chalk);
+  font-family: var(--font-num);
+  font-size: var(--t-caption);
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: scale(0.8);
+  transform-origin: center;
+}
+
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2) var(--s-4);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--c-line);
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+}
+
+.calendar-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+.calendar-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--plate);
+  flex-shrink: 0;
+}
+
+/* 달력 날짜 바텀 시트 목록 */
+.cal-sheet-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.cal-sheet-item {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: var(--s-3) var(--s-2);
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--c-line);
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cal-sheet-item:active {
+  background-color: var(--c-steel);
+}
+
+.cal-sheet-day {
+  font-family: var(--font-num);
+  font-size: var(--n-stat);
+  line-height: 1;
+  color: var(--plate);
+  width: 32px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.cal-sheet-day.legacy {
+  color: var(--c-chalk-2);
+}
+
+.cal-sheet-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.cal-sheet-name {
+  font-size: var(--t-body);
+  font-weight: 600;
+  color: var(--c-chalk);
+}
+
+.cal-sheet-meta {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+}
