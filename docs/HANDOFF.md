@@ -1,5 +1,10 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-12 — T13-C 통합 (Claude)
+
+- data/routines.json 적용(Claude 초안 그대로). validate.mjs 통과(58.9/59.0/61.5/59.7/57.3/56.3/31.1분).
+- 통합 예외: docs/handoff/T1-C/test.mjs 수정 — 준비운동 검사(첫 2종 ex_25·ex_20, 실내자전거는 cardio만), 소리·자동 완료 테스트 대상 Day 1 → Day 3. FINAL PASS GROUPS 22.
+
 ## 2026-12-12 — v2.1 실내자전거 유산소 날만 (Claude)
 
 - 사용자 요청: 실내자전거가 모든 날에 들어가 있음 → Day 3에만. 규격서 v2.1, validate.mjs(cardio 외 ex_16 금지). 초안 docs/handoff/routines_v2.1_draft.json 검사기 통과(58.9/59.0/61.5/59.7/57.3/56.3/31.1분).

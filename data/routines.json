@@ -14,46 +14,48 @@
           "items": [
             {
               "exerciseId": "ex_25_supine_heel_slide",
+              "sets": 1,
               "restSec": 0,
               "reps": [
                 8,
                 8
-              ],
-              "sets": 1
+              ]
             },
             {
               "exerciseId": "ex_20_standing_hip_circle",
+              "sets": 1,
               "restSec": 0,
               "reps": [
                 8,
                 8
-              ],
-              "sets": 1
+              ]
             },
             {
-              "exerciseId": "ex_16_stationary_bike",
+              "exerciseId": "ex_19_seated_thoracic_rotation",
+              "sets": 1,
               "restSec": 0,
-              "durationSec": 180,
-              "label": "가볍게",
-              "sets": 1
+              "reps": [
+                8,
+                8
+              ]
             },
             {
               "exerciseId": "ex_17_band_pull_apart",
+              "sets": 1,
               "restSec": 0,
               "reps": [
-                12,
-                12
-              ],
-              "sets": 1
+                15,
+                15
+              ]
             },
             {
               "exerciseId": "ex_18_band_external_rotation",
+              "sets": 1,
               "restSec": 0,
               "reps": [
                 12,
                 12
-              ],
-              "sets": 1
+              ]
             }
           ]
         },
@@ -211,28 +213,39 @@
           "items": [
             {
               "exerciseId": "ex_25_supine_heel_slide",
+              "sets": 1,
               "restSec": 0,
               "reps": [
-                8,
-                8
-              ],
-              "sets": 1
+                10,
+                10
+              ]
             },
             {
               "exerciseId": "ex_20_standing_hip_circle",
+              "sets": 1,
               "restSec": 0,
               "reps": [
-                8,
-                8
-              ],
-              "sets": 1
+                10,
+                10
+              ]
             },
             {
-              "exerciseId": "ex_16_stationary_bike",
+              "exerciseId": "ex_12_banded_glute_bridge",
+              "sets": 1,
               "restSec": 0,
-              "durationSec": 240,
-              "label": "가볍게",
-              "sets": 1
+              "reps": [
+                12,
+                12
+              ]
+            },
+            {
+              "exerciseId": "ex_27_band_terminal_knee_extension",
+              "sets": 1,
+              "restSec": 0,
+              "reps": [
+                10,
+                10
+              ]
             }
           ]
         },
@@ -493,46 +506,48 @@
           "items": [
             {
               "exerciseId": "ex_25_supine_heel_slide",
+              "sets": 1,
               "restSec": 0,
               "reps": [
                 8,
                 8
-              ],
-              "sets": 1
+              ]
             },
             {
               "exerciseId": "ex_20_standing_hip_circle",
+              "sets": 1,
               "restSec": 0,
               "reps": [
                 8,
                 8
-              ],
-              "sets": 1
+              ]
             },
             {
-              "exerciseId": "ex_16_stationary_bike",
+              "exerciseId": "ex_19_seated_thoracic_rotation",
+              "sets": 1,
               "restSec": 0,
-              "durationSec": 180,
-              "label": "가볍게",
-              "sets": 1
+              "reps": [
+                8,
+                8
+              ]
             },
             {
               "exerciseId": "ex_17_band_pull_apart",
+              "sets": 1,
+              "restSec": 0,
+              "reps": [
+                15,
+                15
+              ]
+            },
+            {
+              "exerciseId": "ex_18_band_external_rotation",
+              "sets": 1,
               "restSec": 0,
               "reps": [
                 12,
                 12
-              ],
-              "sets": 1
-            },
-            {
-              "exerciseId": "ex_19_seated_thoracic_rotation",
-              "restSec": 0,
-              "reps": [
-                8,
-                8
-              ],
-              "sets": 1
+              ]
             }
           ]
         },
@@ -690,28 +705,39 @@
           "items": [
             {
               "exerciseId": "ex_25_supine_heel_slide",
+              "sets": 1,
               "restSec": 0,
               "reps": [
-                8,
-                8
-              ],
-              "sets": 1
+                10,
+                10
+              ]
             },
             {
               "exerciseId": "ex_20_standing_hip_circle",
+              "sets": 1,
               "restSec": 0,
               "reps": [
-                8,
-                8
-              ],
-              "sets": 1
+                10,
+                10
+              ]
             },
             {
-              "exerciseId": "ex_16_stationary_bike",
+              "exerciseId": "ex_12_banded_glute_bridge",
+              "sets": 1,
               "restSec": 0,
-              "durationSec": 240,
-              "label": "가볍게",
-              "sets": 1
+              "reps": [
+                12,
+                12
+              ]
+            },
+            {
+              "exerciseId": "ex_27_band_terminal_knee_extension",
+              "sets": 1,
+              "restSec": 0,
+              "reps": [
+                10,
+                10
+              ]
             }
           ]
         },
@@ -845,46 +871,48 @@
           "items": [
             {
               "exerciseId": "ex_25_supine_heel_slide",
+              "sets": 1,
               "restSec": 0,
               "reps": [
                 8,
                 8
-              ],
-              "sets": 1
+              ]
             },
             {
               "exerciseId": "ex_20_standing_hip_circle",
+              "sets": 1,
               "restSec": 0,
               "reps": [
                 8,
                 8
-              ],
-              "sets": 1
+              ]
             },
             {
-              "exerciseId": "ex_16_stationary_bike",
+              "exerciseId": "ex_19_seated_thoracic_rotation",
+              "sets": 1,
               "restSec": 0,
-              "durationSec": 180,
-              "label": "가볍게",
-              "sets": 1
+              "reps": [
+                8,
+                8
+              ]
             },
             {
               "exerciseId": "ex_17_band_pull_apart",
+              "sets": 1,
               "restSec": 0,
               "reps": [
-                12,
-                12
-              ],
-              "sets": 1
+                15,
+                15
+              ]
             },
             {
               "exerciseId": "ex_18_band_external_rotation",
+              "sets": 1,
               "restSec": 0,
               "reps": [
                 12,
                 12
-              ],
-              "sets": 1
+              ]
             }
           ]
         },
@@ -1039,37 +1067,39 @@
           "items": [
             {
               "exerciseId": "ex_25_supine_heel_slide",
+              "sets": 1,
               "restSec": 0,
               "reps": [
                 10,
                 10
-              ],
-              "sets": 1
+              ]
             },
             {
               "exerciseId": "ex_20_standing_hip_circle",
+              "sets": 1,
               "restSec": 0,
               "reps": [
                 10,
                 10
-              ],
-              "sets": 1
-            },
-            {
-              "exerciseId": "ex_16_stationary_bike",
-              "restSec": 0,
-              "durationSec": 300,
-              "label": "아주 가볍게",
-              "sets": 1
+              ]
             },
             {
               "exerciseId": "ex_19_seated_thoracic_rotation",
+              "sets": 1,
               "restSec": 0,
               "reps": [
                 10,
                 10
-              ],
-              "sets": 1
+              ]
+            },
+            {
+              "exerciseId": "ex_18_band_external_rotation",
+              "sets": 1,
+              "restSec": 0,
+              "reps": [
+                12,
+                12
+              ]
             }
           ]
         },
