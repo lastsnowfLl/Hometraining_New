@@ -1,5 +1,10 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-12 — 배포 준비 (Claude)
+
+- sw.js VERSION ht2-1 → ht2-2, GIF 캐시 이름 gifs → gifs-2(다시 그린 GIF가 옛 그림으로 남지 않게). 전체 검사: validate.mjs 통과, 스키마 오류 0, test.mjs FINAL PASS GROUPS 33, 서비스워커 등록·오프라인 새로고침 홈 정상, 상표명 0.
+- main 병합은 사용자 'main 병합 승인' 대기.
+
 ## 2026-12-12 — v2.4.2 홈에서 취소 (Claude, 사용자 요청)
 
 - 홈 '진행 중인 운동' 줄에 '취소' 버튼(확인 시트 → 기록 없이 삭제). 줄 제목이 '진행 중인 운동' 대신 루틴 이름으로 나오게 고침(session.routineId가 없을 때 getActive 사용). 확인(390·320, 오류 0).

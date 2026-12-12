@@ -5,11 +5,11 @@
 //    (legacy/ 보관본은 경로가 달라 '@/…/legacy/'로 끝나므로 건드리지 않는다)
 //  - 이 앱 경로 밖의 요청, 다른 출처 요청은 손대지 않는다.
 //  - 정상(200, 같은 출처) 응답만 저장한다.
-const VERSION = 'ht2-1';
+const VERSION = 'ht2-2';
 const PREFIX = 'hometraining-';
 const SCOPE = new URL(self.registration.scope).pathname;        // 예: /Hometraining_New/
 const CACHE = PREFIX + VERSION + '@' + SCOPE;
-const MEDIA = PREFIX + 'gifs@' + SCOPE;                          // GIF는 버전이 바뀌어도 유지(처음 본 것만 저장)
+const MEDIA = PREFIX + 'gifs-2@' + SCOPE;                        // GIF는 버전이 바뀌어도 유지(처음 본 것만 저장)
 const INDEX = new URL('./index.html', self.registration.scope).href;
 
 // 설치 때 받아 두는 앱 뼈대. GIF는 용량이 커서 여기 넣지 않는다.
