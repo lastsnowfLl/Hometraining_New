@@ -1,5 +1,9 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-12 — T18-G 통합 (Claude)
+
+- js/ui/views.js(getSupersetDisplayName). 확인(390·320, 오류 0): '슈퍼세트 · 인클라인 프레스 ↔ 엎드려 로우 · 1/4바퀴', 휴식 다음 '엎드려 로우', Day 3 '서킷 · 행잉 니 레이즈 → 팔로프 프레스 → 슈퍼맨 풀다운 · 1/3바퀴'. T19-G는 이 views.js 위에서 작업해야 함.
+
 ## 2026-12-12 — T18-C 통합 (Claude)
 
 - data/exercises.json: 39종 shortName만 추가(다른 값 변화 없음 확인). validate.mjs 경고 0, FINAL PASS GROUPS 33. 화면은 아직 name 6자 자르기 → T18-G 대기.

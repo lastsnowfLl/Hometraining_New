@@ -490,6 +490,13 @@ function shortenExerciseName(name, maxLen = 6) {
   return `${s.slice(0, maxLen).trimEnd()}…`;
 }
 
+// 슈퍼세트·서킷·휴식·자세 안내용 짧은 이름 (T18-G: shortName 우선, 없으면 name 6자 + …)
+function getSupersetDisplayName(exObj, fallbackId = '') {
+  const short = String(exObj?.shortName || '').trim();
+  if (short) return short;
+  return shortenExerciseName(exObj?.name || fallbackId, 6);
+}
+
 // 현재 스텝의 슈퍼세트/서킷/인터벌 정보 추출 (core 변경 없음)
 function getSupersetContext(step, routine, exercisesById) {
   const block = routine?.blocks?.[step.blockIndex] || null;
@@ -512,6 +519,7 @@ function getSupersetContext(step, routine, exercisesById) {
     list.push({
       id,
       name: exObj?.name || id,
+      displayName: getSupersetDisplayName(exObj, id),
       isCurrent: id === step.exerciseId
     });
   });
@@ -521,6 +529,7 @@ function getSupersetContext(step, routine, exercisesById) {
     list.push({
       id: step.exerciseId,
       name: exObj?.name || step.exerciseId,
+      displayName: getSupersetDisplayName(exObj, step.exerciseId),
       isCurrent: true
     });
   }
@@ -555,7 +564,7 @@ function createSupersetStrip(ctx, step) {
     }
     const nameSpan = document.createElement('span');
     if (item.isCurrent) nameSpan.className = 'superset-current';
-    nameSpan.textContent = shortenExerciseName(item.name, 6);
+    nameSpan.textContent = item.displayName;
     strip.appendChild(nameSpan);
   });
   strip.appendChild(document.createTextNode(` · ${curRound}/${totalRounds}바퀴`));
@@ -706,7 +715,7 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
 
       const nm = document.createElement('span');
       nm.className = 'rest-next-name';
-      nm.textContent = nextEx.name;
+      nm.textContent = isSameBlockNext ? getSupersetDisplayName(nextEx, next.exerciseId) : nextEx.name;
 
       const tgt = document.createElement('div');
       tgt.className = 'rest-next-target';
@@ -976,7 +985,7 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
   if (supersetCtx.isSuperset && supersetCtx.uniqueCount >= 2) {
     const others = supersetCtx.exercises
       .filter((item) => !item.isCurrent)
-      .map((item) => item.name);
+      .map((item) => item.displayName);
     if (others.length > 0) {
       const noteEl = document.createElement('p');
       noteEl.className = 'cue-superset-note';
