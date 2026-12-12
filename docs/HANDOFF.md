@@ -1,5 +1,12 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-12 — v1.5 추가 루틴 '가벼운 유산소' (Claude)
+
+- 사용자 결정: 실내자전거를 따로 20~30분(대화 가능한 강도), 쉬는 날·근력 뒤. 주 4~5회 목표·Day 순서 밖.
+- 규격서 v1.5(4-2 추가 루틴, weeklyProgress.extraDays), routine.schema.json(id extra_easy_ride, day 0~5, targetMinutes 40|30, kind main|extra), validate.mjs(extra는 day 0, 25~35분; 준비·마무리 규칙은 동일).
+- 초안 루틴(준비 3분 + 본 22분 자전거, 약 31.4분)으로 검사기 통과, 현재 core가 읽고 펼치는 것 확인. 현재 weeklyProgress는 extra도 세므로 T12-C에서 수정.
+- 티켓: T12-C(routines.json, stats.js, 테스트), T12-G(홈 '추가 운동' 줄, pickNextRoutine extra 무시, 주간 달력 점, data-day 0).
+
 ## 2026-12-12 — T11-G 발행 (Claude)
 
 - 사용자 제보: 홈 펼침 목록에서 Day 3 실내자전거가 180초 한 줄만 보임. 원인 views.js `seen` Set이 exerciseId당 한 줄만 그려 인터벌·마무리 인터벌이 숨음. 하단 고정 버튼이 펼친 루틴과 다름. → T11-G.

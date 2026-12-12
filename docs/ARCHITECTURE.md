@@ -1,6 +1,6 @@
 # HT2 공통 규격서 v1.4 (홈트 PWA 재제작)
 
-작성: Claude (PM·테크 리드) · 2026-12-12 · v1.1: 디자인 기준(`docs/DESIGN.md`, `css/tokens.css`) 추가, 루틴 이름 형식 정리 · v1.2: 통합 검증 결과 반영(완료 세트 조회 함수, 비율 단위, 출처 URL null 허용) · v1.3: 준비·마무리 운동 9종(ex_17~ex_25) 추가, 준비운동은 하체·고관절 가동성 → 바이크 → (상체 날) 어깨 준비 순서, 스트레칭 마무리 필수 · v1.4.1: 사용자 허용으로 루틴 시간 상한 42 → 45분 · v1.4: 근력 보강 6종(ex_26~ex_31: 햄스트링·허벅지 앞·위에서 당기기·이두·코어 2, ex_31은 암 슬링 행잉 니 레이즈) 추가, 장비에 암 슬링 추가, `progression` 필드 추가
+작성: Claude (PM·테크 리드) · 2026-12-12 · v1.1: 디자인 기준(`docs/DESIGN.md`, `css/tokens.css`) 추가, 루틴 이름 형식 정리 · v1.2: 통합 검증 결과 반영(완료 세트 조회 함수, 비율 단위, 출처 URL null 허용) · v1.3: 준비·마무리 운동 9종(ex_17~ex_25) 추가, 준비운동은 하체·고관절 가동성 → 바이크 → (상체 날) 어깨 준비 순서, 스트레칭 마무리 필수 · v1.5: 추가 루틴 '가벼운 유산소'(kind extra) · v1.4.1: 사용자 허용으로 루틴 시간 상한 42 → 45분 · v1.4: 근력 보강 6종(ex_26~ex_31: 햄스트링·허벅지 앞·위에서 당기기·이두·코어 2, ex_31은 암 슬링 행잉 니 레이즈) 추가, 장비에 암 슬링 추가, `progression` 필드 추가
 이 문서는 Gemini·ChatGPT가 함께 따르는 단일 기준이다. 우선순위: **작업 티켓 > 이 규격서 > ArielYu_Fit 분석 자료**.
 분석 자료 5장의 "AI별 작업 지시서"는 이 규격서로 대체되었으니 따르지 않는다.
 
@@ -228,6 +228,10 @@ Hometraining_New/                   ← 브랜치 rebuild/v2
 - 휴식이 0이고 다음 스텝이 시간형이면 자동으로 이어서 시작(`autoStart`).
 - 항목에 없는 `sets`·`reps`·`durationSec`·`restSec`는 종목 `defaults`에서 채운다. `weightKg`, `label`은 선택.
 - 루틴 ID와 이름: `day1_upper_a` 상체 A, `day2_lower_glutes` 하체와 둔근, `day3_cardio_core` 유산소와 코어, `day4_upper_b` 상체 B, `day5_full_circuit` 전신 서킷. 이름에 "Day 1 ·"를 붙이지 않는다(화면이 Day 숫자를 따로 그린다). `focus`는 14자 이내.
+- **추가 루틴(v1.5):** `kind`(선택, 기본 `"main"`)가 `"extra"`인 루틴은 Day 1~5 순서 밖의 추가 루틴이다. 지금은 하나뿐: `extra_easy_ride` 가벼운 유산소(`day: 0`, `targetMinutes: 30`, focus "실내자전거"). 쉬는 날이나 근력 운동 뒤에 대화할 수 있을 정도의 강도로 탄다.
+  - id는 `extra_`로 시작한다. `day`는 0. 예상 시간은 25~35분.
+  - 주간 목표(주 4~5회) 횟수와 "다음 차례" 순서에 들어가지 않는다. 기록·기록 화면에는 다른 루틴처럼 남는다.
+  - 검사 규칙 11 중 준비(ex_25·ex_20 → 바이크, 4분 이상)와 마무리(ex_21~24 2종, 3분 이상)는 똑같이 지킨다. 상체 준비 규칙과 38~45분 규칙은 적용하지 않는다.
 
 ### 4-3. 허용 값
 
@@ -337,7 +341,7 @@ getSettings(), saveSettings(s), exportBackup() → Blob,
 importBackup(file) → Promise<{ added, skipped }>
 
 // js/core/stats.js
-weeklyProgress(records, weeklyTarget, now) → { done, target, rate, days }   // rate는 0~1 비율(0.25 = 25%). 화면은 ×100 해서 표시
+weeklyProgress(records, weeklyTarget, now) → { done, target, rate, days, extraDays }   // rate는 0~1 비율(0.25 = 25%). 화면은 ×100 해서 표시. routineId가 extra_로 시작하는 기록은 done·rate·days에서 빼고 extraDays[{date, routineId}]에 따로 담는다(v1.5)
 lastPerformed(records, routineId) → Date | null
 lastSetOf(records, exerciseId) → { weightKg, reps } | null
 ```

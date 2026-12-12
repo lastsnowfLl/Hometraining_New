@@ -30,6 +30,7 @@ const UPPER_PREP = ['ex_17_band_pull_apart', 'ex_18_band_external_rotation', 'ex
 const COOLDOWN_IDS = IDS.slice(20, 24); // ex_21~ex_24 마무리운동
 const BANNED_WORDS = ['큐브바이크', '큐바이크', '엑사이더', '커프', '스퀀즈'];
 const ROUTINE_IDS = ['day1_upper_a', 'day2_lower_glutes', 'day3_cardio_core', 'day4_upper_b', 'day5_full_circuit'];
+const EXTRA_IDS = ['extra_easy_ride'];   // v1.5 추가 루틴(kind extra, 주간 횟수 제외)
 const ENUM = {
   category: ['warmup', 'strength', 'conditioning', 'cooldown'],
   pattern: ['push-horizontal', 'push-vertical', 'pull-horizontal', 'pull-vertical', 'raise', 'curl', 'bridge', 'hinge', 'knee-extension', 'hip-abduction', 'hip-extension', 'core', 'anti-rotation', 'cardio', 'mobility', 'stretch', 'release'],
@@ -211,7 +212,15 @@ function estimate(r) {
 const report = [];
 for (const r of routines) {
   const w = r.id ?? '(루틴 id 없음)';
-  if (!ROUTINE_IDS.includes(r.id)) err(w, '정해진 루틴 id가 아닙니다');
+  const extra = r.kind === 'extra';
+  if (r.kind !== undefined && !['main', 'extra'].includes(r.kind)) err(w, 'kind는 main 또는 extra입니다');
+  if (extra) {
+    if (!EXTRA_IDS.includes(r.id)) err(w, '정해진 추가 루틴 id(extra_…)가 아닙니다');
+    if (r.day !== 0) err(w, '추가 루틴의 day는 0입니다');
+  } else {
+    if (!ROUTINE_IDS.includes(r.id)) err(w, '정해진 루틴 id가 아닙니다');
+    if (!(r.day >= 1 && r.day <= 5)) err(w, 'day는 1~5입니다');
+  }
   if (/day\s*\d|·/i.test(r.name ?? '')) err(w, 'name에 "Day n ·"를 붙이지 않습니다');
   if (len(r.focus) > 14) warn(w, `focus가 14자를 넘습니다 (${len(r.focus)}자)`);
   if (!Array.isArray(r.blocks) || !r.blocks.length) { err(w, 'blocks가 비어 있습니다'); continue; }
@@ -241,7 +250,8 @@ for (const r of routines) {
   if (complete) {
     const e = estimate(r);
     report.push(`  ${r.id}: 약 ${e.minutes}분 (준비 ${e.warmupMin}분, 마무리 ${e.cooldownMin}분)`);
-    if (e.minutes < 38 || e.minutes > 45) (partial ? warn : err)(w, `예상 시간 ${e.minutes}분 — 38~45분이어야 합니다`);
+    const [lo, hi] = extra ? [25, 35] : [38, 45];
+    if (e.minutes < lo || e.minutes > hi) (partial ? warn : err)(w, `예상 시간 ${e.minutes}분 — ${lo}~${hi}분이어야 합니다`);
     if (e.warmupMin < 4) err(w, `준비운동이 ${e.warmupMin}분 — 4분 이상이어야 합니다`);
     if (e.cooldownMin < 3) err(w, `마무리운동이 ${e.cooldownMin}분 — 3분 이상이어야 합니다`);
   } else {

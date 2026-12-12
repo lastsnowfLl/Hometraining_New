@@ -37,12 +37,13 @@
               "day2_lower_glutes",
               "day3_cardio_core",
               "day4_upper_b",
-              "day5_full_circuit"
+              "day5_full_circuit",
+              "extra_easy_ride"
             ]
           },
           "day": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "maximum": 5
           },
           "name": {
@@ -53,7 +54,10 @@
             "maxLength": 14
           },
           "targetMinutes": {
-            "const": 40
+            "enum": [
+              40,
+              30
+            ]
           },
           "blocks": {
             "type": "array",
@@ -167,6 +171,12 @@
                 }
               }
             }
+          },
+          "kind": {
+            "enum": [
+              "main",
+              "extra"
+            ]
           }
         }
       }
