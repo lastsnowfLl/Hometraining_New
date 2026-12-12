@@ -370,6 +370,7 @@ export const exercises = [
   {
     id: "ex_01_floor_press",
     name: "플로어 체스트 프레스",
+    progression: "모든 세트에서 12회를 2회 연속 채우면 덤벨을 7kg에서 10kg으로 올립니다.",
     category: "strength",
     mode: "reps",
     perSide: false,

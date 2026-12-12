@@ -1,5 +1,12 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-12 — T10-G 재작업 3종 + T8-G UI 통합 (Claude)
+
+- 키프레임 8장 통과: ex_23(손끝 어깨 아래), ex_03(손바닥 평면 압박), ex_15(지지발 발바닥 전체, 무릎 바닥 안 닿음). GIF 3종 조립(0.4~0.5MB), ex_23 이전 GIF 교체. GIF 총 25종.
+- T8_Gemini_UI_Progression: css/style.css(끝에 .progression-* 추가), js/ui/views.js(자세 보기 패널 안 '다음 단계', textContent 사용), js/core/_mock.js. 사용하는 토큰 모두 tokens.css에 있음.
+- 브라우저 확인(390×844): Day 1 플로어 프레스 '자세 보기' → 다음 단계 문구 표시, 페이지 오류 0. validate.mjs 통과.
+- 남은 GIF: ex_26~ex_31 6종(T8-G 키프레임 대기).
+
 ## 2026-12-12 — T7-G 키프레임 검수·GIF 조립 (Claude)
 
 - 41장 중 11종 33장 통과 → assets/frames/ 반영, GIF·첫 장면 JPG 11쌍 조립(0.36~0.8MB): ex_02, 04, 05, 06, 07, 08, 09, 10, 12, 13, 14. GIF 총 23종.

@@ -655,6 +655,18 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
       <div class="cue-item"><span class="cue-phase">복귀</span><span>${ex.phaseCues.return}</span></div>
     `;
   }
+  if (ex?.progression) {
+    const progBlock = document.createElement('div');
+    progBlock.className = 'progression-block';
+    const progTitle = document.createElement('span');
+    progTitle.className = 'progression-title';
+    progTitle.textContent = '다음 단계';
+    const progText = document.createElement('span');
+    progText.className = 'progression-text';
+    progText.textContent = ex.progression;
+    progBlock.append(progTitle, progText);
+    cuesPanel.appendChild(progBlock);
+  }
 
   const cueBtn = document.createElement('button');
   cueBtn.type = 'button';
