@@ -1,5 +1,12 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-12 — T7-G 키프레임 검수·GIF 조립 (Claude)
+
+- 41장 중 11종 33장 통과 → assets/frames/ 반영, GIF·첫 장면 JPG 11쌍 조립(0.36~0.8MB): ex_02, 04, 05, 06, 07, 08, 09, 10, 12, 13, 14. GIF 총 23종.
+- 반려 3종 → T10-G: ex_23(손이 또 머리 위, 두 번째), ex_03(손가락으로 원판 감아 쥠), ex_15(두 다리가 공중에 뜸). ex_23은 이전 GIF가 그대로 남아 있음(재작업 오면 교체).
+- T8_Gemini_UI_Progression.zip은 미도착. T10-G에서 함께 요청.
+- make_gif.py의 --out은 폴더를 받는다(파일명 아님).
+
 ## 2026-12-12 — T9-C v1.1 통합 (Claude)
 
 - data/routines.json 교체: Day 1 SS3에 ex_29 밴드 컬, Day 5 서킷 B ex_30 → ex_27. 피니셔 유지.
