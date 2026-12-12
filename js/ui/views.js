@@ -472,6 +472,111 @@ export function renderHomeView(container, { core, data, activeSession, onStartRo
   container.appendChild(layout);
 }
 
+// 한국어 받침 여부에 따라 '과'/'와' 반환
+function withGwaWa(word) {
+  const s = String(word || '').trim();
+  if (!s) return '과';
+  const code = s.charCodeAt(s.length - 1);
+  if (code >= 0xAC00 && code <= 0xD7A3) {
+    return (code - 0xAC00) % 28 !== 0 ? '과' : '와';
+  }
+  return '과';
+}
+
+// 종목 이름을 최대 6자로 줄임
+function shortenExerciseName(name, maxLen = 6) {
+  const s = String(name || '').trim();
+  if (s.length <= maxLen) return s;
+  return `${s.slice(0, maxLen).trimEnd()}…`;
+}
+
+// 현재 스텝의 슈퍼세트/서킷/인터벌 정보 추출 (core 변경 없음)
+function getSupersetContext(step, routine, exercisesById) {
+  const block = routine?.blocks?.[step.blockIndex] || null;
+  const blockFormat = step.blockFormat || block?.format || 'straight';
+  if (blockFormat !== 'superset') {
+    return { isSuperset: false, kind: null, exercises: [], uniqueCount: 0 };
+  }
+
+  const rawItems = Array.isArray(block?.items) ? block.items : [];
+  const seen = new Set();
+  const list = [];
+
+  rawItems.forEach((item) => {
+    const id = step.swappedFrom && item.exerciseId === step.swappedFrom
+      ? step.exerciseId
+      : item.exerciseId;
+    if (!id || seen.has(id)) return;
+    seen.add(id);
+    const exObj = exercisesById?.[id];
+    list.push({
+      id,
+      name: exObj?.name || id,
+      isCurrent: id === step.exerciseId
+    });
+  });
+
+  if (list.length === 0 && step.exerciseId) {
+    const exObj = exercisesById?.[step.exerciseId];
+    list.push({
+      id: step.exerciseId,
+      name: exObj?.name || step.exerciseId,
+      isCurrent: true
+    });
+  }
+
+  const uniqueCount = list.length;
+  const kind = uniqueCount >= 3 ? 'circuit' : uniqueCount === 2 ? 'superset' : 'interval';
+  return { isSuperset: true, kind, exercises: list, uniqueCount };
+}
+
+// 운동 화면 상단 슈퍼세트·서킷·인터벌 표시 줄 생성
+function createSupersetStrip(ctx, step) {
+  if (!ctx.isSuperset) return null;
+
+  const strip = document.createElement('div');
+  strip.className = 'superset-strip';
+
+  const curRound = step.setIndex || 1;
+  const totalRounds = step.setTotal || 1;
+
+  if (ctx.kind === 'interval') {
+    strip.textContent = `인터벌 · ${curRound}/${totalRounds}회`;
+    return strip;
+  }
+
+  const prefix = ctx.kind === 'circuit' ? '서킷 · ' : '슈퍼세트 · ';
+  const sep = ctx.kind === 'circuit' ? ' → ' : ' ↔ ';
+
+  strip.appendChild(document.createTextNode(prefix));
+  ctx.exercises.forEach((item, idx) => {
+    if (idx > 0) {
+      strip.appendChild(document.createTextNode(sep));
+    }
+    const nameSpan = document.createElement('span');
+    if (item.isCurrent) nameSpan.className = 'superset-current';
+    nameSpan.textContent = shortenExerciseName(item.name, 6);
+    strip.appendChild(nameSpan);
+  });
+  strip.appendChild(document.createTextNode(` · ${curRound}/${totalRounds}바퀴`));
+
+  return strip;
+}
+
+// PlateBar의 '세트' 단위 문구를 '바퀴'로 교체 (components.js 미수정 호환)
+function replacePlateBarUnit(plateBarEl, newUnit) {
+  if (!plateBarEl) return;
+  const countEl = plateBarEl.querySelector('.plate-bar-count');
+  if (!countEl) return;
+  const walker = document.createTreeWalker(countEl, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    if (node.nodeValue && node.nodeValue.includes('세트')) {
+      node.nodeValue = node.nodeValue.replace(/세트/g, newUnit);
+    }
+  }
+}
+
 // ---------------------------------------------------------------------
 // 2. 실행 & 휴식 화면 (#/run)
 // ---------------------------------------------------------------------
@@ -490,6 +595,7 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
   const routineId = session.routineId || state.routineId || activeMeta?.routineId;
   const routine = data.routines.find((r) => r.id === routineId);
   const dayNum = routine ? routine.day : 1;
+  const supersetCtx = getSupersetContext(step, routine, data.exercisesById);
 
   const appRoot = document.getElementById('app-container');
   if (appRoot) appRoot.dataset.day = String(dayNum);
@@ -560,12 +666,28 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
     timerEl.textContent = formatTimerShort(remainingMs);
     body.appendChild(timerEl);
 
-    // 짧은 안내 문구
+    // 짧은 안내 문구 (T17-G: 슈퍼세트 짝 전환 · 다음 바퀴 시작 표시)
     const guide = document.createElement('p');
     guide.className = 'rest-guide-text';
-    guide.textContent = next && next.exerciseId !== step.exerciseId
-      ? '다음 종목을 준비하며 숨을 고르세요.'
-      : '다음 세트를 준비하며 숨을 고르세요.';
+    const isSameBlockNext = Boolean(
+      supersetCtx.isSuperset &&
+      next &&
+      step.blockIndex !== undefined &&
+      next.blockIndex === step.blockIndex
+    );
+    if (isSameBlockNext) {
+      if ((next.setIndex || 1) > (step.setIndex || 1)) {
+        guide.textContent = `${next.setIndex}바퀴째 시작`;
+      } else if (next.exerciseId !== step.exerciseId) {
+        guide.textContent = '짝 운동으로 넘어가요';
+      } else {
+        guide.textContent = '다음 세트를 준비하며 숨을 고르세요.';
+      }
+    } else {
+      guide.textContent = next && next.exerciseId !== step.exerciseId
+        ? '다음 종목을 준비하며 숨을 고르세요.'
+        : '다음 세트를 준비하며 숨을 고르세요.';
+    }
     body.appendChild(guide);
 
     // 다음 종목 썸네일 미리보기
@@ -697,7 +819,15 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
     })
   );
 
-  // 종목명
+  // 종목명 (T17-G: superset이면 종목 이름 바로 위에 짝·바퀴 한 줄 표시)
+  const titleGroup = document.createElement('div');
+  titleGroup.className = 'exercise-header-group';
+
+  const supersetStrip = createSupersetStrip(supersetCtx, step);
+  if (supersetStrip) {
+    titleGroup.appendChild(supersetStrip);
+  }
+
   const titleRow = document.createElement('div');
   titleRow.className = 'exercise-title-row';
   const exTitle = document.createElement('h1');
@@ -711,7 +841,8 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
     badge.textContent = step.label;
     titleRow.appendChild(badge);
   }
-  body.appendChild(titleRow);
+  titleGroup.appendChild(titleRow);
+  body.appendChild(titleGroup);
 
   // 큰 목표 숫자 + PlateBar
   const metricRow = document.createElement('div');
@@ -742,8 +873,12 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
     total: step.setTotal || 1,
     showCurrent: true,
     showCount: true,
-    inline: true
+    inline: true,
+    unit: supersetCtx.isSuperset ? '바퀴' : '세트'
   });
+  if (supersetCtx.isSuperset) {
+    replacePlateBarUnit(plateBar, '바퀴');
+  }
 
   metricRow.append(targetMetric, plateBar);
   body.appendChild(metricRow);
@@ -838,13 +973,32 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
 
   const cuesPanel = document.createElement('div');
   cuesPanel.className = 'cues-panel';
+  if (supersetCtx.isSuperset && supersetCtx.uniqueCount >= 2) {
+    const others = supersetCtx.exercises
+      .filter((item) => !item.isCurrent)
+      .map((item) => item.name);
+    if (others.length > 0) {
+      const noteEl = document.createElement('p');
+      noteEl.className = 'cue-superset-note';
+      if (others.length === 1) {
+        noteEl.textContent = `이 운동은 ${others[0]}${withGwaWa(others[0])} 번갈아 해요. 한 바퀴 = 두 운동 1세트씩.`;
+      } else {
+        const lastOther = others[others.length - 1];
+        noteEl.textContent = `이 운동은 ${others.join(', ')}${withGwaWa(lastOther)} 차례로 해요. 한 바퀴 = 각 운동 1세트씩.`;
+      }
+      cuesPanel.appendChild(noteEl);
+    }
+  }
   if (ex?.phaseCues) {
-    cuesPanel.innerHTML = `
+    cuesPanel.insertAdjacentHTML(
+      'beforeend',
+      `
       <div class="cue-item"><span class="cue-phase">시작</span><span>${ex.phaseCues.start}</span></div>
       <div class="cue-item"><span class="cue-phase">수축·이완</span><span>${ex.phaseCues.active}</span></div>
       <div class="cue-item"><span class="cue-phase">최대 범위</span><span>${ex.phaseCues.peak}</span></div>
       <div class="cue-item"><span class="cue-phase">복귀</span><span>${ex.phaseCues.return}</span></div>
-    `;
+    `
+    );
   }
   if (ex?.progression) {
     const progBlock = document.createElement('div');

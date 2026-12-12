@@ -1801,3 +1801,33 @@ button.calendar-cell:active {
   opacity: 1;
   transform: translateY(0);
 }
+
+/* =====================================================================
+   T17-G: 운동 중 화면 슈퍼세트·서킷·인터벌 짝 및 바퀴 표시
+   ===================================================================== */
+.exercise-header-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.superset-strip {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+  line-height: var(--lh-body);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.superset-current {
+  color: var(--c-chalk);
+  font-weight: 600;
+}
+
+.cue-superset-note {
+  font-size: var(--t-small);
+  color: var(--c-chalk-2);
+  line-height: var(--lh-body);
+  padding-bottom: var(--s-2);
+  border-bottom: 1px solid var(--c-line);
+}

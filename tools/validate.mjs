@@ -137,6 +137,8 @@ for (const ex of exercises) {
     if (!c) err(w, `phaseCues.${k}가 없습니다`);
     else if (len(c) > 60) err(w, `phaseCues.${k}가 60자를 넘습니다 (${len(c)}자)`);
   }
+  if (ex.shortName === undefined) warn(w, 'shortName(8자 이내 짧은 이름)이 없습니다(v2.3)');
+  else if (typeof ex.shortName !== 'string' || len(ex.shortName) < 1 || len(ex.shortName) > 8) err(w, 'shortName은 1~8자입니다');
   if (ex.progression !== undefined && (typeof ex.progression !== 'string' || len(ex.progression) > 120)) err(w, 'progression은 120자 이내 문장이어야 합니다');
   if (ex.id === 'ex_11_banded_plate_hip_thrust' && !/EZ/.test(ex.progression ?? '')) err(w, 'ex_11 progression에 EZ바 단계가 필요합니다');
   // 풀업바에 매달리는 종목은 반드시 암 슬링(팔꿈치 걸기)으로, 대체 종목과 어깨 대처법 필수

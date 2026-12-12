@@ -537,6 +537,11 @@
         "progression": {
           "type": "string",
           "maxLength": 120
+        },
+        "shortName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
         }
       }
     }
