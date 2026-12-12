@@ -90,7 +90,8 @@
       "source": {
         "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
         "url": null
-      }
+      },
+      "progression": "통증 없이 모든 세트 최대 횟수를 2회 연속 달성하면 덤벨 5→7→10kg. 이후 내리는 시간을 3~4초로 늘린다."
     },
     {
       "id": "ex_02_close_grip_floor_press",
@@ -180,11 +181,12 @@
       "source": {
         "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
         "url": null
-      }
+      },
+      "progression": "팔꿈치 정렬을 유지하며 최대 횟수 2회 연속 달성 시 덤벨 5→7→10kg. 이후 이완을 늦춘다."
     },
     {
       "id": "ex_03_standing_squeeze_press",
-      "name": "스탠딩 체스트 스퀀즈 프레스",
+      "name": "스탠딩 체스트 스퀴즈 프레스",
       "nameEn": "Standing Squeeze Press",
       "category": "strength",
       "pattern": "push-horizontal",
@@ -265,12 +267,13 @@
         "posterUrl": "assets/gifs/ex_03_standing_squeeze_press.jpg",
         "loopDurationSec": 4.0,
         "camera": "전면 45°",
-        "alt": "스탠딩 체스트 스퀀즈 프레스 시작부터 복귀까지의 동작"
+        "alt": "스탠딩 체스트 스퀴즈 프레스 시작부터 복귀까지의 동작"
       },
       "source": {
         "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
         "url": null
-      }
+      },
+      "progression": "원판을 안정적으로 지지하며 최대 횟수 2회 연속 달성 시 이완 시간을 3초로 늘린다."
     },
     {
       "id": "ex_04_bent_over_band_row",
@@ -365,7 +368,8 @@
       "source": {
         "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
         "url": null
-      }
+      },
+      "progression": "몸통을 고정하고 최대 횟수 2회 연속 달성 시 밴드 저항을 한 단계 올린다."
     },
     {
       "id": "ex_05_incline_reverse_fly",
@@ -456,7 +460,8 @@
       "source": {
         "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
         "url": null
-      }
+      },
+      "progression": "어깨 통증 없이 최대 횟수 2회 연속 달성 시 먼저 이완을 3초로 늘리고 이후 낮은 저항부터 올린다."
     },
     {
       "id": "ex_06_superman_pull_down",
@@ -541,7 +546,8 @@
       "source": {
         "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
         "url": null
-      }
+      },
+      "progression": "허리와 어깨가 편한 상태로 최대 횟수 2회 연속 달성 시 수축 정지를 1초 늘린다."
     },
     {
       "id": "ex_07_seated_arnold_press",
@@ -630,7 +636,8 @@
       "source": {
         "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
         "url": null
-      }
+      },
+      "progression": "머리 위 동작이 통증 없이 안정적일 때만 최대 횟수 2회 연속 달성 후 부하를 한 단계 올린다."
     },
     {
       "id": "ex_08_alternating_lateral_raise",
@@ -719,7 +726,8 @@
       "source": {
         "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
         "url": null
-      }
+      },
+      "progression": "어깨 통증 없이 좌우 최대 횟수 2회 연속 달성 시 이완을 3초로 늘리고 이후 저항을 높인다."
     },
     {
       "id": "ex_09_dead_bug_hold",
@@ -811,7 +819,8 @@
       "source": {
         "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
         "url": null
-      }
+      },
+      "progression": "허리가 뜨지 않고 좌우 최대 횟수 2회 연속 달성 시 다리 내리는 시간을 3초로 늘린다."
     },
     {
       "id": "ex_10_incline_push_up",
@@ -906,7 +915,8 @@
       "source": {
         "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
         "url": null
-      }
+      },
+      "progression": "발바닥 전체 지지와 무통 자세로 최대 횟수 2회 연속 달성 시 이완을 3초로 늘린다."
     },
     {
       "id": "ex_11_banded_plate_hip_thrust",
@@ -998,7 +1008,8 @@
       "source": {
         "title": "Day 1 - 40-Min Glutes & Legs Workout",
         "url": "https://www.youtube.com/watch?v=bgRMiUtF1fs"
-      }
+      },
+      "progression": "원판 20kg로 12회를 모든 세트에서 통증 없이 2회 연속 달성하면 안전한 보조 세팅이 가능할 때 EZ바에 원판을 끼워 골반에 얹는다(수건 덧대기, 손은 균형만)."
     },
     {
       "id": "ex_12_banded_glute_bridge",
@@ -1083,7 +1094,8 @@
       "source": {
         "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
         "url": null
-      }
+      },
+      "progression": "골반 수평을 유지하며 최대 횟수 2회 연속 달성 시 정점 정지를 2초로 늘린다."
     },
     {
       "id": "ex_13_single_leg_glute_bridge",
@@ -1168,7 +1180,8 @@
       "source": {
         "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
         "url": null
-      }
+      },
+      "progression": "양쪽 골반을 안정적으로 유지하며 최대 횟수 2회 연속 달성 시 정점 정지를 1초 늘린다."
     },
     {
       "id": "ex_14_banded_clamshell",
@@ -1252,7 +1265,8 @@
       "source": {
         "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
         "url": null
-      }
+      },
+      "progression": "골반이 돌아가지 않고 좌우 최대 횟수 2회 연속 달성 시 힙업밴드 저항을 한 단계 올린다."
     },
     {
       "id": "ex_15_prone_bench_kickback",
@@ -1337,7 +1351,8 @@
       "source": {
         "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
         "url": null
-      }
+      },
+      "progression": "허리 반동 없이 좌우 최대 횟수 2회 연속 달성 시 정점 정지를 2초로 늘린다."
     },
     {
       "id": "ex_16_stationary_bike",
@@ -2197,6 +2212,532 @@
         "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
         "url": null
       }
+    },
+    {
+      "id": "ex_26_band_good_morning",
+      "name": "밴드 굿모닝",
+      "nameEn": "Band Good Morning",
+      "category": "strength",
+      "pattern": "hinge",
+      "muscles": {
+        "primary": [
+          "hamstrings",
+          "glutes"
+        ],
+        "secondary": [
+          "core"
+        ]
+      },
+      "equipment": [
+        "resistance-band"
+      ],
+      "mode": "reps",
+      "perSide": false,
+      "load": {
+        "type": "band",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 3,
+        "reps": [
+          12,
+          15
+        ],
+        "durationSec": null,
+        "restSec": 45
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1,
+        "peakHoldSec": 0.5,
+        "returnSec": 2
+      },
+      "phaseCues": {
+        "start": "밴드를 발바닥 중앙으로 밟고 어깨 승모근 위에 건다.",
+        "active": "무릎 각도를 유지하며 엉덩이를 뒤로 빼고 상체를 숙인다.",
+        "peak": "허리 중립을 유지하고 엉덩이를 앞으로 보내 선다.",
+        "return": "2초 동안 제어하며 다시 힙힌지한다."
+      },
+      "rom": "무릎 15~20° 유지, 고관절 굴곡 약 30~60° 이내",
+      "safety": {
+        "finger": "none",
+        "knee": "shallow",
+        "shoulder": "caution",
+        "impact": false,
+        "toeLoad": false
+      },
+      "painModifications": [
+        {
+          "area": "rightKnee",
+          "action": "무릎을 15° 정도로 유지하고 숙이는 폭을 줄인다. 통증이 남으면 중단한다.",
+          "alternativeId": null
+        },
+        {
+          "area": "shoulder",
+          "action": "밴드가 어깨를 누르면 저항을 낮추거나 밴드 없이 힙힌지한다.",
+          "alternativeId": null
+        }
+      ],
+      "guide": {
+        "setup": [
+          "밴드는 목 뒤가 아닌 승모근 위에 놓고 손은 가볍게 얹는다.",
+          "밴드 손상과 발밑 미끄러짐을 확인한다."
+        ],
+        "keyCues": [
+          "무릎 15~20° 유지",
+          "허리 중립, 발바닥 전체 지지"
+        ],
+        "mistakes": [
+          "목에 밴드를 걸거나 허리를 둥글게 말기"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_26_band_good_morning.gif",
+        "posterUrl": "assets/gifs/ex_26_band_good_morning.jpg",
+        "loopDurationSec": 4.0,
+        "camera": "완전 측면",
+        "alt": "밴드 굿모닝 시작부터 복귀까지의 동작"
+      },
+      "source": {
+        "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
+        "url": null
+      },
+      "progression": "허리 중립으로 최대 횟수를 2회 연속 달성하면 밴드 저항을 한 단계 올린다."
+    },
+    {
+      "id": "ex_27_band_terminal_knee_extension",
+      "name": "밴드 무릎 끝 펴기(TKE)",
+      "nameEn": "Band Terminal Knee Extension",
+      "category": "strength",
+      "pattern": "knee-extension",
+      "muscles": {
+        "primary": [
+          "quads"
+        ],
+        "secondary": []
+      },
+      "equipment": [
+        "resistance-band",
+        "flat-bench"
+      ],
+      "mode": "reps",
+      "perSide": true,
+      "load": {
+        "type": "band",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 3,
+        "reps": [
+          15,
+          15
+        ],
+        "durationSec": null,
+        "restSec": 45
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1,
+        "peakHoldSec": 0.5,
+        "returnSec": 2
+      },
+      "phaseCues": {
+        "start": "고정한 밴드를 무릎 바로 뒤에 걸고 발 전체를 딛는다.",
+        "active": "약 30° 굽힌 무릎을 천천히 편다.",
+        "peak": "무릎 중립에서 허벅지 앞을 조인다.",
+        "return": "2초 동안 무릎을 약 30°까지 다시 굽힌다."
+      },
+      "rom": "무릎 굴곡 약 30°에서 중립 0°까지, 과신전 금지",
+      "safety": {
+        "finger": "none",
+        "knee": "shallow",
+        "shoulder": "none",
+        "impact": false,
+        "toeLoad": false
+      },
+      "painModifications": [
+        {
+          "area": "rightKnee",
+          "action": "굽힘을 10~20°로 줄이고 약한 밴드를 쓴다. 통증이 남으면 중단한다.",
+          "alternativeId": null
+        }
+      ],
+      "guide": {
+        "setup": [
+          "움직이지 않는 벤치 다리에 밴드를 고정하고 장력을 확인한다.",
+          "체중 이동을 작게 하고 발바닥 전체를 바닥에 둔다."
+        ],
+        "keyCues": [
+          "과신전 금지",
+          "좌우 각각 수행"
+        ],
+        "mistakes": [
+          "무릎을 튕겨 펴거나 벤치가 움직이는 상태로 수행"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_27_band_terminal_knee_extension.gif",
+        "posterUrl": "assets/gifs/ex_27_band_terminal_knee_extension.jpg",
+        "loopDurationSec": 4.0,
+        "camera": "측면 45°",
+        "alt": "밴드 무릎 끝 펴기(TKE) 시작부터 복귀까지의 동작"
+      },
+      "source": {
+        "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
+        "url": null
+      },
+      "progression": "좌우 15회를 통증 없이 모든 세트에서 2회 연속 달성하면 약한 밴드부터 저항을 한 단계 올린다."
+    },
+    {
+      "id": "ex_28_seated_band_lat_pulldown",
+      "name": "앉아서 밴드 랫 풀다운",
+      "nameEn": "Seated Band Lat Pulldown",
+      "category": "strength",
+      "pattern": "pull-vertical",
+      "muscles": {
+        "primary": [
+          "back"
+        ],
+        "secondary": [
+          "biceps"
+        ]
+      },
+      "equipment": [
+        "pullup-bar",
+        "resistance-band",
+        "flat-bench"
+      ],
+      "mode": "reps",
+      "perSide": false,
+      "load": {
+        "type": "band",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 3,
+        "reps": [
+          12,
+          15
+        ],
+        "durationSec": null,
+        "restSec": 45
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1,
+        "peakHoldSec": 0.5,
+        "returnSec": 2
+      },
+      "phaseCues": {
+        "start": "풀업바에 밴드를 고정하고 벤치에 앉아 손목에 느슨하게 감는다.",
+        "active": "팔꿈치를 옆구리 방향으로 천천히 끌어내린다.",
+        "peak": "어깨를 으쓱하지 않고 등 근육을 조인다.",
+        "return": "2초 동안 밴드를 제어하며 팔을 올린다."
+      },
+      "rom": "어깨 통증 없는 상방 범위에서 팔꿈치를 옆구리까지, 목 뒤 당기기 금지",
+      "safety": {
+        "finger": "low",
+        "knee": "none",
+        "shoulder": "caution",
+        "impact": false,
+        "toeLoad": false
+      },
+      "painModifications": [
+        {
+          "area": "finger",
+          "action": "손목 밴드 장력을 낮추고 손이 저리거나 미끄러지면 즉시 푼다.",
+          "alternativeId": null
+        },
+        {
+          "area": "shoulder",
+          "action": "팔을 통증 없는 높이까지만 올리고 아프면 밴드 로우로 바꾼다.",
+          "alternativeId": "ex_04_bent_over_band_row"
+        }
+      ],
+      "guide": {
+        "setup": [
+          "풀업바는 밴드 고정점으로만 사용하고 고정 상태를 확인한다.",
+          "얇은 수건 위에 밴드를 느슨하게 감고 손이 저리면 즉시 푼다."
+        ],
+        "keyCues": [
+          "몸통 고정",
+          "목 뒤로 당기지 않기"
+        ],
+        "mistakes": [
+          "반동으로 몸을 뒤로 젖힘"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_28_seated_band_lat_pulldown.gif",
+        "posterUrl": "assets/gifs/ex_28_seated_band_lat_pulldown.jpg",
+        "loopDurationSec": 4.0,
+        "camera": "정면 45°",
+        "alt": "앉아서 밴드 랫 풀다운 시작부터 복귀까지의 동작"
+      },
+      "source": {
+        "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
+        "url": null
+      },
+      "progression": "어깨 통증 없이 최대 횟수를 2회 연속 달성하면 밴드 저항을 한 단계 올린다."
+    },
+    {
+      "id": "ex_29_band_curl",
+      "name": "밴드 컬",
+      "nameEn": "Band Curl",
+      "category": "strength",
+      "pattern": "curl",
+      "muscles": {
+        "primary": [
+          "biceps"
+        ],
+        "secondary": []
+      },
+      "equipment": [
+        "resistance-band"
+      ],
+      "mode": "reps",
+      "perSide": false,
+      "load": {
+        "type": "band",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 3,
+        "reps": [
+          12,
+          15
+        ],
+        "durationSec": null,
+        "restSec": 45
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1,
+        "peakHoldSec": 0.5,
+        "returnSec": 2
+      },
+      "phaseCues": {
+        "start": "밴드를 발바닥 중앙으로 밟고 수건 위 손목에 느슨하게 감는다.",
+        "active": "팔꿈치를 몸통에 붙인 채 팔을 굽힌다.",
+        "peak": "손목 중립을 유지하며 이두근을 조인다.",
+        "return": "2초 동안 팔꿈치를 천천히 편다."
+      },
+      "rom": "팔꿈치 약 15~120° 굴곡, 손목 중립",
+      "safety": {
+        "finger": "low",
+        "knee": "none",
+        "shoulder": "none",
+        "impact": false,
+        "toeLoad": false
+      },
+      "painModifications": [
+        {
+          "area": "finger",
+          "action": "손목에 압박이나 저림이 있으면 즉시 풀고 더 약한 밴드를 사용한다.",
+          "alternativeId": null
+        }
+      ],
+      "guide": {
+        "setup": [
+          "밴드가 발밑에서 빠지지 않는지 확인한다.",
+          "손가락으로 쥐지 않고 손목에 느슨하게 감는다."
+        ],
+        "keyCues": [
+          "팔꿈치 위치 고정",
+          "몸통 반동 금지"
+        ],
+        "mistakes": [
+          "손목을 꺾거나 어깨를 앞으로 밀기"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_29_band_curl.gif",
+        "posterUrl": "assets/gifs/ex_29_band_curl.jpg",
+        "loopDurationSec": 4.0,
+        "camera": "정면 45°",
+        "alt": "밴드 컬 시작부터 복귀까지의 동작"
+      },
+      "source": {
+        "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
+        "url": null
+      },
+      "progression": "팔꿈치를 고정하고 최대 횟수 2회 연속 달성 시 밴드 저항을 한 단계 올린다."
+    },
+    {
+      "id": "ex_30_band_pallof_press",
+      "name": "밴드 팔로프 프레스",
+      "nameEn": "Band Pallof Press",
+      "category": "strength",
+      "pattern": "anti-rotation",
+      "muscles": {
+        "primary": [
+          "core"
+        ],
+        "secondary": [
+          "shoulders"
+        ]
+      },
+      "equipment": [
+        "resistance-band"
+      ],
+      "mode": "reps",
+      "perSide": true,
+      "load": {
+        "type": "band",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 3,
+        "reps": [
+          10,
+          10
+        ],
+        "durationSec": null,
+        "restSec": 45
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1,
+        "peakHoldSec": 2,
+        "returnSec": 2
+      },
+      "phaseCues": {
+        "start": "가슴 높이 고정점 옆에 서서 밴드를 수건 위 손목에 감는다.",
+        "active": "몸통을 정면에 둔 채 가슴 앞에서 팔을 앞으로 민다.",
+        "peak": "몸이 돌지 않도록 2초 버틴다.",
+        "return": "2초 동안 손을 가슴 앞으로 되돌린다."
+      },
+      "rom": "팔꿈치 굴곡 약 90°에서 거의 신전, 몸통 회전 0° 목표",
+      "safety": {
+        "finger": "low",
+        "knee": "none",
+        "shoulder": "caution",
+        "impact": false,
+        "toeLoad": false
+      },
+      "painModifications": [
+        {
+          "area": "finger",
+          "action": "밴드 장력을 줄이고 손목이 저리거나 밴드가 밀리면 즉시 푼다.",
+          "alternativeId": null
+        },
+        {
+          "area": "shoulder",
+          "action": "팔을 완전히 펴지 말고 가슴 가까이에서 버틴다. 아프면 데드버그로 바꾼다.",
+          "alternativeId": "ex_09_dead_bug_hold"
+        }
+      ],
+      "guide": {
+        "setup": [
+          "고정점의 안정성과 밴드 손상을 확인한다.",
+          "손목은 느슨하게 감고 양발 전체를 바닥에 둔다."
+        ],
+        "keyCues": [
+          "골반과 가슴 정면 유지",
+          "좌우 각각 수행"
+        ],
+        "mistakes": [
+          "밴드 방향으로 몸통을 돌림"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_30_band_pallof_press.gif",
+        "posterUrl": "assets/gifs/ex_30_band_pallof_press.jpg",
+        "loopDurationSec": 5.5,
+        "camera": "정면 45°",
+        "alt": "밴드 팔로프 프레스 시작부터 복귀까지의 동작"
+      },
+      "source": {
+        "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
+        "url": null
+      },
+      "progression": "좌우 최대 횟수를 몸통 회전 없이 2회 연속 달성하면 정지 시간을 3초로 늘린다."
+    },
+    {
+      "id": "ex_31_strap_hanging_knee_raise",
+      "name": "암 슬링 행잉 니 레이즈",
+      "nameEn": "Ab Strap Hanging Knee Raise",
+      "category": "strength",
+      "pattern": "core",
+      "muscles": {
+        "primary": [
+          "core"
+        ],
+        "secondary": []
+      },
+      "equipment": [
+        "pullup-bar",
+        "ab-straps"
+      ],
+      "mode": "reps",
+      "perSide": false,
+      "load": {
+        "type": "bodyweight",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 3,
+        "reps": [
+          8,
+          12
+        ],
+        "durationSec": null,
+        "restSec": 45
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1,
+        "peakHoldSec": 0.5,
+        "returnSec": 3
+      },
+      "phaseCues": {
+        "start": "단단한 낮은 받침대에서 팔꿈치와 위팔을 암 슬링에 넣는다.",
+        "active": "손은 끈에 얹고 반동 없이 무릎을 굽혀 올린다.",
+        "peak": "골반을 살짝 말고 첫 2주는 무릎을 배꼽 높이까지만 올린다.",
+        "return": "3초 동안 내리고 흔들림을 멈춘 뒤 반복한다."
+      },
+      "rom": "무릎 굴곡 90° 이내, 첫 2주는 무릎을 배꼽 높이까지만 올린다.",
+      "safety": {
+        "finger": "none",
+        "knee": "none",
+        "shoulder": "caution",
+        "impact": false,
+        "toeLoad": false
+      },
+      "painModifications": [
+        {
+          "area": "shoulder",
+          "action": "어깨 통증이나 저림이 생기면 받침대로 천천히 내려와 데드버그로 바꾼다.",
+          "alternativeId": "ex_09_dead_bug_hold"
+        }
+      ],
+      "guide": {
+        "setup": [
+          "풀업바와 암 슬링의 체중 지지 정격·고정 상태를 확인한다.",
+          "받침대에 발바닥 전체로 올라서서 팔을 넣고 뺀다. 뛰어오르거나 뛰어내리지 않는다."
+        ],
+        "keyCues": [
+          "손으로 체중을 지지하지 않는다.",
+          "어깨가 편한 범위만 사용한다.",
+          "몸을 흔들지 않는다."
+        ],
+        "mistakes": [
+          "반동으로 무릎을 들어 올리기",
+          "뛰어오르거나 뛰어내리기"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_31_strap_hanging_knee_raise.gif",
+        "posterUrl": "assets/gifs/ex_31_strap_hanging_knee_raise.jpg",
+        "loopDurationSec": 5.0,
+        "camera": "완전 측면",
+        "alt": "암 슬링 행잉 니 레이즈 시작부터 복귀까지의 동작"
+      },
+      "source": {
+        "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
+        "url": null
+      },
+      "progression": "첫 2주는 배꼽 높이 이내. 통증 없이 8~12회를 2회 연속 달성하면 횟수부터 늘리고 외부 중량은 추가하지 않는다."
     }
   ]
 }

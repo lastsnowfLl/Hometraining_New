@@ -235,7 +235,7 @@
         {
           "type": "main",
           "format": "superset",
-          "rounds": 3,
+          "rounds": 2,
           "restAfterRoundSec": 60,
           "items": [
             {
@@ -259,22 +259,22 @@
         {
           "type": "main",
           "format": "superset",
-          "rounds": 2,
+          "rounds": 3,
           "restAfterRoundSec": 45,
           "items": [
             {
-              "exerciseId": "ex_12_banded_glute_bridge",
+              "exerciseId": "ex_26_band_good_morning",
               "reps": [
-                15,
-                20
+                12,
+                15
               ],
               "restSec": 15
             },
             {
-              "exerciseId": "ex_09_dead_bug_hold",
+              "exerciseId": "ex_27_band_terminal_knee_extension",
               "reps": [
-                8,
-                8
+                15,
+                15
               ],
               "restSec": 0
             }
@@ -341,7 +341,7 @@
         {
           "type": "main",
           "format": "superset",
-          "rounds": 7,
+          "rounds": 8,
           "restAfterRoundSec": 0,
           "items": [
             {
@@ -365,10 +365,10 @@
           "restAfterRoundSec": 45,
           "items": [
             {
-              "exerciseId": "ex_09_dead_bug_hold",
+              "exerciseId": "ex_31_strap_hanging_knee_raise",
               "reps": [
-                10,
-                10
+                8,
+                12
               ],
               "restSec": 15
             },
@@ -381,10 +381,10 @@
               "restSec": 15
             },
             {
-              "exerciseId": "ex_14_banded_clamshell",
+              "exerciseId": "ex_30_band_pallof_press",
               "reps": [
-                15,
-                15
+                10,
+                10
               ],
               "restSec": 0
             }
@@ -487,7 +487,7 @@
               "restSec": 15
             },
             {
-              "exerciseId": "ex_06_superman_pull_down",
+              "exerciseId": "ex_28_seated_band_lat_pulldown",
               "reps": [
                 12,
                 15
@@ -523,14 +523,14 @@
         {
           "type": "main",
           "format": "superset",
-          "rounds": 2,
+          "rounds": 3,
           "restAfterRoundSec": 45,
           "items": [
             {
-              "exerciseId": "ex_04_bent_over_band_row",
+              "exerciseId": "ex_29_band_curl",
               "reps": [
-                15,
-                20
+                12,
+                15
               ],
               "restSec": 15
             },
@@ -547,7 +547,7 @@
         {
           "type": "finisher",
           "format": "superset",
-          "rounds": 2,
+          "rounds": 1,
           "restAfterRoundSec": 0,
           "items": [
             {
@@ -686,7 +686,7 @@
               "restSec": 15
             },
             {
-              "exerciseId": "ex_09_dead_bug_hold",
+              "exerciseId": "ex_30_band_pallof_press",
               "reps": [
                 8,
                 8

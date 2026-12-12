@@ -6,14 +6,17 @@ banded_glute_bridge single_leg_glute_bridge banded_clamshell \
 prone_bench_kickback \
 stationary_bike band_pull_apart band_external_rotation seated_thoracic_rotation \
 standing_hip_circle supine_figure4_stretch supine_hamstring_band_stretch \
-wall_chest_stretch massage_ball_upper_back supine_heel_slide".split(" ").map((s, i) => `ex_${String(i + 1).padStart(2, "0")}_${s}`);
+wall_chest_stretch massage_ball_upper_back supine_heel_slide \
+band_good_morning band_terminal_knee_extension seated_band_lat_pulldown \
+band_curl band_pallof_press strap_hanging_knee_raise".split(" ").map((s, i) => `ex_${String(i + 1).padStart(2, "0")}_${s}`);
 const allowed = {
   category: "warmup strength conditioning cooldown",
-  pattern: "push-horizontal push-vertical pull-horizontal raise bridge hip-abduction hip-extension core cardio mobility stretch release",
+  pattern: "push-horizontal push-vertical pull-horizontal raise bridge hip-abduction hip-extension core cardio mobility stretch release \
+pull-vertical curl hinge knee-extension anti-rotation",
   muscles: "chest back shoulders rear-delts triceps biceps glutes hamstrings quads core cardio",
   equipment: "dumbbell barbell-plate ez-bar flat-bench incline-bench pullup-bar pushup-bar \
 pullup-band resistance-band thera-band hip-band massage-ball bike mat \
-bodyweight",
+ab-straps bodyweight",
   load: "dumbbell-pair dumbbell-single plate band bodyweight none",
   finger: "none low medium",
   knee: "none shallow moderate",
