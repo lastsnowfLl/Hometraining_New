@@ -1,26 +1,153 @@
-// 규격서의 종목 ID와 허용 값 검사
-const ids = 'floor_press close_grip_floor_press standing_squeeze_press bent_over_band_row incline_reverse_fly superman_pull_down seated_arnold_press alternating_lateral_raise dead_bug_hold incline_push_up banded_plate_hip_thrust banded_glute_bridge single_leg_glute_bridge banded_clamshell prone_bench_kickback stationary_bike'.split(' ').map((s,i)=>`ex_${String(i+1).padStart(2,'0')}_${s}`);
-const allowed = {category:'warmup strength conditioning cooldown',pattern:'push-horizontal push-vertical pull-horizontal raise bridge hip-abduction hip-extension core cardio',muscles:'chest back shoulders rear-delts triceps biceps glutes hamstrings quads core cardio',equipment:'dumbbell barbell-plate ez-bar flat-bench incline-bench pullup-bar pushup-bar pullup-band resistance-band thera-band hip-band massage-ball bike mat bodyweight',load:'dumbbell-pair dumbbell-single plate band bodyweight none',finger:'none low medium',knee:'none shallow moderate',shoulder:'none caution',area:'finger rightKnee toe shoulder',type:'warmup main finisher cooldown',format:'straight superset'};
-function check(ok,where){if(!ok)throw new Error(`데이터 오류: ${where}`)}
-function one(key,value,where){check(allowed[key].split(' ').includes(value),`${where}.${key}: ${value}`)}
-const range=v=>Array.isArray(v)&&v.length===2&&v.every(x=>Number.isInteger(x)&&x>0)&&v[0]<=v[1];
-export async function loadData(){
- const read=async path=>{const r=await fetch(path);if(!r.ok)throw new Error(`${path}: HTTP ${r.status}`);return r.json()};
- const [a,b]=await Promise.all([read('data/exercises.json'),read('data/routines.json')]);
- check(a.schemaVersion===1&&b.schemaVersion===1,'schemaVersion');
- const {exercises}=a,{routines}=b;
- check(Array.isArray(exercises)&&exercises.length===16&&new Set(exercises.map(e=>e.id)).size===16&&ids.every(id=>exercises.some(e=>e.id===id)),'exercises IDs');
- const exercisesById=Object.fromEntries(exercises.map(e=>[e.id,e]));
- for(const e of exercises){const w=e.id;for(const k of ['category','pattern'])one(k,e[k],w);for(const v of [...e.muscles.primary,...e.muscles.secondary])one('muscles',v,w);for(const v of e.equipment)one('equipment',v,w);one('load',e.load.type,w);for(const k of ['finger','knee','shoulder'])one(k,e.safety[k],w);for(const m of e.painModifications){one('area',m.area,w);check(m.alternativeId===null||!!exercisesById[m.alternativeId],`${w}.alternativeId`)}check(e.mode==='reps'?range(e.defaults.reps)&&e.defaults.durationSec===null:e.mode==='time'&&e.defaults.reps===null&&Number.isFinite(e.defaults.durationSec)&&e.defaults.durationSec>0,`${w}.defaults`)}
- for(const r of routines)for(const b of r.blocks){one('type',b.type,r.id);one('format',b.format,r.id);for(const i of b.items)check(!!exercisesById[i.exerciseId],`${r.id}.${i.exerciseId}`)}
- return {exercises,exercisesById,routines};
+// 운동 ID와 허용값 및 루틴 실행 순서를 관리한다.
+const ids = "floor_press close_grip_floor_press standing_squeeze_press bent_over_band_row \
+incline_reverse_fly superman_pull_down seated_arnold_press \
+alternating_lateral_raise dead_bug_hold incline_push_up banded_plate_hip_thrust \
+banded_glute_bridge single_leg_glute_bridge banded_clamshell \
+prone_bench_kickback \
+stationary_bike".split(" ").map((s, i) => `ex_${String(i + 1).padStart(2, "0")}_${s}`);
+const allowed = {
+  category: "warmup strength conditioning cooldown",
+  pattern: "push-horizontal push-vertical pull-horizontal raise bridge hip-abduction hip-extension core cardio",
+  muscles: "chest back shoulders rear-delts triceps biceps glutes hamstrings quads core cardio",
+  equipment: "dumbbell barbell-plate ez-bar flat-bench incline-bench pullup-bar pushup-bar \
+pullup-band resistance-band thera-band hip-band massage-ball bike mat \
+bodyweight",
+  load: "dumbbell-pair dumbbell-single plate band bodyweight none",
+  finger: "none low medium",
+  knee: "none shallow moderate",
+  shoulder: "none caution",
+  area: "finger rightKnee toe shoulder",
+  type: "warmup main finisher cooldown",
+  format: "straight superset"
+};
+// 조건이 맞지 않으면 데이터 오류를 발생시킨다.
+function check(ok, where) {
+  if (!ok)
+    throw new Error(`데이터 오류: ${where}`);
 }
-export function flattenRoutine(routine,exercisesById,lastSetOf=()=>null){
- const steps=[];
- routine.blocks.forEach((b,blockIndex)=>{
- const push=(i,setIndex,setTotal,rest)=>{const e=exercisesById[i.exerciseId];check(!!e,i.exerciseId);const prev=steps.at(-1);const d=e.defaults;steps.push({index:steps.length,exerciseId:e.id,blockType:b.type,label:i.label??'',setIndex,setTotal,mode:e.mode,reps:e.mode==='reps'?(i.reps??d.reps):null,durationSec:e.mode==='time'?(i.durationSec??d.durationSec):null,weightKg:i.weightKg??lastSetOf(e.id)?.weightKg??e.load.suggestedKg,perSide:e.perSide,restAfterSec:rest,autoStart:!!(prev&&prev.blockIndex===blockIndex&&prev.restAfterSec===0&&e.mode==='time'),blockIndex,blockFormat:b.format});};
- if(b.format==='straight')for(const i of b.items){const d=exercisesById[i.exerciseId].defaults,n=i.sets??d.sets;for(let k=1;k<=n;k++)push(i,k,n,i.restSec??d.restSec)}
- else for(let k=1;k<=b.rounds;k++)b.items.forEach((i,j)=>push(i,k,b.rounds,j===b.items.length-1?b.restAfterRoundSec:i.restSec??exercisesById[i.exerciseId].defaults.restSec));
- });if(steps.length)steps.at(-1).restAfterSec=0;return steps;
+// 필드 값이 허용 목록에 있는지 검사한다.
+function one(key, value, where) {
+  check(allowed[key].split(" ").includes(value), `${where}.${key}: ${value}`);
 }
-export function estimateMinutes(steps,exercisesById){let sec=0;for(let j=0;j<steps.length;j++){const s=steps[j],p=steps[j-1],t=exercisesById[s.exerciseId].tempo;sec+=(s.mode==='time'?s.durationSec:(s.reps[0]+s.reps[1])/2*(t.activeSec+t.peakHoldSec+t.returnSec)*(s.perSide?2:1))+s.restAfterSec;if(p&&(p.blockIndex!==s.blockIndex||(s.blockFormat==='straight'&&p.exerciseId!==s.exerciseId)))sec+=20}return Math.round(sec/6)/10}
+// 횟수 범위가 양의 정수 두 개로 구성되는지 확인한다.
+const range = v => Array.isArray(v)
+  && v.length === 2
+  && v.every(x => Number.isInteger(x)
+  && x > 0)
+  && v[0] <= v[1];
+// 운동과 루틴 데이터를 읽고 규격에 맞는지 검사한다.
+export async function loadData() {
+  // 상대 경로에서 JSON을 읽는다.
+  const read = async (path) => {
+    const r = await fetch(path);
+    if (!r.ok)
+      throw new Error(`${path}: HTTP ${r.status}`);
+    return r.json();
+  };
+  const [a, b] = await Promise.all([read("data/exercises.json"), read("data/routines.json")]);
+  check(a.schemaVersion === 1 && b.schemaVersion === 1, "schemaVersion");
+  const { exercises } = a, { routines } = b;
+  check(Array.isArray(exercises)
+    && exercises.length === 16
+    && new Set(exercises.map(e => e.id)).size === 16
+    && ids.every(id => exercises.some(e => e.id === id)), "exercises IDs");
+  const exercisesById = Object.fromEntries(exercises.map(e => [e.id, e]));
+  for (const e of exercises) {
+    const w = e.id;
+    for (const k of ["category", "pattern"])
+      one(k, e[k], w);
+    for (const v of [...e.muscles.primary, ...e.muscles.secondary])
+      one("muscles", v, w);
+    for (const v of e.equipment)
+      one("equipment", v, w);
+    one("load", e.load.type, w);
+    for (const k of ["finger", "knee", "shoulder"])
+      one(k, e.safety[k], w);
+    for (const m of e.painModifications) {
+      one("area", m.area, w);
+      check(m.alternativeId === null || !!exercisesById[m.alternativeId], `${w}.alternativeId`);
+    }
+    check(e.mode === "reps" ? range(e.defaults.reps)
+      && e.defaults.durationSec === null : e.mode === "time"
+      && e.defaults.reps === null
+      && Number.isFinite(e.defaults.durationSec)
+      && e.defaults.durationSec > 0, `${w}.defaults`);
+  }
+  for (const r of routines)
+    for (const b of r.blocks) {
+      one("type", b.type, r.id);
+      one("format", b.format, r.id);
+      for (const i of b.items)
+        check(!!exercisesById[i.exerciseId], `${r.id}.${i.exerciseId}`);
+    }
+  return {
+    exercises,
+    exercisesById,
+    routines
+  };
+}
+// 루틴을 실제 실행 순서의 세트 목록으로 펼친다.
+export function flattenRoutine(routine, exercisesById, lastSetOf = () => null) {
+  const steps = [];
+  routine.blocks.forEach((b, blockIndex) => {
+    // 기본값과 이전 기록을 적용한 세트를 추가한다.
+    const push = (i, setIndex, setTotal, rest) => {
+      const e = exercisesById[i.exerciseId];
+      check(!!e, i.exerciseId);
+      const prev = steps.at(-1);
+      const d = e.defaults;
+      steps.push({
+        index: steps.length,
+        exerciseId: e.id,
+        blockType: b.type,
+        label: i.label ?? "",
+        setIndex,
+        setTotal,
+        mode: e.mode,
+        reps: e.mode === "reps" ? (i.reps ?? d.reps) : null,
+        durationSec: e.mode === "time" ? (i.durationSec ?? d.durationSec) : null,
+        weightKg: i.weightKg ?? lastSetOf(e.id)?.weightKg ?? e.load.suggestedKg,
+        perSide: e.perSide,
+        restAfterSec: rest,
+        autoStart: !!(prev
+          && prev.blockIndex === blockIndex
+          && prev.restAfterSec === 0
+          && e.mode === "time"),
+        blockIndex,
+        blockFormat: b.format
+      });
+    };
+    if (b.format === "straight")
+      for (const i of b.items) {
+        const d = exercisesById[i.exerciseId].defaults, n = i.sets ?? d.sets;
+        for (let k = 1; k <= n; k++)
+          push(i, k, n, i.restSec ?? d.restSec);
+      }
+    else
+      for (let k = 1; k <= b.rounds; k++)
+        b.items.forEach((i, j) => push(i, k, b.rounds, j === b.items.length - 1
+          ? b.restAfterRoundSec
+          : i.restSec ?? exercisesById[i.exerciseId].defaults.restSec));
+  });
+  if (steps.length)
+    steps.at(-1).restAfterSec = 0;
+  return steps;
+}
+// 운동·휴식·전환 시간을 합산해 예상 분을 계산한다.
+export function estimateMinutes(steps, exercisesById) {
+  let sec = 0;
+  for (let j = 0; j < steps.length; j++) {
+    const s = steps[j], p = steps[j - 1], t = exercisesById[s.exerciseId].tempo;
+    sec += (s.mode === "time"
+      ? s.durationSec
+      : (s.reps[0] + s.reps[1]) / 2 * (t.activeSec + t.peakHoldSec + t.returnSec) * (s.perSide
+      ? 2
+      : 1)) + s.restAfterSec;
+    if (p
+      && (p.blockIndex !== s.blockIndex
+      || (s.blockFormat === "straight"
+      && p.exerciseId !== s.exerciseId)))
+      sec += 20;
+  }
+  return Math.round(sec / 6) / 10;
+}

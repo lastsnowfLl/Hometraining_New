@@ -1,26 +1,350 @@
-import {loadData,flattenRoutine} from './data.js';
-import {createTimer} from './timer.js';
-import {getRecords,getActive,saveActive,clearActive,addRecord} from './storage.js';
-import {lastSetOf} from './stats.js';
-let live=null;
-const nowISO=()=>new Date().toISOString();
-const idFor=iso=>'s-'+new Date(Date.parse(iso)+32400000).toISOString().slice(0,16).replace(/-/g,'').replace('T','-').replace(':','');
-function build(a,by){
- const events=new Map(),beeped=new Set();let closed=false,record=null;
- const emit=(name,value)=>{for(const cb of [...(events.get(name)||[])])cb(value)};
- const persist=()=>{if(!closed)saveActive(a)};
- const step=()=>a.steps[a.stepIndex]??null;
- const timer=createTimer({onTick(ms){emit('tick',ms);const sec=Math.ceil(ms/1000);if(sec>=1&&sec<=3&&!beeped.has(sec)){beeped.add(sec);emit('beep',sec)}},onDone(){a.phaseEndsAt=null;if(a.phase==='work')complete({durationSec:step().durationSec});else if(a.phase==='rest')advance()}});
- function state(){return {step:step(),phase:a.phase,remainingMs:a.paused?a.pausedRemainingMs:Math.max(0,(a.phaseEndsAt??Date.now())-Date.now()),progress:{done:a.phase==='done'?a.steps.length:a.stepIndex+(a.phase==='rest'?1:0),total:a.steps.length},next:a.steps[a.stepIndex+1]??null}}
- function notify(){persist();emit('change',state())}
- function stop(){timer.stop();a.phaseEndsAt=null;a.paused=false;a.pausedRemainingMs=0;beeped.clear()}
- function timed(phase,ms){stop();a.phase=phase;a.phaseEndsAt=Date.now()+ms;notify();timer.start(ms)}
- function advance(auto=true){stop();a.stepIndex++;a.phase=step()?'ready':'done';notify();if(a.phase==='done')emit('done',state());else if(auto&&step().autoStart)startWork()}
- function startWork(){if(closed||a.paused||a.phase!=='ready'||step()?.mode!=='time')return;timed('work',step().durationSec*1000)}
- function complete(values={}){if(closed||a.paused||!step()||!['ready','work'].includes(a.phase))return;const s=step();if(s.mode==='time'&&a.phase!=='work')return;const reps=s.mode==='reps'?(values.reps??s.reps[0]):null,weightKg=s.mode==='reps'?(values.weightKg??s.weightKg):null,durationSec=s.mode==='time'?(values.durationSec??s.durationSec):null;if(reps!==null&&(!Number.isInteger(reps)||reps<0)||weightKg!==null&&(!Number.isFinite(weightKg)||weightKg<0)||durationSec!==null&&(!Number.isFinite(durationSec)||durationSec<0))throw new Error('세트 기록 값 오류');a.sets.push({exerciseId:s.exerciseId,setIndex:s.setIndex,weightKg,reps,durationSec,swappedFrom:s.swappedFrom??null,completedAt:nowISO()});if(s.restAfterSec>0)timed('rest',s.restAfterSec*1000);else advance()}
- const session={current:state,completedSets(){return a.sets.map(set=>({...set}))},completeSet:complete,startWork,addRest(sec){if(a.phase!=='rest'||!Number.isFinite(sec)||sec<=0)return;if(a.paused)a.pausedRemainingMs+=sec*1000;else a.phaseEndsAt+=sec*1000;beeped.clear();persist();timer.add(sec);notify()},skipRest(){if(a.phase==='rest')advance()},skipStep(){if(['ready','work','rest'].includes(a.phase))advance(false)},swapExercise(alternativeId){const s=step(),e=by[alternativeId];if(closed||!s||!e||!['ready','work'].includes(a.phase)||!by[s.exerciseId].painModifications.some(m=>m.alternativeId===alternativeId))return false;stop();const original=s.exerciseId;for(let i=a.stepIndex;i<a.steps.length;i++){const x=a.steps[i];if(x.blockIndex===s.blockIndex&&x.exerciseId===original){Object.assign(x,{swappedFrom:x.swappedFrom??original,exerciseId:e.id,mode:e.mode,perSide:e.perSide,reps:e.mode==='reps'?e.defaults.reps:null,durationSec:e.mode==='time'?e.defaults.durationSec:null,weightKg:lastSetOf(getRecords(),e.id)?.weightKg??e.load.suggestedKg,autoStart:false})}}a.phase='ready';notify();return true},pause(){if(closed||a.paused||a.phase==='done')return;a.pausedRemainingMs=state().remainingMs;a.paused=true;a.phaseEndsAt=null;timer.pause();notify()},resume(){if(closed||!a.paused)return;const ms=a.pausedRemainingMs;a.paused=false;a.pausedRemainingMs=0;if(['work','rest'].includes(a.phase)){a.phaseEndsAt=Date.now()+ms;notify();if(timer.state().active)timer.resume();else timer.start(ms)}else notify()},finish({pain={},memo=''}={}){if(record)return record;if(closed)throw new Error('종료된 세션');stop();const normalized=Object.fromEntries(['finger','rightKnee','toe','shoulder'].map(k=>[k,[0,1,2,3].includes(pain[k])?pain[k]:0]));record={id:a.id??idFor(a.startedAt),routineId:a.routineId,startedAt:a.startedAt,endedAt:nowISO(),sets:a.sets,pain:normalized,memo:String(memo)};try{addRecord(record);clearActive()}catch(e){record=null;throw e}closed=true;a.phase='done';a.stepIndex=a.steps.length;if(live===session)live=null;emit('change',state());return record},abandon(){stop();closed=true;clearActive();if(live===session)live=null},on(name,cb){if(!events.has(name))events.set(name,new Set());events.get(name).add(cb);return ()=>events.get(name)?.delete(cb)},_detach(){timer.stop();closed=true}};
- if(['rest','work'].includes(a.phase)&&!a.paused){const ms=(a.phaseEndsAt??0)-Date.now();if(ms<=0){if(a.phase==='rest')advance(false);else complete({durationSec:step().durationSec})}else timer.start(ms)}
- persist();return session;
+// 상태 머신: ready(준비) → work(시간형 운동) → rest(휴식) → 다음 ready 또는 done(완료).
+// 횟수형은 ready에서 완료를 기록하며, 휴식이 없으면 다음 세트로 바로 이동한다.
+// 종료 시각과 진행 상태를 저장하여 새로고침 뒤 복구한다.
+import { loadData, flattenRoutine } from "./data.js";
+import { createTimer } from "./timer.js";
+import { getRecords, getActive, saveActive, clearActive, addRecord } from "./storage.js";
+import { lastSetOf } from "./stats.js";
+let live = null;
+// 현재 시각을 UTC ISO 문자열로 반환한다.
+const nowISO = () => new Date().toISOString();
+// 한국 시간 기준 세션 ID를 만든다.
+const idFor = iso => "s-" + new Date(Date.parse(iso) + 32400000)
+  .toISOString()
+  .slice(0, 16)
+  .replace(/-/g, "")
+  .replace("T", "-")
+  .replace(":", "");
+// 저장된 상태를 바탕으로 세션과 이벤트 처리를 구성한다.
+function build(a, by) {
+  const events = new Map(), beeped = new Set();
+  let closed = false, record = null;
+  // 등록된 구독자에게 이벤트를 전달한다.
+  const emit = (name, value) => {
+    for (const cb of [...(events.get(name) || [])])
+      cb(value);
+  };
+  // 종료되지 않은 세션의 상태를 저장한다.
+  const persist = () => {
+    if (!closed)
+      saveActive(a);
+  };
+  // 현재 실행할 세트를 반환한다.
+  const step = () => a.steps[a.stepIndex] ?? null;
+  const timer = createTimer({
+    // 남은 시간을 전달하고 종료 직전 비프를 발생시킨다.
+    onTick(ms) {
+      emit("tick", ms);
+      const sec = Math.ceil(ms / 1000);
+      if (sec >= 1 && sec <= 3 && !beeped.has(sec)) {
+        beeped.add(sec);
+        emit("beep", sec);
+      }
+    },
+    // 운동 또는 휴식 타이머 종료를 처리한다.
+    onDone() {
+      a.phaseEndsAt = null;
+      if (a.phase === "work")
+        complete({
+          durationSec: step().durationSec
+        });
+      else if (a.phase === "rest")
+        advance();
+    }
+  });
+  // 현재 세트와 진행률 및 남은 시간을 반환한다.
+  function state() {
+    return {
+      step: step(),
+      phase: a.phase,
+      remainingMs: a.paused
+        ? a.pausedRemainingMs
+        : Math.max(0, (a.phaseEndsAt ?? Date.now()) - Date.now()),
+      progress: {
+        done: a.phase === "done" ? a.steps.length : a.stepIndex + (a.phase === "rest" ? 1 : 0),
+        total: a.steps.length
+      },
+      next: a.steps[a.stepIndex + 1] ?? null
+    };
+  }
+  // 상태를 저장하고 변경 이벤트를 전달한다.
+  function notify() {
+    persist();
+    emit("change", state());
+  }
+  // 타이머와 일시정지 상태를 초기화한다.
+  function stop() {
+    timer.stop();
+    a.phaseEndsAt = null;
+    a.paused = false;
+    a.pausedRemainingMs = 0;
+    beeped.clear();
+  }
+  // 시간형 운동 또는 휴식 타이머를 시작한다.
+  function timed(phase, ms) {
+    stop();
+    a.phase = phase;
+    a.phaseEndsAt = Date.now() + ms;
+    notify();
+    timer.start(ms);
+  }
+  // 다음 세트로 이동하고 필요하면 자동 시작한다.
+  function advance(auto = true) {
+    stop();
+    a.stepIndex++;
+    a.phase = step() ? "ready" : "done";
+    notify();
+    if (a.phase === "done")
+      emit("done", state());
+    else if (auto && step().autoStart)
+      startWork();
+  }
+  // 준비 상태인 시간형 운동을 시작한다.
+  function startWork() {
+    if (closed || a.paused || a.phase !== "ready" || step()?.mode !== "time")
+      return;
+    timed("work", step().durationSec * 1000);
+  }
+  // 완료 세트를 검증하고 기록한 뒤 휴식 또는 다음 세트로 이동한다.
+  function complete(values = {}) {
+    if (closed || a.paused || !step() || !["ready", "work"].includes(a.phase))
+      return;
+    const s = step();
+    if (s.mode === "time" && a.phase !== "work")
+      return;
+    const reps = s.mode === "reps"
+      ? (values.reps ?? s.reps[0])
+      : null,
+      weightKg = s.mode === "reps"
+      ? (values.weightKg ?? s.weightKg)
+      : null,
+      durationSec = s.mode === "time"
+      ? (values.durationSec ?? s.durationSec)
+      : null;
+    if (reps !== null
+      && (!Number.isInteger(reps)
+      || reps < 0)
+      || weightKg !== null
+      && (!Number.isFinite(weightKg)
+      || weightKg < 0)
+      || durationSec !== null
+      && (!Number.isFinite(durationSec)
+      || durationSec < 0))
+      throw new Error("세트 기록 값 오류");
+    a.sets.push({
+      exerciseId: s.exerciseId,
+      setIndex: s.setIndex,
+      weightKg,
+      reps,
+      durationSec,
+      swappedFrom: s.swappedFrom ?? null,
+      completedAt: nowISO()
+    });
+    if (s.restAfterSec > 0)
+      timed("rest", s.restAfterSec * 1000);
+    else
+      advance();
+  }
+  const session = {
+    current: state,
+    // 완료 세트의 복사본을 반환한다.
+    completedSets() {
+      return a.sets.map(set => ({
+        ...set
+      }));
+    },
+    completeSet: complete,
+    startWork,
+    // 현재 휴식 시간을 연장한다.
+    addRest(sec) {
+      if (a.phase !== "rest" || !Number.isFinite(sec) || sec <= 0)
+        return;
+      if (a.paused)
+        a.pausedRemainingMs += sec * 1000;
+      else
+        a.phaseEndsAt += sec * 1000;
+      beeped.clear();
+      persist();
+      timer.add(sec);
+      notify();
+    },
+    // 현재 휴식을 건너뛴다.
+    skipRest() {
+      if (a.phase === "rest")
+        advance();
+    },
+    // 현재 세트를 건너뛴다.
+    skipStep() {
+      if (["ready", "work", "rest"].includes(a.phase))
+        advance(false);
+    },
+    // 현재 블록의 남은 동일 종목을 지정된 대체 운동으로 바꾼다.
+    swapExercise(alternativeId) {
+      const s = step(), e = by[alternativeId];
+      if (closed
+        || !s
+        || !e
+        || !["ready", "work"].includes(a.phase)
+        || !by[s.exerciseId].painModifications.some(m => m.alternativeId === alternativeId))
+        return false;
+      stop();
+      const original = s.exerciseId;
+      for (let i = a.stepIndex; i < a.steps.length; i++) {
+        const x = a.steps[i];
+        if (x.blockIndex === s.blockIndex && x.exerciseId === original) {
+          Object.assign(x, {
+            swappedFrom: x.swappedFrom ?? original,
+            exerciseId: e.id,
+            mode: e.mode,
+            perSide: e.perSide,
+            reps: e.mode === "reps" ? e.defaults.reps : null,
+            durationSec: e.mode === "time" ? e.defaults.durationSec : null,
+            weightKg: lastSetOf(getRecords(), e.id)?.weightKg ?? e.load.suggestedKg,
+            autoStart: false
+          });
+        }
+      }
+      a.phase = "ready";
+      notify();
+      return true;
+    },
+    // 남은 시간을 보관하고 세션을 일시정지한다.
+    pause() {
+      if (closed || a.paused || a.phase === "done")
+        return;
+      a.pausedRemainingMs = state().remainingMs;
+      a.paused = true;
+      a.phaseEndsAt = null;
+      timer.pause();
+      notify();
+    },
+    // 일시정지된 세션을 재개한다.
+    resume() {
+      if (closed || !a.paused)
+        return;
+      const ms = a.pausedRemainingMs;
+      a.paused = false;
+      a.pausedRemainingMs = 0;
+      if (["work", "rest"].includes(a.phase)) {
+        a.phaseEndsAt = Date.now() + ms;
+        notify();
+        if (timer.state().active)
+          timer.resume();
+        else
+          timer.start(ms);
+      }
+      else
+        notify();
+    },
+    // 통증과 메모를 포함한 완료 기록을 저장한다.
+    finish({ pain = {}, memo = "" } = {}) {
+      if (record)
+        return record;
+      if (closed)
+        throw new Error("종료된 세션");
+      stop();
+      const normalized = Object.fromEntries(["finger", "rightKnee", "toe", "shoulder"]
+        .map(k => [k, [0, 1, 2, 3].includes(pain[k])
+        ? pain[k]
+        : 0]));
+      record = {
+        id: a.id ?? idFor(a.startedAt),
+        routineId: a.routineId,
+        startedAt: a.startedAt,
+        endedAt: nowISO(),
+        sets: a.sets,
+        pain: normalized,
+        memo: String(memo)
+      };
+      try {
+        addRecord(record);
+        clearActive();
+      }
+      catch (e) {
+        record = null;
+        throw e;
+      }
+      closed = true;
+      a.phase = "done";
+      a.stepIndex = a.steps.length;
+      if (live === session)
+        live = null;
+      emit("change", state());
+      return record;
+    },
+    // 진행 중인 세션을 폐기한다.
+    abandon() {
+      stop();
+      closed = true;
+      clearActive();
+      if (live === session)
+        live = null;
+    },
+    // 이벤트를 구독하고 구독 해제 함수를 반환한다.
+    on(name, cb) {
+      if (!events.has(name))
+        events.set(name, new Set());
+      events.get(name).add(cb);
+      return () => events.get(name)?.delete(cb);
+    },
+    // 기존 세션의 타이머를 정지하고 연결을 해제한다.
+    _detach() {
+      timer.stop();
+      closed = true;
+    }
+  };
+  if (["rest", "work"].includes(a.phase) && !a.paused) {
+    const ms = (a.phaseEndsAt ?? 0) - Date.now();
+    if (ms <= 0) {
+      if (a.phase === "rest")
+        advance(false);
+      else
+        complete({
+          durationSec: step().durationSec
+        });
+    }
+    else
+      timer.start(ms);
+  }
+  persist();
+  return session;
 }
-export async function startSession(routineId){const {routines,exercisesById}=await loadData(),r=routines.find(x=>x.id===routineId);if(!r)throw new Error('루틴을 찾을 수 없음');if(getActive())throw new Error('진행 중인 운동을 먼저 종료하세요');live?._detach();const startedAt=nowISO(),base=idFor(startedAt),used=new Set(getRecords().map(s=>s.id));let id=base,n=2;while(used.has(id))id=`${base}-${n++}`;live=build({id,routineId,startedAt,stepIndex:0,phase:'ready',phaseEndsAt:null,paused:false,pausedRemainingMs:0,steps:flattenRoutine(r,exercisesById,id=>lastSetOf(getRecords(),id)),sets:[]},exercisesById);return live}
-export async function resumeSession(){const a=getActive();if(!a){live?._detach();live=null;return null}const {exercisesById}=await loadData();live?._detach();live=build(a,exercisesById);return live}
+// 루틴을 읽고 새 운동 세션을 시작한다.
+export async function startSession(routineId) {
+  const { routines, exercisesById } = await loadData(), r = routines.find(x => x.id === routineId);
+  if (!r)
+    throw new Error("루틴을 찾을 수 없음");
+  if (getActive())
+    throw new Error("진행 중인 운동을 먼저 종료하세요");
+  live?._detach();
+  const startedAt = nowISO(), base = idFor(startedAt), used = new Set(getRecords().map(s => s.id));
+  let id = base, n = 2;
+  while (used.has(id))
+    id = `${base}-${n++}`;
+  live = build({
+    id,
+    routineId,
+    startedAt,
+    stepIndex: 0,
+    phase: "ready",
+    phaseEndsAt: null,
+    paused: false,
+    pausedRemainingMs: 0,
+    steps: flattenRoutine(r, exercisesById, id => lastSetOf(getRecords(), id)),
+    sets: []
+  }, exercisesById);
+  return live;
+}
+// 저장된 진행 상태를 복구한다.
+export async function resumeSession() {
+  const a = getActive();
+  if (!a) {
+    live?._detach();
+    live = null;
+    return null;
+  }
+  const { exercisesById } = await loadData();
+  live?._detach();
+  live = build(a, exercisesById);
+  return live;
+}

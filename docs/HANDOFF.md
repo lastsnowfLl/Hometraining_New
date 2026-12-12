@@ -1,5 +1,11 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-12 — T3-C 통합 (Claude)
+
+- ChatGPT T3-C: `js/core/` 6개 파일 가독성 정리(26줄 압축 → 796줄, 120자 넘는 줄 0개, 함수별 한국어 주석). 다른 파일 변경 없음.
+- 재검증: 문법 검사 6/6, 데이터 검사기 통과, ChatGPT 테스트 17개 그룹 통과, 브라우저 전체 흐름(시작·메뉴·통증 대체·휴식·종료·저장·기록·주간 집계) 결과가 교체 전과 동일, 휴식 중 새로고침 복구 확인.
+- 미리보기 링크(비공개)도 같은 파일로 갱신: https://claude.ai/artifact/PN3Uhc5NV2Ymn5ZAFDkN2f
+
 ## 2026-12-12 — T2-G 1차 통합 (Claude)
 
 - Gemini T2-G 5개 파일 반영(index.html, css/style.css, js/app.js, js/ui/views.js, js/ui/components.js). `index.html`에 `js/pwa.js` 등록 줄 다시 추가(통합 예외).
@@ -37,7 +43,7 @@
 | --- | --- | --- |
 | 사용자 | GIF 화풍 결정 | 완료: A+B 혼합(DESIGN.md 6-6) |
 | ChatGPT | T2-C | 완료·통합 |
-| ChatGPT | T3-C: js/core 가독성 정리(동작 변경 없음) | 대기(급하지 않음) |
+| ChatGPT | T3-C: js/core 가독성 정리 | 완료·통합 |
 | Gemini | T2-G 수정 1·2 | 완료·통합 |
 | Gemini | T2-G 수정 3: 혼합 그림체 키프레임(ex_11 나머지 → ex_01 → ex_16) | 진행 |
 | Claude | T2-G 통합, 나머지 GIF 조립, 미리보기 링크 | T2-G 도착 후 |
