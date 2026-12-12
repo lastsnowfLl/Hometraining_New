@@ -103,7 +103,8 @@ function build(a, by) {
   function startWork() {
     if (closed || a.paused || a.phase !== "ready" || step()?.mode !== "time")
       return;
-    timed("work", step().durationSec * 1000);
+    // 좌우 시간형은 각 방향의 시간을 합쳐 실행한다.
+    timed("work", step().durationSec * (step().perSide ? 2 : 1) * 1000);
   }
   // 완료 세트를 검증하고 기록한 뒤 휴식 또는 다음 세트로 이동한다.
   function complete(values = {}) {

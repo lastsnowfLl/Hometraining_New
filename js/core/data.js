@@ -4,10 +4,12 @@ incline_reverse_fly superman_pull_down seated_arnold_press \
 alternating_lateral_raise dead_bug_hold incline_push_up banded_plate_hip_thrust \
 banded_glute_bridge single_leg_glute_bridge banded_clamshell \
 prone_bench_kickback \
-stationary_bike".split(" ").map((s, i) => `ex_${String(i + 1).padStart(2, "0")}_${s}`);
+stationary_bike band_pull_apart band_external_rotation seated_thoracic_rotation \
+standing_hip_circle supine_figure4_stretch supine_hamstring_band_stretch \
+wall_chest_stretch massage_ball_upper_back supine_heel_slide".split(" ").map((s, i) => `ex_${String(i + 1).padStart(2, "0")}_${s}`);
 const allowed = {
   category: "warmup strength conditioning cooldown",
-  pattern: "push-horizontal push-vertical pull-horizontal raise bridge hip-abduction hip-extension core cardio",
+  pattern: "push-horizontal push-vertical pull-horizontal raise bridge hip-abduction hip-extension core cardio mobility stretch release",
   muscles: "chest back shoulders rear-delts triceps biceps glutes hamstrings quads core cardio",
   equipment: "dumbbell barbell-plate ez-bar flat-bench incline-bench pullup-bar pushup-bar \
 pullup-band resistance-band thera-band hip-band massage-ball bike mat \
@@ -48,8 +50,8 @@ export async function loadData() {
   check(a.schemaVersion === 1 && b.schemaVersion === 1, "schemaVersion");
   const { exercises } = a, { routines } = b;
   check(Array.isArray(exercises)
-    && exercises.length === 16
-    && new Set(exercises.map(e => e.id)).size === 16
+    && exercises.length === ids.length
+    && new Set(exercises.map(e => e.id)).size === ids.length
     && ids.every(id => exercises.some(e => e.id === id)), "exercises IDs");
   const exercisesById = Object.fromEntries(exercises.map(e => [e.id, e]));
   for (const e of exercises) {
@@ -139,7 +141,7 @@ export function estimateMinutes(steps, exercisesById) {
   for (let j = 0; j < steps.length; j++) {
     const s = steps[j], p = steps[j - 1], t = exercisesById[s.exerciseId].tempo;
     sec += (s.mode === "time"
-      ? s.durationSec
+      ? s.durationSec * (s.perSide ? 2 : 1)
       : (s.reps[0] + s.reps[1]) / 2 * (t.activeSec + t.peakHoldSec + t.returnSec) * (s.perSide
       ? 2
       : 1)) + s.restAfterSec;

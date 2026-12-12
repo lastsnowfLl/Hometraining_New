@@ -1341,7 +1341,7 @@
     },
     {
       "id": "ex_16_stationary_bike",
-      "name": "실내자전거(큐브바이크2)",
+      "name": "실내자전거",
       "nameEn": "Stationary Bike",
       "category": "conditioning",
       "pattern": "cardio",
@@ -1424,7 +1424,774 @@
         "posterUrl": "assets/gifs/ex_16_stationary_bike.jpg",
         "loopDurationSec": 2,
         "camera": "완전 측면",
-        "alt": "실내자전거(큐브바이크2) 시작부터 복귀까지의 동작"
+        "alt": "실내자전거 페달을 연속 회전하는 동작"
+      },
+      "source": {
+        "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
+        "url": null
+      }
+    },
+    {
+      "id": "ex_17_band_pull_apart",
+      "name": "밴드 풀어파트",
+      "nameEn": "Band Pull Apart",
+      "category": "warmup",
+      "pattern": "mobility",
+      "muscles": {
+        "primary": [
+          "rear-delts",
+          "back"
+        ],
+        "secondary": [
+          "shoulders"
+        ]
+      },
+      "equipment": [
+        "thera-band"
+      ],
+      "mode": "reps",
+      "perSide": false,
+      "load": {
+        "type": "band",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 1,
+        "reps": [
+          8,
+          15
+        ],
+        "durationSec": null,
+        "restSec": 0
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1,
+        "peakHoldSec": 0.5,
+        "returnSec": 1
+      },
+      "phaseCues": {
+        "start": "얇은 수건 위로 세라밴드를 양 손목에 느슨하게 감는다.",
+        "active": "팔을 어깨보다 낮게 두고 양옆으로 벌린다.",
+        "peak": "가슴을 편 채 견갑골을 가볍게 모은다.",
+        "return": "밴드 장력을 천천히 줄이며 시작 위치로 돌아온다."
+      },
+      "rom": "어깨 수평 벌림, 팔 높이 약 45~70° 내 통증 없는 범위",
+      "safety": {
+        "finger": "low",
+        "knee": "none",
+        "shoulder": "caution",
+        "impact": false,
+        "toeLoad": false
+      },
+      "painModifications": [
+        {
+          "area": "finger",
+          "action": "밴드를 쥐지 말고 손목에 느슨하게 걸며 저리거나 미끄러지면 즉시 푼다.",
+          "alternativeId": null
+        },
+        {
+          "area": "shoulder",
+          "action": "팔 높이를 더 낮추고 벌림 폭과 밴드 장력을 줄인다.",
+          "alternativeId": null
+        }
+      ],
+      "guide": {
+        "setup": [
+          "발바닥 전체를 바닥에 두고 손목에 밴드를 건다."
+        ],
+        "keyCues": [
+          "어깨를 으쓱하지 않기",
+          "팔꿈치 살짝 굽히기"
+        ],
+        "mistakes": [
+          "허리를 젖히거나 밴드를 과도하게 당김"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_17_band_pull_apart.gif",
+        "posterUrl": "assets/gifs/ex_17_band_pull_apart.jpg",
+        "loopDurationSec": 3.0,
+        "camera": "정면 45°",
+        "alt": "밴드 풀어파트의 시작부터 복귀까지 동작"
+      },
+      "source": {
+        "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
+        "url": null
+      }
+    },
+    {
+      "id": "ex_18_band_external_rotation",
+      "name": "밴드 어깨 외회전",
+      "nameEn": "Band External Rotation",
+      "category": "warmup",
+      "pattern": "mobility",
+      "muscles": {
+        "primary": [
+          "shoulders"
+        ],
+        "secondary": [
+          "rear-delts"
+        ]
+      },
+      "equipment": [
+        "thera-band"
+      ],
+      "mode": "reps",
+      "perSide": true,
+      "load": {
+        "type": "band",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 1,
+        "reps": [
+          8,
+          15
+        ],
+        "durationSec": null,
+        "restSec": 0
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1,
+        "peakHoldSec": 0.5,
+        "returnSec": 1
+      },
+      "phaseCues": {
+        "start": "수건 위에 밴드를 손목에 느슨하게 감고 팔꿈치를 옆구리에 붙인다.",
+        "active": "반대쪽 팔을 고정하고 한쪽 아래팔을 바깥으로 돌린다.",
+        "peak": "통증 없는 지점에서 잠시 멈춘다.",
+        "return": "아래팔을 천천히 복귀시키고 반대쪽도 수행한다."
+      },
+      "rom": "팔꿈치 약 90°, 어깨 외회전 약 0~30° 내 편안한 범위",
+      "safety": {
+        "finger": "low",
+        "knee": "none",
+        "shoulder": "caution",
+        "impact": false,
+        "toeLoad": false
+      },
+      "painModifications": [
+        {
+          "area": "finger",
+          "action": "밴드가 손목을 누르거나 손이 저리면 즉시 풀고 무저항 외회전으로 바꾼다.",
+          "alternativeId": null
+        },
+        {
+          "area": "shoulder",
+          "action": "팔꿈치와 몸통 사이에 수건을 끼우고 외회전 폭을 줄인다.",
+          "alternativeId": null
+        }
+      ],
+      "guide": {
+        "setup": [
+          "팔꿈치를 몸통 옆에 두고 반대 팔로 밴드 장력을 조절한다."
+        ],
+        "keyCues": [
+          "몸통 회전 없이 아래팔만 이동"
+        ],
+        "mistakes": [
+          "팔꿈치가 옆구리에서 떨어짐"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_18_band_external_rotation.gif",
+        "posterUrl": "assets/gifs/ex_18_band_external_rotation.jpg",
+        "loopDurationSec": 3.0,
+        "camera": "정면",
+        "alt": "밴드 어깨 외회전의 시작부터 복귀까지 동작"
+      },
+      "source": {
+        "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
+        "url": null
+      }
+    },
+    {
+      "id": "ex_19_seated_thoracic_rotation",
+      "name": "벤치에 앉아 등 돌리기",
+      "nameEn": "Seated Thoracic Rotation",
+      "category": "warmup",
+      "pattern": "mobility",
+      "muscles": {
+        "primary": [
+          "back"
+        ],
+        "secondary": [
+          "core"
+        ]
+      },
+      "equipment": [
+        "flat-bench"
+      ],
+      "mode": "reps",
+      "perSide": true,
+      "load": {
+        "type": "bodyweight",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 1,
+        "reps": [
+          8,
+          15
+        ],
+        "durationSec": null,
+        "restSec": 0
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1,
+        "peakHoldSec": 0.5,
+        "returnSec": 1
+      },
+      "phaseCues": {
+        "start": "벤치에 앉아 발 전체를 바닥에 두고 팔을 가슴 앞에 교차한다.",
+        "active": "골반은 고정하고 등 위쪽을 한 방향으로 돌린다.",
+        "peak": "편안한 끝 범위에서 잠시 멈춘다.",
+        "return": "정면으로 돌아온 뒤 반대 방향을 수행한다."
+      },
+      "rom": "흉추 회전 약 15~30° 내 편안한 범위, 무릎 90° 이하",
+      "safety": {
+        "finger": "none",
+        "knee": "moderate",
+        "shoulder": "none",
+        "impact": false,
+        "toeLoad": false
+      },
+      "painModifications": [
+        {
+          "area": "rightKnee",
+          "action": "벤치 높이와 발 위치를 조정해 무릎 굽힘을 줄이고 발을 움직이지 않는다.",
+          "alternativeId": null
+        }
+      ],
+      "guide": {
+        "setup": [
+          "안정된 벤치에 앉아 양발을 평평하게 놓는다."
+        ],
+        "keyCues": [
+          "골반 정면 유지",
+          "허리 대신 흉추 회전"
+        ],
+        "mistakes": [
+          "반동으로 몸통을 비틂"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_19_seated_thoracic_rotation.gif",
+        "posterUrl": "assets/gifs/ex_19_seated_thoracic_rotation.jpg",
+        "loopDurationSec": 3.0,
+        "camera": "정면 45°",
+        "alt": "벤치에 앉아 등 돌리기의 시작부터 복귀까지 동작"
+      },
+      "source": {
+        "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
+        "url": null
+      }
+    },
+    {
+      "id": "ex_20_standing_hip_circle",
+      "name": "벽 짚고 고관절 원 그리기",
+      "nameEn": "Standing Hip Circle",
+      "category": "warmup",
+      "pattern": "mobility",
+      "muscles": {
+        "primary": [
+          "glutes"
+        ],
+        "secondary": [
+          "core"
+        ]
+      },
+      "equipment": [
+        "bodyweight"
+      ],
+      "mode": "reps",
+      "perSide": true,
+      "load": {
+        "type": "bodyweight",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 1,
+        "reps": [
+          8,
+          15
+        ],
+        "durationSec": null,
+        "restSec": 0
+      },
+      "tempo": {
+        "startHoldSec": 0,
+        "activeSec": 1.5,
+        "peakHoldSec": 0.5,
+        "returnSec": 1
+      },
+      "phaseCues": {
+        "start": "손바닥을 벽에 대고 지지발 전체를 바닥에 둔다.",
+        "active": "한쪽 다리를 낮게 들어 고관절로 작은 원을 그린다.",
+        "peak": "골반을 정면에 둔 채 편안한 범위까지만 움직인다.",
+        "return": "원을 마치고 발을 내려 반대쪽도 수행한다."
+      },
+      "rom": "고관절 굴곡·벌림 약 0~30°, 지지 무릎 0~15°",
+      "safety": {
+        "finger": "low",
+        "knee": "shallow",
+        "shoulder": "none",
+        "impact": false,
+        "toeLoad": false
+      },
+      "painModifications": [
+        {
+          "area": "finger",
+          "action": "손바닥 밑동만 벽에 가볍게 대고 손가락을 누르지 않는다.",
+          "alternativeId": null
+        },
+        {
+          "area": "rightKnee",
+          "action": "지지 무릎을 살짝 굽혀 잠그지 말고 원을 작게 그린다. 아프면 중단한다.",
+          "alternativeId": null
+        }
+      ],
+      "guide": {
+        "setup": [
+          "벽 가까이 서서 양발을 골반 너비로 둔다."
+        ],
+        "keyCues": [
+          "지지발 전체 접지",
+          "몸통과 골반 흔들림 최소화"
+        ],
+        "mistakes": [
+          "큰 원을 그리려고 허리를 비틀거나 지지 무릎을 잠금"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_20_standing_hip_circle.gif",
+        "posterUrl": "assets/gifs/ex_20_standing_hip_circle.jpg",
+        "loopDurationSec": 3.0,
+        "camera": "정면 45°",
+        "alt": "벽 짚고 고관절 원 그리기의 시작부터 복귀까지 동작"
+      },
+      "source": {
+        "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
+        "url": null
+      }
+    },
+    {
+      "id": "ex_21_supine_figure4_stretch",
+      "name": "누워서 4자 둔근 스트레칭",
+      "nameEn": "Supine Figure Four Stretch",
+      "category": "cooldown",
+      "pattern": "stretch",
+      "muscles": {
+        "primary": [
+          "glutes"
+        ],
+        "secondary": [
+          "hamstrings"
+        ]
+      },
+      "equipment": [
+        "mat"
+      ],
+      "mode": "time",
+      "perSide": true,
+      "load": {
+        "type": "bodyweight",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 1,
+        "reps": null,
+        "durationSec": 30,
+        "restSec": 0
+      },
+      "tempo": {
+        "startHoldSec": 0,
+        "activeSec": 2,
+        "peakHoldSec": 4,
+        "returnSec": 2
+      },
+      "phaseCues": {
+        "start": "누워 양발을 바닥에 두고 한 발목을 반대 허벅지 위에 올린다.",
+        "active": "지지발 위치를 조정해 둔근이 편안하게 당기도록 한다.",
+        "peak": "무릎을 누르지 않고 호흡하며 유지한다.",
+        "return": "발을 바닥에 내려 놓고 반대쪽으로 바꾼다."
+      },
+      "rom": "고관절 외회전·굴곡 편안한 범위, 무릎 90° 이하 목표",
+      "safety": {
+        "finger": "none",
+        "knee": "moderate",
+        "shoulder": "none",
+        "impact": false,
+        "toeLoad": false
+      },
+      "painModifications": [
+        {
+          "area": "rightKnee",
+          "action": "무릎 안쪽이 당기면 발 위치를 낮추고 지지발을 벽에 대거나 동작을 중단한다.",
+          "alternativeId": null
+        }
+      ],
+      "guide": {
+        "setup": [
+          "매트에 누워 목과 허리를 편안하게 둔다."
+        ],
+        "keyCues": [
+          "무릎에 손 압박 금지",
+          "둔근의 가벼운 당김만 허용"
+        ],
+        "mistakes": [
+          "무릎을 강제로 바깥으로 누름"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_21_supine_figure4_stretch.gif",
+        "posterUrl": "assets/gifs/ex_21_supine_figure4_stretch.jpg",
+        "loopDurationSec": 8,
+        "camera": "상단 45°",
+        "alt": "누워서 4자 둔근 스트레칭의 시작부터 복귀까지 동작"
+      },
+      "source": {
+        "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
+        "url": null
+      }
+    },
+    {
+      "id": "ex_22_supine_hamstring_band_stretch",
+      "name": "누워서 밴드 햄스트링 스트레칭",
+      "nameEn": "Supine Hamstring Band Stretch",
+      "category": "cooldown",
+      "pattern": "stretch",
+      "muscles": {
+        "primary": [
+          "hamstrings"
+        ],
+        "secondary": [
+          "glutes"
+        ]
+      },
+      "equipment": [
+        "mat",
+        "resistance-band"
+      ],
+      "mode": "time",
+      "perSide": true,
+      "load": {
+        "type": "band",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 1,
+        "reps": null,
+        "durationSec": 30,
+        "restSec": 0
+      },
+      "tempo": {
+        "startHoldSec": 0,
+        "activeSec": 2,
+        "peakHoldSec": 4,
+        "returnSec": 2
+      },
+      "phaseCues": {
+        "start": "누워 밴드를 발바닥 중앙에 걸고 수건 위 손목에 느슨하게 감는다.",
+        "active": "발목 중립을 유지하며 다리를 천천히 올린다.",
+        "peak": "무릎을 약간 굽혀 허벅지 뒤쪽의 가벼운 당김을 유지한다.",
+        "return": "밴드 장력을 줄이고 다리를 천천히 내려 반대쪽을 한다."
+      },
+      "rom": "고관절 굴곡 약 30~70°, 무릎 약 10~30° 굴곡",
+      "safety": {
+        "finger": "low",
+        "knee": "shallow",
+        "shoulder": "none",
+        "impact": false,
+        "toeLoad": false
+      },
+      "painModifications": [
+        {
+          "area": "finger",
+          "action": "밴드가 손목을 조이거나 미끄러지면 즉시 풀고 무저항으로 범위를 줄인다.",
+          "alternativeId": null
+        },
+        {
+          "area": "rightKnee",
+          "action": "무릎을 더 펴지 말고 다리 높이를 낮춰 뒤쪽 당김을 줄인다.",
+          "alternativeId": null
+        },
+        {
+          "area": "toe",
+          "action": "밴드를 발바닥 중앙에 다시 놓고 발목 중립을 유지한다. 발가락 압박 시 중단한다.",
+          "alternativeId": null
+        }
+      ],
+      "guide": {
+        "setup": [
+          "밴드 손상 여부와 발 중앙 고정을 확인한다."
+        ],
+        "keyCues": [
+          "발끝을 몸 쪽으로 당기지 않기",
+          "밴드 반동 금지"
+        ],
+        "mistakes": [
+          "밴드를 강하게 당겨 발가락을 꺾음"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_22_supine_hamstring_band_stretch.gif",
+        "posterUrl": "assets/gifs/ex_22_supine_hamstring_band_stretch.jpg",
+        "loopDurationSec": 8,
+        "camera": "완전 측면",
+        "alt": "누워서 밴드 햄스트링 스트레칭의 시작부터 복귀까지 동작"
+      },
+      "source": {
+        "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
+        "url": null
+      }
+    },
+    {
+      "id": "ex_23_wall_chest_stretch",
+      "name": "벽 가슴 스트레칭",
+      "nameEn": "Wall Chest Stretch",
+      "category": "cooldown",
+      "pattern": "stretch",
+      "muscles": {
+        "primary": [
+          "chest"
+        ],
+        "secondary": [
+          "shoulders"
+        ]
+      },
+      "equipment": [
+        "bodyweight"
+      ],
+      "mode": "time",
+      "perSide": true,
+      "load": {
+        "type": "bodyweight",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 1,
+        "reps": null,
+        "durationSec": 30,
+        "restSec": 0
+      },
+      "tempo": {
+        "startHoldSec": 0,
+        "activeSec": 2,
+        "peakHoldSec": 4,
+        "returnSec": 2
+      },
+      "phaseCues": {
+        "start": "벽 옆에 서서 손바닥과 아래팔을 어깨 높이 아래에 댄다.",
+        "active": "양발을 바닥에 붙이고 몸통을 벽 반대 방향으로 돌린다.",
+        "peak": "가슴 앞쪽의 가벼운 당김에서 호흡하며 유지한다.",
+        "return": "몸을 정면으로 돌리고 반대편을 수행한다."
+      },
+      "rom": "어깨 벌림 약 30~60°, 몸통 회전 약 10~30°",
+      "safety": {
+        "finger": "low",
+        "knee": "none",
+        "shoulder": "caution",
+        "impact": false,
+        "toeLoad": false
+      },
+      "painModifications": [
+        {
+          "area": "finger",
+          "action": "손가락 대신 아래팔과 손바닥 밑동으로 벽을 가볍게 지지한다.",
+          "alternativeId": null
+        },
+        {
+          "area": "shoulder",
+          "action": "손 위치를 낮추고 몸통 회전을 줄인다. 어깨 앞 통증이 남으면 중단한다.",
+          "alternativeId": null
+        }
+      ],
+      "guide": {
+        "setup": [
+          "벽 가까이 양발을 평평하게 둔다."
+        ],
+        "keyCues": [
+          "어깨 높이 아래 유지",
+          "허리 과신전 금지"
+        ],
+        "mistakes": [
+          "어깨를 끝 범위로 강하게 비틂"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_23_wall_chest_stretch.gif",
+        "posterUrl": "assets/gifs/ex_23_wall_chest_stretch.jpg",
+        "loopDurationSec": 8,
+        "camera": "정면 45°",
+        "alt": "벽 가슴 스트레칭의 시작부터 복귀까지 동작"
+      },
+      "source": {
+        "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
+        "url": null
+      }
+    },
+    {
+      "id": "ex_24_massage_ball_upper_back",
+      "name": "벽에 기대 마사지볼 등 풀기",
+      "nameEn": "Wall Massage Ball Upper Back Release",
+      "category": "cooldown",
+      "pattern": "release",
+      "muscles": {
+        "primary": [
+          "back"
+        ],
+        "secondary": [
+          "rear-delts"
+        ]
+      },
+      "equipment": [
+        "massage-ball"
+      ],
+      "mode": "time",
+      "perSide": false,
+      "load": {
+        "type": "bodyweight",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 1,
+        "reps": null,
+        "durationSec": 60,
+        "restSec": 0
+      },
+      "tempo": {
+        "startHoldSec": 0,
+        "activeSec": 2,
+        "peakHoldSec": 4,
+        "returnSec": 2
+      },
+      "phaseCues": {
+        "start": "등 위쪽 근육과 벽 사이에 마사지볼을 두고 양발을 바닥에 둔다.",
+        "active": "무릎을 얕게 굽히고 펴며 볼을 천천히 위아래로 굴린다.",
+        "peak": "편안한 압력으로 척추와 뼈 돌출부를 피해 움직인다.",
+        "return": "벽에서 몸을 떼어 압력을 풀고 위치를 조정한다."
+      },
+      "rom": "무릎 약 0~20° 굴곡, 볼 이동 약 5~10cm",
+      "safety": {
+        "finger": "none",
+        "knee": "shallow",
+        "shoulder": "none",
+        "impact": false,
+        "toeLoad": false
+      },
+      "painModifications": [
+        {
+          "area": "rightKnee",
+          "action": "벽 압력을 낮추고 무릎 움직임을 더 작게 하며 불편하면 볼을 제거한다.",
+          "alternativeId": null
+        }
+      ],
+      "guide": {
+        "setup": [
+          "볼은 척추 바로 위가 아닌 견갑골 사이 근육에 둔다."
+        ],
+        "keyCues": [
+          "가벼운 압력 유지",
+          "저림이나 날카로운 통증 시 중단"
+        ],
+        "mistakes": [
+          "척추나 견갑골 뼈 위를 강하게 누름"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_24_massage_ball_upper_back.gif",
+        "posterUrl": "assets/gifs/ex_24_massage_ball_upper_back.jpg",
+        "loopDurationSec": 8,
+        "camera": "후면 45°",
+        "alt": "벽에 기대 마사지볼 등 풀기의 시작부터 복귀까지 동작"
+      },
+      "source": {
+        "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
+        "url": null
+      }
+    },
+    {
+      "id": "ex_25_supine_heel_slide",
+      "name": "누워서 발뒤꿈치 미끄러뜨리기",
+      "nameEn": "Supine Heel Slide",
+      "category": "warmup",
+      "pattern": "mobility",
+      "muscles": {
+        "primary": [
+          "quads",
+          "hamstrings"
+        ],
+        "secondary": [
+          "glutes"
+        ]
+      },
+      "equipment": [
+        "mat"
+      ],
+      "mode": "reps",
+      "perSide": true,
+      "load": {
+        "type": "bodyweight",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 1,
+        "reps": [
+          8,
+          15
+        ],
+        "durationSec": null,
+        "restSec": 0
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1.5,
+        "peakHoldSec": 0.5,
+        "returnSec": 1.5
+      },
+      "phaseCues": {
+        "start": "매트에 누워 양다리를 편안하게 펴고 발뒤꿈치를 바닥에 댄다.",
+        "active": "한쪽 발뒤꿈치를 바닥에 붙인 채 엉덩이 쪽으로 천천히 끈다.",
+        "peak": "무릎이 아프지 않은 지점에서 잠시 멈춘다.",
+        "return": "발뒤꿈치를 밀어 다리를 펴고 반대쪽도 수행한다."
+      },
+      "rom": "무릎 굴곡 0~90° 이내, 통증 없는 범위 우선",
+      "safety": {
+        "finger": "none",
+        "knee": "moderate",
+        "shoulder": "none",
+        "impact": false,
+        "toeLoad": false
+      },
+      "painModifications": [
+        {
+          "area": "rightKnee",
+          "action": "오른쪽은 발뒤꿈치를 짧게 당겨 굽힘 범위를 줄이고 통증이 남으면 중단한다.",
+          "alternativeId": null
+        }
+      ],
+      "guide": {
+        "setup": [
+          "매트에 누워 발뒤꿈치 아래 수건을 놓아 마찰을 줄일 수 있다."
+        ],
+        "keyCues": [
+          "발뒤꿈치를 바닥에 유지",
+          "무릎을 억지로 굽히지 않기"
+        ],
+        "mistakes": [
+          "발을 들어 올리거나 통증을 참으며 깊게 굽힘"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_25_supine_heel_slide.gif",
+        "posterUrl": "assets/gifs/ex_25_supine_heel_slide.jpg",
+        "loopDurationSec": 4.0,
+        "camera": "완전 측면",
+        "alt": "누워서 발뒤꿈치 미끄러뜨리기의 시작부터 복귀까지 동작"
       },
       "source": {
         "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
