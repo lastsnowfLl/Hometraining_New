@@ -1,6 +1,6 @@
-# HT2 공통 규격서 v1.2 (홈트 PWA 재제작)
+# HT2 공통 규격서 v1.3 (홈트 PWA 재제작)
 
-작성: Claude (PM·테크 리드) · 2026-12-12 · v1.1: 디자인 기준(`docs/DESIGN.md`, `css/tokens.css`) 추가, 루틴 이름 형식 정리 · v1.2: 통합 검증 결과 반영(완료 세트 조회 함수, 비율 단위, 출처 URL null 허용)
+작성: Claude (PM·테크 리드) · 2026-12-12 · v1.1: 디자인 기준(`docs/DESIGN.md`, `css/tokens.css`) 추가, 루틴 이름 형식 정리 · v1.2: 통합 검증 결과 반영(완료 세트 조회 함수, 비율 단위, 출처 URL null 허용) · v1.3: 준비·마무리 운동 8종(ex_17~ex_24) 추가, 모든 루틴에 가동성 준비운동과 스트레칭 마무리 필수
 이 문서는 Gemini·ChatGPT가 함께 따르는 단일 기준이다. 우선순위: **작업 티켓 > 이 규격서 > ArielYu_Fit 분석 자료**.
 분석 자료 5장의 "AI별 작업 지시서"는 이 규격서로 대체되었으니 따르지 않는다.
 
@@ -82,10 +82,18 @@ Hometraining_New/                   ← 브랜치 rebuild/v2
 | ex_13_single_leg_glute_bridge | 원레그 글루트 브릿지 | 맨몸 | 횟수, 좌우 | 오른무릎 통증 시 ex_12 |
 | ex_14_banded_clamshell | 사이드 라잉 클램쉘 | 힙업밴드 | 횟수, 좌우 | 없음 |
 | ex_15_prone_bench_kickback | 프론 벤치 글루트 킥백 | 평벤치 + 힙업밴드 | 횟수, 좌우 | 허리 꺾임 주의 |
-| ex_16_stationary_bike | 실내자전거(큐브바이크2) | 큐브바이크2 | 시간 | 발바닥 중앙, 안장 높이 |
+| ex_16_stationary_bike | 실내자전거 | 실내자전거 | 시간 | 발바닥 중앙, 안장 높이 |
+| ex_17_band_pull_apart | 밴드 풀어파트 (준비) | 세라밴드(손목 감기) | 횟수 | 어깨 주의, 손 쥐지 않음 |
+| ex_18_band_external_rotation | 밴드 어깨 외회전 (준비) | 세라밴드(손목 감기) | 횟수, 좌우 | 어깨 주의, 팔꿈치는 옆구리에 |
+| ex_19_seated_thoracic_rotation | 벤치에 앉아 등 돌리기 (준비) | 평벤치 | 횟수, 좌우 | 팔은 가슴 앞에 교차, 손 부담 없음 |
+| ex_20_standing_hip_circle | 벽 짚고 고관절 원 그리기 (준비) | 맨몸(벽) | 횟수, 좌우 | 지지하는 다리 무릎 곧게, 발바닥 전체 |
+| ex_21_supine_figure4_stretch | 누워서 4자 둔근 스트레칭 (마무리) | 매트 | 시간, 좌우 | 오른무릎 당김 느끼면 범위 줄이기 |
+| ex_22_supine_hamstring_band_stretch | 누워서 밴드 햄스트링 스트레칭 (마무리) | 저항밴드(손목 감기) | 시간, 좌우 | 발목 중립, 발가락 꺾지 않음 |
+| ex_23_wall_chest_stretch | 벽 가슴 스트레칭 (마무리) | 맨몸(벽) | 시간, 좌우 | 어깨 높이 아래, 손바닥만 벽에 |
+| ex_24_massage_ball_upper_back | 벽에 기대 마사지볼 등 풀기 (마무리) | 마사지볼 | 시간 | 서서 진행, 손 부담 없음 |
 
 파일 이름: 완성 GIF `assets/gifs/{ID}.gif`, 첫 장면 `assets/gifs/{ID}.jpg`, 키프레임 `assets/frames/{ID}/start.png · active.png · peak.png` (ex_16은 `return.png`까지 4장).
-워밍업·쿨다운·인터벌은 모두 ex_16으로 하고 루틴에서 시간과 `label`만 바꾼다.
+바이크 구간(워밍업 앞부분·인터벌)은 ex_16으로 하고 루틴에서 시간과 `label`만 바꾼다. ex_17~ex_20은 준비운동(category warmup), ex_21~ex_24는 마무리운동(category cooldown)이다.
 
 ## 4. JSON 스키마 v1
 
@@ -218,7 +226,7 @@ Hometraining_New/                   ← 브랜치 rebuild/v2
 | 필드 | 허용 값 |
 | --- | --- |
 | `category` | warmup, strength, conditioning, cooldown |
-| `pattern` | push-horizontal, push-vertical, pull-horizontal, raise, bridge, hip-abduction, hip-extension, core, cardio |
+| `pattern` | push-horizontal, push-vertical, pull-horizontal, raise, bridge, hip-abduction, hip-extension, core, cardio, mobility, stretch, release |
 | `muscles.primary` / `secondary` | chest, back, shoulders, rear-delts, triceps, biceps, glutes, hamstrings, quads, core, cardio |
 | `equipment` | dumbbell, barbell-plate, ez-bar, flat-bench, incline-bench, pullup-bar, pushup-bar, pullup-band, resistance-band, thera-band, hip-band, massage-ball, bike, mat, bodyweight |
 | `load.type` | dumbbell-pair, dumbbell-single, plate, band, bodyweight, none |
@@ -231,7 +239,7 @@ Hometraining_New/                   ← 브랜치 rebuild/v2
 
 ### 4-4. 검사 규칙 (어기면 반려)
 
-1. 종목은 3장의 16개 ID와 정확히 같다(추가·누락 없음).
+1. 종목은 3장의 24개 ID와 정확히 같다(추가·누락 없음).
 2. `gifUrl`·`posterUrl`은 `assets/gifs/{id}.gif`·`.jpg`.
 3. 모든 값은 4-3 목록 안에서만.
 4. `safety.impact`, `safety.toeLoad`는 항상 `false`.
@@ -241,7 +249,7 @@ Hometraining_New/                   ← 브랜치 rebuild/v2
 8. `loopDurationSec` = tempo 네 값의 합(±0.5초), 2~8초.
 9. `phaseCues` 4개 모두 있고 각 60자 이내. `guide`는 setup 1~2개, keyCues 1~3개, mistakes 1~2개.
 10. 루틴의 `exerciseId`, `painModifications[].alternativeId`는 실제 있는 ID.
-11. 루틴 예상 시간 38~42분, 첫 블록은 warmup(4분 이상).
+11. 루틴 예상 시간 38~42분. 첫 블록은 warmup(4분 이상)이고 ex_17~ex_20 중 2종 이상을 담는다. 마지막 블록은 cooldown(3분 이상)이고 ex_21~ex_24 중 2종 이상을 담는다.
 
 **예상 시간 계산:** 횟수형 1세트 = 평균 횟수 × (activeSec + peakHoldSec + returnSec). 시간형 1세트 = `durationSec`. 좌우(`perSide`) 동작은 2배. 여기에 모든 휴식을 더하고, straight 블록에서 종목이 바뀌거나 블록이 바뀔 때마다 20초를 더한다.
 
@@ -337,28 +345,33 @@ lastSetOf(records, exerciseId) → { weightKg, reps } | null
 
 주 4회 = Day 1~4, 주 5회 = +Day 5. 슈퍼세트·서킷 안 종목 사이 휴식 15초, 표의 휴식은 한 바퀴 뒤 휴식. 38~42분에 맞추려면 피니셔 라운드부터(초과 시) 또는 마지막 슈퍼세트 라운드부터(부족 시) 조정한다.
 
-| Day | 블록 | 종목 (횟수) | 라운드 · 휴식 |
+| Day | 블록 | 종목 (횟수·시간) | 라운드 · 휴식 |
 | --- | --- | --- | --- |
-| 1 상체 A | 워밍업 | ex_16 가볍게 4분 | 1 |
+| 1 상체 A | 준비 | ex_16 가볍게 2분 30초 → ex_17 15회 → ex_18 좌우 12회 | 1 |
 | 1 상체 A | SS1 | ex_01 10~12 + ex_04 12~15 | 4 · 60초 |
 | 1 상체 A | SS2 | ex_07 8~10 + ex_05 12~15 | 3 · 60초 |
 | 1 상체 A | SS3 | ex_10 10~12 + ex_09 좌우 8 | 3 · 45초 |
-| 1 상체 A | 피니셔 | ex_16 강하게 30초 / 가볍게 60초 | 5 |
-| 2 하체·둔근 | 워밍업 | ex_16 가볍게 5분 | 1 |
-| 2 하체·둔근 | SS1 | ex_11 10~12 + ex_14 좌우 15 | 4 · 60초 |
+| 1 상체 A | 피니셔 | ex_16 강하게 30초 / 가볍게 60초 | 4 |
+| 1 상체 A | 마무리 | ex_23 좌우 30초 → ex_24 60초 | 1 |
+| 2 하체·둔근 | 준비 | ex_16 가볍게 2분 30초 → ex_20 좌우 8회 → ex_19 좌우 8회 | 1 |
+| 2 하체·둔근 | SS1 | ex_11 10~12 + ex_14 좌우 15 | 3 · 60초 |
 | 2 하체·둔근 | SS2 | ex_13 좌우 10~12 + ex_15 좌우 12~15 | 3 · 60초 |
-| 2 하체·둔근 | SS3 | ex_12 15~20 + ex_09 좌우 8 | 3 · 45초 |
-| 2 하체·둔근 | 쿨다운 | ex_16 가볍게 3분 | 1 |
-| 3 유산소·코어 | 워밍업 | ex_16 가볍게 5분 | 1 |
-| 3 유산소·코어 | 인터벌 | ex_16 강하게 40초 / 가볍게 80초 | 8 |
+| 2 하체·둔근 | SS3 | ex_12 15~20 + ex_09 좌우 8 | 2 · 45초 |
+| 2 하체·둔근 | 마무리 | ex_21 좌우 30초 → ex_22 좌우 30초 | 1 |
+| 3 유산소·코어 | 준비 | ex_16 가볍게 3분 → ex_20 좌우 8회 → ex_19 좌우 8회 | 1 |
+| 3 유산소·코어 | 인터벌 | ex_16 강하게 40초 / 가볍게 80초 | 7 |
 | 3 유산소·코어 | 코어 서킷 | ex_09 좌우 10 + ex_06 12 + ex_14 좌우 15 | 3 · 45초 |
-| 3 유산소·코어 | 쿨다운 | ex_16 가볍게 3분 | 1 |
-| 4 상체 B | 워밍업 | ex_16 가볍게 4분 | 1 |
+| 3 유산소·코어 | 마무리 | ex_22 좌우 30초 → ex_21 좌우 30초 → ex_24 60초 | 1 |
+| 4 상체 B | 준비 | ex_16 가볍게 2분 30초 → ex_17 15회 → ex_19 좌우 8회 | 1 |
 | 4 상체 B | SS1 | ex_03 12~15 + ex_06 12~15 | 3 · 60초 |
 | 4 상체 B | SS2 | ex_02 10~12 + ex_08 좌우 10~12 | 4 · 60초 |
 | 4 상체 B | SS3 | ex_04 15~20 + ex_10 10~15 | 3 · 45초 |
-| 4 상체 B | 피니셔 | ex_16 강하게 30초 / 가볍게 60초 | 5 |
-| 5 전신 서킷 | 워밍업 | ex_16 가볍게 4분 | 1 |
+| 4 상체 B | 피니셔 | ex_16 강하게 30초 / 가볍게 60초 | 3 |
+| 4 상체 B | 마무리 | ex_23 좌우 30초 → ex_24 60초 | 1 |
+| 5 전신 서킷 | 준비 | ex_16 가볍게 2분 → ex_17 15회 → ex_20 좌우 8회 | 1 |
 | 5 전신 서킷 | 서킷 A | ex_11 12 + ex_01 12 + ex_04 15 | 3 · 75초 |
 | 5 전신 서킷 | 서킷 B | ex_12 15 + ex_07 10 + ex_09 좌우 8 | 3 · 60초 |
-| 5 전신 서킷 | 피니셔 | ex_16 강하게 20초 / 가볍게 40초 | 8 |
+| 5 전신 서킷 | 피니셔 | ex_16 강하게 20초 / 가볍게 40초 | 6 |
+| 5 전신 서킷 | 마무리 | ex_21 좌우 30초 → ex_23 좌우 30초 | 1 |
+
+준비·마무리를 넣으면서 바이크 시간을 줄였다. 위 라운드는 시작값이며, 38~42분에 맞도록 피니셔·인터벌 라운드부터 조정한다.

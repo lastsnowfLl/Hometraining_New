@@ -67,7 +67,15 @@
             "ex_13_single_leg_glute_bridge",
             "ex_14_banded_clamshell",
             "ex_15_prone_bench_kickback",
-            "ex_16_stationary_bike"
+            "ex_16_stationary_bike",
+            "ex_17_band_pull_apart",
+            "ex_18_band_external_rotation",
+            "ex_19_seated_thoracic_rotation",
+            "ex_20_standing_hip_circle",
+            "ex_21_supine_figure4_stretch",
+            "ex_22_supine_hamstring_band_stretch",
+            "ex_23_wall_chest_stretch",
+            "ex_24_massage_ball_upper_back"
           ]
         },
         "name": {
@@ -94,7 +102,10 @@
             "hip-abduction",
             "hip-extension",
             "core",
-            "cardio"
+            "cardio",
+            "mobility",
+            "stretch",
+            "release"
           ]
         },
         "muscles": {
@@ -387,7 +398,15 @@
                       "ex_13_single_leg_glute_bridge",
                       "ex_14_banded_clamshell",
                       "ex_15_prone_bench_kickback",
-                      "ex_16_stationary_bike"
+                      "ex_16_stationary_bike",
+                      "ex_17_band_pull_apart",
+                      "ex_18_band_external_rotation",
+                      "ex_19_seated_thoracic_rotation",
+                      "ex_20_standing_hip_circle",
+                      "ex_21_supine_figure4_stretch",
+                      "ex_22_supine_hamstring_band_stretch",
+                      "ex_23_wall_chest_stretch",
+                      "ex_24_massage_ball_upper_back"
                     ]
                   }
                 ]

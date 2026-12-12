@@ -5,7 +5,7 @@
   python3 tools/make_gif.py assets/frames/ex_01_floor_press --tempo 0.5,1,1,3
   python3 tools/make_gif.py assets/frames/ex_16_stationary_bike --cycle 1.2
 
-- 왕복형(기본): start → active → peak → active → start. --tempo = startHold,active,peakHold,return (초)
+- 왕복형(기본): start → active → peak → active → start. active.png가 없으면(스트레칭 2장) start·peak를 섞어 쓴다. --tempo = startHold,active,peakHold,return (초)
 - 순환형(--cycle 초): start → active → peak → return → start (바이크 페달처럼 한 방향으로 도는 동작)
 - 키프레임 사이를 겹쳐 보여 주는 중간 장면(crossfade)을 넣어 끊김을 줄인다.
 - 결과: assets/gifs/{ID}.gif (480px, 12fps, 무한 반복), assets/gifs/{ID}.jpg (start 장면)
@@ -57,7 +57,9 @@ def main():
     ex_id = d.name
     out = pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    start, active, peak = (load(d / f"{n}.png") for n in ("start", "active", "peak"))
+    start, peak = load(d / "start.png"), load(d / "peak.png")
+    # 스트레칭처럼 장면이 2장(start·peak)인 종목은 중간 장면을 두 장을 섞어 만든다
+    active = load(d / "active.png") if (d / "active.png").exists() else Image.blend(start, peak, 0.5)
 
     if a.cycle:
         ret = load(d / "return.png")

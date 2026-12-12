@@ -18,12 +18,17 @@ const IDS = [
   'ex_07_seated_arnold_press', 'ex_08_alternating_lateral_raise', 'ex_09_dead_bug_hold',
   'ex_10_incline_push_up', 'ex_11_banded_plate_hip_thrust', 'ex_12_banded_glute_bridge',
   'ex_13_single_leg_glute_bridge', 'ex_14_banded_clamshell', 'ex_15_prone_bench_kickback',
-  'ex_16_stationary_bike',
+  'ex_16_stationary_bike', 'ex_17_band_pull_apart', 'ex_18_band_external_rotation',
+  'ex_19_seated_thoracic_rotation', 'ex_20_standing_hip_circle', 'ex_21_supine_figure4_stretch',
+  'ex_22_supine_hamstring_band_stretch', 'ex_23_wall_chest_stretch', 'ex_24_massage_ball_upper_back',
 ];
+const WARMUP_IDS = IDS.slice(16, 20);   // ex_17~ex_20 준비운동
+const COOLDOWN_IDS = IDS.slice(20, 24); // ex_21~ex_24 마무리운동
+const BANNED_WORDS = ['큐브바이크', '큐바이크', '엑사이더', '커프'];
 const ROUTINE_IDS = ['day1_upper_a', 'day2_lower_glutes', 'day3_cardio_core', 'day4_upper_b', 'day5_full_circuit'];
 const ENUM = {
   category: ['warmup', 'strength', 'conditioning', 'cooldown'],
-  pattern: ['push-horizontal', 'push-vertical', 'pull-horizontal', 'raise', 'bridge', 'hip-abduction', 'hip-extension', 'core', 'cardio'],
+  pattern: ['push-horizontal', 'push-vertical', 'pull-horizontal', 'raise', 'bridge', 'hip-abduction', 'hip-extension', 'core', 'cardio', 'mobility', 'stretch', 'release'],
   muscle: ['chest', 'back', 'shoulders', 'rear-delts', 'triceps', 'biceps', 'glutes', 'hamstrings', 'quads', 'core', 'cardio'],
   equipment: ['dumbbell', 'barbell-plate', 'ez-bar', 'flat-bench', 'incline-bench', 'pullup-bar', 'pushup-bar', 'pullup-band', 'resistance-band', 'thera-band', 'hip-band', 'massage-ball', 'bike', 'mat', 'bodyweight'],
   loadType: ['dumbbell-pair', 'dumbbell-single', 'plate', 'band', 'bodyweight', 'none'],
@@ -65,7 +70,11 @@ for (const ex of exercises) {
   const w = ex.id ?? '(id 없음)';
   if (byId.has(ex.id)) err(w, 'id가 중복됩니다');
   byId.set(ex.id, ex);
-  if (!IDS.includes(ex.id)) err(w, '매핑표(16종)에 없는 id입니다');                                   // 규칙 1
+  if (!IDS.includes(ex.id)) err(w, '매핑표(24종)에 없는 id입니다');
+  if (WARMUP_IDS.includes(ex.id) && ex.category !== 'warmup') err(w, 'ex_17~ex_20은 category가 warmup이어야 합니다');
+  if (COOLDOWN_IDS.includes(ex.id) && ex.category !== 'cooldown') err(w, 'ex_21~ex_24는 category가 cooldown이어야 합니다');
+  const text = JSON.stringify(ex);
+  for (const word of BANNED_WORDS) if (text.includes(word)) err(w, `쓰지 않기로 한 말 "${word}"가 들어 있습니다`);                                   // 규칙 1
   for (const f of ['name', 'nameEn', 'category', 'pattern', 'mode', 'load', 'defaults', 'tempo', 'phaseCues', 'safety', 'painModifications', 'guide', 'media']) {
     if (ex[f] === undefined) err(w, `필수 필드 ${f}가 없습니다`);
   }
@@ -156,6 +165,7 @@ function workSec(ex, item) {
 function estimate(r) {
   let total = 0;
   let warmupSec = 0;
+  let lastSec = 0;
   r.blocks.forEach((b, bi) => {
     let blockSec = 0;
     if (bi > 0) blockSec += 20; // 블록이 바뀔 때
@@ -177,9 +187,11 @@ function estimate(r) {
       }
     }
     if (bi === 0) warmupSec = blockSec;
+    lastSec = blockSec - (bi > 0 ? 20 : 0);
     total += blockSec;
   });
-  return { minutes: Math.round((total / 60) * 10) / 10, warmupMin: Math.round((warmupSec / 60) * 10) / 10 };
+  const m = (s) => Math.round((s / 60) * 10) / 10;
+  return { minutes: m(total), warmupMin: m(warmupSec), cooldownMin: m(lastSec) };
 }
 
 const report = [];
@@ -189,7 +201,13 @@ for (const r of routines) {
   if (/day\s*\d|·/i.test(r.name ?? '')) err(w, 'name에 "Day n ·"를 붙이지 않습니다');
   if (len(r.focus) > 14) warn(w, `focus가 14자를 넘습니다 (${len(r.focus)}자)`);
   if (!Array.isArray(r.blocks) || !r.blocks.length) { err(w, 'blocks가 비어 있습니다'); continue; }
-  if (r.blocks[0].type !== 'warmup') err(w, '첫 블록은 warmup이어야 합니다');                         // 규칙 11
+  if (r.blocks[0].type !== 'warmup') err(w, '첫 블록은 warmup이어야 합니다');
+  const last = r.blocks[r.blocks.length - 1];
+  if (last.type !== 'cooldown') err(w, '마지막 블록은 cooldown이어야 합니다');
+  const kinds = (b, list) => new Set((b.items ?? []).map((i) => i.exerciseId).filter((id) => list.includes(id))).size;
+  if (kinds(r.blocks[0], WARMUP_IDS) < 2) err(w, '준비 블록에 ex_17~ex_20 중 2종 이상이 필요합니다');
+  if (kinds(last, COOLDOWN_IDS) < 2) err(w, '마무리 블록에 ex_21~ex_24 중 2종 이상이 필요합니다');
+  if (/큐브바이크|큐바이크|엑사이더/.test(JSON.stringify(r))) err(w, '쓰지 않기로 한 자전거 상표 이름이 들어 있습니다');                         // 규칙 11
   let complete = true;
   for (const [bi, b] of r.blocks.entries()) {
     const bw = `${w} 블록${bi + 1}`;
@@ -203,9 +221,10 @@ for (const r of routines) {
   }
   if (complete) {
     const e = estimate(r);
-    report.push(`  ${r.id}: 약 ${e.minutes}분 (워밍업 ${e.warmupMin}분)`);
+    report.push(`  ${r.id}: 약 ${e.minutes}분 (준비 ${e.warmupMin}분, 마무리 ${e.cooldownMin}분)`);
     if (e.minutes < 38 || e.minutes > 42) (partial ? warn : err)(w, `예상 시간 ${e.minutes}분 — 38~42분이어야 합니다`);
-    if (e.warmupMin < 4) err(w, `워밍업이 ${e.warmupMin}분 — 4분 이상이어야 합니다`);
+    if (e.warmupMin < 4) err(w, `준비운동이 ${e.warmupMin}분 — 4분 이상이어야 합니다`);
+    if (e.cooldownMin < 3) err(w, `마무리운동이 ${e.cooldownMin}분 — 3분 이상이어야 합니다`);
   } else {
     report.push(`  ${r.id}: 종목 데이터가 일부만 있어 시간 계산을 건너뜀`);
   }
