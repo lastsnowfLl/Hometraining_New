@@ -1,5 +1,32 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-12 — T1 산출물 통합·검수 (Claude)
+
+- Gemini T1-G(v1 기준)와 ChatGPT T1-C 납품본을 `rebuild/v2`에 반영. 원본 인수인계는 `docs/handoff/`.
+- 통합 예외 수정 1줄: `js/app.js` 3행 import를 `./core/_mock.js` → `./core/index.js` (Gemini 파일, 티켓에서 허용한 한 줄).
+- 검사기: `node tools/validate.mjs` → 루틴 이름 규칙 오류 5건 외 통과. 예상 시간 39.0 / 40.3 / 39.6 / 40.8 / 41.5분(ChatGPT 표와 일치).
+- ChatGPT 자체 테스트 `docs/handoff/T1-C/test.mjs` 16개 그룹 통과(Node 22, Claude 환경 재실행).
+- 브라우저(Chrome 헤드리스, 360px) 실제 연결 테스트: 시작 → 세트 완료 → 휴식 → 새로고침 복구 → 통증 대체 → 종료 → 저장 → 기록 → 홈 주간 집계까지 동작. 콘솔 오류는 아직 없는 GIF 13종의 404뿐.
+- 발견 버그: 완료 화면 세트 수 0, 주간 비율 0.25% 표시, 휴식 중 종료 불가, 워밍업·인터벌을 세트로 셈 → 티켓 T2-G, T2-C.
+- GIF 조립기 `tools/make_gif.py` 추가, 파일럿 3종 조립: ex_01 사용 가능, ex_11·ex_16은 장면 간 위치 불일치로 사용 불가.
+- 규격서 v1.2: `Session.completedSets()` 추가, `rate`는 0~1, `source.url` null 허용(스키마 반영).
+- 수정 티켓: `docs/tickets/T2_ChatGPT_Fix.md`, `docs/tickets/T2_Gemini_Fix.md`.
+
+## 대기 중
+
+| 담당 | 작업 | 상태 |
+| --- | --- | --- |
+| 사용자 | GIF 화풍 결정: A 기존 해부학 렌더 / B Gemini 플랫 일러스트 | 대기 |
+| ChatGPT | T2-C: 루틴 이름, Day 2 라운드, 전완 커프 → 손목 감기, 종목별 통증 문구, completedSets() | 대기 |
+| Gemini | T2-G: 디자인 기준 적용, 연결 버그 4건, GIF 키프레임 재작업(화풍 결정 후) | 대기 |
+| Claude | T2 산출물 검사·통합, 나머지 GIF 조립, sw.js·manifest | 산출물 도착 후 |
+
+## 다음에 확인할 것
+
+- 기존 앱의 기록(`ht-plan-v1`)과 인바디 기능을 새 앱으로 가져올지 사용자 결정 필요(2단계 후보).
+
+## 이전 기록
+
 ## 2026-12-12 — rebuild/v2 뼈대 생성 (Claude)
 
 - `main`(v21) 기준으로 `rebuild/v2` 브랜치 생성. 기존 앱은 `legacy/`로 이동(아이콘은 `assets/icons/`로 옮겨 재사용, legacy에도 사본).
@@ -8,15 +35,3 @@
 - 티켓 v1.1: `docs/tickets/T1_Gemini_UI_GIF.md`, `docs/tickets/T1_ChatGPT_Data_Logic.md`.
 - JSON 스키마 `data/schema/`, 샘플 `data/samples/`, 검사기 `tools/validate.mjs`(샘플 통과, 오류 파일로 반려 동작 확인).
 
-## 대기 중
-
-| 담당 | 작업 | 상태 |
-| --- | --- | --- |
-| Gemini | T1-G A: GIF 파일럿 3종 키프레임 | 대기 |
-| Gemini | T1-G B: UI 코드 | 파일럿 확인 후 |
-| ChatGPT | T1-C: JSON 데이터 + js/core | 대기 |
-| Claude | 산출물 검사·통합, GIF 조립(tools/make_gif.py), sw.js·manifest | 산출물 도착 후 |
-
-## 다음에 확인할 것
-
-- 기존 앱의 기록(`ht-plan-v1`)과 인바디 기능을 새 앱으로 가져올지 사용자 결정 필요(2단계 후보).

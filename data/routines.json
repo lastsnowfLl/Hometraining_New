@@ -1,0 +1,534 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-12",
+  "routines": [
+    {
+      "id": "day1_upper_a",
+      "day": 1,
+      "name": "Day 1 · 상체 A",
+      "focus": "가슴·등·어깨",
+      "targetMinutes": 40,
+      "blocks": [
+        {
+          "type": "warmup",
+          "format": "straight",
+          "items": [
+            {
+              "exerciseId": "ex_16_stationary_bike",
+              "durationSec": 240,
+              "restSec": 0,
+              "label": "가볍게",
+              "sets": 1
+            }
+          ]
+        },
+        {
+          "type": "main",
+          "format": "superset",
+          "rounds": 4,
+          "restAfterRoundSec": 60,
+          "items": [
+            {
+              "exerciseId": "ex_01_floor_press",
+              "reps": [
+                10,
+                12
+              ],
+              "restSec": 15
+            },
+            {
+              "exerciseId": "ex_04_bent_over_band_row",
+              "reps": [
+                12,
+                15
+              ],
+              "restSec": 0
+            }
+          ]
+        },
+        {
+          "type": "main",
+          "format": "superset",
+          "rounds": 3,
+          "restAfterRoundSec": 60,
+          "items": [
+            {
+              "exerciseId": "ex_07_seated_arnold_press",
+              "reps": [
+                8,
+                10
+              ],
+              "restSec": 15
+            },
+            {
+              "exerciseId": "ex_05_incline_reverse_fly",
+              "reps": [
+                12,
+                15
+              ],
+              "restSec": 0
+            }
+          ]
+        },
+        {
+          "type": "main",
+          "format": "superset",
+          "rounds": 3,
+          "restAfterRoundSec": 45,
+          "items": [
+            {
+              "exerciseId": "ex_10_incline_push_up",
+              "reps": [
+                10,
+                12
+              ],
+              "restSec": 15
+            },
+            {
+              "exerciseId": "ex_09_dead_bug_hold",
+              "reps": [
+                8,
+                8
+              ],
+              "restSec": 0
+            }
+          ]
+        },
+        {
+          "type": "finisher",
+          "format": "superset",
+          "rounds": 5,
+          "restAfterRoundSec": 0,
+          "items": [
+            {
+              "exerciseId": "ex_16_stationary_bike",
+              "durationSec": 30,
+              "restSec": 0,
+              "label": "강하게"
+            },
+            {
+              "exerciseId": "ex_16_stationary_bike",
+              "durationSec": 60,
+              "restSec": 0,
+              "label": "가볍게"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "day2_lower_glutes",
+      "day": 2,
+      "name": "Day 2 · 하체·둔근",
+      "focus": "둔근·후면 사슬",
+      "targetMinutes": 40,
+      "blocks": [
+        {
+          "type": "warmup",
+          "format": "straight",
+          "items": [
+            {
+              "exerciseId": "ex_16_stationary_bike",
+              "durationSec": 300,
+              "restSec": 0,
+              "label": "가볍게",
+              "sets": 1
+            }
+          ]
+        },
+        {
+          "type": "main",
+          "format": "superset",
+          "rounds": 4,
+          "restAfterRoundSec": 60,
+          "items": [
+            {
+              "exerciseId": "ex_11_banded_plate_hip_thrust",
+              "reps": [
+                10,
+                12
+              ],
+              "restSec": 15
+            },
+            {
+              "exerciseId": "ex_14_banded_clamshell",
+              "reps": [
+                15,
+                15
+              ],
+              "restSec": 0
+            }
+          ]
+        },
+        {
+          "type": "main",
+          "format": "superset",
+          "rounds": 3,
+          "restAfterRoundSec": 60,
+          "items": [
+            {
+              "exerciseId": "ex_13_single_leg_glute_bridge",
+              "reps": [
+                10,
+                12
+              ],
+              "restSec": 15
+            },
+            {
+              "exerciseId": "ex_15_prone_bench_kickback",
+              "reps": [
+                12,
+                15
+              ],
+              "restSec": 0
+            }
+          ]
+        },
+        {
+          "type": "main",
+          "format": "superset",
+          "rounds": 1,
+          "restAfterRoundSec": 45,
+          "items": [
+            {
+              "exerciseId": "ex_12_banded_glute_bridge",
+              "reps": [
+                15,
+                20
+              ],
+              "restSec": 15
+            },
+            {
+              "exerciseId": "ex_09_dead_bug_hold",
+              "reps": [
+                8,
+                8
+              ],
+              "restSec": 0
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "format": "straight",
+          "items": [
+            {
+              "exerciseId": "ex_16_stationary_bike",
+              "durationSec": 180,
+              "restSec": 0,
+              "label": "가볍게",
+              "sets": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "day3_cardio_core",
+      "day": 3,
+      "name": "Day 3 · 유산소·코어",
+      "focus": "바이크·코어",
+      "targetMinutes": 40,
+      "blocks": [
+        {
+          "type": "warmup",
+          "format": "straight",
+          "items": [
+            {
+              "exerciseId": "ex_16_stationary_bike",
+              "durationSec": 300,
+              "restSec": 0,
+              "label": "가볍게",
+              "sets": 1
+            }
+          ]
+        },
+        {
+          "type": "main",
+          "format": "superset",
+          "rounds": 8,
+          "restAfterRoundSec": 0,
+          "items": [
+            {
+              "exerciseId": "ex_16_stationary_bike",
+              "durationSec": 40,
+              "restSec": 0,
+              "label": "강하게"
+            },
+            {
+              "exerciseId": "ex_16_stationary_bike",
+              "durationSec": 80,
+              "restSec": 0,
+              "label": "가볍게"
+            }
+          ]
+        },
+        {
+          "type": "main",
+          "format": "superset",
+          "rounds": 3,
+          "restAfterRoundSec": 45,
+          "items": [
+            {
+              "exerciseId": "ex_09_dead_bug_hold",
+              "reps": [
+                10,
+                10
+              ],
+              "restSec": 15
+            },
+            {
+              "exerciseId": "ex_06_superman_pull_down",
+              "reps": [
+                12,
+                12
+              ],
+              "restSec": 15
+            },
+            {
+              "exerciseId": "ex_14_banded_clamshell",
+              "reps": [
+                15,
+                15
+              ],
+              "restSec": 0
+            }
+          ]
+        },
+        {
+          "type": "cooldown",
+          "format": "straight",
+          "items": [
+            {
+              "exerciseId": "ex_16_stationary_bike",
+              "durationSec": 180,
+              "restSec": 0,
+              "label": "가볍게",
+              "sets": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "day4_upper_b",
+      "day": 4,
+      "name": "Day 4 · 상체 B",
+      "focus": "가슴·등·어깨",
+      "targetMinutes": 40,
+      "blocks": [
+        {
+          "type": "warmup",
+          "format": "straight",
+          "items": [
+            {
+              "exerciseId": "ex_16_stationary_bike",
+              "durationSec": 240,
+              "restSec": 0,
+              "label": "가볍게",
+              "sets": 1
+            }
+          ]
+        },
+        {
+          "type": "main",
+          "format": "superset",
+          "rounds": 3,
+          "restAfterRoundSec": 60,
+          "items": [
+            {
+              "exerciseId": "ex_03_standing_squeeze_press",
+              "reps": [
+                12,
+                15
+              ],
+              "restSec": 15
+            },
+            {
+              "exerciseId": "ex_06_superman_pull_down",
+              "reps": [
+                12,
+                15
+              ],
+              "restSec": 0
+            }
+          ]
+        },
+        {
+          "type": "main",
+          "format": "superset",
+          "rounds": 4,
+          "restAfterRoundSec": 60,
+          "items": [
+            {
+              "exerciseId": "ex_02_close_grip_floor_press",
+              "reps": [
+                10,
+                12
+              ],
+              "restSec": 15
+            },
+            {
+              "exerciseId": "ex_08_alternating_lateral_raise",
+              "reps": [
+                10,
+                12
+              ],
+              "restSec": 0
+            }
+          ]
+        },
+        {
+          "type": "main",
+          "format": "superset",
+          "rounds": 3,
+          "restAfterRoundSec": 45,
+          "items": [
+            {
+              "exerciseId": "ex_04_bent_over_band_row",
+              "reps": [
+                15,
+                20
+              ],
+              "restSec": 15
+            },
+            {
+              "exerciseId": "ex_10_incline_push_up",
+              "reps": [
+                10,
+                15
+              ],
+              "restSec": 0
+            }
+          ]
+        },
+        {
+          "type": "finisher",
+          "format": "superset",
+          "rounds": 4,
+          "restAfterRoundSec": 0,
+          "items": [
+            {
+              "exerciseId": "ex_16_stationary_bike",
+              "durationSec": 30,
+              "restSec": 0,
+              "label": "강하게"
+            },
+            {
+              "exerciseId": "ex_16_stationary_bike",
+              "durationSec": 60,
+              "restSec": 0,
+              "label": "가볍게"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "day5_full_circuit",
+      "day": 5,
+      "name": "Day 5 · 전신 서킷",
+      "focus": "전신 근력·바이크",
+      "targetMinutes": 40,
+      "blocks": [
+        {
+          "type": "warmup",
+          "format": "straight",
+          "items": [
+            {
+              "exerciseId": "ex_16_stationary_bike",
+              "durationSec": 240,
+              "restSec": 0,
+              "label": "가볍게",
+              "sets": 1
+            }
+          ]
+        },
+        {
+          "type": "main",
+          "format": "superset",
+          "rounds": 3,
+          "restAfterRoundSec": 75,
+          "items": [
+            {
+              "exerciseId": "ex_11_banded_plate_hip_thrust",
+              "reps": [
+                12,
+                12
+              ],
+              "restSec": 15
+            },
+            {
+              "exerciseId": "ex_01_floor_press",
+              "reps": [
+                12,
+                12
+              ],
+              "restSec": 15
+            },
+            {
+              "exerciseId": "ex_04_bent_over_band_row",
+              "reps": [
+                15,
+                15
+              ],
+              "restSec": 0
+            }
+          ]
+        },
+        {
+          "type": "main",
+          "format": "superset",
+          "rounds": 4,
+          "restAfterRoundSec": 60,
+          "items": [
+            {
+              "exerciseId": "ex_12_banded_glute_bridge",
+              "reps": [
+                15,
+                15
+              ],
+              "restSec": 15
+            },
+            {
+              "exerciseId": "ex_07_seated_arnold_press",
+              "reps": [
+                10,
+                10
+              ],
+              "restSec": 15
+            },
+            {
+              "exerciseId": "ex_09_dead_bug_hold",
+              "reps": [
+                8,
+                8
+              ],
+              "restSec": 0
+            }
+          ]
+        },
+        {
+          "type": "finisher",
+          "format": "superset",
+          "rounds": 8,
+          "restAfterRoundSec": 0,
+          "items": [
+            {
+              "exerciseId": "ex_16_stationary_bike",
+              "durationSec": 20,
+              "restSec": 0,
+              "label": "강하게"
+            },
+            {
+              "exerciseId": "ex_16_stationary_bike",
+              "durationSec": 40,
+              "restSec": 0,
+              "label": "가볍게"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

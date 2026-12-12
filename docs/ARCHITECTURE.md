@@ -1,6 +1,6 @@
-# HT2 공통 규격서 v1.1 (홈트 PWA 재제작)
+# HT2 공통 규격서 v1.2 (홈트 PWA 재제작)
 
-작성: Claude (PM·테크 리드) · 2026-12-12 · v1.1: 디자인 기준(`docs/DESIGN.md`, `css/tokens.css`) 추가, 루틴 이름 형식 정리
+작성: Claude (PM·테크 리드) · 2026-12-12 · v1.1: 디자인 기준(`docs/DESIGN.md`, `css/tokens.css`) 추가, 루틴 이름 형식 정리 · v1.2: 통합 검증 결과 반영(완료 세트 조회 함수, 비율 단위, 출처 URL null 허용)
 이 문서는 Gemini·ChatGPT가 함께 따르는 단일 기준이다. 우선순위: **작업 티켓 > 이 규격서 > ArielYu_Fit 분석 자료**.
 분석 자료 5장의 "AI별 작업 지시서"는 이 규격서로 대체되었으니 따르지 않는다.
 
@@ -312,7 +312,8 @@ Session.swapExercise(alternativeId)                   // 통증 대처
 Session.pause() / resume()
 Session.finish({ pain, memo }) → SessionRecord
 Session.abandon()
-Session.on("change" | "tick" | "beep" | "done", callback)
+Session.on("change" | "tick" | "beep" | "done", callback) → 구독 해제 함수
+Session.completedSets() → SetRecord[]          // v1.2 추가: 지금까지 끝낸 세트 (완료 화면용)
 
 // js/core/storage.js
 getRecords(), addRecord(rec), getActive(), saveActive(a), clearActive(),
@@ -320,12 +321,15 @@ getSettings(), saveSettings(s), exportBackup() → Blob,
 importBackup(file) → Promise<{ added, skipped }>
 
 // js/core/stats.js
-weeklyProgress(records, weeklyTarget, now) → { done, target, rate, days }
+weeklyProgress(records, weeklyTarget, now) → { done, target, rate, days }   // rate는 0~1 비율(0.25 = 25%). 화면은 ×100 해서 표시
 lastPerformed(records, routineId) → Date | null
 lastSetOf(records, exerciseId) → { weightKg, reps } | null
 ```
 
 - 주(週)는 월요일 0시(Asia/Seoul) 시작.
+- Step에는 위 필드 외에 `blockIndex`, `blockFormat`이 더 있을 수 있다(v1.2, ChatGPT 구현 기준). 화면은 써도 되고 무시해도 된다.
+- 시각(`startedAt` 등)은 UTC ISO 문자열로 저장하고, 주간 집계와 세션 ID만 한국 시간 기준이다.
+- `source.url`은 확인된 출처가 없으면 `null`(허위 출처 금지).
 - `beep`은 휴식·시간형 종료 3·2·1초 전에 한 번씩. 소리·진동은 화면 쪽이 낸다.
 - `weightKg` 자동 채움 순서: 루틴 항목 `weightKg` → `lastSetOf` → `load.suggestedKg`.
 

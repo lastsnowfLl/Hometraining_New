@@ -1,0 +1,23 @@
+PASS 1 IDs
+PASS 2 paths
+PASS 3 enums, 6 defaults, 10 references
+PASS 4 safety flags
+PASS 5 pain modifications
+PASS 7 load
+PASS 8 loop
+PASS 9 cues and guides
+day1_upper_a 39 steps 31
+day2_lower_glutes 40.3 steps 18
+day3_cardio_core 39.6 steps 27
+day4_upper_b 40.8 steps 29
+day5_full_circuit 41.5 steps 38
+PASS 11 duration
+PASS session reload, rest, previous weight, backup
+PASS expired rest recovery
+PASS KST week
+PASS timer completion
+PASS corruption recovery
+PASS GROUPS 14
+PASS beep 3/2/1 and automatic work completion
+PASS zero-rest auto-start same block
+FINAL PASS GROUPS 16
