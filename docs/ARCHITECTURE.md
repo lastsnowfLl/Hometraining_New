@@ -1,6 +1,6 @@
 # HT2 공통 규격서 v1.4 (홈트 PWA 재제작)
 
-작성: Claude (PM·테크 리드) · 2026-12-12 · v1.1: 디자인 기준(`docs/DESIGN.md`, `css/tokens.css`) 추가, 루틴 이름 형식 정리 · v1.2: 통합 검증 결과 반영(완료 세트 조회 함수, 비율 단위, 출처 URL null 허용) · v1.3: 준비·마무리 운동 9종(ex_17~ex_25) 추가, 준비운동은 하체·고관절 가동성 → 바이크 → (상체 날) 어깨 준비 순서, 스트레칭 마무리 필수 · v1.4: 근력 보강 6종(ex_26~ex_31: 햄스트링·허벅지 앞·위에서 당기기·이두·코어 2) 추가, `progression` 필드 추가
+작성: Claude (PM·테크 리드) · 2026-12-12 · v1.1: 디자인 기준(`docs/DESIGN.md`, `css/tokens.css`) 추가, 루틴 이름 형식 정리 · v1.2: 통합 검증 결과 반영(완료 세트 조회 함수, 비율 단위, 출처 URL null 허용) · v1.3: 준비·마무리 운동 9종(ex_17~ex_25) 추가, 준비운동은 하체·고관절 가동성 → 바이크 → (상체 날) 어깨 준비 순서, 스트레칭 마무리 필수 · v1.4: 근력 보강 6종(ex_26~ex_31: 햄스트링·허벅지 앞·위에서 당기기·이두·코어 2, ex_31은 암 슬링 행잉 니 레이즈) 추가, 장비에 암 슬링 추가, `progression` 필드 추가
 이 문서는 Gemini·ChatGPT가 함께 따르는 단일 기준이다. 우선순위: **작업 티켓 > 이 규격서 > ArielYu_Fit 분석 자료**.
 분석 자료 5장의 "AI별 작업 지시서"는 이 규격서로 대체되었으니 따르지 않는다.
 
@@ -17,7 +17,7 @@
 
 | 부위 | 넣지 않는 동작 | 대신 쓰는 방식 |
 | --- | --- | --- |
-| 손가락 | 매달리기(풀업·행잉·어시스트 풀업), 강한 악력, 무거운 덤벨 오래 들기 | 밴드·세라밴드는 손목에 감기, 원판은 손바닥으로 얹기·누르기 |
+| 손가락 | 손으로 매달리기(풀업·바 잡고 행잉·어시스트 풀업), 강한 악력, 무거운 덤벨 오래 들기 | 밴드·세라밴드는 손목에 감기, 원판은 손바닥으로 얹기·누르기, 매달리는 동작은 팔꿈치를 거는 암 슬링으로만 |
 | 오른쪽 무릎 | 깊은 스쿼트, 런지, 불가리안 스플릿 스쿼트, 점프·충격, 무릎을 바닥에 직접 대는 자세 | 힙 쓰러스트·브리지, 벤치에 엎드린 킥백, 무릎 90° 이하 |
 | 발가락 | 카프 레이즈, 발끝 지지 플랭크·푸시업 | 발바닥 전체 지지, 벤치·벽 높이를 올린 푸시업 |
 | 어깨 | 통증 나는 가동 범위 | 워밍업 필수, 머리 위 동작은 주의 표시 |
@@ -97,7 +97,7 @@ Hometraining_New/                   ← 브랜치 rebuild/v2
 | ex_28_seated_band_lat_pulldown | 앉아서 밴드 랫 풀다운 | 풀업바(밴드 고정점) + 저항밴드(손목 감기) + 평벤치 | 횟수 | 매달리지 않음, 어깨 주의 |
 | ex_29_band_curl | 밴드 컬 | 저항밴드(발로 밟고 손목 감기) | 횟수 | 손 쥐지 않음 |
 | ex_30_band_pallof_press | 밴드 팔로프 프레스 | 저항밴드(가슴 높이 고정, 손목 감기) | 횟수, 좌우 | 서서, 발바닥 전체 |
-| ex_31_bench_lying_leg_raise | 벤치 레그 레이즈 | 평벤치 | 횟수 | 손은 벤치 옆면에 얹기만, 무릎 굽힌 채, 허리 바닥에. 행잉 레그레이즈 대체 |
+| ex_31_strap_hanging_knee_raise | 암 슬링 행잉 니 레이즈 | 풀업바 + 암 슬링(복근 스트랩) | 횟수 | 손 대신 팔꿈치를 슬링에 걸기, 흔들지 않기, 뛰어오르고 내리기 금지(받침대 이용), 어깨 주의 |
 
 파일 이름: 완성 GIF `assets/gifs/{ID}.gif`, 첫 장면 `assets/gifs/{ID}.jpg`, 키프레임 `assets/frames/{ID}/start.png · active.png · peak.png` (ex_16은 `return.png`까지 4장).
 바이크 구간(워밍업 앞부분·인터벌)은 ex_16으로 하고 루틴에서 시간과 `label`만 바꾼다. ex_17~ex_20과 ex_25는 준비운동(category warmup), ex_21~ex_24는 마무리운동(category cooldown)이다. 하체 가동성 준비운동은 ex_20, ex_25이고 바이크보다 먼저 한다.
@@ -236,7 +236,7 @@ Hometraining_New/                   ← 브랜치 rebuild/v2
 | `category` | warmup, strength, conditioning, cooldown |
 | `pattern` | push-horizontal, push-vertical, pull-horizontal, pull-vertical, raise, curl, bridge, hinge, knee-extension, hip-abduction, hip-extension, core, anti-rotation, cardio, mobility, stretch, release |
 | `muscles.primary` / `secondary` | chest, back, shoulders, rear-delts, triceps, biceps, glutes, hamstrings, quads, core, cardio |
-| `equipment` | dumbbell, barbell-plate, ez-bar, flat-bench, incline-bench, pullup-bar, pushup-bar, pullup-band, resistance-band, thera-band, hip-band, massage-ball, bike, mat, bodyweight |
+| `equipment` | dumbbell, barbell-plate, ez-bar, flat-bench, incline-bench, pullup-bar, pushup-bar, pullup-band, resistance-band, thera-band, hip-band, massage-ball, bike, mat, ab-straps, bodyweight |
 | `load.type` | dumbbell-pair, dumbbell-single, plate, band, bodyweight, none |
 | `safety.finger` | none, low, medium (high 금지) |
 | `safety.knee` | none, shallow(45° 이하), moderate(90° 안팎) (deep 금지) |
@@ -368,7 +368,7 @@ lastSetOf(records, exerciseId) → { weightKg, reps } | null
 | 2 하체·둔근 | 마무리 | ex_21 좌우 30초 → ex_22 좌우 30초 | 1 |
 | 3 유산소·코어 | 준비 | ex_25 좌우 8회 → ex_20 좌우 8회 → ex_16 가볍게 3분 | 1 |
 | 3 유산소·코어 | 인터벌 | ex_16 강하게 40초 / 가볍게 80초 | 7 |
-| 3 유산소·코어 | 코어 서킷 | ex_31 10~12 + ex_06 12 + ex_30 좌우 10 | 3 · 45초 |
+| 3 유산소·코어 | 코어 서킷 | ex_31 8~12 + ex_06 12 + ex_30 좌우 10 | 3 · 45초 |
 | 3 유산소·코어 | 마무리 | ex_22 좌우 30초 → ex_21 좌우 30초 → ex_24 60초 | 1 |
 | 4 상체 B | 준비 | ex_25 좌우 8회 → ex_20 좌우 8회 → ex_16 가볍게 2분 → ex_17 15회 → ex_19 좌우 8회 | 1 |
 | 4 상체 B | SS1 | ex_03 12~15 + ex_28 12~15 | 3 · 60초 |

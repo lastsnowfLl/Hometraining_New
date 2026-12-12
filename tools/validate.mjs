@@ -22,19 +22,19 @@ const IDS = [
   'ex_19_seated_thoracic_rotation', 'ex_20_standing_hip_circle', 'ex_21_supine_figure4_stretch',
   'ex_22_supine_hamstring_band_stretch', 'ex_23_wall_chest_stretch', 'ex_24_massage_ball_upper_back',
   'ex_25_supine_heel_slide', 'ex_26_band_good_morning', 'ex_27_band_terminal_knee_extension',
-  'ex_28_seated_band_lat_pulldown', 'ex_29_band_curl', 'ex_30_band_pallof_press', 'ex_31_bench_lying_leg_raise',
+  'ex_28_seated_band_lat_pulldown', 'ex_29_band_curl', 'ex_30_band_pallof_press', 'ex_31_strap_hanging_knee_raise',
 ];
 const WARMUP_IDS = [...IDS.slice(16, 20), 'ex_25_supine_heel_slide']; // 준비운동
 const LOWER_PREP = ['ex_25_supine_heel_slide', 'ex_20_standing_hip_circle'];   // 바이크보다 먼저 할 하체 준비
 const UPPER_PREP = ['ex_17_band_pull_apart', 'ex_18_band_external_rotation', 'ex_19_seated_thoracic_rotation'];
 const COOLDOWN_IDS = IDS.slice(20, 24); // ex_21~ex_24 마무리운동
-const BANNED_WORDS = ['큐브바이크', '큐바이크', '엑사이더', '커프', '행잉', '스퀀즈'];
+const BANNED_WORDS = ['큐브바이크', '큐바이크', '엑사이더', '커프', '스퀀즈'];
 const ROUTINE_IDS = ['day1_upper_a', 'day2_lower_glutes', 'day3_cardio_core', 'day4_upper_b', 'day5_full_circuit'];
 const ENUM = {
   category: ['warmup', 'strength', 'conditioning', 'cooldown'],
   pattern: ['push-horizontal', 'push-vertical', 'pull-horizontal', 'pull-vertical', 'raise', 'curl', 'bridge', 'hinge', 'knee-extension', 'hip-abduction', 'hip-extension', 'core', 'anti-rotation', 'cardio', 'mobility', 'stretch', 'release'],
   muscle: ['chest', 'back', 'shoulders', 'rear-delts', 'triceps', 'biceps', 'glutes', 'hamstrings', 'quads', 'core', 'cardio'],
-  equipment: ['dumbbell', 'barbell-plate', 'ez-bar', 'flat-bench', 'incline-bench', 'pullup-bar', 'pushup-bar', 'pullup-band', 'resistance-band', 'thera-band', 'hip-band', 'massage-ball', 'bike', 'mat', 'bodyweight'],
+  equipment: ['dumbbell', 'barbell-plate', 'ez-bar', 'flat-bench', 'incline-bench', 'pullup-bar', 'pushup-bar', 'pullup-band', 'resistance-band', 'thera-band', 'hip-band', 'massage-ball', 'bike', 'mat', 'ab-straps', 'bodyweight'],
   loadType: ['dumbbell-pair', 'dumbbell-single', 'plate', 'band', 'bodyweight', 'none'],
   finger: ['none', 'low', 'medium'],
   knee: ['none', 'shallow', 'moderate'],
@@ -135,6 +135,14 @@ for (const ex of exercises) {
   }
   if (ex.progression !== undefined && (typeof ex.progression !== 'string' || len(ex.progression) > 120)) err(w, 'progression은 120자 이내 문장이어야 합니다');
   if (ex.id === 'ex_11_banded_plate_hip_thrust' && !/EZ/.test(ex.progression ?? '')) err(w, 'ex_11 progression에 EZ바 단계가 필요합니다');
+  // 풀업바에 매달리는 종목은 반드시 암 슬링(팔꿈치 걸기)으로, 대체 종목과 어깨 대처법 필수
+  if (ex.id === 'ex_31_strap_hanging_knee_raise') {
+    if (!(ex.equipment ?? []).includes('ab-straps')) err(w, '암 슬링(ab-straps) 장비가 필요합니다');
+    if (s.finger !== 'none') err(w, '암 슬링을 쓰므로 safety.finger는 none이어야 합니다');
+    if (s.shoulder !== 'caution') err(w, '매달리는 동작이므로 safety.shoulder는 caution이어야 합니다');
+    if (!/뛰/.test(JSON.stringify(ex))) err(w, '뛰어오르거나 뛰어내리지 말라는 안내가 필요합니다');
+    if (!(ex.painModifications ?? []).some((p) => p.area === 'shoulder' && p.alternativeId)) err(w, '어깨 통증 시 대체 종목(alternativeId)이 필요합니다');
+  }
   const g = ex.guide ?? {};
   const between = (arr, a, b) => Array.isArray(arr) && arr.length >= a && arr.length <= b;
   if (!between(g.setup, 1, 2)) err(w, 'guide.setup은 1~2개여야 합니다');
