@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// HT2 데이터 검사기 — docs/ARCHITECTURE.md 4-4의 검사 규칙 11개를 확인한다.
+// HT2 데이터 검사기 — docs/ARCHITECTURE.md 4-4의 검사 규칙 12개를 확인한다(v2.5).
 // 사용법:
 //   node tools/validate.mjs                      → data/exercises.json, data/routines.json 전체 검사
 //   node tools/validate.mjs --partial a.json b.json → 일부만 담긴 파일(샘플) 검사: 16종 전체 여부는 건너뜀
@@ -26,11 +26,24 @@ const IDS = [
   'ex_32_incline_db_press', 'ex_33_chest_supported_db_row', 'ex_34_lying_db_triceps_extension',
   'ex_35_seated_db_hammer_curl', 'ex_36_db_romanian_deadlift', 'ex_37_side_plank',
   'ex_38_supine_spinal_twist', 'ex_39_massage_ball_glute',
+  // v2.5 소도구(요가 블럭·요가 스트랩·스트레칭 밴드)·SNPE 벨트
+  'ex_40_block_pelvic_tilt',
+  'ex_41_block_supported_bridge',
+  'ex_42_block_chest_opener',
+  'ex_43_strap_supine_leg_open',
+  'ex_44_strap_behind_back_chest_open',
+  'ex_45_band_seated_no_money',
+  'ex_46_snpe_belt_bridge',
+  'ex_47_snpe_prone_leg_lift',
+  'ex_48_snpe_chair_pose',
+  'ex_49_snpe_wall_posture_hold',
 ];
 const WARMUP_IDS = [...IDS.slice(16, 20), 'ex_25_supine_heel_slide']; // 준비운동
 const LOWER_PREP = ['ex_25_supine_heel_slide', 'ex_20_standing_hip_circle'];   // 바이크보다 먼저 할 하체 준비
 const UPPER_PREP = ['ex_17_band_pull_apart', 'ex_18_band_external_rotation', 'ex_19_seated_thoracic_rotation'];
-const COOLDOWN_IDS = IDS.slice(20, 24); // ex_21~ex_24 마무리운동
+const COOLDOWN_IDS = [...IDS.slice(20, 24), 'ex_41_block_supported_bridge', 'ex_42_block_chest_opener', 'ex_43_strap_supine_leg_open']; // 마무리운동(v2.5: 블럭·스트랩 스트레칭 3종 추가)
+const SNPE_IDS = ['ex_46_snpe_belt_bridge', 'ex_47_snpe_prone_leg_lift', 'ex_48_snpe_chair_pose', 'ex_49_snpe_wall_posture_hold']; // v2.5
+const PROP_IDS = IDS.slice(39); // v2.5 새 종목 ex_40~ex_49
 const BANNED_WORDS = ['큐브바이크', '큐바이크', '엑사이더', '커프', '스퀀즈'];
 const ROUTINE_IDS = ['day1_upper_a', 'day2_lower_a', 'day3_cardio_core', 'day4_upper_b', 'day5_lower_b', 'day6_upper_c', 'day7_stretch'];   // v2.0 7일 순환
 const KIND_OF = { day1_upper_a: 'strength', day2_lower_a: 'strength', day3_cardio_core: 'cardio', day4_upper_b: 'strength', day5_lower_b: 'strength', day6_upper_c: 'strength', day7_stretch: 'recovery' };
@@ -38,7 +51,7 @@ const ENUM = {
   category: ['warmup', 'strength', 'conditioning', 'cooldown'],
   pattern: ['push-horizontal', 'push-vertical', 'pull-horizontal', 'pull-vertical', 'raise', 'curl', 'bridge', 'hinge', 'knee-extension', 'hip-abduction', 'hip-extension', 'core', 'anti-rotation', 'cardio', 'mobility', 'stretch', 'release'],
   muscle: ['chest', 'back', 'shoulders', 'rear-delts', 'triceps', 'biceps', 'glutes', 'hamstrings', 'quads', 'core', 'cardio'],
-  equipment: ['dumbbell', 'barbell-plate', 'ez-bar', 'flat-bench', 'incline-bench', 'pullup-bar', 'pushup-bar', 'pullup-band', 'resistance-band', 'thera-band', 'hip-band', 'massage-ball', 'bike', 'mat', 'ab-straps', 'bodyweight'],
+  equipment: ['dumbbell', 'barbell-plate', 'ez-bar', 'flat-bench', 'incline-bench', 'pullup-bar', 'pushup-bar', 'pullup-band', 'resistance-band', 'thera-band', 'hip-band', 'massage-ball', 'bike', 'mat', 'ab-straps', 'bodyweight', 'yoga-block', 'yoga-strap', 'stretch-band', 'snpe-belt'],
   loadType: ['dumbbell-pair', 'dumbbell-single', 'plate', 'band', 'bodyweight', 'none'],
   finger: ['none', 'low', 'medium'],
   knee: ['none', 'shallow', 'moderate'],
@@ -78,7 +91,7 @@ for (const ex of exercises) {
   const w = ex.id ?? '(id 없음)';
   if (byId.has(ex.id)) err(w, 'id가 중복됩니다');
   byId.set(ex.id, ex);
-  if (!IDS.includes(ex.id)) err(w, '매핑표(39종)에 없는 id입니다');
+  if (!IDS.includes(ex.id)) err(w, '매핑표(49종)에 없는 id입니다');
   if (WARMUP_IDS.includes(ex.id) && ex.category !== 'warmup') err(w, 'ex_17~ex_20, ex_25는 category가 warmup이어야 합니다');
   if (COOLDOWN_IDS.includes(ex.id) && ex.category !== 'cooldown') err(w, 'ex_21~ex_24는 category가 cooldown이어야 합니다');
   const text = JSON.stringify(ex);
@@ -149,6 +162,8 @@ for (const ex of exercises) {
     if (!/뛰/.test(JSON.stringify(ex))) err(w, '뛰어오르거나 뛰어내리지 말라는 안내가 필요합니다');
     if (!(ex.painModifications ?? []).some((p) => p.area === 'shoulder' && p.alternativeId)) err(w, '어깨 통증 시 대체 종목(alternativeId)이 필요합니다');
   }
+  if (ex.id === 'ex_48_snpe_chair_pose' && s.knee !== 'shallow') err(w, '의자 자세는 무릎 45° 이하(knee shallow)로 합니다');
+  if (PROP_IDS.includes(ex.id) && /깍지|무릎\s*꿇/.test(JSON.stringify(ex))) err(w, '깍지 끼기·무릎 꿇기는 신체 제약 때문에 쓰지 않습니다(스트랩·누운 자세로 대체)');
   const g = ex.guide ?? {};
   const between = (arr, a, b) => Array.isArray(arr) && arr.length >= a && arr.length <= b;
   if (!between(g.setup, 1, 2)) err(w, 'guide.setup은 1~2개여야 합니다');
@@ -240,7 +255,10 @@ for (const r of routines) {
   if ([1, 4, 6].includes(r.day) && !warm.some((id, i) => UPPER_PREP.includes(id) && i > bikeAt)) err(w, '상체 날은 바이크 뒤에 어깨·등 준비(ex_17~ex_19) 1종 이상이 필요합니다');
   if (r.kind !== 'cardio' && r.blocks.some((b) => (b.items ?? []).some((i) => i.exerciseId === 'ex_16_stationary_bike'))) err(w, '실내자전거는 유산소 날(cardio)에만 넣습니다(v2.1)');
   if (r.kind === 'strength' && r.blocks.some((b) => b.type === 'finisher')) err(w, '근력 날에는 피니셔 블록을 넣지 않습니다(v2.0)');
-  if (kinds(last, COOLDOWN_IDS) < 2) err(w, '마무리 블록에 ex_21~ex_24 중 2종 이상이 필요합니다');
+  if (kinds(last, COOLDOWN_IDS) < 2) err(w, '마무리 블록에 마무리 종목(ex_21~ex_24, ex_41~ex_43) 중 2종 이상이 필요합니다');
+  const ids = (r.blocks ?? []).flatMap((b) => (b.items ?? []).map((i) => i.exerciseId));                // 규칙 12 (v2.5)
+  if (r.kind !== 'recovery' && !ids.some((id) => SNPE_IDS.includes(id))) err(w, '근력·유산소 날은 SNPE 종목(ex_46~ex_49) 1종 이상이 필요합니다');
+  if (r.kind === 'recovery' && new Set(ids.filter((id) => PROP_IDS.includes(id))).size < 5) err(w, '스트레칭과 회복 날은 새 소도구·SNPE 종목(ex_40~ex_49) 5종 이상이 필요합니다');
   if (/큐브바이크|큐바이크|엑사이더/.test(JSON.stringify(r))) err(w, '쓰지 않기로 한 자전거 상표 이름이 들어 있습니다');                         // 규칙 11
   let complete = true;
   for (const [bi, b] of r.blocks.entries()) {
