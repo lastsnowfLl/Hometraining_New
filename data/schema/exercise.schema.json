@@ -1,0 +1,482 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ht2/exercise.schema.json",
+  "title": "HT2 exercises.json v1",
+  "description": "규격서 docs/ARCHITECTURE.md 4-1. 세부 규칙(부위별 대처법 필수, tempo 합계 등)은 tools/validate.mjs가 추가로 검사한다.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "updatedAt",
+    "exercises"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date"
+    },
+    "exercises": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/exercise"
+      }
+    }
+  },
+  "$defs": {
+    "exercise": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "nameEn",
+        "category",
+        "pattern",
+        "muscles",
+        "equipment",
+        "mode",
+        "perSide",
+        "load",
+        "defaults",
+        "tempo",
+        "phaseCues",
+        "rom",
+        "safety",
+        "painModifications",
+        "guide",
+        "media",
+        "source"
+      ],
+      "properties": {
+        "id": {
+          "enum": [
+            "ex_01_floor_press",
+            "ex_02_close_grip_floor_press",
+            "ex_03_standing_squeeze_press",
+            "ex_04_bent_over_band_row",
+            "ex_05_incline_reverse_fly",
+            "ex_06_superman_pull_down",
+            "ex_07_seated_arnold_press",
+            "ex_08_alternating_lateral_raise",
+            "ex_09_dead_bug_hold",
+            "ex_10_incline_push_up",
+            "ex_11_banded_plate_hip_thrust",
+            "ex_12_banded_glute_bridge",
+            "ex_13_single_leg_glute_bridge",
+            "ex_14_banded_clamshell",
+            "ex_15_prone_bench_kickback",
+            "ex_16_stationary_bike"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "nameEn": {
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "warmup",
+            "strength",
+            "conditioning",
+            "cooldown"
+          ]
+        },
+        "pattern": {
+          "enum": [
+            "push-horizontal",
+            "push-vertical",
+            "pull-horizontal",
+            "raise",
+            "bridge",
+            "hip-abduction",
+            "hip-extension",
+            "core",
+            "cardio"
+          ]
+        },
+        "muscles": {
+          "type": "object",
+          "required": [
+            "primary"
+          ],
+          "properties": {
+            "primary": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "enum": [
+                  "chest",
+                  "back",
+                  "shoulders",
+                  "rear-delts",
+                  "triceps",
+                  "biceps",
+                  "glutes",
+                  "hamstrings",
+                  "quads",
+                  "core",
+                  "cardio"
+                ]
+              }
+            },
+            "secondary": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "chest",
+                  "back",
+                  "shoulders",
+                  "rear-delts",
+                  "triceps",
+                  "biceps",
+                  "glutes",
+                  "hamstrings",
+                  "quads",
+                  "core",
+                  "cardio"
+                ]
+              }
+            }
+          }
+        },
+        "equipment": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "dumbbell",
+              "barbell-plate",
+              "ez-bar",
+              "flat-bench",
+              "incline-bench",
+              "pullup-bar",
+              "pushup-bar",
+              "pullup-band",
+              "resistance-band",
+              "thera-band",
+              "hip-band",
+              "massage-ball",
+              "bike",
+              "mat",
+              "bodyweight"
+            ]
+          }
+        },
+        "mode": {
+          "enum": [
+            "reps",
+            "time"
+          ]
+        },
+        "perSide": {
+          "type": "boolean"
+        },
+        "load": {
+          "type": "object",
+          "required": [
+            "type",
+            "suggestedKg"
+          ],
+          "properties": {
+            "type": {
+              "enum": [
+                "dumbbell-pair",
+                "dumbbell-single",
+                "plate",
+                "band",
+                "bodyweight",
+                "none"
+              ]
+            },
+            "suggestedKg": {
+              "enum": [
+                null,
+                5,
+                7,
+                10,
+                20
+              ]
+            }
+          }
+        },
+        "defaults": {
+          "type": "object",
+          "required": [
+            "sets",
+            "reps",
+            "durationSec",
+            "restSec"
+          ],
+          "properties": {
+            "sets": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "reps": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              ]
+            },
+            "durationSec": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "restSec": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "tempo": {
+          "type": "object",
+          "required": [
+            "startHoldSec",
+            "activeSec",
+            "peakHoldSec",
+            "returnSec"
+          ],
+          "properties": {
+            "startHoldSec": {
+              "type": "number",
+              "minimum": 0
+            },
+            "activeSec": {
+              "type": "number",
+              "minimum": 0
+            },
+            "peakHoldSec": {
+              "type": "number",
+              "minimum": 0
+            },
+            "returnSec": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "phaseCues": {
+          "type": "object",
+          "required": [
+            "start",
+            "active",
+            "peak",
+            "return"
+          ],
+          "properties": {
+            "start": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "active": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "peak": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "return": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            }
+          }
+        },
+        "rom": {
+          "type": "string"
+        },
+        "safety": {
+          "type": "object",
+          "required": [
+            "finger",
+            "knee",
+            "impact",
+            "toeLoad",
+            "shoulder"
+          ],
+          "properties": {
+            "finger": {
+              "enum": [
+                "none",
+                "low",
+                "medium"
+              ]
+            },
+            "knee": {
+              "enum": [
+                "none",
+                "shallow",
+                "moderate"
+              ]
+            },
+            "impact": {
+              "const": false
+            },
+            "toeLoad": {
+              "const": false
+            },
+            "shoulder": {
+              "enum": [
+                "none",
+                "caution"
+              ]
+            }
+          }
+        },
+        "painModifications": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "area",
+              "action",
+              "alternativeId"
+            ],
+            "properties": {
+              "area": {
+                "enum": [
+                  "finger",
+                  "rightKnee",
+                  "toe",
+                  "shoulder"
+                ]
+              },
+              "action": {
+                "type": "string",
+                "minLength": 1
+              },
+              "alternativeId": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "enum": [
+                      "ex_01_floor_press",
+                      "ex_02_close_grip_floor_press",
+                      "ex_03_standing_squeeze_press",
+                      "ex_04_bent_over_band_row",
+                      "ex_05_incline_reverse_fly",
+                      "ex_06_superman_pull_down",
+                      "ex_07_seated_arnold_press",
+                      "ex_08_alternating_lateral_raise",
+                      "ex_09_dead_bug_hold",
+                      "ex_10_incline_push_up",
+                      "ex_11_banded_plate_hip_thrust",
+                      "ex_12_banded_glute_bridge",
+                      "ex_13_single_leg_glute_bridge",
+                      "ex_14_banded_clamshell",
+                      "ex_15_prone_bench_kickback",
+                      "ex_16_stationary_bike"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "guide": {
+          "type": "object",
+          "required": [
+            "setup",
+            "keyCues",
+            "mistakes"
+          ],
+          "properties": {
+            "setup": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 2,
+              "items": {
+                "type": "string"
+              }
+            },
+            "keyCues": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "type": "string"
+              }
+            },
+            "mistakes": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 2,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "media": {
+          "type": "object",
+          "required": [
+            "gifUrl",
+            "posterUrl",
+            "loopDurationSec",
+            "camera",
+            "alt"
+          ],
+          "properties": {
+            "gifUrl": {
+              "type": "string",
+              "pattern": "^assets/gifs/ex_\\d{2}_[a-z0-9_]+\\.gif$"
+            },
+            "posterUrl": {
+              "type": "string",
+              "pattern": "^assets/gifs/ex_\\d{2}_[a-z0-9_]+\\.jpg$"
+            },
+            "loopDurationSec": {
+              "type": "number",
+              "minimum": 2,
+              "maximum": 8
+            },
+            "camera": {
+              "type": "string"
+            },
+            "alt": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "source": {
+          "type": "object",
+          "required": [
+            "title",
+            "url"
+          ],
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

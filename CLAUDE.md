@@ -1,2 +1,9 @@
-# Claude Code 작업 규칙
-먼저 AGENTS.md, ai_workspace/PROJECT.md, TASKS.json, HANDOFF.md를 읽는다. 현재 Claude 담당 작업만 진행한다. Claude 담당 범위(HT-021부터): 이미지 제작·전처리, 앱 개발, 테스트, GitHub 관리. 이미지는 파일 규격 검사(tools/make-thumbs.py --check)와 자세·해부학 검수를 구분해 기록하고, 실제로 만들지 못한 이미지는 완료 처리하지 않는다. 최종 코드·이미지 품질 검수는 ChatGPT, 실기기 검증·배포 승인은 사용자. 기존 main을 기반으로 dev/lyfta-upgrade 브랜치를 생성하거나 기존 브랜치를 확인 후 사용한다. 기존 파일과 충돌 시 내용을 비교하고 보존한다. 별도 승인 없이 main 병합·배포 금지. 실제 검증 결과만 보고한다. 작업 완료 시 HANDOFF.md, TASKS.json, CHANGELOG.md를 갱신하고 GitHub PR을 생성(또는 기존 Draft PR을 갱신)한다.
+# Claude 작업 규칙 (HT2 재제작, 2026-12-12부터)
+먼저 AGENTS.md, docs/ARCHITECTURE.md, docs/DESIGN.md, docs/HANDOFF.md를 읽는다.
+Claude 역할: 총괄 PM 겸 테크 리드 — 설계·규격·티켓 발행, 디자인 기준(css/tokens.css), Gemini·ChatGPT 산출물 통합과 코드 리뷰, GIF 조립·압축, 검사(tools/validate.mjs), GitHub 관리.
+작업 브랜치는 rebuild/v2. 사용자 최종 승인("main 병합 승인") 전에는 main 병합과 운영 배포를 하지 않는다.
+한 파일은 한 담당만 수정한다(소유는 docs/ARCHITECTURE.md 2장). 다른 담당 파일에 문제가 있으면 직접 고치지 말고 수정 티켓(T2…)을 docs/tickets/에 발행한다. 통합 중 불가피한 경로·import 한 줄 수정은 예외로 하고 HANDOFF.md에 적는다.
+사용자는 코딩 입문자다. 안내는 파일 경로와 클릭·복사 단위로 쓴다.
+개인 건강 기록, 인증 토큰, API 키는 공개 저장소에 기록하지 않는다. 실제 검증 결과만 보고한다.
+작업을 마치면 docs/HANDOFF.md를 갱신한다.
+legacy/는 기존 앱(v21) 보관용이다. 수정하지 않는다.

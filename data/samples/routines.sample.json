@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-12",
+  "routines": [
+    {
+      "id": "day1_upper_a",
+      "day": 1,
+      "name": "상체 A",
+      "focus": "가슴, 등, 어깨",
+      "targetMinutes": 40,
+      "blocks": [
+        {
+          "type": "warmup",
+          "format": "straight",
+          "items": [
+            { "exerciseId": "ex_16_stationary_bike", "sets": 1, "durationSec": 240, "restSec": 30, "label": "가볍게" }
+          ]
+        },
+        {
+          "type": "main",
+          "format": "superset",
+          "rounds": 4,
+          "restAfterRoundSec": 60,
+          "items": [
+            { "exerciseId": "ex_01_floor_press", "reps": [10, 12], "restSec": 15 },
+            { "exerciseId": "ex_04_bent_over_band_row", "reps": [12, 15], "restSec": 0 }
+          ]
+        },
+        {
+          "type": "finisher",
+          "format": "superset",
+          "rounds": 6,
+          "restAfterRoundSec": 0,
+          "items": [
+            { "exerciseId": "ex_16_stationary_bike", "durationSec": 30, "restSec": 0, "label": "강하게" },
+            { "exerciseId": "ex_16_stationary_bike", "durationSec": 60, "restSec": 0, "label": "가볍게" }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-12",
+  "exercises": [
+    {
+      "id": "ex_11_banded_plate_hip_thrust",
+      "name": "힙업밴드 원판 힙 쓰러스트",
+      "nameEn": "Banded Plate Hip Thrust",
+      "category": "strength",
+      "pattern": "bridge",
+      "muscles": { "primary": ["glutes", "hamstrings"], "secondary": ["core"] },
+      "equipment": ["flat-bench", "hip-band", "barbell-plate"],
+      "mode": "reps",
+      "perSide": false,
+      "load": { "type": "plate", "suggestedKg": 10 },
+      "defaults": { "sets": 4, "reps": [10, 12], "durationSec": null, "restSec": 60 },
+      "tempo": { "startHoldSec": 0.5, "activeSec": 1, "peakHoldSec": 1, "returnSec": 3 },
+      "phaseCues": {
+        "start": "등 상부를 벤치에 기대고 발바닥 전체를 바닥에 붙인다.",
+        "active": "발바닥 전체로 바닥을 밀며 골반을 들어 올린다.",
+        "peak": "어깨-골반-무릎 일직선에서 엉덩이를 1초 조인다.",
+        "return": "3초 동안 천천히 골반을 내린다."
+      },
+      "rom": "고관절 굴곡 60° ↔ 신전 0°, 무릎 90° 고정",
+      "safety": { "finger": "none", "knee": "moderate", "impact": false, "toeLoad": false, "shoulder": "none" },
+      "painModifications": [
+        {
+          "area": "rightKnee",
+          "action": "발 위치를 조정해 무릎을 90°로 맞추고, 통증이 남으면 원판 없이 한다.",
+          "alternativeId": "ex_12_banded_glute_bridge"
+        },
+        {
+          "area": "finger",
+          "action": "원판은 쥐지 말고 손바닥으로 위에서 눌러 고정만 한다.",
+          "alternativeId": null
+        }
+      ],
+      "guide": {
+        "setup": ["평벤치 옆면에 견갑골 아래를 걸치고 무릎 위에 힙업밴드를 건다."],
+        "keyCues": ["턱은 살짝 당기기", "무릎은 밴드를 밀어 바깥으로"],
+        "mistakes": ["정점에서 허리를 꺾음"]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_11_banded_plate_hip_thrust.gif",
+        "posterUrl": "assets/gifs/ex_11_banded_plate_hip_thrust.jpg",
+        "loopDurationSec": 5.5,
+        "camera": "완전 측면",
+        "alt": "벤치에 등을 기대고 골반 위 원판을 손바닥으로 누른 채 엉덩이를 들어 올리는 동작"
+      },
+      "source": {
+        "title": "Day 1 - 40-Min Glutes & Legs Workout",
+        "url": "https://www.youtube.com/watch?v=bgRMiUtF1fs"
+      }
+    }
+  ]
+}

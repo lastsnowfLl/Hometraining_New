@@ -1,2 +1,7 @@
-# 공통 AI 협업 규칙
-역할(2026-12-05 HT-021부터 변경): Claude Code: 이미지 제작, 이미지 전처리, 앱 개발(저장소 분석·코드 구현), 테스트, GitHub 관리(커밋·PR). ChatGPT: 프로젝트 설계, 최종 코드 및 이미지 품질 검수. 사용자: 실기기 검증 및 최종 배포 승인. (이전 역할: ChatGPT 기획·디자인·이미지 제작·독립 검수, Claude Code 저장소 분석·코드 구현·테스트·커밋·PR, 사용자 최종 승인) 상태: TODO, IN_PROGRESS, READY_FOR_HANDOFF, IN_REVIEW, REVISION_REQUIRED, BLOCKED, APPROVED, DONE. 각 작업은 담당자, 의존성, 완료 기준, 실제 증거를 기록한다. 동시에 동일 파일을 수정하지 않는다. 개인 건강 기록, 인증 토큰, API 키는 공개 저장소에 기록하지 않는다. 작업 완료 후 다음 담당자에게 브랜치/커밋/PR 링크와 재현 방법을 인계한다. 자동 AI 호출은 미구축이며 현재는 사용자 매개 반자동으로 운영한다.
+# 공통 AI 협업 규칙 (HT2 재제작, 2026-12-12부터)
+역할: Claude — 총괄 PM·테크 리드(설계, 규격, 티켓, 통합, 코드 리뷰, GIF 조립, GitHub). Gemini — 운동 키프레임·GIF 화풍, 모바일 UI 화면과 컴포넌트(index.html, css/style.css, js/app.js, js/ui/). ChatGPT — 운동·루틴 JSON 데이터, 핵심 로직(js/core/), 데이터 정합성 검수. 사용자 — 산출물 전달, 실기기 테스트, 최종 승인.
+기준 문서 우선순위: 작업 티켓(docs/tickets/) > 규격서(docs/ARCHITECTURE.md) > 디자인 가이드(docs/DESIGN.md) > 참고 자료.
+화면과 로직은 규격서 5장 "모듈 연결 규격"의 함수로만 연결한다. 색·글꼴·크기는 css/tokens.css 변수만 쓴다.
+데이터는 tools/validate.mjs 검사를 통과해야 통합한다.
+동시에 같은 파일을 수정하지 않는다. 개인 건강 기록, 인증 토큰, API 키는 저장소에 넣지 않는다.
+main 병합·배포는 사용자 승인 후에만 한다. 자동 AI 호출은 없고 사용자가 파일을 전달하는 반자동 방식이다.

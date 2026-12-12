@@ -1,0 +1,360 @@
+# HT2 공통 규격서 v1.1 (홈트 PWA 재제작)
+
+작성: Claude (PM·테크 리드) · 2026-12-12 · v1.1: 디자인 기준(`docs/DESIGN.md`, `css/tokens.css`) 추가, 루틴 이름 형식 정리
+이 문서는 Gemini·ChatGPT가 함께 따르는 단일 기준이다. 우선순위: **작업 티켓 > 이 규격서 > ArielYu_Fit 분석 자료**.
+분석 자료 5장의 "AI별 작업 지시서"는 이 규격서로 대체되었으니 따르지 않는다.
+
+---
+
+## 1. 프로젝트 요약
+
+- 목표: 체지방 감량 + 근비대, 주 4~5회, 회당 40분 (워밍업 5 + 본운동 25~28 + 피니셔·쿨다운 7~10)
+- 기술: 빌드 도구 없는 HTML·CSS·JavaScript(ES 모듈) PWA, 외부 라이브러리·CDN 없음, GitHub Pages 배포
+- 저장: 휴대폰 브라우저 localStorage + JSON 백업 파일
+- 저장소: `Hometraining_New`, 작업 브랜치 `rebuild/v2` (main 병합·배포는 사용자 승인 후에만)
+
+### 신체 제약 (모든 산출물에 적용)
+
+| 부위 | 넣지 않는 동작 | 대신 쓰는 방식 |
+| --- | --- | --- |
+| 손가락 | 매달리기(풀업·행잉·어시스트 풀업), 강한 악력, 무거운 덤벨 오래 들기 | 밴드·세라밴드는 손목에 감기, 원판은 손바닥으로 얹기·누르기 |
+| 오른쪽 무릎 | 깊은 스쿼트, 런지, 불가리안 스플릿 스쿼트, 점프·충격, 무릎을 바닥에 직접 대는 자세 | 힙 쓰러스트·브리지, 벤치에 엎드린 킥백, 무릎 90° 이하 |
+| 발가락 | 카프 레이즈, 발끝 지지 플랭크·푸시업 | 발바닥 전체 지지, 벤치·벽 높이를 올린 푸시업 |
+| 어깨 | 통증 나는 가동 범위 | 워밍업 필수, 머리 위 동작은 주의 표시 |
+
+## 2. 역할과 파일 담당
+
+한 파일은 한 담당만 수정한다.
+
+| 담당 | 하는 일 | 수정하는 파일 |
+| --- | --- | --- |
+| Claude | 설계·규격·티켓, 디자인 기준, 통합·코드 리뷰, GIF 조립·압축, GitHub | `docs/`, `css/tokens.css`, `assets/fonts/`, `data/schema/`, `data/samples/`, `tools/`, `assets/gifs/`, `assets/icons/`, `sw.js`, `manifest.webmanifest` |
+| Gemini | 운동 키프레임·GIF 화풍, 모바일 UI 화면·컴포넌트 | `index.html`, `css/style.css`, `js/app.js`, `js/ui/`, `assets/frames/` |
+| ChatGPT | 운동·루틴 JSON, 타이머·세트 기록·통계 로직, 데이터 검수 | `data/exercises.json`, `data/routines.json`, `js/core/` |
+
+```text
+Hometraining_New/                   ← 브랜치 rebuild/v2
+├─ index.html                       [Gemini]
+├─ manifest.webmanifest             [Claude]
+├─ sw.js                            [Claude]
+├─ css/tokens.css                   [Claude] 디자인 토큰 (색·글꼴·크기)
+├─ css/style.css                    [Gemini] 토큰만 써서 화면 스타일
+├─ js/
+│  ├─ app.js                        [Gemini] 시작·화면 전환
+│  ├─ ui/views.js                   [Gemini] 홈·실행·완료·기록 화면
+│  ├─ ui/components.js              [Gemini] GIF 플레이어·휴식 타이머·± 입력·통증 시트
+│  └─ core/
+│     ├─ data.js                    [ChatGPT]
+│     ├─ timer.js                   [ChatGPT]
+│     ├─ session.js                 [ChatGPT]
+│     ├─ storage.js                 [ChatGPT]
+│     └─ stats.js                   [ChatGPT]
+├─ data/exercises.json              [ChatGPT] 16종
+├─ data/routines.json               [ChatGPT] Day 1~5
+├─ assets/frames/{ID}/*.png         [Gemini] 키프레임
+├─ assets/gifs/{ID}.gif · {ID}.jpg  [Claude] 완성 GIF · 첫 장면
+├─ assets/fonts/                    [Claude] 숫자 글꼴(Archivo Black, OFL)
+├─ tools/                           [Claude] make_gif.py, validate.mjs
+├─ docs/                            [Claude] 규격서·디자인 가이드·시안·티켓
+└─ legacy/                          기존 앱(v21) 보관. 이전 기록 키 `ht-plan-v1` 확인용
+```
+
+화면 이동은 해시 라우팅: `#/home`, `#/run`, `#/done`, `#/history`. 모든 경로는 상대경로(앞에 `/` 없이).
+
+보안·개인정보: 기존 앱과 같은 CSP(외부 접속 차단)와 `noindex`를 유지한다. 기록은 휴대폰 밖으로 나가지 않는다. 디자인 기준은 `docs/DESIGN.md`와 `css/tokens.css`.
+
+## 3. 16종 종목 ID 매핑
+
+| ID | 종목 | 장비 | 기록 | 주의 |
+| --- | --- | --- | --- | --- |
+| ex_01_floor_press | 플로어 체스트 프레스 | 덤벨 1쌍 | 횟수 | 어깨 주의, 손가락 낮음 |
+| ex_02_close_grip_floor_press | 클로즈 그립 플로어 프레스 | 덤벨 1쌍 | 횟수 | 손가락 낮음 |
+| ex_03_standing_squeeze_press | 스탠딩 체스트 스퀴즈 프레스 | 원판 5kg 또는 덤벨 1개 | 횟수 | 손바닥 압박 |
+| ex_04_bent_over_band_row | 벤트 오버 밴드 로우 | 저항밴드(손목 감기) | 횟수 | 무릎 얕게 굽힘 |
+| ex_05_incline_reverse_fly | 인클라인 리버스 플라이 | 인클라인 벤치 + 덤벨 5kg 또는 세라밴드 | 횟수 | 어깨 주의 |
+| ex_06_superman_pull_down | 슈퍼맨 풀 다운 | 맨몸(매트) | 횟수 | 없음 |
+| ex_07_seated_arnold_press | 시티드 아놀드 프레스 | 덤벨 5~7kg + 벤치 | 횟수 | 어깨 주의(머리 위) |
+| ex_08_alternating_lateral_raise | 얼터네이팅 레터럴 레이즈 | 덤벨 5kg 또는 세라밴드 | 횟수, 좌우 | 어깨 주의 |
+| ex_09_dead_bug_hold | 데드버그 덤벨 홀드 | 덤벨 5kg 또는 맨몸 | 횟수, 좌우 | 손가락 낮음 |
+| ex_10_incline_push_up | 인클라인 푸시업 | 인클라인·평벤치 | 횟수 | 발가락 꺾임 확인 |
+| ex_11_banded_plate_hip_thrust | 힙업밴드 원판 힙 쓰러스트 | 평벤치 + 힙업밴드 + 원판 10~20kg | 횟수 | 무릎 90° 고정 |
+| ex_12_banded_glute_bridge | 힙업밴드 글루트 브릿지 | 힙업밴드(+원판 선택) | 횟수 | 무릎 90° |
+| ex_13_single_leg_glute_bridge | 원레그 글루트 브릿지 | 맨몸 | 횟수, 좌우 | 오른무릎 통증 시 ex_12 |
+| ex_14_banded_clamshell | 사이드 라잉 클램쉘 | 힙업밴드 | 횟수, 좌우 | 없음 |
+| ex_15_prone_bench_kickback | 프론 벤치 글루트 킥백 | 평벤치 + 힙업밴드 | 횟수, 좌우 | 허리 꺾임 주의 |
+| ex_16_stationary_bike | 실내자전거(큐브바이크2) | 큐브바이크2 | 시간 | 발바닥 중앙, 안장 높이 |
+
+파일 이름: 완성 GIF `assets/gifs/{ID}.gif`, 첫 장면 `assets/gifs/{ID}.jpg`, 키프레임 `assets/frames/{ID}/start.png · active.png · peak.png` (ex_16은 `return.png`까지 4장).
+워밍업·쿨다운·인터벌은 모두 ex_16으로 하고 루틴에서 시간과 `label`만 바꾼다.
+
+## 4. JSON 스키마 v1
+
+### 4-1. data/exercises.json
+
+```json
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-12",
+  "exercises": [
+    {
+      "id": "ex_11_banded_plate_hip_thrust",
+      "name": "힙업밴드 원판 힙 쓰러스트",
+      "nameEn": "Banded Plate Hip Thrust",
+      "category": "strength",
+      "pattern": "bridge",
+      "muscles": { "primary": ["glutes", "hamstrings"], "secondary": ["core"] },
+      "equipment": ["flat-bench", "hip-band", "barbell-plate"],
+      "mode": "reps",
+      "perSide": false,
+      "load": { "type": "plate", "suggestedKg": 10 },
+      "defaults": { "sets": 4, "reps": [10, 12], "durationSec": null, "restSec": 60 },
+      "tempo": { "startHoldSec": 0.5, "activeSec": 1, "peakHoldSec": 1, "returnSec": 3 },
+      "phaseCues": {
+        "start": "등 상부를 벤치에 기대고 발바닥 전체를 바닥에 붙인다.",
+        "active": "발바닥 전체로 바닥을 밀며 골반을 들어 올린다.",
+        "peak": "어깨-골반-무릎 일직선에서 엉덩이를 1초 조인다.",
+        "return": "3초 동안 천천히 골반을 내린다."
+      },
+      "rom": "고관절 굴곡 60° ↔ 신전 0°, 무릎 90° 고정",
+      "safety": { "finger": "none", "knee": "moderate", "impact": false, "toeLoad": false, "shoulder": "none" },
+      "painModifications": [
+        {
+          "area": "rightKnee",
+          "action": "발 위치를 조정해 무릎을 90°로 맞추고, 통증이 남으면 원판 없이 한다.",
+          "alternativeId": "ex_12_banded_glute_bridge"
+        },
+        {
+          "area": "finger",
+          "action": "원판은 쥐지 말고 손바닥으로 위에서 눌러 고정만 한다.",
+          "alternativeId": null
+        }
+      ],
+      "guide": {
+        "setup": ["평벤치 옆면에 견갑골 아래를 걸치고 무릎 위에 힙업밴드를 건다."],
+        "keyCues": ["턱은 살짝 당기기", "무릎은 밴드를 밀어 바깥으로"],
+        "mistakes": ["정점에서 허리를 꺾음"]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_11_banded_plate_hip_thrust.gif",
+        "posterUrl": "assets/gifs/ex_11_banded_plate_hip_thrust.jpg",
+        "loopDurationSec": 5.5,
+        "camera": "완전 측면",
+        "alt": "벤치에 등을 기대고 골반 위 원판을 손바닥으로 누른 채 엉덩이를 들어 올리는 동작"
+      },
+      "source": {
+        "title": "Day 1 - 40-Min Glutes & Legs Workout",
+        "url": "https://www.youtube.com/watch?v=bgRMiUtF1fs"
+      }
+    }
+  ]
+}
+```
+
+| 필드 | 뜻 |
+| --- | --- |
+| `tempo` | GIF 4단계(start·active·peak·return) 순서의 초 단위 시간. 1회 반복 시간 = activeSec + peakHoldSec + returnSec |
+| `phaseCues` | GIF 4단계마다 한 줄 큐. 실행 화면에 그대로 나온다 |
+| `painModifications` | 통증 부위별 대처법과 대체 종목. "통증 있음" 버튼이 이 목록을 보여준다 |
+| `safety` | 부위별 부담 등급. 검사기가 금지 동작을 걸러낸다 |
+| `media.loopDurationSec` | GIF 한 바퀴 길이 = tempo 네 값의 합 |
+| `media.posterUrl` | GIF 첫 장면. 로딩 중·일시정지 때 보여준다 |
+| `rom`, `media.camera` | GIF 제작 기준(관절 각도, 촬영 구도) |
+
+### 4-2. data/routines.json
+
+```json
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-12",
+  "routines": [
+    {
+      "id": "day1_upper_a",
+      "day": 1,
+      "name": "상체 A",
+      "focus": "가슴·등·어깨 + 바이크 피니셔",
+      "targetMinutes": 40,
+      "blocks": [
+        {
+          "type": "warmup",
+          "format": "straight",
+          "items": [
+            { "exerciseId": "ex_16_stationary_bike", "sets": 1, "durationSec": 240, "restSec": 30, "label": "가볍게" }
+          ]
+        },
+        {
+          "type": "main",
+          "format": "superset",
+          "rounds": 4,
+          "restAfterRoundSec": 60,
+          "items": [
+            { "exerciseId": "ex_01_floor_press", "reps": [10, 12], "restSec": 15 },
+            { "exerciseId": "ex_04_bent_over_band_row", "reps": [12, 15], "restSec": 0 }
+          ]
+        },
+        {
+          "type": "finisher",
+          "format": "superset",
+          "rounds": 6,
+          "restAfterRoundSec": 0,
+          "items": [
+            { "exerciseId": "ex_16_stationary_bike", "durationSec": 30, "restSec": 0, "label": "강하게" },
+            { "exerciseId": "ex_16_stationary_bike", "durationSec": 60, "restSec": 0, "label": "가볍게" }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+- `straight`: 한 종목의 세트를 모두 끝내고 다음 종목으로. 항목마다 `sets`.
+- `superset`: 블록의 `rounds`만큼 바퀴. 한 바퀴에 항목마다 1세트, 항목 `restSec` = 다음 종목까지 휴식, 바퀴 끝에 `restAfterRoundSec`.
+- 휴식이 0이고 다음 스텝이 시간형이면 자동으로 이어서 시작(`autoStart`).
+- 항목에 없는 `sets`·`reps`·`durationSec`·`restSec`는 종목 `defaults`에서 채운다. `weightKg`, `label`은 선택.
+- 루틴 ID와 이름: `day1_upper_a` 상체 A, `day2_lower_glutes` 하체와 둔근, `day3_cardio_core` 유산소와 코어, `day4_upper_b` 상체 B, `day5_full_circuit` 전신 서킷. 이름에 "Day 1 ·"를 붙이지 않는다(화면이 Day 숫자를 따로 그린다). `focus`는 14자 이내.
+
+### 4-3. 허용 값
+
+| 필드 | 허용 값 |
+| --- | --- |
+| `category` | warmup, strength, conditioning, cooldown |
+| `pattern` | push-horizontal, push-vertical, pull-horizontal, raise, bridge, hip-abduction, hip-extension, core, cardio |
+| `muscles.primary` / `secondary` | chest, back, shoulders, rear-delts, triceps, biceps, glutes, hamstrings, quads, core, cardio |
+| `equipment` | dumbbell, barbell-plate, ez-bar, flat-bench, incline-bench, pullup-bar, pushup-bar, pullup-band, resistance-band, thera-band, hip-band, massage-ball, bike, mat, bodyweight |
+| `load.type` | dumbbell-pair, dumbbell-single, plate, band, bodyweight, none |
+| `safety.finger` | none, low, medium (high 금지) |
+| `safety.knee` | none, shallow(45° 이하), moderate(90° 안팎) (deep 금지) |
+| `safety.shoulder` | none, caution |
+| `painModifications[].area` | finger, rightKnee, toe, shoulder |
+| `block.type` | warmup, main, finisher, cooldown |
+| `block.format` | straight, superset |
+
+### 4-4. 검사 규칙 (어기면 반려)
+
+1. 종목은 3장의 16개 ID와 정확히 같다(추가·누락 없음).
+2. `gifUrl`·`posterUrl`은 `assets/gifs/{id}.gif`·`.jpg`.
+3. 모든 값은 4-3 목록 안에서만.
+4. `safety.impact`, `safety.toeLoad`는 항상 `false`.
+5. `finger`·`knee`가 none이 아니거나 `shoulder`가 caution이면 그 부위의 `painModifications` 1개 이상. ex_10과 ex_16은 `toe` 항목도 필수.
+6. `mode`가 reps면 `defaults.reps`는 [최소, 최대], `durationSec`는 null. time이면 반대.
+7. `suggestedKg`: 덤벨 5·7·10, 원판 5·10·20 중 하나, 나머지 null.
+8. `loopDurationSec` = tempo 네 값의 합(±0.5초), 2~8초.
+9. `phaseCues` 4개 모두 있고 각 60자 이내. `guide`는 setup 1~2개, keyCues 1~3개, mistakes 1~2개.
+10. 루틴의 `exerciseId`, `painModifications[].alternativeId`는 실제 있는 ID.
+11. 루틴 예상 시간 38~42분, 첫 블록은 warmup(4분 이상).
+
+**예상 시간 계산:** 횟수형 1세트 = 평균 횟수 × (activeSec + peakHoldSec + returnSec). 시간형 1세트 = `durationSec`. 좌우(`perSide`) 동작은 2배. 여기에 모든 휴식을 더하고, straight 블록에서 종목이 바뀌거나 블록이 바뀔 때마다 20초를 더한다.
+
+### 4-5. 기록 저장 (localStorage)
+
+| 키 | 내용 |
+| --- | --- |
+| `ht2.records` | 끝낸 운동 기록 전체 (아래 형식) |
+| `ht2.active` | 진행 중 운동: `{ routineId, startedAt, stepIndex, phase, phaseEndsAt, paused, pausedRemainingMs, steps, sets }` |
+| `ht2.settings` | `{ "sound": true, "vibrate": true, "weeklyTarget": 4 }` |
+
+```json
+{
+  "schemaVersion": 1,
+  "sessions": [
+    {
+      "id": "s-20261212-0730",
+      "routineId": "day1_upper_a",
+      "startedAt": "2026-12-12T07:30:00+09:00",
+      "endedAt": "2026-12-12T08:11:00+09:00",
+      "sets": [
+        {
+          "exerciseId": "ex_01_floor_press",
+          "setIndex": 1,
+          "weightKg": 7,
+          "reps": 12,
+          "durationSec": null,
+          "swappedFrom": null,
+          "completedAt": "2026-12-12T07:36:10+09:00"
+        }
+      ],
+      "pain": { "finger": 0, "rightKnee": 0, "toe": 0, "shoulder": 0 },
+      "memo": ""
+    }
+  ]
+}
+```
+
+`phaseEndsAt`은 끝나는 시각(epoch 밀리초). 화면이 꺼졌다 켜져도 남은 시간을 다시 계산한다.
+
+## 5. 모듈 연결 규격 (Gemini 화면 ↔ ChatGPT 로직)
+
+ChatGPT는 아래 함수를 이 이름 그대로 `export`하고, Gemini는 이 함수만 `import`해 쓴다.
+
+```text
+// js/core/data.js
+loadData() → Promise<{ exercises, exercisesById, routines }>
+flattenRoutine(routine, exercisesById, lastSetOf) → Step[]
+estimateMinutes(steps, exercisesById) → number
+
+Step = { index, exerciseId, blockType, label, setIndex, setTotal,
+         mode, reps: [min,max] | null, durationSec | null, weightKg | null,
+         perSide, restAfterSec, autoStart }
+
+// js/core/timer.js
+createTimer({ onTick(remainingMs), onDone() })
+  → { start(ms), pause(), resume(), add(sec), stop(), state() }
+
+// js/core/session.js
+startSession(routineId) → Promise<Session>
+resumeSession() → Promise<Session | null>
+Session.current() → { step, phase: "ready"|"work"|"rest"|"done",
+                      remainingMs, progress: { done, total }, next }
+Session.completeSet({ weightKg, reps, durationSec })  // 기록 저장 후 휴식 시작
+Session.startWork()                                   // 시간형 시작
+Session.addRest(sec) / skipRest() / skipStep()
+Session.swapExercise(alternativeId)                   // 통증 대처
+Session.pause() / resume()
+Session.finish({ pain, memo }) → SessionRecord
+Session.abandon()
+Session.on("change" | "tick" | "beep" | "done", callback)
+
+// js/core/storage.js
+getRecords(), addRecord(rec), getActive(), saveActive(a), clearActive(),
+getSettings(), saveSettings(s), exportBackup() → Blob,
+importBackup(file) → Promise<{ added, skipped }>
+
+// js/core/stats.js
+weeklyProgress(records, weeklyTarget, now) → { done, target, rate, days }
+lastPerformed(records, routineId) → Date | null
+lastSetOf(records, exerciseId) → { weightKg, reps } | null
+```
+
+- 주(週)는 월요일 0시(Asia/Seoul) 시작.
+- `beep`은 휴식·시간형 종료 3·2·1초 전에 한 번씩. 소리·진동은 화면 쪽이 낸다.
+- `weightKg` 자동 채움 순서: 루틴 항목 `weightKg` → `lastSetOf` → `load.suggestedKg`.
+
+## 6. Day 1~5 루틴 배치 (시작값)
+
+주 4회 = Day 1~4, 주 5회 = +Day 5. 슈퍼세트·서킷 안 종목 사이 휴식 15초, 표의 휴식은 한 바퀴 뒤 휴식. 38~42분에 맞추려면 피니셔 라운드부터(초과 시) 또는 마지막 슈퍼세트 라운드부터(부족 시) 조정한다.
+
+| Day | 블록 | 종목 (횟수) | 라운드 · 휴식 |
+| --- | --- | --- | --- |
+| 1 상체 A | 워밍업 | ex_16 가볍게 4분 | 1 |
+| 1 상체 A | SS1 | ex_01 10~12 + ex_04 12~15 | 4 · 60초 |
+| 1 상체 A | SS2 | ex_07 8~10 + ex_05 12~15 | 3 · 60초 |
+| 1 상체 A | SS3 | ex_10 10~12 + ex_09 좌우 8 | 3 · 45초 |
+| 1 상체 A | 피니셔 | ex_16 강하게 30초 / 가볍게 60초 | 5 |
+| 2 하체·둔근 | 워밍업 | ex_16 가볍게 5분 | 1 |
+| 2 하체·둔근 | SS1 | ex_11 10~12 + ex_14 좌우 15 | 4 · 60초 |
+| 2 하체·둔근 | SS2 | ex_13 좌우 10~12 + ex_15 좌우 12~15 | 3 · 60초 |
+| 2 하체·둔근 | SS3 | ex_12 15~20 + ex_09 좌우 8 | 3 · 45초 |
+| 2 하체·둔근 | 쿨다운 | ex_16 가볍게 3분 | 1 |
+| 3 유산소·코어 | 워밍업 | ex_16 가볍게 5분 | 1 |
+| 3 유산소·코어 | 인터벌 | ex_16 강하게 40초 / 가볍게 80초 | 8 |
+| 3 유산소·코어 | 코어 서킷 | ex_09 좌우 10 + ex_06 12 + ex_14 좌우 15 | 3 · 45초 |
+| 3 유산소·코어 | 쿨다운 | ex_16 가볍게 3분 | 1 |
+| 4 상체 B | 워밍업 | ex_16 가볍게 4분 | 1 |
+| 4 상체 B | SS1 | ex_03 12~15 + ex_06 12~15 | 3 · 60초 |
+| 4 상체 B | SS2 | ex_02 10~12 + ex_08 좌우 10~12 | 4 · 60초 |
+| 4 상체 B | SS3 | ex_04 15~20 + ex_10 10~15 | 3 · 45초 |
+| 4 상체 B | 피니셔 | ex_16 강하게 30초 / 가볍게 60초 | 5 |
+| 5 전신 서킷 | 워밍업 | ex_16 가볍게 4분 | 1 |
+| 5 전신 서킷 | 서킷 A | ex_11 12 + ex_01 12 + ex_04 15 | 3 · 75초 |
+| 5 전신 서킷 | 서킷 B | ex_12 15 + ex_07 10 + ex_09 좌우 8 | 3 · 60초 |
+| 5 전신 서킷 | 피니셔 | ex_16 강하게 20초 / 가볍게 40초 | 8 |

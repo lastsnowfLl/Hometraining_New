@@ -1,0 +1,222 @@
+#!/usr/bin/env node
+// HT2 데이터 검사기 — docs/ARCHITECTURE.md 4-4의 검사 규칙 11개를 확인한다.
+// 사용법:
+//   node tools/validate.mjs                      → data/exercises.json, data/routines.json 전체 검사
+//   node tools/validate.mjs --partial a.json b.json → 일부만 담긴 파일(샘플) 검사: 16종 전체 여부는 건너뜀
+// 결과: 통과하면 종료 코드 0, 문제가 있으면 1.
+import { readFileSync } from 'node:fs';
+
+const args = process.argv.slice(2);
+const partial = args.includes('--partial');
+const files = args.filter((a) => !a.startsWith('--'));
+const exPath = files[0] ?? 'data/exercises.json';
+const rtPath = files[1] ?? 'data/routines.json';
+
+const IDS = [
+  'ex_01_floor_press', 'ex_02_close_grip_floor_press', 'ex_03_standing_squeeze_press',
+  'ex_04_bent_over_band_row', 'ex_05_incline_reverse_fly', 'ex_06_superman_pull_down',
+  'ex_07_seated_arnold_press', 'ex_08_alternating_lateral_raise', 'ex_09_dead_bug_hold',
+  'ex_10_incline_push_up', 'ex_11_banded_plate_hip_thrust', 'ex_12_banded_glute_bridge',
+  'ex_13_single_leg_glute_bridge', 'ex_14_banded_clamshell', 'ex_15_prone_bench_kickback',
+  'ex_16_stationary_bike',
+];
+const ROUTINE_IDS = ['day1_upper_a', 'day2_lower_glutes', 'day3_cardio_core', 'day4_upper_b', 'day5_full_circuit'];
+const ENUM = {
+  category: ['warmup', 'strength', 'conditioning', 'cooldown'],
+  pattern: ['push-horizontal', 'push-vertical', 'pull-horizontal', 'raise', 'bridge', 'hip-abduction', 'hip-extension', 'core', 'cardio'],
+  muscle: ['chest', 'back', 'shoulders', 'rear-delts', 'triceps', 'biceps', 'glutes', 'hamstrings', 'quads', 'core', 'cardio'],
+  equipment: ['dumbbell', 'barbell-plate', 'ez-bar', 'flat-bench', 'incline-bench', 'pullup-bar', 'pushup-bar', 'pullup-band', 'resistance-band', 'thera-band', 'hip-band', 'massage-ball', 'bike', 'mat', 'bodyweight'],
+  loadType: ['dumbbell-pair', 'dumbbell-single', 'plate', 'band', 'bodyweight', 'none'],
+  finger: ['none', 'low', 'medium'],
+  knee: ['none', 'shallow', 'moderate'],
+  shoulder: ['none', 'caution'],
+  area: ['finger', 'rightKnee', 'toe', 'shoulder'],
+  blockType: ['warmup', 'main', 'finisher', 'cooldown'],
+  format: ['straight', 'superset'],
+};
+const TOE_REQUIRED = ['ex_10_incline_push_up', 'ex_16_stationary_bike'];
+
+const errors = [];
+const warns = [];
+const err = (where, msg) => errors.push(`✗ [${where}] ${msg}`);
+const warn = (where, msg) => warns.push(`! [${where}] ${msg}`);
+
+function load(path) {
+  try {
+    return JSON.parse(readFileSync(path, 'utf8'));
+  } catch (e) {
+    console.error(`✗ ${path}: 파일을 읽거나 JSON으로 해석할 수 없습니다 — ${e.message}`);
+    process.exit(1);
+  }
+}
+const inEnum = (where, field, value, list) => {
+  if (!list.includes(value)) err(where, `${field} 값 "${value}"는 허용 목록에 없습니다 (${list.join(', ')})`);
+};
+const isRange = (r) => Array.isArray(r) && r.length === 2 && r.every(Number.isInteger) && r[0] > 0 && r[0] <= r[1];
+const len = (s) => [...(s ?? '')].length;
+
+// ---------- 종목 ----------
+const exData = load(exPath);
+const exercises = exData.exercises ?? [];
+const byId = new Map();
+if (exData.schemaVersion !== 1) err('exercises', 'schemaVersion은 1이어야 합니다');
+
+for (const ex of exercises) {
+  const w = ex.id ?? '(id 없음)';
+  if (byId.has(ex.id)) err(w, 'id가 중복됩니다');
+  byId.set(ex.id, ex);
+  if (!IDS.includes(ex.id)) err(w, '매핑표(16종)에 없는 id입니다');                                   // 규칙 1
+  for (const f of ['name', 'nameEn', 'category', 'pattern', 'mode', 'load', 'defaults', 'tempo', 'phaseCues', 'safety', 'painModifications', 'guide', 'media']) {
+    if (ex[f] === undefined) err(w, `필수 필드 ${f}가 없습니다`);
+  }
+  if (ex.media) {                                                                                     // 규칙 2
+    if (ex.media.gifUrl !== `assets/gifs/${ex.id}.gif`) err(w, `media.gifUrl은 assets/gifs/${ex.id}.gif 이어야 합니다`);
+    if (ex.media.posterUrl !== `assets/gifs/${ex.id}.jpg`) err(w, `media.posterUrl은 assets/gifs/${ex.id}.jpg 이어야 합니다`);
+    if (!ex.media.alt) err(w, 'media.alt(이미지 설명)가 비어 있습니다');
+  }
+  inEnum(w, 'category', ex.category, ENUM.category);                                                  // 규칙 3
+  inEnum(w, 'pattern', ex.pattern, ENUM.pattern);
+  for (const m of [...(ex.muscles?.primary ?? []), ...(ex.muscles?.secondary ?? [])]) inEnum(w, 'muscles', m, ENUM.muscle);
+  if (!ex.muscles?.primary?.length) err(w, 'muscles.primary가 비어 있습니다');
+  for (const q of ex.equipment ?? []) inEnum(w, 'equipment', q, ENUM.equipment);
+  inEnum(w, 'load.type', ex.load?.type, ENUM.loadType);
+  const s = ex.safety ?? {};
+  inEnum(w, 'safety.finger', s.finger, ENUM.finger);
+  inEnum(w, 'safety.knee', s.knee, ENUM.knee);
+  inEnum(w, 'safety.shoulder', s.shoulder, ENUM.shoulder);
+  if (s.impact !== false) err(w, 'safety.impact는 false여야 합니다 (충격 동작 금지)');               // 규칙 4
+  if (s.toeLoad !== false) err(w, 'safety.toeLoad는 false여야 합니다 (발끝 지지 금지)');
+  const areas = new Set((ex.painModifications ?? []).map((p) => p.area));                             // 규칙 5
+  for (const p of ex.painModifications ?? []) {
+    inEnum(w, 'painModifications.area', p.area, ENUM.area);
+    if (!p.action) err(w, `painModifications(${p.area})의 action이 비어 있습니다`);
+  }
+  if (s.finger && s.finger !== 'none' && !areas.has('finger')) err(w, 'finger 부담이 있으니 finger 대처법이 필요합니다');
+  if (s.knee && s.knee !== 'none' && !areas.has('rightKnee')) err(w, 'knee 부담이 있으니 rightKnee 대처법이 필요합니다');
+  if (s.shoulder === 'caution' && !areas.has('shoulder')) err(w, 'shoulder caution이니 shoulder 대처법이 필요합니다');
+  if (TOE_REQUIRED.includes(ex.id) && !areas.has('toe')) err(w, 'toe 대처법이 필요합니다');
+  const d = ex.defaults ?? {};                                                                        // 규칙 6
+  if (ex.mode === 'reps') {
+    if (!isRange(d.reps)) err(w, 'mode가 reps면 defaults.reps는 [최소, 최대]여야 합니다');
+    if (d.durationSec !== null) err(w, 'mode가 reps면 defaults.durationSec는 null이어야 합니다');
+  } else if (ex.mode === 'time') {
+    if (!(d.durationSec > 0)) err(w, 'mode가 time이면 defaults.durationSec가 필요합니다');
+    if (d.reps !== null) err(w, 'mode가 time이면 defaults.reps는 null이어야 합니다');
+  } else err(w, 'mode는 reps 또는 time이어야 합니다');
+  if (!(d.sets > 0)) err(w, 'defaults.sets가 필요합니다');
+  if (!(d.restSec >= 0)) err(w, 'defaults.restSec가 필요합니다');
+  const kg = ex.load?.suggestedKg;                                                                    // 규칙 7
+  const lt = ex.load?.type ?? '';
+  if (lt.startsWith('dumbbell') && ![5, 7, 10].includes(kg)) err(w, '덤벨 suggestedKg는 5, 7, 10 중 하나여야 합니다');
+  else if (lt === 'plate' && ![5, 10, 20].includes(kg)) err(w, '원판 suggestedKg는 5, 10, 20 중 하나여야 합니다');
+  else if (!lt.startsWith('dumbbell') && lt !== 'plate' && kg !== null) err(w, `${lt}의 suggestedKg는 null이어야 합니다`);
+  const t = ex.tempo ?? {};                                                                           // 규칙 8
+  const sum = (t.startHoldSec ?? 0) + (t.activeSec ?? 0) + (t.peakHoldSec ?? 0) + (t.returnSec ?? 0);
+  const loop = ex.media?.loopDurationSec;
+  if (typeof loop !== 'number' || Math.abs(loop - sum) > 0.5) err(w, `loopDurationSec(${loop})는 tempo 합계(${sum})와 같아야 합니다`);
+  if (!(loop >= 2 && loop <= 8)) err(w, 'loopDurationSec는 2~8초여야 합니다');
+  for (const k of ['start', 'active', 'peak', 'return']) {                                           // 규칙 9
+    const c = ex.phaseCues?.[k];
+    if (!c) err(w, `phaseCues.${k}가 없습니다`);
+    else if (len(c) > 60) err(w, `phaseCues.${k}가 60자를 넘습니다 (${len(c)}자)`);
+  }
+  const g = ex.guide ?? {};
+  const between = (arr, a, b) => Array.isArray(arr) && arr.length >= a && arr.length <= b;
+  if (!between(g.setup, 1, 2)) err(w, 'guide.setup은 1~2개여야 합니다');
+  if (!between(g.keyCues, 1, 3)) err(w, 'guide.keyCues는 1~3개여야 합니다');
+  if (!between(g.mistakes, 1, 2)) err(w, 'guide.mistakes는 1~2개여야 합니다');
+}
+if (!partial) {
+  for (const id of IDS) if (!byId.has(id)) err('exercises', `${id}가 빠져 있습니다`);
+}
+const knownId = (id) => byId.has(id) || (partial && IDS.includes(id));
+for (const ex of exercises) {                                                                         // 규칙 10 (대체 종목)
+  for (const p of ex.painModifications ?? []) {
+    if (p.alternativeId != null && !knownId(p.alternativeId)) err(ex.id, `alternativeId ${p.alternativeId}가 없는 종목입니다`);
+  }
+}
+
+// ---------- 루틴 ----------
+const rtData = load(rtPath);
+const routines = rtData.routines ?? [];
+if (rtData.schemaVersion !== 1) err('routines', 'schemaVersion은 1이어야 합니다');
+if (!partial) {
+  for (const id of ROUTINE_IDS) if (!routines.some((r) => r.id === id)) err('routines', `${id}가 빠져 있습니다`);
+}
+
+// 예상 시간 계산 (규격서 4-4)
+function workSec(ex, item) {
+  const d = ex.defaults;
+  const side = ex.perSide ? 2 : 1;
+  if (ex.mode === 'time') return (item.durationSec ?? d.durationSec) * side;
+  const r = item.reps ?? d.reps;
+  const t = ex.tempo;
+  return ((r[0] + r[1]) / 2) * (t.activeSec + t.peakHoldSec + t.returnSec) * side;
+}
+function estimate(r) {
+  let total = 0;
+  let warmupSec = 0;
+  r.blocks.forEach((b, bi) => {
+    let blockSec = 0;
+    if (bi > 0) blockSec += 20; // 블록이 바뀔 때
+    if (b.format === 'straight') {
+      b.items.forEach((it, ii) => {
+        const ex = byId.get(it.exerciseId);
+        const sets = it.sets ?? ex.defaults.sets;
+        const rest = it.restSec ?? ex.defaults.restSec;
+        if (ii > 0) blockSec += 20; // 종목이 바뀔 때
+        blockSec += sets * workSec(ex, it) + sets * rest;
+      });
+    } else {
+      for (let round = 0; round < b.rounds; round++) {
+        b.items.forEach((it, ii) => {
+          const ex = byId.get(it.exerciseId);
+          const last = ii === b.items.length - 1;
+          blockSec += workSec(ex, it) + (last ? (b.restAfterRoundSec ?? 0) : (it.restSec ?? ex.defaults.restSec));
+        });
+      }
+    }
+    if (bi === 0) warmupSec = blockSec;
+    total += blockSec;
+  });
+  return { minutes: Math.round((total / 60) * 10) / 10, warmupMin: Math.round((warmupSec / 60) * 10) / 10 };
+}
+
+const report = [];
+for (const r of routines) {
+  const w = r.id ?? '(루틴 id 없음)';
+  if (!ROUTINE_IDS.includes(r.id)) err(w, '정해진 루틴 id가 아닙니다');
+  if (/day\s*\d|·/i.test(r.name ?? '')) err(w, 'name에 "Day n ·"를 붙이지 않습니다');
+  if (len(r.focus) > 14) warn(w, `focus가 14자를 넘습니다 (${len(r.focus)}자)`);
+  if (!Array.isArray(r.blocks) || !r.blocks.length) { err(w, 'blocks가 비어 있습니다'); continue; }
+  if (r.blocks[0].type !== 'warmup') err(w, '첫 블록은 warmup이어야 합니다');                         // 규칙 11
+  let complete = true;
+  for (const [bi, b] of r.blocks.entries()) {
+    const bw = `${w} 블록${bi + 1}`;
+    inEnum(bw, 'type', b.type, ENUM.blockType);
+    inEnum(bw, 'format', b.format, ENUM.format);
+    if (b.format === 'superset' && !(b.rounds > 0)) err(bw, 'superset에는 rounds가 필요합니다');
+    for (const it of b.items ?? []) {
+      if (!knownId(it.exerciseId)) err(bw, `exerciseId ${it.exerciseId}가 없는 종목입니다`);          // 규칙 10
+      if (!byId.has(it.exerciseId)) complete = false;
+    }
+  }
+  if (complete) {
+    const e = estimate(r);
+    report.push(`  ${r.id}: 약 ${e.minutes}분 (워밍업 ${e.warmupMin}분)`);
+    if (e.minutes < 38 || e.minutes > 42) (partial ? warn : err)(w, `예상 시간 ${e.minutes}분 — 38~42분이어야 합니다`);
+    if (e.warmupMin < 4) err(w, `워밍업이 ${e.warmupMin}분 — 4분 이상이어야 합니다`);
+  } else {
+    report.push(`  ${r.id}: 종목 데이터가 일부만 있어 시간 계산을 건너뜀`);
+  }
+}
+
+// ---------- 결과 ----------
+console.log(`검사: ${exPath} (${exercises.length}종), ${rtPath} (${routines.length}개 루틴)${partial ? ' — 부분 검사' : ''}`);
+if (report.length) console.log('루틴 예상 시간\n' + report.join('\n'));
+if (warns.length) console.log('\n주의\n' + warns.join('\n'));
+if (errors.length) {
+  console.log(`\n문제 ${errors.length}개\n` + errors.join('\n'));
+  process.exit(1);
+}
+console.log('\n통과: 검사 규칙을 모두 지켰습니다.');
