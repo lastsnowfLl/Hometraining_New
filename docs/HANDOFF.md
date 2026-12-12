@@ -5,6 +5,7 @@
 - 사용자: "이전 버전은 완전히 지우고 main 병합 승인". legacy/ 폴더(v21 앱, 19MB) 삭제. 참조 정리: sw.js(legacy 경로 예외 제거, 옛 legacy 캐시도 정리 대상), README, CLAUDE.md, ARCHITECTURE 폴더 구조. 예전 코드는 git 72679b2에서 찾을 수 있음.
 - 예전 앱의 휴대폰 기록(localStorage `ht-plan-v1`)은 지우지 않았다(사용자 데이터, 되돌릴 수 없음). 새 앱은 읽지 않는다.
 - 병합 전 검사: validate.mjs 통과, FINAL PASS GROUPS 33, 서비스워커 오프라인 홈 정상, 운동 흐름 오류 0.
+- 병합: main 72679b2 → b9cbc8f(fast-forward, 저장소가 얕은 복제라 전체 기록을 받은 뒤 병합). 배포 확인(https://lastsnowfll.github.io/Hometraining_New/): 제목 'HT2 홈트레이닝', robots noindex, 하단 탭 홈·달력·기록, routines.json 7개(day7_stretch 포함), /legacy/ 404.
 
 ## 2026-12-12 — 배포 준비 (Claude)
 
