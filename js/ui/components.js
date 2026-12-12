@@ -35,7 +35,7 @@ export function createSvgIcon(name) {
 // 2. Web Audio API 비프음 및 진동
 let audioCtx = null;
 
-export function playBeep(settings) {
+export function playBeep(settings, vibrateMs = 150) {
   if (settings?.sound) {
     try {
       if (!audioCtx) {
@@ -62,7 +62,7 @@ export function playBeep(settings) {
     }
   }
   if (settings?.vibrate && navigator.vibrate) {
-    navigator.vibrate(150);
+    navigator.vibrate(vibrateMs);
   }
 }
 
@@ -453,4 +453,12 @@ export function formatElapsed(ms) {
   const m = Math.floor(totalSec / 60);
   const s = totalSec % 60;
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+// 11. 횟수 범위 포맷 (min === max이면 단일 숫자)
+export function formatRepsRange(reps) {
+  if (!Array.isArray(reps) || reps.length === 0) return '12';
+  const [min, max] = reps;
+  if (max == null || min === max) return String(min);
+  return `${min}–${max}`;
 }

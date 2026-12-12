@@ -37,7 +37,6 @@ textarea:focus-visible {
 /* 모바일 컨테이너 (360~430px) */
 #app-container {
   max-width: 430px;
-  min-width: 360px;
   height: 100dvh;
   margin: 0 auto;
   background-color: var(--c-iron);
@@ -692,7 +691,7 @@ textarea:focus-visible {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background-color: color-mix(in srgb, var(--c-iron) 70%, transparent);
+  background-color: var(--c-overlay-pill);
   color: var(--c-chalk);
   display: flex;
   align-items: center;
@@ -1231,7 +1230,7 @@ textarea:focus-visible {
 .sheet-backdrop {
   position: absolute;
   inset: 0;
-  background-color: color-mix(in srgb, var(--c-iron) 75%, transparent);
+  background-color: var(--c-scrim);
   z-index: 100;
 }
 
@@ -1333,4 +1332,33 @@ textarea:focus-visible {
   border-bottom: 1px solid var(--c-line);
   font-size: var(--t-small);
   color: var(--c-chalk);
+}
+
+/* 좌우 시간형 방향 표시 및 전환 안내 (T5-G) */
+.target-side-prefix {
+  font-size: var(--t-body);
+  font-weight: 600;
+  color: var(--c-chalk-2);
+}
+
+.side-direction-label {
+  font-size: var(--t-title);
+  font-weight: 700;
+  color: var(--c-chalk);
+}
+
+.side-switch-banner {
+  display: none;
+  padding: var(--s-4);
+  border-radius: var(--r-button);
+  background-color: var(--plate);
+  color: var(--plate-ink);
+  font-size: var(--t-h1);
+  font-weight: 700;
+  line-height: var(--lh-tight);
+  text-align: center;
+}
+
+.side-switch-banner.visible {
+  display: block;
 }

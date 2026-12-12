@@ -8,7 +8,8 @@ import {
   openPainSheet,
   openRunMenuSheet,
   formatTimerShort,
-  formatElapsed
+  formatElapsed,
+  formatRepsRange
 } from './components.js';
 
 const WEEKDAY_LABELS = ['월', '화', '수', '목', '금', '토', '일'];
@@ -226,10 +227,10 @@ export function renderHomeView(container, { core, data, activeSession, onStartRo
       const targetEl = document.createElement('span');
       targetEl.className = 'preview-target';
       if (st.mode === 'time') {
-        targetEl.textContent = `${st.durationSec}초`;
+        targetEl.textContent = st.perSide ? `좌우 각 ${st.durationSec}초` : `${st.durationSec}초`;
       } else {
         const repsSteps = steps.filter((s) => s.exerciseId === st.exerciseId && s.mode === 'reps');
-        const repsText = st.reps ? `${st.reps[0]}–${st.reps[1]}회` : '12회';
+        const repsText = `${formatRepsRange(st.reps)}회`;
         targetEl.textContent = `${repsSteps.length}세트 ${repsText}`;
       }
 
@@ -290,7 +291,9 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
 
   const { step, phase, remainingMs, progress, next } = state;
   const ex = data.exercisesById[step.exerciseId];
-  const routine = data.routines.find((r) => r.id === session.routineId);
+  const activeMeta = typeof core.getActive === 'function' ? core.getActive() : null;
+  const routineId = session.routineId || state.routineId || activeMeta?.routineId;
+  const routine = data.routines.find((r) => r.id === routineId);
   const dayNum = routine ? routine.day : 1;
 
   const appRoot = document.getElementById('app-container');
@@ -323,7 +326,7 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
     left.className = 'run-topbar-left';
     const restTitle = document.createElement('span');
     restTitle.className = 'run-topbar-title';
-    restTitle.textContent = '휴식';
+    restTitle.textContent = routine ? routine.name : '휴식';
     left.appendChild(restTitle);
 
     const right = document.createElement('div');
@@ -391,9 +394,11 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
       const tgt = document.createElement('div');
       tgt.className = 'rest-next-target';
       if (next.mode === 'time') {
-        tgt.innerHTML = `<span class="rest-next-target-num">${next.durationSec}</span><span class="stepper-unit">초</span>`;
+        tgt.innerHTML = next.perSide
+          ? `<span class="stepper-unit">좌우 각</span><span class="rest-next-target-num">${next.durationSec}</span><span class="stepper-unit">초</span>`
+          : `<span class="rest-next-target-num">${next.durationSec}</span><span class="stepper-unit">초</span>`;
       } else {
-        const repsStr = next.reps ? `${next.reps[0]}–${next.reps[1]}` : '12';
+        const repsStr = formatRepsRange(next.reps);
         tgt.innerHTML = `<span class="rest-next-target-num">${repsStr}</span><span class="stepper-unit">회</span>`;
       }
 
@@ -455,7 +460,7 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
 
   const titleEl = document.createElement('span');
   titleEl.className = 'run-topbar-title';
-  titleEl.textContent = routine ? routine.name : '운동';
+  titleEl.textContent = routine ? routine.name : (data.routines[0]?.name || '상체 A');
 
   left.append(backBtn, titleEl);
 
@@ -525,14 +530,16 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
   const valLine = document.createElement('div');
   valLine.className = 'target-value-line';
   if (step.mode === 'time') {
-    valLine.innerHTML = `<span class="target-big-num">${step.durationSec}</span><span class="target-unit">초</span>`;
+    valLine.innerHTML = step.perSide
+      ? `<span class="target-side-prefix">좌우 각</span><span class="target-big-num">${step.durationSec}</span><span class="target-unit">초</span>`
+      : `<span class="target-big-num">${step.durationSec}</span><span class="target-unit">초</span>`;
   } else {
-    const repsText = step.reps ? `${step.reps[0]}–${step.reps[1]}` : '12';
+    const repsText = formatRepsRange(step.reps);
     valLine.innerHTML = `<span class="target-big-num">${repsText}</span><span class="target-unit">회</span>`;
   }
   targetMetric.appendChild(valLine);
 
-  if (step.perSide) {
+  if (step.perSide && step.mode !== 'time') {
     const sideNote = document.createElement('span');
     sideNote.className = 'target-side-note';
     sideNote.textContent = '좌우 각각';
@@ -558,11 +565,32 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
     const timeBlock = document.createElement('div');
     timeBlock.className = 'work-timer-block';
 
+    const totalSec = step.perSide ? (step.durationSec || 30) * 2 : (step.durationSec || 30);
+    const displayMs = phase === 'work' ? remainingMs : totalSec * 1000;
+
     const timerEl = document.createElement('div');
     timerEl.id = 'live-timer-text';
     timerEl.className = 'work-timer-num';
-    timerEl.textContent = formatTimerShort(phase === 'work' ? remainingMs : (step.durationSec || 30) * 1000);
+    timerEl.textContent = formatTimerShort(displayMs);
     timeBlock.appendChild(timerEl);
+
+    if (step.perSide && phase === 'work') {
+      const halfMs = (step.durationSec || 0) * 1000;
+      const sideLabel = document.createElement('div');
+      sideLabel.id = 'side-direction-label';
+      sideLabel.className = 'side-direction-label';
+      sideLabel.textContent = remainingMs <= halfMs ? '오른쪽' : '왼쪽';
+
+      const switchBanner = document.createElement('div');
+      switchBanner.id = 'side-switch-banner';
+      switchBanner.className = 'side-switch-banner';
+      switchBanner.setAttribute('role', 'status');
+      switchBanner.setAttribute('aria-live', 'assertive');
+      switchBanner.textContent = '반대쪽으로 바꾸세요';
+
+      timeBlock.append(sideLabel, switchBanner);
+    }
+
     body.appendChild(timeBlock);
   } else {
     const loadType = ex?.load?.type || 'bodyweight';

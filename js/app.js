@@ -17,6 +17,8 @@ let sessionStartedAtMs = Date.now();
 let elapsedTimerId = null;
 let isSessionPaused = false;
 let currentRestTotalMs = 0;
+let sideSwitchTriggeredKey = null;
+let sideSwitchBannerTimer = null;
 
 // Screen Wake Lock 요청 (운동 중 화면 꺼짐 방지)
 async function requestWakeLock() {
@@ -67,15 +69,31 @@ function unbindSessionEvents() {
 }
 
 // 세션 이벤트 연결
+function syncSideSwitchInitialState(cur) {
+  if (sideSwitchBannerTimer) {
+    clearTimeout(sideSwitchBannerTimer);
+    sideSwitchBannerTimer = null;
+  }
+  if (cur?.phase === 'work' && cur.step?.mode === 'time' && cur.step?.perSide) {
+    const halfMs = (cur.step.durationSec || 0) * 1000;
+    const key = `${cur.step.index}:${cur.step.exerciseId}`;
+    sideSwitchTriggeredKey = cur.remainingMs <= halfMs ? key : null;
+  } else {
+    sideSwitchTriggeredKey = null;
+  }
+}
+
 function bindSessionEvents(session) {
   unbindSessionEvents();
   isSessionPaused = false;
+  syncSideSwitchInitialState(session.current());
 
   const activeRaw = core.getActive();
   sessionStartedAtMs = activeRaw?.startedAt ? new Date(activeRaw.startedAt).getTime() : Date.now();
 
   const u1 = session.on('change', () => {
     const cur = session.current();
+    syncSideSwitchInitialState(cur);
     if (cur?.phase === 'rest') {
       currentRestTotalMs = Math.max(cur.remainingMs || 0, (cur.step?.restAfterSec || 0) * 1000);
     }
@@ -89,6 +107,30 @@ function bindSessionEvents(session) {
       timerEl.textContent = formatTimerShort(cur.remainingMs);
       if (cur.phase === 'rest' && cur.remainingMs <= 1000 && cur.remainingMs > 0) {
         timerEl.classList.toggle('flash');
+      }
+    }
+    // 좌우 시간형 운동 중간 전환 안내 (T5-G)
+    if (cur?.phase === 'work' && cur.step?.mode === 'time' && cur.step?.perSide) {
+      const halfMs = (cur.step.durationSec || 0) * 1000;
+      const key = `${cur.step.index}:${cur.step.exerciseId}`;
+      const sideLabel = document.getElementById('side-direction-label');
+      if (cur.remainingMs <= halfMs) {
+        if (sideLabel) sideLabel.textContent = '오른쪽';
+        if (sideSwitchTriggeredKey !== key && cur.remainingMs > 0) {
+          sideSwitchTriggeredKey = key;
+          playBeep(core.getSettings(), 200);
+          const banner = document.getElementById('side-switch-banner');
+          if (banner) {
+            banner.classList.add('visible');
+            if (sideSwitchBannerTimer) clearTimeout(sideSwitchBannerTimer);
+            sideSwitchBannerTimer = setTimeout(() => {
+              banner.classList.remove('visible');
+              sideSwitchBannerTimer = null;
+            }, 2000);
+          }
+        }
+      } else if (sideLabel) {
+        sideLabel.textContent = '왼쪽';
       }
     }
     const barFill = document.getElementById('rest-progress-fill');

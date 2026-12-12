@@ -1,5 +1,11 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-12 — T5-G + T2-G 작은 수정 통합 (Claude)
+
+- Gemini 코드 4개 반영: `css/style.css`, `js/app.js`, `js/ui/components.js`, `js/ui/views.js`. `index.html`은 변경 없음(pwa.js 줄 유지).
+- 확인(브라우저 시계 빨리감기): 좌우 스트레칭 시작 전 "좌우 각 45초 · 1:30", 진행 중 "왼쪽" → 남은 0:45 지점에서 "오른쪽" 전환·진동 1회, 새로고침 후에도 "오른쪽" 유지. "8 회" 단일 표시. 머리줄에 루틴 이름. color-mix 0개, 320px에서 가로 스크롤 없음.
+- 발견: 320×700에서 시간형 시작 전 화면의 큰 카운트다운이 하단 버튼에 가려짐 → `docs/tickets/T6_Gemini_SmallScreen.md`.
+
 ## 2026-12-12 — T4-C v1.1 통합 (Claude)
 
 - ChatGPT T4-C 두 zip 반영: `data/exercises.json`(25종), `data/routines.json`, `docs/handoff/T1-C/test.mjs`, 호환 패치 `js/core/data.js`(25종·새 pattern 허용, 좌우 시간형 예상 시간 2배), `js/core/session.js`(좌우 시간형 타이머 = 양쪽 합).
@@ -63,7 +69,8 @@
 | Gemini | T2-G 수정 1·2 | 완료·통합 |
 | Gemini | T2-G 수정 3: 혼합 그림체 키프레임(ex_11 나머지 → ex_01 → ex_16) | 진행 |
 | ChatGPT | T4-C v1.1 | 완료·통합 |
-| Gemini | T5-G: 좌우 스트레칭 전환 안내, 횟수 표시 | 대기 |
+| Gemini | T5-G + T2-G 작은 수정 3건 | 완료·통합 |
+| Gemini | T6-G: 작은 화면 카운트다운 가림 | 대기 |
 | Gemini | T4-G v1.1: 준비·마무리 9종 키프레임(T2-G 다음) | 대기 |
 | Claude | T2-G 통합, 나머지 GIF 조립, 미리보기 링크 | T2-G 도착 후 |
 
