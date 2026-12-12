@@ -1,5 +1,14 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-12 — T2-G 1차 통합 (Claude)
+
+- Gemini T2-G 5개 파일 반영(index.html, css/style.css, js/app.js, js/ui/views.js, js/ui/components.js). `index.html`에 `js/pwa.js` 등록 줄 다시 추가(통합 예외).
+- `css/tokens.css`에 Gemini 요청 토큰 2개 추가: `--c-scrim`, `--c-overlay-pill`. (style.css의 color-mix 임시 처리는 다음 차수에 토큰으로 교체 요청)
+- 브라우저(360px) 확인: 홈 → 시작 → 메뉴(일시정지·이 종목 건너뛰기·운동 종료) → 통증 시트·대체 → 세트 완료 → 휴식 메뉴에서 운동 종료 → 완료 화면 "완료한 세트 1세트" → 저장 → 기록 → 홈 "1 / 4회", 다음 차례 Day 2. 콘솔 오류 없음(아직 없는 GIF 404 제외).
+- 버그 B1~B4 해결 확인. CSS에 # 색 코드 0개, 이모지 0개.
+- 남은 작은 점: 실행 화면 머리줄이 루틴 이름 대신 "운동", `min-width: 360px`로 더 좁은 화면에서 가로 스크롤.
+- 혼합 그림체 시안(ex_11 start) 승인, 기준 이미지로 `docs/design/references/approved_ex_11_start_hybrid.png` 저장.
+
 ## 2026-12-12 — T2-C 통합, 오프라인 캐시 (Claude)
 
 - ChatGPT T2-C 4개 파일 반영(`data/exercises.json`, `data/routines.json`, `js/core/session.js`, `docs/handoff/T1-C/test.mjs`).
@@ -29,7 +38,8 @@
 | 사용자 | GIF 화풍 결정 | 완료: A+B 혼합(DESIGN.md 6-6) |
 | ChatGPT | T2-C | 완료·통합 |
 | ChatGPT | T3-C: js/core 가독성 정리(동작 변경 없음) | 대기(급하지 않음) |
-| Gemini | T2-G: 디자인 기준 적용, 연결 버그 4건, GIF 키프레임 재작업(혼합 그림체, ex_11 start 1장 먼저) | 대기 |
+| Gemini | T2-G 수정 1·2 | 완료·통합 |
+| Gemini | T2-G 수정 3: 혼합 그림체 키프레임(ex_11 나머지 → ex_01 → ex_16) | 진행 |
 | Claude | T2-G 통합, 나머지 GIF 조립, 미리보기 링크 | T2-G 도착 후 |
 
 ## 다음에 확인할 것

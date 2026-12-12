@@ -1,6 +1,38 @@
-// 공통 UI 컴포넌트 (GIF 플레이어, ± 입력기, 통증 대처 시트, 비프/진동)
+// 공통 UI 컴포넌트 (PlateBar, GifPlayer, Stepper, PainSheet, ActionMenu, 비프/진동)
 
-// 1. Web Audio API 비프음 및 진동 (외부 오디오 파일 없음)
+// 1. 인라인 SVG 아이콘 (이모지 금지 규칙)
+export function createSvgIcon(name) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.classList.add('icon-svg');
+
+  if (name === 'back') {
+    svg.innerHTML = '<polyline points="15 18 9 12 15 6"></polyline>';
+  } else if (name === 'chevron-down') {
+    svg.innerHTML = '<polyline points="6 9 12 15 18 9"></polyline>';
+  } else if (name === 'chevron-up') {
+    svg.innerHTML = '<polyline points="18 15 12 9 6 15"></polyline>';
+  } else if (name === 'menu') {
+    svg.innerHTML =
+      '<circle cx="5" cy="12" r="1.5" fill="currentColor"></circle>' +
+      '<circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>' +
+      '<circle cx="19" cy="12" r="1.5" fill="currentColor"></circle>';
+  } else if (name === 'close') {
+    svg.innerHTML = '<line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>';
+  } else if (name === 'play') {
+    svg.innerHTML = '<polygon points="8 5 19 12 8 19 8 5" fill="currentColor" stroke="none"></polygon>';
+  }
+  return svg;
+}
+
+// 2. Web Audio API 비프음 및 진동
 let audioCtx = null;
 
 export function playBeep(settings) {
@@ -34,66 +66,107 @@ export function playBeep(settings) {
   }
 }
 
-// 2. GIF 플레이어 컴포넌트
+// 3. 세트 원판 표시 (PlateBar)
+export function createPlateBar({ completed, total, showCurrent = true, showCount = true, inline = false, animateLast = false }) {
+  const wrap = document.createElement('div');
+  wrap.className = inline ? 'plate-bar-wrap plate-bar-wrap-inline' : 'plate-bar-wrap';
+
+  const track = document.createElement('div');
+  track.className = 'plate-bar-track';
+
+  const shaft = document.createElement('div');
+  shaft.className = 'plate-bar-shaft';
+
+  const collar = document.createElement('div');
+  collar.className = 'plate-bar-collar';
+
+  const plates = document.createElement('div');
+  plates.className = 'plate-bar-plates';
+
+  const safeTotal = Math.max(1, total || 1);
+  const safeDone = Math.max(0, Math.min(completed || 0, safeTotal));
+
+  for (let i = 0; i < safeTotal; i++) {
+    const p = document.createElement('span');
+    p.className = 'plate-unit';
+    if (i < safeDone) {
+      p.classList.add('done');
+      if (animateLast && i === safeDone - 1) p.classList.add('just-added');
+    } else if (showCurrent && i === safeDone) {
+      p.classList.add('current');
+    }
+    plates.appendChild(p);
+  }
+
+  track.append(shaft, collar, plates);
+  wrap.appendChild(track);
+
+  if (showCount) {
+    const count = document.createElement('div');
+    count.className = 'plate-bar-count';
+    const currentDisplay = showCurrent ? Math.min(safeDone + 1, safeTotal) : safeDone;
+    count.innerHTML = `<span class="plate-bar-count-num">${currentDisplay}</span><span>/ ${safeTotal} 세트</span>`;
+    wrap.appendChild(count);
+  }
+
+  return wrap;
+}
+
+// 4. GIF 라이트박스 플레이어 (GifPlayer)
 export function createGifPlayer({ gifUrl, posterUrl, alt, exerciseName = '운' }) {
   const container = document.createElement('div');
-  container.className = 'gif-player-container';
+  container.className = 'gif-lightbox';
   container.setAttribute('role', 'button');
-  container.setAttribute('aria-label', `${alt || exerciseName} 재생/일시정지`);
+  container.setAttribute('tabindex', '0');
+  container.setAttribute('aria-label', `${alt || exerciseName} 재생 또는 일시정지`);
 
   let isPaused = false;
   let gifLoaded = false;
   let gifFailed = false;
   let posterFailed = false;
 
-  const skeleton = document.createElement('div');
-  skeleton.className = 'gif-skeleton';
-
   const img = document.createElement('img');
-  img.className = 'gif-player-img';
+  img.className = 'gif-lightbox-img is-loading';
   img.alt = alt || exerciseName;
   img.style.display = 'none';
 
-  const pauseOverlay = document.createElement('div');
-  pauseOverlay.className = 'gif-pause-overlay';
-  pauseOverlay.textContent = '▶';
-  pauseOverlay.style.display = 'none';
+  const pauseBtn = document.createElement('div');
+  pauseBtn.className = 'gif-pause-btn';
+  pauseBtn.style.display = 'none';
+  pauseBtn.appendChild(createSvgIcon('play'));
 
-  const placeholder = document.createElement('div');
-  placeholder.className = 'gif-placeholder';
-  placeholder.style.cssText =
-    'width:96px;height:96px;border-radius:50%;background:#26262B;display:none;align-items:center;justify-content:center;font-weight:800;font-size:40px;color:#FF7A00;';
-  placeholder.textContent = (exerciseName || '운').trim().charAt(0);
+  const fallback = document.createElement('div');
+  fallback.className = 'gif-fallback-char';
+  fallback.style.display = 'none';
+  fallback.textContent = (exerciseName || '운').trim().charAt(0);
 
-  container.append(skeleton, img, pauseOverlay, placeholder);
+  container.append(img, pauseBtn, fallback);
 
-  function showPlaceholder() {
-    skeleton.style.display = 'none';
+  function showFallback() {
     img.style.display = 'none';
-    pauseOverlay.style.display = 'none';
-    placeholder.style.display = 'flex';
+    pauseBtn.style.display = 'none';
+    fallback.style.display = 'block';
   }
 
   function updateDisplay() {
     if (gifFailed && posterFailed) {
-      showPlaceholder();
+      showFallback();
       return;
     }
     if (isPaused) {
+      img.classList.remove('is-loading');
       if (!posterFailed && posterUrl) {
         img.src = posterUrl;
         img.style.display = 'block';
-        skeleton.style.display = 'none';
       }
-      pauseOverlay.style.display = 'flex';
+      pauseBtn.style.display = 'flex';
     } else {
-      pauseOverlay.style.display = 'none';
+      pauseBtn.style.display = 'none';
       if (gifLoaded && !gifFailed) {
-        // 종목 변경·재개 시 처음부터 재생되도록 src 재할당
+        img.classList.remove('is-loading');
         img.src = '';
         img.src = gifUrl;
         img.style.display = 'block';
-        skeleton.style.display = 'none';
       } else if (!posterFailed && posterUrl) {
         img.src = posterUrl;
         img.style.display = 'block';
@@ -101,95 +174,163 @@ export function createGifPlayer({ gifUrl, posterUrl, alt, exerciseName = '운' }
     }
   }
 
-  // 포스터 선로드
   if (posterUrl) {
-    const posterPreload = new Image();
-    posterPreload.onload = () => {
+    const posterImg = new Image();
+    posterImg.onload = () => {
       if (!gifLoaded) {
         img.src = posterUrl;
         img.style.display = 'block';
       }
     };
-    posterPreload.onerror = () => {
+    posterImg.onerror = () => {
       posterFailed = true;
-      if (gifFailed) showPlaceholder();
+      if (gifFailed) showFallback();
     };
-    posterPreload.src = posterUrl;
+    posterImg.src = posterUrl;
   } else {
     posterFailed = true;
   }
 
-  // GIF 백그라운드 로드
   if (gifUrl) {
-    const gifPreload = new Image();
-    gifPreload.onload = () => {
+    const gifImg = new Image();
+    gifImg.onload = () => {
       gifLoaded = true;
       updateDisplay();
     };
-    gifPreload.onerror = () => {
+    gifImg.onerror = () => {
       gifFailed = true;
-      if (posterFailed) {
-        showPlaceholder();
-      } else {
-        skeleton.style.display = 'none';
-      }
+      img.classList.remove('is-loading');
+      if (posterFailed) showFallback();
     };
-    gifPreload.src = gifUrl;
+    gifImg.src = gifUrl;
   } else {
     gifFailed = true;
-    if (posterFailed) showPlaceholder();
+    img.classList.remove('is-loading');
+    if (posterFailed) showFallback();
   }
 
-  // 탭으로 재생/일시정지 토글
-  container.addEventListener('click', () => {
+  const togglePlay = () => {
     if (gifFailed && posterFailed) return;
     isPaused = !isPaused;
     updateDisplay();
+  };
+
+  container.addEventListener('click', togglePlay);
+  container.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      togglePlay();
+    }
   });
 
   return container;
 }
 
-// 3. ± 숫자 입력기 (무게/횟수)
-export function createNumberAdjuster({ label, value, unit = '', onDecrease, onIncrease }) {
-  const group = document.createElement('div');
-  group.className = 'input-group';
+// 5. ± 입력 Stepper
+export function createStepper({ value, unit = '', ariaLabel, onDecrease, onIncrease }) {
+  const el = document.createElement('div');
+  el.className = 'stepper';
 
-  const labelEl = document.createElement('span');
-  labelEl.className = 'input-label';
-  labelEl.textContent = label;
+  const btnDec = document.createElement('button');
+  btnDec.type = 'button';
+  btnDec.className = 'stepper-btn';
+  btnDec.setAttribute('aria-label', `${ariaLabel} 줄이기`);
+  btnDec.textContent = '−';
+  btnDec.addEventListener('click', onDecrease);
 
-  const box = document.createElement('div');
-  box.className = 'number-adjuster';
+  const valWrap = document.createElement('div');
+  valWrap.className = 'stepper-val';
 
-  const btnMinus = document.createElement('button');
-  btnMinus.type = 'button';
-  btnMinus.className = 'btn-adjust';
-  btnMinus.textContent = '−';
-  btnMinus.addEventListener('click', onDecrease);
+  const numEl = document.createElement('span');
+  numEl.className = 'stepper-num';
+  numEl.textContent = String(value);
 
-  const valEl = document.createElement('span');
-  valEl.className = 'adjust-value';
-  valEl.textContent = `${value}${unit}`;
+  const unitEl = document.createElement('span');
+  unitEl.className = 'stepper-unit';
+  unitEl.textContent = unit;
 
-  const btnPlus = document.createElement('button');
-  btnPlus.type = 'button';
-  btnPlus.className = 'btn-adjust';
-  btnPlus.textContent = '+';
-  btnPlus.addEventListener('click', onIncrease);
+  valWrap.append(numEl, unitEl);
 
-  box.append(btnMinus, valEl, btnPlus);
-  group.append(labelEl, box);
+  const btnInc = document.createElement('button');
+  btnInc.type = 'button';
+  btnInc.className = 'stepper-btn';
+  btnInc.setAttribute('aria-label', `${ariaLabel} 늘리기`);
+  btnInc.textContent = '+';
+  btnInc.addEventListener('click', onIncrease);
+
+  el.append(btnDec, valWrap, btnInc);
 
   return {
-    el: group,
+    el,
     setValue(nextVal) {
-      valEl.textContent = `${nextVal}${unit}`;
+      numEl.textContent = String(nextVal);
     }
   };
 }
 
-// 4. 통증 대처 바텀 시트
+// 6. 라이트박스 썸네일 헬퍼
+export function createThumb(exercise, className) {
+  const box = document.createElement('div');
+  box.className = className;
+  const fallbackText = (exercise?.name || '운').trim().charAt(0);
+  const src = exercise?.media?.posterUrl || exercise?.media?.gifUrl;
+  if (src) {
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = exercise.name || '';
+    img.onerror = () => {
+      box.textContent = fallbackText;
+    };
+    box.appendChild(img);
+  } else {
+    box.textContent = fallbackText;
+  }
+  return box;
+}
+
+// 7. 바텀 시트 공통 닫기
+export function closeSheet() {
+  document.getElementById('ht-sheet-backdrop')?.remove();
+  document.getElementById('ht-sheet-panel')?.remove();
+}
+
+function openBaseSheet({ title, isPain = false, buildBody }) {
+  closeSheet();
+  const root = document.getElementById('app-container');
+
+  const backdrop = document.createElement('div');
+  backdrop.id = 'ht-sheet-backdrop';
+  backdrop.className = 'sheet-backdrop';
+
+  const panel = document.createElement('div');
+  panel.id = 'ht-sheet-panel';
+  panel.className = isPain ? 'sheet-panel pain-sheet' : 'sheet-panel';
+
+  const header = document.createElement('div');
+  header.className = 'sheet-header';
+
+  const titleEl = document.createElement('h2');
+  titleEl.className = 'sheet-title';
+  titleEl.textContent = title;
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'btn-icon';
+  closeBtn.setAttribute('aria-label', '닫기');
+  closeBtn.appendChild(createSvgIcon('close'));
+  closeBtn.addEventListener('click', closeSheet);
+
+  header.append(titleEl, closeBtn);
+  panel.appendChild(header);
+
+  buildBody(panel);
+
+  backdrop.addEventListener('click', closeSheet);
+  root.append(backdrop, panel);
+  requestAnimationFrame(() => panel.classList.add('open'));
+}
+
+// 8. 통증 대처 시트 (PainSheet)
 const AREA_LABELS = {
   finger: '손가락',
   rightKnee: '오른쪽 무릎',
@@ -198,88 +339,117 @@ const AREA_LABELS = {
 };
 
 export function openPainSheet({ exercise, exercisesById, onSwap }) {
-  closePainSheet();
-
-  const appContainer = document.getElementById('app-container');
-  const backdrop = document.createElement('div');
-  backdrop.id = 'pain-sheet-backdrop';
-  backdrop.className = 'bottom-sheet-backdrop';
-  backdrop.style.display = 'block';
-
-  const sheet = document.createElement('div');
-  sheet.id = 'pain-sheet';
-  sheet.className = 'bottom-sheet';
-
-  const header = document.createElement('div');
-  header.className = 'sheet-header';
-  header.innerHTML = `<span class="sheet-title">통증 대처 · ${exercise.name}</span>`;
-
-  const closeBtn = document.createElement('button');
-  closeBtn.type = 'button';
-  closeBtn.className = 'btn-close-sheet';
-  closeBtn.textContent = '✕';
-  closeBtn.addEventListener('click', closePainSheet);
-  header.appendChild(closeBtn);
-  sheet.appendChild(header);
-
-  const mods = exercise.painModifications || [];
-  if (mods.length === 0) {
-    const empty = document.createElement('p');
-    empty.style.color = 'var(--text-secondary)';
-    empty.style.fontSize = '14px';
-    empty.textContent = '등록된 통증 대처 안내가 없습니다. 통증이 지속되면 해당 종목을 건너뛰세요.';
-    sheet.appendChild(empty);
-  } else {
-    mods.forEach((mod) => {
-      const item = document.createElement('div');
-      item.className = 'pain-mod-item';
-
-      const areaEl = document.createElement('div');
-      areaEl.className = 'pain-mod-area';
-      areaEl.textContent = AREA_LABELS[mod.area] || mod.area;
-
-      const actionEl = document.createElement('div');
-      actionEl.className = 'pain-mod-action';
-      actionEl.textContent = mod.action;
-
-      item.append(areaEl, actionEl);
-
-      if (mod.alternativeId) {
-        const altEx = exercisesById[mod.alternativeId];
-        const swapBtn = document.createElement('button');
-        swapBtn.type = 'button';
-        swapBtn.className = 'btn-secondary-large';
-        swapBtn.style.marginTop = '4px';
-        swapBtn.textContent = `이 종목으로 바꾸기 (${altEx ? altEx.name : mod.alternativeId})`;
-        swapBtn.addEventListener('click', () => {
-          closePainSheet();
-          onSwap(mod.alternativeId);
-        });
-        item.appendChild(swapBtn);
+  openBaseSheet({
+    title: `통증 대처 (${exercise.name})`,
+    isPain: true,
+    buildBody(panel) {
+      const mods = exercise.painModifications || [];
+      if (mods.length === 0) {
+        const msg = document.createElement('p');
+        msg.className = 'pain-mod-action';
+        msg.textContent = '등록된 대처 안내가 없습니다. 통증이 계속되면 메뉴에서 이 종목을 건너뛰어 주세요.';
+        panel.appendChild(msg);
+        return;
       }
 
-      sheet.appendChild(item);
-    });
-  }
+      mods.forEach((mod) => {
+        const item = document.createElement('div');
+        item.className = 'pain-mod-item';
 
-  backdrop.addEventListener('click', (e) => {
-    if (e.target === backdrop) closePainSheet();
+        const area = document.createElement('div');
+        area.className = 'pain-mod-area';
+        area.textContent = AREA_LABELS[mod.area] || mod.area;
+
+        const action = document.createElement('div');
+        action.className = 'pain-mod-action';
+        action.textContent = mod.action;
+
+        item.append(area, action);
+
+        if (mod.alternativeId) {
+          const altEx = exercisesById[mod.alternativeId];
+          const altRow = document.createElement('div');
+          altRow.className = 'pain-alt-row';
+
+          altRow.appendChild(createThumb(altEx, 'pain-alt-thumb'));
+
+          const swapBtn = document.createElement('button');
+          swapBtn.type = 'button';
+          swapBtn.className = 'btn-secondary';
+          swapBtn.textContent = '이 종목으로 바꾸기';
+          swapBtn.addEventListener('click', () => {
+            closeSheet();
+            onSwap(mod.alternativeId);
+          });
+
+          altRow.appendChild(swapBtn);
+          item.appendChild(altRow);
+        }
+
+        panel.appendChild(item);
+      });
+    }
   });
-
-  appContainer.append(backdrop, sheet);
-  requestAnimationFrame(() => sheet.classList.add('open'));
 }
 
-export function closePainSheet() {
-  const backdrop = document.getElementById('pain-sheet-backdrop');
-  const sheet = document.getElementById('pain-sheet');
-  if (backdrop) backdrop.remove();
-  if (sheet) sheet.remove();
+// 9. 실행/휴식 공통 메뉴 시트 (일시정지/재개, 이 종목 건너뛰기, 운동 종료)
+export function openRunMenuSheet({ isPaused, canSkipStep, onTogglePause, onSkipStep, onFinishEarly }) {
+  openBaseSheet({
+    title: '운동 메뉴',
+    isPain: false,
+    buildBody(panel) {
+      const wrap = document.createElement('div');
+      wrap.className = 'menu-sheet-actions';
+
+      const pauseBtn = document.createElement('button');
+      pauseBtn.type = 'button';
+      pauseBtn.className = 'btn-secondary';
+      pauseBtn.textContent = isPaused ? '재개' : '일시정지';
+      pauseBtn.addEventListener('click', () => {
+        closeSheet();
+        onTogglePause();
+      });
+      wrap.appendChild(pauseBtn);
+
+      if (canSkipStep) {
+        const skipBtn = document.createElement('button');
+        skipBtn.type = 'button';
+        skipBtn.className = 'btn-secondary';
+        skipBtn.textContent = '이 종목 건너뛰기';
+        skipBtn.addEventListener('click', () => {
+          closeSheet();
+          onSkipStep();
+        });
+        wrap.appendChild(skipBtn);
+      }
+
+      const endBtn = document.createElement('button');
+      endBtn.type = 'button';
+      endBtn.className = 'btn-secondary';
+      endBtn.textContent = '운동 종료';
+      endBtn.addEventListener('click', () => {
+        closeSheet();
+        if (confirm('운동을 마치고 완료 화면으로 이동할까요?')) {
+          onFinishEarly();
+        }
+      });
+      wrap.appendChild(endBtn);
+
+      panel.appendChild(wrap);
+    }
+  });
 }
 
-// 시간 포맷 (MM:SS)
-export function formatTime(ms) {
+// 10. 시간 포맷 (M:SS 또는 MM:SS)
+export function formatTimerShort(ms) {
   const totalSec = Math.max(0, Math.ceil(ms / 1000));
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+export function formatElapsed(ms) {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
   const m = Math.floor(totalSec / 60);
   const s = totalSec % 60;
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;

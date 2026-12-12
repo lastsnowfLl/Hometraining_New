@@ -43,6 +43,10 @@
   --plate: var(--plate-1);
   --plate-ink: var(--plate-1-ink);
 
+  /* ---- 덮개: 시트 뒤 어둡게, GIF 일시정지 버튼 바탕 ---- */
+  --c-scrim: rgba(28, 31, 35, 0.75);
+  --c-overlay-pill: rgba(28, 31, 35, 0.7);
+
   /* ---- 신호(통증 시트 등 아주 드물게) ---- */
   --c-warn: #f2a65a;
 

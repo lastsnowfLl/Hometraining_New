@@ -1,150 +1,289 @@
-// 화면별 뷰 렌더링 (홈, 실행, 완료, 기록)
+// 화면별 뷰 렌더링 (홈, 실행/휴식, 완료, 기록)
 import {
+  createSvgIcon,
+  createPlateBar,
   createGifPlayer,
-  createNumberAdjuster,
+  createStepper,
+  createThumb,
   openPainSheet,
-  formatTime
+  openRunMenuSheet,
+  formatTimerShort,
+  formatElapsed
 } from './components.js';
 
-// 날짜 상대 표기 ("오늘", "3일 전")
-function formatRelativeDate(dateObj) {
-  if (!dateObj) return '기록 없음';
-  const diffMs = Date.now() - dateObj.getTime();
-  const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-  if (days <= 0) return '오늘';
-  return `${days}일 전`;
+const WEEKDAY_LABELS = ['월', '화', '수', '목', '금', '토', '일'];
+const DAY_FULL_NAMES = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+
+// 한국 시간 YYYY-MM-DD 문자열
+function toKstDateString(date) {
+  const d = new Date(date.getTime() + 9 * 60 * 60 * 1000);
+  return d.toISOString().slice(0, 10);
 }
 
+// 이번 주 월~일 날짜 배열 (한국 시간 기준)
+function getCurrentWeekDates(now = new Date()) {
+  const kstNow = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+  const dayIdx = (kstNow.getUTCDay() + 6) % 7; // 월=0 .. 일=6
+  const mondayMs = Date.UTC(kstNow.getUTCFullYear(), kstNow.getUTCMonth(), kstNow.getUTCDate() - dayIdx);
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(mondayMs + i * 86400000);
+    return d.toISOString().slice(0, 10);
+  });
+}
+
+// 마지막 수행일 표기
+function formatLastPerformed(dateObj) {
+  if (!dateObj) return '아직 안 함';
+  const diffDays = Math.floor((Date.now() - dateObj.getTime()) / 86400000);
+  if (diffDays <= 0) return '오늘';
+  if (diffDays < 7) return DAY_FULL_NAMES[dateObj.getDay()];
+  return `${diffDays}일 전`;
+}
+
+// 다음 차례 루틴 결정 (가장 최근 수행한 루틴의 다음 Day)
+function pickNextRoutine(routines, records, weeklyTarget) {
+  const pool = routines.filter((r) => r.day <= (weeklyTarget || 4));
+  const list = pool.length > 0 ? pool : routines;
+  if (!records || records.length === 0) return list[0];
+  const latest = records[0];
+  const lastRoutine = routines.find((r) => r.id === latest.routineId);
+  if (!lastRoutine) return list[0];
+  const nextDay = (lastRoutine.day % list.length) + 1;
+  return list.find((r) => r.day === nextDay) || list[0];
+}
+
+// ---------------------------------------------------------------------
 // 1. 홈 화면 (#/home)
+// ---------------------------------------------------------------------
 export function renderHomeView(container, { core, data, activeSession, onStartRoutine, onResume }) {
   container.innerHTML = '';
 
   const records = core.getRecords();
   const settings = core.getSettings();
-  const wp = core.weeklyProgress(records, settings.weeklyTarget || 4, new Date());
+  const target = settings.weeklyTarget || 4;
+  const now = new Date();
+  const wp = core.weeklyProgress(records, target, now);
 
-  // 이어하기 카드
+  const nextRoutine = pickNextRoutine(data.routines, records, target);
+  const nextDayNum = nextRoutine ? nextRoutine.day : 1;
+
+  const appRoot = document.getElementById('app-container');
+  if (appRoot) appRoot.dataset.day = String(nextDayNum);
+
+  const layout = document.createElement('div');
+  layout.className = 'home-layout';
+
+  const scrollArea = document.createElement('div');
+  scrollArea.className = 'home-scroll';
+
+  // 진행 중 운동 이어하기 한 줄
   if (activeSession) {
     const cur = activeSession.current();
-    const routine = data.routines.find((r) => r.id === activeSession.routineId);
-    const resumeCard = document.createElement('div');
-    resumeCard.className = 'card resume-card';
-    resumeCard.innerHTML = `
-      <div class="card-title">
-        <span>진행 중인 운동</span>
-        <span style="font-size:12px;color:var(--primary-color);">${cur.progress.done}/${cur.progress.total} 완료</span>
+    const activeRoutine = data.routines.find((r) => r.id === activeSession.routineId);
+    const activeDay = activeRoutine ? activeRoutine.day : 1;
+    const remainSets = Math.max(0, (cur.progress?.total || 0) - (cur.progress?.done || 0));
+
+    const banner = document.createElement('button');
+    banner.type = 'button';
+    banner.className = 'resume-banner';
+    banner.dataset.day = String(activeDay);
+    banner.innerHTML = `
+      <div class="resume-banner-info">
+        <span class="resume-banner-title">${activeRoutine ? activeRoutine.name : '진행 중인 운동'}</span>
+        <span class="resume-banner-sub">남은 구간 ${remainSets}개</span>
       </div>
-      <div style="font-size:14px;color:var(--text-secondary);">${routine ? routine.name : '이전 루틴'}</div>
+      <span class="resume-banner-cta">이어하기</span>
     `;
-    const btnResume = document.createElement('button');
-    btnResume.type = 'button';
-    btnResume.className = 'btn-primary-large';
-    btnResume.textContent = '이어하기';
-    btnResume.addEventListener('click', onResume);
-    resumeCard.appendChild(btnResume);
-    container.appendChild(resumeCard);
+    banner.addEventListener('click', onResume);
+    scrollArea.appendChild(banner);
   }
 
-  // 이번 주 달성률 카드
-  const progressCard = document.createElement('div');
-  progressCard.className = 'card';
+  // 이번 주 요약 (B1 수정: rate는 0~1 비율, 시안대로 "n / 목표회" 표시)
+  const weeklySection = document.createElement('section');
+  weeklySection.className = 'weekly-section';
 
-  const target = settings.weeklyTarget || 4;
-  progressCard.innerHTML = `
-    <div class="progress-header">
-      <span>이번 주 ${wp.done}/${target}회</span>
-      <span>${wp.rate}%</span>
-    </div>
-    <div class="progress-bar-bg">
-      <div class="progress-bar-fill" style="width:${Math.min(100, wp.rate)}%"></div>
-    </div>
+  const weeklyTop = document.createElement('div');
+  weeklyTop.className = 'weekly-top';
+
+  const weeklyTitle = document.createElement('h1');
+  weeklyTitle.className = 'weekly-title';
+  weeklyTitle.textContent = '이번 주';
+
+  const weeklyBtn = document.createElement('button');
+  weeklyBtn.type = 'button';
+  weeklyBtn.className = 'weekly-stat-btn';
+  weeklyBtn.setAttribute('aria-label', `주간 목표 주 ${target}회 변경`);
+  weeklyBtn.innerHTML = `
+    <span class="weekly-done-num">${wp.done}</span>
+    <span class="weekly-target-text">/ ${target}회</span>
   `;
-
-  // 주간 목표 4/5회 토글
-  const toggleRow = document.createElement('div');
-  toggleRow.style.cssText = 'display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text-secondary);';
-  toggleRow.innerHTML = '<span>주간 목표 설정</span>';
-
-  const toggleBtn = document.createElement('button');
-  toggleBtn.type = 'button';
-  toggleBtn.className = 'btn-pain';
-  toggleBtn.style.width = 'auto';
-  toggleBtn.style.padding = '0 12px';
-  toggleBtn.textContent = `주 ${target}회 (변경)`;
-  toggleBtn.addEventListener('click', () => {
+  weeklyBtn.addEventListener('click', () => {
     const nextTarget = target === 4 ? 5 : 4;
     core.saveSettings({ weeklyTarget: nextTarget });
     renderHomeView(container, { core, data, activeSession, onStartRoutine, onResume });
   });
-  toggleRow.appendChild(toggleBtn);
-  progressCard.appendChild(toggleRow);
-  container.appendChild(progressCard);
 
-  // Day 1~5 루틴 카드
+  weeklyTop.append(weeklyTitle, weeklyBtn);
+
+  // 월~일 7칸 원판 표시
+  const weekDates = getCurrentWeekDates(now);
+  const todayStr = toKstDateString(now);
+  const doneMap = new Map();
+  (wp.days || []).forEach((item) => {
+    const r = data.routines.find((rt) => rt.id === item.routineId);
+    if (r) doneMap.set(item.date, r.day);
+  });
+
+  const weekGrid = document.createElement('div');
+  weekGrid.className = 'week-grid';
+
+  weekDates.forEach((dateStr, idx) => {
+    const col = document.createElement('div');
+    col.className = 'week-day-col';
+
+    const lbl = document.createElement('span');
+    lbl.className = dateStr === todayStr ? 'week-day-label today' : 'week-day-label';
+    lbl.textContent = WEEKDAY_LABELS[idx];
+
+    const plate = document.createElement('span');
+    plate.className = 'week-day-plate';
+    if (doneMap.has(dateStr)) {
+      plate.classList.add('done');
+      plate.dataset.day = String(doneMap.get(dateStr));
+    } else if (dateStr === todayStr) {
+      plate.classList.add('today-pending');
+      plate.dataset.day = String(nextDayNum);
+    }
+
+    col.append(lbl, plate);
+    weekGrid.appendChild(col);
+  });
+
+  weeklySection.append(weeklyTop, weekGrid);
+  scrollArea.appendChild(weeklySection);
+
+  // Day 1~5 루틴 구분선 목록 (카드 상자 없음, B4 수정: 예상 시간만 표시)
+  const listEl = document.createElement('section');
+  listEl.className = 'routine-list';
+
   data.routines.forEach((routine) => {
     const steps = core.flattenRoutine(routine, data.exercisesById, (exId) => core.lastSetOf(records, exId));
-    const estMin = core.estimateMinutes(steps, data.exercisesById);
+    const estMin = Math.round(core.estimateMinutes(steps, data.exercisesById));
     const lastDate = core.lastPerformed(records, routine.id);
+    const isNext = nextRoutine && routine.id === nextRoutine.id;
 
-    const card = document.createElement('div');
-    card.className = 'card routine-card';
-    card.innerHTML = `
-      <div class="card-title">
-        <span>${routine.name}</span>
-        <span style="font-size:12px;color:var(--primary-color);">약 ${estMin}분</span>
-      </div>
-      <div style="font-size:13px;color:var(--text-secondary);">${routine.focus}</div>
-      <div class="routine-meta">
-        <span>총 ${steps.length}세트</span>
-        <span>마지막: ${formatRelativeDate(lastDate)}</span>
-      </div>
+    const wrap = document.createElement('div');
+    wrap.className = isNext ? 'routine-row-wrap is-next' : 'routine-row-wrap';
+    wrap.dataset.day = String(routine.day);
+
+    const rowBtn = document.createElement('button');
+    rowBtn.type = 'button';
+    rowBtn.className = 'routine-row';
+
+    const dayNum = document.createElement('span');
+    dayNum.className = 'routine-day-num';
+    dayNum.textContent = String(routine.day);
+
+    const info = document.createElement('div');
+    info.className = 'routine-info';
+    info.innerHTML = `
+      <span class="routine-name">${routine.name}</span>
+      <span class="routine-focus">${routine.focus}</span>
     `;
 
-    // 탭 시 종목 미리보기 + 시작 버튼 펼침
-    const previewBox = document.createElement('div');
-    previewBox.className = 'routine-preview-list';
-    previewBox.style.display = 'none';
+    const meta = document.createElement('div');
+    meta.className = 'routine-meta';
+    const topMeta = isNext ? '오늘 할 차례' : formatLastPerformed(lastDate);
+    meta.innerHTML = `
+      <span class="${isNext ? 'routine-meta-highlight' : ''}">${topMeta}</span>
+      <span>약 ${estMin}분</span>
+    `;
 
-    const seenIds = new Set();
+    rowBtn.append(dayNum, info, meta);
+
+    // 탭 시 종목 미리보기 펼침
+    const preview = document.createElement('div');
+    preview.className = 'routine-preview';
+
+    const previewList = document.createElement('div');
+    previewList.className = 'preview-list';
+
+    const seen = new Set();
     steps.forEach((st) => {
-      if (seenIds.has(st.exerciseId)) return;
-      seenIds.add(st.exerciseId);
+      if (seen.has(st.exerciseId)) return;
+      seen.add(st.exerciseId);
       const ex = data.exercisesById[st.exerciseId];
       if (!ex) return;
-      const row = document.createElement('div');
-      row.className = 'preview-item';
-      const targetText = st.mode === 'time' ? `${st.durationSec}초` : `${st.reps ? st.reps.join('~') : 12}회`;
-      row.innerHTML = `<span>• ${ex.name}</span><span>${st.setTotal}세트 × ${targetText}</span>`;
-      previewBox.appendChild(row);
+
+      const item = document.createElement('div');
+      item.className = 'preview-item';
+      item.appendChild(createThumb(ex, 'preview-thumb'));
+
+      const nameEl = document.createElement('span');
+      nameEl.className = 'preview-name';
+      nameEl.textContent = ex.name;
+
+      const targetEl = document.createElement('span');
+      targetEl.className = 'preview-target';
+      if (st.mode === 'time') {
+        targetEl.textContent = `${st.durationSec}초`;
+      } else {
+        const repsSteps = steps.filter((s) => s.exerciseId === st.exerciseId && s.mode === 'reps');
+        const repsText = st.reps ? `${st.reps[0]}–${st.reps[1]}회` : '12회';
+        targetEl.textContent = `${repsSteps.length}세트 ${repsText}`;
+      }
+
+      item.append(nameEl, targetEl);
+      previewList.appendChild(item);
     });
 
-    const startBtn = document.createElement('button');
-    startBtn.type = 'button';
-    startBtn.className = 'btn-primary-large';
-    startBtn.style.marginTop = '8px';
-    startBtn.textContent = '운동 시작';
-    startBtn.addEventListener('click', (e) => {
+    const startThisBtn = document.createElement('button');
+    startThisBtn.type = 'button';
+    startThisBtn.className = 'btn-secondary';
+    startThisBtn.textContent = `${routine.name} 시작`;
+    startThisBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       onStartRoutine(routine.id);
     });
-    previewBox.appendChild(startBtn);
-    card.appendChild(previewBox);
 
-    card.addEventListener('click', () => {
-      const isOpen = previewBox.style.display === 'flex';
-      previewBox.style.display = isOpen ? 'none' : 'flex';
+    preview.append(previewList, startThisBtn);
+
+    rowBtn.addEventListener('click', () => {
+      preview.classList.toggle('open');
     });
 
-    container.appendChild(card);
+    wrap.append(rowBtn, preview);
+    listEl.appendChild(wrap);
   });
+
+  scrollArea.appendChild(listEl);
+
+  // 하단 고정 주 버튼: 다음 차례 루틴 시작 (해당 Day 원판 색)
+  const bottomBar = document.createElement('div');
+  bottomBar.className = 'sticky-bottom-bar-home';
+  bottomBar.dataset.day = String(nextDayNum);
+
+  const mainStartBtn = document.createElement('button');
+  mainStartBtn.type = 'button';
+  mainStartBtn.className = 'btn-primary';
+  mainStartBtn.textContent = `${nextRoutine ? nextRoutine.name : '운동'} 시작`;
+  mainStartBtn.addEventListener('click', () => {
+    if (nextRoutine) onStartRoutine(nextRoutine.id);
+  });
+
+  bottomBar.appendChild(mainStartBtn);
+  layout.append(scrollArea, bottomBar);
+  container.appendChild(layout);
 }
 
-// 2. 실행 화면 (#/run)
-export function renderRunView(container, { core, data, session, onGoDone, onAbandon }) {
+// ---------------------------------------------------------------------
+// 2. 실행 & 휴식 화면 (#/run)
+// ---------------------------------------------------------------------
+export function renderRunView(container, { core, data, session, elapsedMs, isPaused, restTotalMs, onTogglePause, onGoHome, onGoDone }) {
   container.innerHTML = '';
 
   const state = session.current();
-  if (!state.step || state.phase === 'done') {
+  if (!state || !state.step || state.phase === 'done') {
     onGoDone();
     return;
   }
@@ -152,226 +291,362 @@ export function renderRunView(container, { core, data, session, onGoDone, onAban
   const { step, phase, remainingMs, progress, next } = state;
   const ex = data.exercisesById[step.exerciseId];
   const routine = data.routines.find((r) => r.id === session.routineId);
+  const dayNum = routine ? routine.day : 1;
 
-  // 상단 진행률 + 메뉴
-  const headerBar = document.createElement('div');
-  headerBar.className = 'run-header';
-  headerBar.innerHTML = `
-    <span>${routine ? routine.name : '운동 중'}</span>
-    <span>${progress.done + 1} / ${progress.total}</span>
-  `;
-  container.appendChild(headerBar);
+  const appRoot = document.getElementById('app-container');
+  if (appRoot) appRoot.dataset.day = String(dayNum);
 
-  const pBarBg = document.createElement('div');
-  pBarBg.className = 'progress-bar-bg';
-  pBarBg.innerHTML = `<div class="progress-bar-fill" style="width:${Math.round((progress.done / progress.total) * 100)}%"></div>`;
-  container.appendChild(pBarBg);
+  const layout = document.createElement('div');
+  layout.className = 'run-layout';
+  layout.dataset.day = String(dayNum);
 
-  // [휴식 화면]
+  // 공통 메뉴 버튼 핸들러 (B3 수정: 실행·휴식 모두 접근 가능)
+  const openMenu = () => {
+    openRunMenuSheet({
+      isPaused,
+      canSkipStep: phase !== 'rest',
+      onTogglePause,
+      onSkipStep: () => {
+        if (typeof session.skipStep === 'function') session.skipStep();
+        else session.skipRest();
+      },
+      onFinishEarly: onGoDone
+    });
+  };
+
+  // [휴식 상태]
   if (phase === 'rest') {
-    const restCard = document.createElement('div');
-    restCard.className = 'card timer-container';
+    const topbar = document.createElement('div');
+    topbar.className = 'run-topbar';
 
-    const label = document.createElement('div');
-    label.style.cssText = 'font-size:15px;font-weight:700;color:var(--text-secondary);';
-    label.textContent = '휴식 시간';
+    const left = document.createElement('div');
+    left.className = 'run-topbar-left';
+    const restTitle = document.createElement('span');
+    restTitle.className = 'run-topbar-title';
+    restTitle.textContent = '휴식';
+    left.appendChild(restTitle);
 
-    const timerText = document.createElement('div');
-    timerText.id = 'live-timer-text';
-    timerText.className = 'timer-big';
-    timerText.textContent = formatTime(remainingMs);
+    const right = document.createElement('div');
+    right.className = 'run-topbar-right';
+    const curName = document.createElement('span');
+    curName.className = 'rest-next-caption';
+    curName.textContent = ex ? ex.name : '';
+    const menuBtn = document.createElement('button');
+    menuBtn.type = 'button';
+    menuBtn.className = 'btn-icon';
+    menuBtn.setAttribute('aria-label', '운동 메뉴');
+    menuBtn.appendChild(createSvgIcon('menu'));
+    menuBtn.addEventListener('click', openMenu);
+    right.append(curName, menuBtn);
 
-    const ctrlRow = document.createElement('div');
-    ctrlRow.className = 'timer-controls';
+    topbar.append(left, right);
 
-    const btnAdd = document.createElement('button');
-    btnAdd.type = 'button';
-    btnAdd.className = 'btn-secondary-large';
-    btnAdd.textContent = '+15초';
-    btnAdd.addEventListener('click', () => session.addRest(15));
+    const body = document.createElement('div');
+    body.className = 'rest-body';
 
-    const btnSkip = document.createElement('button');
-    btnSkip.type = 'button';
-    btnSkip.className = 'btn-primary-large';
-    btnSkip.style.height = '50px';
-    btnSkip.style.fontSize = '15px';
-    btnSkip.textContent = '건너뛰기';
-    btnSkip.addEventListener('click', () => session.skipRest());
+    // 상단 PlateBar (현재 종목의 완료된 세트 수)
+    body.appendChild(
+      createPlateBar({
+        completed: step.setIndex,
+        total: step.setTotal,
+        showCurrent: false,
+        showCount: false,
+        animateLast: true
+      })
+    );
 
-    ctrlRow.append(btnAdd, btnSkip);
-    restCard.append(label, timerText, ctrlRow);
-    container.appendChild(restCard);
+    // 왼쪽 정렬 큰 카운트다운 (112px)
+    const timerEl = document.createElement('div');
+    timerEl.id = 'live-timer-text';
+    timerEl.className = 'rest-timer-num';
+    timerEl.textContent = formatTimerShort(remainingMs);
+    body.appendChild(timerEl);
 
+    // 짧은 안내 문구
+    const guide = document.createElement('p');
+    guide.className = 'rest-guide-text';
+    guide.textContent = next && next.exerciseId !== step.exerciseId
+      ? '다음 종목을 준비하며 숨을 고르세요.'
+      : '다음 세트를 준비하며 숨을 고르세요.';
+    body.appendChild(guide);
+
+    // 다음 종목 썸네일 미리보기
     if (next && data.exercisesById[next.exerciseId]) {
       const nextEx = data.exercisesById[next.exerciseId];
-      const nextCard = document.createElement('div');
-      nextCard.className = 'card';
-      nextCard.innerHTML = `
-        <div style="font-size:12px;color:var(--text-secondary);">다음 종목</div>
-        <div style="font-size:16px;font-weight:700;">${nextEx.name} ${next.label ? `(${next.label})` : ''}</div>
-        <div style="font-size:13px;color:var(--primary-color);">세트 ${next.setIndex}/${next.setTotal} · ${next.mode === 'time' ? `${next.durationSec}초` : `${next.reps ? next.reps.join('~') : 12}회`}</div>
-      `;
-      container.appendChild(nextCard);
+      const nextBox = document.createElement('div');
+      nextBox.className = 'rest-next-box';
+      nextBox.appendChild(createThumb(nextEx, 'rest-next-thumb'));
+
+      const nextInfo = document.createElement('div');
+      nextInfo.className = 'rest-next-info';
+
+      const cap = document.createElement('span');
+      cap.className = 'rest-next-caption';
+      cap.textContent = '다음';
+
+      const nm = document.createElement('span');
+      nm.className = 'rest-next-name';
+      nm.textContent = nextEx.name;
+
+      const tgt = document.createElement('div');
+      tgt.className = 'rest-next-target';
+      if (next.mode === 'time') {
+        tgt.innerHTML = `<span class="rest-next-target-num">${next.durationSec}</span><span class="stepper-unit">초</span>`;
+      } else {
+        const repsStr = next.reps ? `${next.reps[0]}–${next.reps[1]}` : '12';
+        tgt.innerHTML = `<span class="rest-next-target-num">${repsStr}</span><span class="stepper-unit">회</span>`;
+      }
+
+      nextInfo.append(cap, nm, tgt);
+      nextBox.appendChild(nextInfo);
+      body.appendChild(nextBox);
     }
+
+    // [+15초] [건너뛰기]
+    const sticky = document.createElement('div');
+    sticky.className = 'sticky-bottom-bar';
+
+    const actions = document.createElement('div');
+    actions.className = 'rest-actions';
+
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'btn-secondary';
+    addBtn.textContent = '+15초';
+    addBtn.addEventListener('click', () => session.addRest(15));
+
+    const skipBtn = document.createElement('button');
+    skipBtn.type = 'button';
+    skipBtn.className = 'btn-secondary';
+    skipBtn.textContent = '건너뛰기';
+    skipBtn.addEventListener('click', () => session.skipRest());
+
+    actions.append(addBtn, skipBtn);
+    sticky.appendChild(actions);
+
+    // 맨 아래 남은 시간 막대
+    const barTrack = document.createElement('div');
+    barTrack.className = 'rest-bottom-bar';
+    const barFill = document.createElement('div');
+    barFill.id = 'rest-progress-fill';
+    barFill.className = 'rest-bottom-fill';
+    const ratio = restTotalMs > 0 ? Math.max(0, Math.min(100, (remainingMs / restTotalMs) * 100)) : 0;
+    barFill.style.width = `${ratio}%`;
+    barTrack.appendChild(barFill);
+
+    layout.append(topbar, body, sticky, barTrack);
+    container.appendChild(layout);
     return;
   }
 
-  // [운동 화면: ready 또는 work]
-  const gifPlayer = createGifPlayer({
-    gifUrl: ex.media?.gifUrl,
-    posterUrl: ex.media?.posterUrl,
-    alt: ex.media?.alt || ex.name,
-    exerciseName: ex.name
-  });
-  container.appendChild(gifPlayer);
+  // [운동 실행 상태: ready 또는 work]
+  const topbar = document.createElement('div');
+  topbar.className = 'run-topbar';
 
-  // 종목 정보 카드
-  const infoCard = document.createElement('div');
-  infoCard.className = 'card';
-  const targetStr = step.mode === 'time'
-    ? `${step.durationSec}초`
-    : `${step.reps ? step.reps.join('~') : 12}회${step.weightKg ? ` · ${step.weightKg}kg` : ''}`;
+  const left = document.createElement('div');
+  left.className = 'run-topbar-left';
 
-  infoCard.innerHTML = `
-    <div class="card-title">
-      <span>${ex.name}</span>
-      ${step.label ? `<span style="font-size:12px;padding:3px 8px;border-radius:6px;background:var(--primary-glow);color:var(--primary-color);">${step.label}</span>` : ''}
-    </div>
-    <div style="display:flex;justify-content:space-between;font-size:14px;color:var(--text-secondary);">
-      <span>세트 ${step.setIndex} / ${step.setTotal}</span>
-      <span style="color:var(--text-primary);font-weight:600;">목표: ${targetStr}${step.perSide ? ' (좌우 각각)' : ''}</span>
-    </div>
-  `;
+  const backBtn = document.createElement('button');
+  backBtn.type = 'button';
+  backBtn.className = 'btn-icon';
+  backBtn.setAttribute('aria-label', '홈으로');
+  backBtn.appendChild(createSvgIcon('back'));
+  backBtn.addEventListener('click', onGoHome);
 
-  // 단계별 큐 4줄 (접기/펼치기)
-  if (ex.phaseCues) {
-    const cueToggle = document.createElement('button');
-    cueToggle.type = 'button';
-    cueToggle.className = 'btn-secondary-large';
-    cueToggle.style.height = '38px';
-    cueToggle.style.fontSize = '13px';
-    cueToggle.textContent = '자세 큐 보기 ▾';
+  const titleEl = document.createElement('span');
+  titleEl.className = 'run-topbar-title';
+  titleEl.textContent = routine ? routine.name : '운동';
 
-    const cuesBox = document.createElement('div');
-    cuesBox.className = 'phase-cues-box';
-    cuesBox.style.display = 'none';
-    cuesBox.innerHTML = `
-      <div class="cue-line"><span class="cue-dot">① 시작:</span><span>${ex.phaseCues.start}</span></div>
-      <div class="cue-line"><span class="cue-dot">② 수축·이완:</span><span>${ex.phaseCues.active}</span></div>
-      <div class="cue-line"><span class="cue-dot">③ 최대 범위:</span><span>${ex.phaseCues.peak}</span></div>
-      <div class="cue-line"><span class="cue-dot">④ 복귀:</span><span>${ex.phaseCues.return}</span></div>
-    `;
+  left.append(backBtn, titleEl);
 
-    cueToggle.addEventListener('click', () => {
-      const open = cuesBox.style.display === 'flex';
-      cuesBox.style.display = open ? 'none' : 'flex';
-      cueToggle.textContent = open ? '자세 큐 보기 ▾' : '자세 큐 접기 ▴';
-    });
+  const right = document.createElement('div');
+  right.className = 'run-topbar-right';
 
-    infoCard.append(cueToggle, cuesBox);
+  const elapsedEl = document.createElement('span');
+  elapsedEl.id = 'run-elapsed-text';
+  elapsedEl.className = 'run-elapsed';
+  elapsedEl.textContent = formatElapsed(elapsedMs);
+
+  const menuBtn = document.createElement('button');
+  menuBtn.type = 'button';
+  menuBtn.className = 'btn-icon';
+  menuBtn.setAttribute('aria-label', '운동 메뉴');
+  menuBtn.appendChild(createSvgIcon('menu'));
+  menuBtn.addEventListener('click', openMenu);
+
+  right.append(elapsedEl, menuBtn);
+  topbar.append(left, right);
+
+  // 2px 진행바
+  const progressTrack = document.createElement('div');
+  progressTrack.className = 'run-progress-track';
+  const progressFill = document.createElement('div');
+  progressFill.className = 'run-progress-fill';
+  const pct = progress.total > 0 ? Math.round((progress.done / progress.total) * 100) : 0;
+  progressFill.style.width = `${pct}%`;
+  progressTrack.appendChild(progressFill);
+
+  const body = document.createElement('div');
+  body.className = 'run-body';
+
+  // GIF 라이트박스
+  body.appendChild(
+    createGifPlayer({
+      gifUrl: ex?.media?.gifUrl,
+      posterUrl: ex?.media?.posterUrl,
+      alt: ex?.media?.alt || ex?.name,
+      exerciseName: ex?.name
+    })
+  );
+
+  // 종목명
+  const titleRow = document.createElement('div');
+  titleRow.className = 'exercise-title-row';
+  const exTitle = document.createElement('h1');
+  exTitle.className = 'exercise-title';
+  exTitle.textContent = ex ? ex.name : step.exerciseId;
+  titleRow.appendChild(exTitle);
+
+  if (step.label) {
+    const badge = document.createElement('span');
+    badge.className = 'exercise-label-badge';
+    badge.textContent = step.label;
+    titleRow.appendChild(badge);
   }
-  container.appendChild(infoCard);
+  body.appendChild(titleRow);
 
-  // 횟수형 vs 시간형 컨트롤
+  // 큰 목표 숫자 + PlateBar
+  const metricRow = document.createElement('div');
+  metricRow.className = 'target-plate-row';
+
+  const targetMetric = document.createElement('div');
+  targetMetric.className = 'target-metric';
+
+  const valLine = document.createElement('div');
+  valLine.className = 'target-value-line';
   if (step.mode === 'time') {
-    const timeCard = document.createElement('div');
-    timeCard.className = 'card timer-container';
-
-    const timerText = document.createElement('div');
-    timerText.id = 'live-timer-text';
-    timerText.className = 'timer-big';
-    timerText.textContent = formatTime(phase === 'work' ? remainingMs : (step.durationSec || 30) * 1000);
-    timeCard.appendChild(timerText);
-
-    if (phase === 'ready') {
-      const btnStart = document.createElement('button');
-      btnStart.type = 'button';
-      btnStart.className = 'btn-primary-large';
-      btnStart.textContent = '시작';
-      btnStart.addEventListener('click', () => session.startWork());
-      timeCard.appendChild(btnStart);
-      if (step.autoStart) {
-        setTimeout(() => session.startWork(), 200);
-      }
-    } else {
-      const btnDoneEarly = document.createElement('button');
-      btnDoneEarly.type = 'button';
-      btnDoneEarly.className = 'btn-secondary-large';
-      btnDoneEarly.textContent = '바로 완료';
-      btnDoneEarly.addEventListener('click', () => {
-        session.completeSet({ weightKg: null, reps: null, durationSec: step.durationSec });
-      });
-      timeCard.appendChild(btnDoneEarly);
-    }
-    container.appendChild(timeCard);
+    valLine.innerHTML = `<span class="target-big-num">${step.durationSec}</span><span class="target-unit">초</span>`;
   } else {
-    // 횟수형 입력 (덤벨 5→7→10, 원판 5→10→20 순환)
-    const loadType = ex.load?.type || (step.weightKg ? 'dumbbell-pair' : 'bodyweight');
+    const repsText = step.reps ? `${step.reps[0]}–${step.reps[1]}` : '12';
+    valLine.innerHTML = `<span class="target-big-num">${repsText}</span><span class="target-unit">회</span>`;
+  }
+  targetMetric.appendChild(valLine);
+
+  if (step.perSide) {
+    const sideNote = document.createElement('span');
+    sideNote.className = 'target-side-note';
+    sideNote.textContent = '좌우 각각';
+    targetMetric.appendChild(sideNote);
+  }
+
+  const plateBar = createPlateBar({
+    completed: Math.max(0, (step.setIndex || 1) - 1),
+    total: step.setTotal || 1,
+    showCurrent: true,
+    showCount: true,
+    inline: true
+  });
+
+  metricRow.append(targetMetric, plateBar);
+  body.appendChild(metricRow);
+
+  // 횟수형 Stepper 또는 시간형 타이머
+  let curWeight = null;
+  let curReps = step.reps ? step.reps[1] : 12;
+
+  if (step.mode === 'time') {
+    const timeBlock = document.createElement('div');
+    timeBlock.className = 'work-timer-block';
+
+    const timerEl = document.createElement('div');
+    timerEl.id = 'live-timer-text';
+    timerEl.className = 'work-timer-num';
+    timerEl.textContent = formatTimerShort(phase === 'work' ? remainingMs : (step.durationSec || 30) * 1000);
+    timeBlock.appendChild(timerEl);
+    body.appendChild(timeBlock);
+  } else {
+    const loadType = ex?.load?.type || 'bodyweight';
     const isDumbbell = loadType.includes('dumbbell');
     const isPlate = loadType === 'plate';
     const weightSteps = isDumbbell ? [5, 7, 10] : isPlate ? [5, 10, 20] : [];
 
-    let curWeight = step.weightKg ?? (weightSteps[0] || null);
-    let curReps = step.reps ? step.reps[1] : 12;
+    if (weightSteps.length > 0) {
+      curWeight = weightSteps.includes(step.weightKg) ? step.weightKg : weightSteps[0];
+    }
 
-    const ctrlRow = document.createElement('div');
-    ctrlRow.className = 'exercise-control-row';
+    const stepperRow = document.createElement('div');
+    stepperRow.className = 'stepper-row';
 
     if (weightSteps.length > 0 && curWeight !== null) {
-      const weightAdj = createNumberAdjuster({
-        label: '무게 (kg)',
+      const weightStepper = createStepper({
         value: curWeight,
         unit: 'kg',
+        ariaLabel: '무게',
         onDecrease: () => {
           const idx = weightSteps.indexOf(curWeight);
           curWeight = weightSteps[(idx - 1 + weightSteps.length) % weightSteps.length];
-          weightAdj.setValue(curWeight);
+          weightStepper.setValue(curWeight);
         },
         onIncrease: () => {
           const idx = weightSteps.indexOf(curWeight);
           curWeight = weightSteps[(idx + 1) % weightSteps.length];
-          weightAdj.setValue(curWeight);
+          weightStepper.setValue(curWeight);
         }
       });
-      ctrlRow.appendChild(weightAdj.el);
+      stepperRow.appendChild(weightStepper.el);
     }
 
-    const repsAdj = createNumberAdjuster({
-      label: '횟수',
+    const repsStepper = createStepper({
       value: curReps,
       unit: '회',
+      ariaLabel: '횟수',
       onDecrease: () => {
         curReps = Math.max(1, curReps - 1);
-        repsAdj.setValue(curReps);
+        repsStepper.setValue(curReps);
       },
       onIncrease: () => {
         curReps += 1;
-        repsAdj.setValue(curReps);
+        repsStepper.setValue(curReps);
       }
     });
-    ctrlRow.appendChild(repsAdj.el);
-    container.appendChild(ctrlRow);
-
-    const btnComplete = document.createElement('button');
-    btnComplete.type = 'button';
-    btnComplete.className = 'btn-primary-large';
-    btnComplete.textContent = '세트 완료';
-    btnComplete.addEventListener('click', () => {
-      session.completeSet({ weightKg: curWeight, reps: curReps, durationSec: null });
-    });
-    container.appendChild(btnComplete);
+    stepperRow.appendChild(repsStepper.el);
+    body.appendChild(stepperRow);
   }
 
-  // 하단 보조 버튼: 통증 있음 / 건너뛰기 / 종료
-  const actionRow = document.createElement('div');
-  actionRow.style.cssText = 'display:flex;gap:8px;';
+  // 자세 보기 · 통증 있음 줄
+  const utilRow = document.createElement('div');
+  utilRow.className = 'utility-row';
 
-  const btnPain = document.createElement('button');
-  btnPain.type = 'button';
-  btnPain.className = 'btn-secondary-large';
-  btnPain.style.color = 'var(--warning-color)';
-  btnPain.textContent = '⚠ 통증 있음';
-  btnPain.addEventListener('click', () => {
+  const cuesPanel = document.createElement('div');
+  cuesPanel.className = 'cues-panel';
+  if (ex?.phaseCues) {
+    cuesPanel.innerHTML = `
+      <div class="cue-item"><span class="cue-phase">시작</span><span>${ex.phaseCues.start}</span></div>
+      <div class="cue-item"><span class="cue-phase">수축·이완</span><span>${ex.phaseCues.active}</span></div>
+      <div class="cue-item"><span class="cue-phase">최대 범위</span><span>${ex.phaseCues.peak}</span></div>
+      <div class="cue-item"><span class="cue-phase">복귀</span><span>${ex.phaseCues.return}</span></div>
+    `;
+  }
+
+  const cueBtn = document.createElement('button');
+  cueBtn.type = 'button';
+  cueBtn.className = 'btn-text';
+  const cueText = document.createElement('span');
+  cueText.textContent = '자세 보기';
+  let cueIcon = createSvgIcon('chevron-down');
+  cueBtn.append(cueText, cueIcon);
+  cueBtn.addEventListener('click', () => {
+    const isOpen = cuesPanel.classList.toggle('open');
+    const nextIcon = createSvgIcon(isOpen ? 'chevron-up' : 'chevron-down');
+    cueBtn.replaceChild(nextIcon, cueIcon);
+    cueIcon = nextIcon;
+  });
+
+  const painBtn = document.createElement('button');
+  painBtn.type = 'button';
+  painBtn.className = 'btn-text btn-text-warn';
+  painBtn.textContent = '통증 있음';
+  painBtn.addEventListener('click', () => {
     openPainSheet({
       exercise: ex,
       exercisesById: data.exercisesById,
@@ -379,123 +654,223 @@ export function renderRunView(container, { core, data, session, onGoDone, onAban
     });
   });
 
-  const btnSkip = document.createElement('button');
-  btnSkip.type = 'button';
-  btnSkip.className = 'btn-secondary-large';
-  btnSkip.textContent = '건너뛰기';
-  btnSkip.addEventListener('click', () => {
-    if (typeof session.skipStep === 'function') session.skipStep();
-    else session.skipRest();
-  });
+  utilRow.append(cueBtn, painBtn);
+  body.append(utilRow, cuesPanel);
 
-  const btnEnd = document.createElement('button');
-  btnEnd.type = 'button';
-  btnEnd.className = 'btn-secondary-large';
-  btnEnd.style.color = 'var(--danger-color)';
-  btnEnd.textContent = '종료';
-  btnEnd.addEventListener('click', () => {
-    if (confirm('운동을 마치고 완료 화면으로 이동할까요?')) {
-      onGoDone();
+  // 하단 고정 주 버튼
+  const sticky = document.createElement('div');
+  sticky.className = 'sticky-bottom-bar';
+
+  const primaryBtn = document.createElement('button');
+  primaryBtn.type = 'button';
+  primaryBtn.className = 'btn-primary';
+
+  if (step.mode === 'time') {
+    if (phase === 'ready') {
+      primaryBtn.textContent = '시작';
+      primaryBtn.addEventListener('click', () => session.startWork());
+      if (step.autoStart) {
+        setTimeout(() => session.startWork(), 200);
+      }
+    } else {
+      primaryBtn.textContent = '세트 완료';
+      primaryBtn.addEventListener('click', () => {
+        session.completeSet({ weightKg: null, reps: null, durationSec: step.durationSec });
+      });
     }
-  });
+  } else {
+    primaryBtn.textContent = '세트 완료';
+    primaryBtn.addEventListener('click', () => {
+      session.completeSet({ weightKg: curWeight, reps: curReps, durationSec: null });
+    });
+  }
 
-  actionRow.append(btnPain, btnSkip, btnEnd);
-  container.appendChild(actionRow);
+  sticky.appendChild(primaryBtn);
+  layout.append(topbar, progressTrack, body, sticky);
+  container.appendChild(layout);
 }
 
+// ---------------------------------------------------------------------
 // 3. 완료 화면 (#/done)
-export function renderDoneView(container, { session, onSaved }) {
+// ---------------------------------------------------------------------
+export function renderDoneView(container, { data, session, elapsedMs, onSaved }) {
   container.innerHTML = '';
 
+  const routine = data.routines.find((r) => r.id === session?.routineId);
+  const dayNum = routine ? routine.day : 1;
+
+  const appRoot = document.getElementById('app-container');
+  if (appRoot) appRoot.dataset.day = String(dayNum);
+
+  // B2 수정: session.completedSets() 함수 호출 지원
+  const completedList =
+    session && typeof session.completedSets === 'function'
+      ? session.completedSets()
+      : Array.isArray(session?.completedSets)
+        ? session.completedSets
+        : [];
+
+  const layout = document.createElement('div');
+  layout.className = 'done-layout';
+  layout.dataset.day = String(dayNum);
+
+  const scroll = document.createElement('div');
+  scroll.className = 'done-scroll';
+
+  // 총 시간 + 완료 세트 수
+  const summary = document.createElement('section');
+  summary.className = 'done-summary';
+  summary.innerHTML = `
+    <span class="done-heading">${routine ? routine.name : '운동 완료'}</span>
+    <span class="done-time-num">${formatElapsed(elapsedMs)}</span>
+    <span class="done-sets-sub">완료한 세트 ${completedList.length}세트</span>
+  `;
+  scroll.appendChild(summary);
+
+  // 오늘 끼운 원판 (종목별 PlateBar)
+  if (completedList.length > 0) {
+    const setsSection = document.createElement('section');
+    setsSection.className = 'done-section';
+    setsSection.innerHTML = '<h2 class="done-section-title">완료한 종목</h2>';
+
+    const countsByEx = new Map();
+    completedList.forEach((s) => {
+      countsByEx.set(s.exerciseId, (countsByEx.get(s.exerciseId) || 0) + 1);
+    });
+
+    countsByEx.forEach((cnt, exId) => {
+      const ex = data.exercisesById[exId];
+      const row = document.createElement('div');
+      row.className = 'done-ex-row';
+
+      const nm = document.createElement('span');
+      nm.className = 'done-ex-name';
+      nm.textContent = ex ? ex.name : exId;
+
+      row.append(
+        nm,
+        createPlateBar({
+          completed: cnt,
+          total: cnt,
+          showCurrent: false,
+          showCount: true
+        })
+      );
+      setsSection.appendChild(row);
+    });
+    scroll.appendChild(setsSection);
+  }
+
+  // 통증 체크 4줄 (4칸 분절 버튼)
   const painState = { finger: 0, rightKnee: 0, toe: 0, shoulder: 0 };
-  const painLabels = [
+  const painAreas = [
     { key: 'finger', name: '손가락' },
     { key: 'rightKnee', name: '오른쪽 무릎' },
     { key: 'toe', name: '발가락' },
     { key: 'shoulder', name: '어깨' }
   ];
+  const levelLabels = ['0 없음', '1 약간', '2 보통', '3 심함'];
 
-  const summaryCard = document.createElement('div');
-  summaryCard.className = 'card';
-  const setsCount = session?.completedSets?.length || 0;
-  summaryCard.innerHTML = `
-    <div class="card-title">운동 완료!</div>
-    <div style="font-size:14px;color:var(--text-secondary);">완료한 세트: ${setsCount}세트</div>
-  `;
-  container.appendChild(summaryCard);
+  const painSection = document.createElement('section');
+  painSection.className = 'done-section';
+  painSection.innerHTML = '<h2 class="done-section-title">통증 체크</h2>';
 
-  // 통증 체크 4줄
-  const painCard = document.createElement('div');
-  painCard.className = 'card';
-  painCard.innerHTML = '<div class="card-title">통증 체크 (0 없음 ~ 3 심함)</div>';
-
-  painLabels.forEach(({ key, name }) => {
+  painAreas.forEach(({ key, name }) => {
     const row = document.createElement('div');
-    row.className = 'pain-rating-row';
-    row.innerHTML = `<span style="font-size:14px;">${name}</span>`;
+    row.className = 'pain-row';
 
-    const btnGroup = document.createElement('div');
-    btnGroup.className = 'pain-buttons';
+    const areaLbl = document.createElement('span');
+    areaLbl.className = 'pain-area-name';
+    areaLbl.textContent = name;
 
-    [0, 1, 2, 3].forEach((lvl) => {
+    const seg = document.createElement('div');
+    seg.className = 'pain-segment';
+
+    levelLabels.forEach((lbl, lvl) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `btn-pain${lvl === 0 ? ' selected' : ''}`;
-      btn.dataset.level = String(lvl);
-      btn.textContent = String(lvl);
+      btn.className = lvl === 0 ? 'pain-seg-btn selected' : 'pain-seg-btn';
+      btn.textContent = lbl;
       btn.addEventListener('click', () => {
         painState[key] = lvl;
-        btnGroup.querySelectorAll('.btn-pain').forEach((b) => b.classList.remove('selected'));
+        seg.querySelectorAll('.pain-seg-btn').forEach((b) => b.classList.remove('selected'));
         btn.classList.add('selected');
       });
-      btnGroup.appendChild(btn);
+      seg.appendChild(btn);
     });
 
-    row.appendChild(btnGroup);
-    painCard.appendChild(row);
+    row.append(areaLbl, seg);
+    painSection.appendChild(row);
   });
-  container.appendChild(painCard);
+  scroll.appendChild(painSection);
 
-  // 메모 & 저장
-  const memoCard = document.createElement('div');
-  memoCard.className = 'card';
-  memoCard.innerHTML = '<div class="card-title">메모</div>';
+  // 메모
+  const memoSection = document.createElement('section');
+  memoSection.className = 'done-section';
+  memoSection.innerHTML = '<h2 class="done-section-title">메모</h2>';
   const textarea = document.createElement('textarea');
-  textarea.className = 'memo-textarea';
-  textarea.placeholder = '오늘 컨디션이나 특이사항을 남겨주세요.';
-  memoCard.appendChild(textarea);
-  container.appendChild(memoCard);
+  textarea.className = 'memo-input';
+  textarea.placeholder = '오늘 컨디션이나 특이사항을 적어 두세요.';
+  memoSection.appendChild(textarea);
+  scroll.appendChild(memoSection);
 
-  const btnSave = document.createElement('button');
-  btnSave.type = 'button';
-  btnSave.className = 'btn-primary-large';
-  btnSave.textContent = '기록 저장';
-  btnSave.addEventListener('click', () => {
+  // 하단 고정 [저장]
+  const sticky = document.createElement('div');
+  sticky.className = 'sticky-bottom-bar';
+  const saveBtn = document.createElement('button');
+  saveBtn.type = 'button';
+  saveBtn.className = 'btn-primary';
+  saveBtn.textContent = '저장';
+  saveBtn.addEventListener('click', () => {
     if (session) {
       session.finish({ pain: painState, memo: textarea.value.trim() });
     }
     onSaved();
   });
-  container.appendChild(btnSave);
+  sticky.appendChild(saveBtn);
+
+  layout.append(scroll, sticky);
+  container.appendChild(layout);
 }
 
+// ---------------------------------------------------------------------
 // 4. 기록 화면 (#/history)
-export function renderHistoryView(container, { core, data }) {
+// ---------------------------------------------------------------------
+export function renderHistoryView(container, { core, data, onStartFirst }) {
   container.innerHTML = '';
 
-  // 백업 내보내기 / 가져오기 버튼
-  const backupRow = document.createElement('div');
-  backupRow.style.cssText = 'display:flex;gap:8px;';
+  const layout = document.createElement('div');
+  layout.className = 'history-layout';
 
-  const btnExport = document.createElement('button');
-  btnExport.type = 'button';
-  btnExport.className = 'btn-secondary-large';
-  btnExport.textContent = '백업 내보내기';
-  btnExport.addEventListener('click', () => {
+  // 상단 헤더 + 백업 버튼
+  const header = document.createElement('header');
+  header.className = 'history-header';
+
+  const title = document.createElement('h1');
+  title.className = 'history-title';
+  title.textContent = '기록';
+
+  const actions = document.createElement('div');
+  actions.className = 'history-backup-actions';
+
+  const statusBox = document.createElement('div');
+  statusBox.className = 'status-message';
+  statusBox.style.display = 'none';
+
+  const showStatus = (msg) => {
+    statusBox.textContent = msg;
+    statusBox.style.display = 'block';
+  };
+
+  const exportBtn = document.createElement('button');
+  exportBtn.type = 'button';
+  exportBtn.className = 'btn-secondary-compact';
+  exportBtn.textContent = '내보내기';
+  exportBtn.addEventListener('click', () => {
     const blob = core.exportBackup();
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    const today = toKstDateString(new Date()).replace(/-/g, '');
     a.href = url;
     a.download = `ht-backup-${today}.json`;
     a.click();
@@ -509,77 +884,105 @@ export function renderHistoryView(container, { core, data }) {
   fileInput.addEventListener('change', async () => {
     const file = fileInput.files?.[0];
     if (!file) return;
-    const res = await core.importBackup(file);
-    alert(`${res.added}개 추가, ${res.skipped}개 건너뜀`);
-    renderHistoryView(container, { core, data });
+    try {
+      const res = await core.importBackup(file);
+      renderHistoryView(container, { core, data, onStartFirst });
+      alert(`${res.added}개 추가, ${res.skipped}개 건너뜀`);
+    } catch (_) {
+      showStatus('백업 파일 형식이 다릅니다. 이 앱에서 내보낸 .json 파일을 골라 주세요.');
+    }
   });
 
-  const btnImport = document.createElement('button');
-  btnImport.type = 'button';
-  btnImport.className = 'btn-secondary-large';
-  btnImport.textContent = '백업 가져오기';
-  btnImport.addEventListener('click', () => fileInput.click());
+  const importBtn = document.createElement('button');
+  importBtn.type = 'button';
+  importBtn.className = 'btn-secondary-compact';
+  importBtn.textContent = '가져오기';
+  importBtn.addEventListener('click', () => fileInput.click());
 
-  backupRow.append(btnExport, btnImport, fileInput);
-  container.appendChild(backupRow);
+  actions.append(exportBtn, importBtn, fileInput);
+  header.append(title, actions);
+  layout.append(header, statusBox);
 
-  // 세션 목록
   const records = core.getRecords();
-  if (records.length === 0) {
+  if (!records || records.length === 0) {
     const empty = document.createElement('div');
-    empty.className = 'card';
-    empty.style.color = 'var(--text-secondary)';
-    empty.textContent = '아직 완료한 운동 기록이 없습니다.';
-    container.appendChild(empty);
+    empty.className = 'history-empty';
+    empty.dataset.day = '1';
+
+    const msg = document.createElement('p');
+    msg.className = 'history-empty-text';
+    msg.textContent = '첫 운동을 끝내면 여기에 쌓입니다.';
+
+    const startBtn = document.createElement('button');
+    startBtn.type = 'button';
+    startBtn.className = 'btn-primary';
+    startBtn.textContent = 'Day 1 시작';
+    startBtn.addEventListener('click', onStartFirst);
+
+    empty.append(msg, startBtn);
+    layout.appendChild(empty);
+    container.appendChild(layout);
     return;
   }
 
-  const listCard = document.createElement('div');
-  listCard.className = 'card';
+  const list = document.createElement('section');
+  list.className = 'history-list';
 
   records.forEach((rec) => {
     const routine = data.routines.find((r) => r.id === rec.routineId);
+    const dayNum = routine ? routine.day : 1;
     const dateStr = (rec.startedAt || '').slice(0, 10);
+    const durMin =
+      rec.startedAt && rec.endedAt
+        ? Math.max(1, Math.round((new Date(rec.endedAt) - new Date(rec.startedAt)) / 60000))
+        : 0;
     const painSum = rec.pain
       ? (rec.pain.finger || 0) + (rec.pain.rightKnee || 0) + (rec.pain.toe || 0) + (rec.pain.shoulder || 0)
       : 0;
 
-    const item = document.createElement('div');
-    item.className = 'history-item';
-    item.style.cursor = 'pointer';
-    item.innerHTML = `
-      <div class="history-item-header">
-        <span>${routine ? routine.name : rec.routineId}</span>
-        <span style="color:var(--text-secondary);font-size:12px;">${dateStr}</span>
+    const wrap = document.createElement('div');
+    wrap.className = 'history-row-wrap';
+    wrap.dataset.day = String(dayNum);
+
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'history-row';
+    row.innerHTML = `
+      <span class="history-day-num">${dayNum}</span>
+      <div class="history-main">
+        <span class="history-routine-name">${routine ? routine.name : rec.routineId}</span>
+        <span class="history-date">${dateStr}</span>
       </div>
-      <div class="history-item-meta">
-        <span>${rec.sets ? rec.sets.length : 0}세트 완료</span>
-        <span>통증 합계: ${painSum}</span>
+      <div class="history-side">
+        <span>${durMin ? `${durMin}분` : `${(rec.sets || []).length}세트`}</span>
+        <span>통증 ${painSum}</span>
       </div>
     `;
 
     const detail = document.createElement('div');
-    detail.className = 'history-sets-detail';
-    detail.style.display = 'none';
+    detail.className = 'history-detail';
     (rec.sets || []).forEach((s) => {
       const ex = data.exercisesById[s.exerciseId];
       const line = document.createElement('div');
-      line.textContent = `${ex ? ex.name : s.exerciseId} ${s.setIndex}세트: ${s.weightKg ? `${s.weightKg}kg ` : ''}${s.reps ? `${s.reps}회` : `${s.durationSec || 0}초`}`;
+      const loadStr = s.weightKg ? `${s.weightKg}kg ` : '';
+      const valStr = s.reps ? `${s.reps}회` : `${s.durationSec || 0}초`;
+      line.textContent = `${ex ? ex.name : s.exerciseId} ${s.setIndex}세트 ${loadStr}${valStr}`;
       detail.appendChild(line);
     });
     if (rec.memo) {
-      const memoLine = document.createElement('div');
-      memoLine.style.color = 'var(--text-secondary)';
-      memoLine.textContent = `메모: ${rec.memo}`;
-      detail.appendChild(memoLine);
+      const memoEl = document.createElement('div');
+      memoEl.textContent = `메모: ${rec.memo}`;
+      detail.appendChild(memoEl);
     }
 
-    item.appendChild(detail);
-    item.addEventListener('click', () => {
-      detail.style.display = detail.style.display === 'flex' ? 'none' : 'flex';
+    row.addEventListener('click', () => {
+      detail.classList.toggle('open');
     });
-    listCard.appendChild(item);
+
+    wrap.append(row, detail);
+    list.appendChild(wrap);
   });
 
-  container.appendChild(listCard);
+  layout.appendChild(list);
+  container.appendChild(layout);
 }

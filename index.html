@@ -2,39 +2,23 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>홈트레이닝 PWA</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; manifest-src 'self'; worker-src 'self'; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>홈트레이닝</title>
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div id="app-container">
-    <!-- 상단 헤더 -->
-    <header id="app-header">
-      <div class="header-left">
-        <span class="logo-emoji">💪</span>
-        <h1 id="header-title">홈트레이닝</h1>
-      </div>
-      <div class="header-right" id="header-actions">
-        <!-- 화면별 추가 버튼(예: 설정, 백업 등) 위치 -->
-      </div>
-    </header>
-
+  <div id="app-container" data-day="1">
     <!-- 메인 콘텐츠 영역 -->
-    <main id="view-container">
-      <!-- 동적 뷰가 렌더링되는 영역 -->
-    </main>
+    <main id="view-container"></main>
 
-    <!-- 하단 고정 탭바 -->
-    <nav id="nav-bar">
-      <a href="#/home" class="nav-item active" id="nav-home">
-        <span class="nav-icon">🏠</span>
-        <span class="nav-label">홈</span>
-      </a>
-      <a href="#/history" class="nav-item" id="nav-history">
-        <span class="nav-icon">📊</span>
-        <span class="nav-label">기록</span>
-      </a>
+    <!-- 하단 고정 탭바 (홈 · 기록) -->
+    <nav id="nav-bar" aria-label="기본 메뉴">
+      <a href="#/home" class="nav-item active" id="nav-home">홈</a>
+      <a href="#/history" class="nav-item" id="nav-history">기록</a>
     </nav>
   </div>
 
