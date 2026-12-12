@@ -1,6 +1,6 @@
-# HT2 공통 규격서 v1.3 (홈트 PWA 재제작)
+# HT2 공통 규격서 v1.4 (홈트 PWA 재제작)
 
-작성: Claude (PM·테크 리드) · 2026-12-12 · v1.1: 디자인 기준(`docs/DESIGN.md`, `css/tokens.css`) 추가, 루틴 이름 형식 정리 · v1.2: 통합 검증 결과 반영(완료 세트 조회 함수, 비율 단위, 출처 URL null 허용) · v1.3: 준비·마무리 운동 9종(ex_17~ex_25) 추가, 준비운동은 하체·고관절 가동성 → 바이크 → (상체 날) 어깨 준비 순서, 스트레칭 마무리 필수
+작성: Claude (PM·테크 리드) · 2026-12-12 · v1.1: 디자인 기준(`docs/DESIGN.md`, `css/tokens.css`) 추가, 루틴 이름 형식 정리 · v1.2: 통합 검증 결과 반영(완료 세트 조회 함수, 비율 단위, 출처 URL null 허용) · v1.3: 준비·마무리 운동 9종(ex_17~ex_25) 추가, 준비운동은 하체·고관절 가동성 → 바이크 → (상체 날) 어깨 준비 순서, 스트레칭 마무리 필수 · v1.4: 근력 보강 6종(ex_26~ex_31: 햄스트링·허벅지 앞·위에서 당기기·이두·코어 2) 추가, `progression` 필드 추가
 이 문서는 Gemini·ChatGPT가 함께 따르는 단일 기준이다. 우선순위: **작업 티켓 > 이 규격서 > ArielYu_Fit 분석 자료**.
 분석 자료 5장의 "AI별 작업 지시서"는 이 규격서로 대체되었으니 따르지 않는다.
 
@@ -92,6 +92,12 @@ Hometraining_New/                   ← 브랜치 rebuild/v2
 | ex_23_wall_chest_stretch | 벽 가슴 스트레칭 (마무리) | 맨몸(벽) | 시간, 좌우 | 어깨 높이 아래, 손바닥만 벽에 |
 | ex_24_massage_ball_upper_back | 벽에 기대 마사지볼 등 풀기 (마무리) | 마사지볼 | 시간 | 서서 진행, 손 부담 없음 |
 | ex_25_supine_heel_slide | 누워서 발뒤꿈치 미끄러뜨리기 (준비) | 매트 | 횟수, 좌우 | 무릎 관절 데우기, 통증 없는 범위까지만 굽힘 |
+| ex_26_band_good_morning | 밴드 굿모닝 | 저항밴드(발바닥 중앙으로 밟고 어깨에 걸기) | 횟수 | 손으로 쥐지 않음, 무릎 15~20°만, 허리 중립 |
+| ex_27_band_terminal_knee_extension | 밴드 무릎 끝 펴기(TKE) | 저항밴드(벤치 다리에 고정, 무릎 뒤) | 횟수, 좌우 | 무릎 30°→0° 범위만, 발바닥 전체 |
+| ex_28_seated_band_lat_pulldown | 앉아서 밴드 랫 풀다운 | 풀업바(밴드 고정점) + 저항밴드(손목 감기) + 평벤치 | 횟수 | 매달리지 않음, 어깨 주의 |
+| ex_29_band_curl | 밴드 컬 | 저항밴드(발로 밟고 손목 감기) | 횟수 | 손 쥐지 않음 |
+| ex_30_band_pallof_press | 밴드 팔로프 프레스 | 저항밴드(가슴 높이 고정, 손목 감기) | 횟수, 좌우 | 서서, 발바닥 전체 |
+| ex_31_bench_lying_leg_raise | 벤치 레그 레이즈 | 평벤치 | 횟수 | 손은 벤치 옆면에 얹기만, 무릎 굽힌 채, 허리 바닥에. 행잉 레그레이즈 대체 |
 
 파일 이름: 완성 GIF `assets/gifs/{ID}.gif`, 첫 장면 `assets/gifs/{ID}.jpg`, 키프레임 `assets/frames/{ID}/start.png · active.png · peak.png` (ex_16은 `return.png`까지 4장).
 바이크 구간(워밍업 앞부분·인터벌)은 ex_16으로 하고 루틴에서 시간과 `label`만 바꾼다. ex_17~ex_20과 ex_25는 준비운동(category warmup), ex_21~ex_24는 마무리운동(category cooldown)이다. 하체 가동성 준비운동은 ex_20, ex_25이고 바이크보다 먼저 한다.
@@ -168,6 +174,7 @@ Hometraining_New/                   ← 브랜치 rebuild/v2
 | `media.loopDurationSec` | GIF 한 바퀴 길이 = tempo 네 값의 합 |
 | `media.posterUrl` | GIF 첫 장면. 로딩 중·일시정지 때 보여준다 |
 | `rom`, `media.camera` | GIF 제작 기준(관절 각도, 촬영 구도) |
+| `progression` | (선택, v1.4) 다음 단계로 올리는 기준 한 줄. 예: ex_11 "원판 20kg로 12회를 2번 연속 하면 EZ바에 원판을 끼워 골반에 얹는다(수건 덧대기, 손은 균형만)". 자세 보기에 표시 |
 
 ### 4-2. data/routines.json
 
@@ -227,7 +234,7 @@ Hometraining_New/                   ← 브랜치 rebuild/v2
 | 필드 | 허용 값 |
 | --- | --- |
 | `category` | warmup, strength, conditioning, cooldown |
-| `pattern` | push-horizontal, push-vertical, pull-horizontal, raise, bridge, hip-abduction, hip-extension, core, cardio, mobility, stretch, release |
+| `pattern` | push-horizontal, push-vertical, pull-horizontal, pull-vertical, raise, curl, bridge, hinge, knee-extension, hip-abduction, hip-extension, core, anti-rotation, cardio, mobility, stretch, release |
 | `muscles.primary` / `secondary` | chest, back, shoulders, rear-delts, triceps, biceps, glutes, hamstrings, quads, core, cardio |
 | `equipment` | dumbbell, barbell-plate, ez-bar, flat-bench, incline-bench, pullup-bar, pushup-bar, pullup-band, resistance-band, thera-band, hip-band, massage-ball, bike, mat, bodyweight |
 | `load.type` | dumbbell-pair, dumbbell-single, plate, band, bodyweight, none |
@@ -240,7 +247,7 @@ Hometraining_New/                   ← 브랜치 rebuild/v2
 
 ### 4-4. 검사 규칙 (어기면 반려)
 
-1. 종목은 3장의 25개 ID와 정확히 같다(추가·누락 없음).
+1. 종목은 3장의 31개 ID와 정확히 같다(추가·누락 없음).
 2. `gifUrl`·`posterUrl`은 `assets/gifs/{id}.gif`·`.jpg`.
 3. 모든 값은 4-3 목록 안에서만.
 4. `safety.impact`, `safety.toeLoad`는 항상 `false`.
@@ -357,21 +364,21 @@ lastSetOf(records, exerciseId) → { weightKg, reps } | null
 | 2 하체·둔근 | 준비 | ex_25 좌우 10회 → ex_20 좌우 10회 → ex_16 가볍게 2분 30초 | 1 |
 | 2 하체·둔근 | SS1 | ex_11 10~12 + ex_14 좌우 15 | 3 · 60초 |
 | 2 하체·둔근 | SS2 | ex_13 좌우 10~12 + ex_15 좌우 12~15 | 3 · 60초 |
-| 2 하체·둔근 | SS3 | ex_12 15~20 + ex_09 좌우 8 | 2 · 45초 |
+| 2 하체·둔근 | SS3 | ex_26 12~15 + ex_27 좌우 15 | 3 · 45초 |
 | 2 하체·둔근 | 마무리 | ex_21 좌우 30초 → ex_22 좌우 30초 | 1 |
 | 3 유산소·코어 | 준비 | ex_25 좌우 8회 → ex_20 좌우 8회 → ex_16 가볍게 3분 | 1 |
 | 3 유산소·코어 | 인터벌 | ex_16 강하게 40초 / 가볍게 80초 | 7 |
-| 3 유산소·코어 | 코어 서킷 | ex_09 좌우 10 + ex_06 12 + ex_14 좌우 15 | 3 · 45초 |
+| 3 유산소·코어 | 코어 서킷 | ex_31 10~12 + ex_06 12 + ex_30 좌우 10 | 3 · 45초 |
 | 3 유산소·코어 | 마무리 | ex_22 좌우 30초 → ex_21 좌우 30초 → ex_24 60초 | 1 |
 | 4 상체 B | 준비 | ex_25 좌우 8회 → ex_20 좌우 8회 → ex_16 가볍게 2분 → ex_17 15회 → ex_19 좌우 8회 | 1 |
-| 4 상체 B | SS1 | ex_03 12~15 + ex_06 12~15 | 3 · 60초 |
+| 4 상체 B | SS1 | ex_03 12~15 + ex_28 12~15 | 3 · 60초 |
 | 4 상체 B | SS2 | ex_02 10~12 + ex_08 좌우 10~12 | 4 · 60초 |
-| 4 상체 B | SS3 | ex_04 15~20 + ex_10 10~15 | 3 · 45초 |
+| 4 상체 B | SS3 | ex_29 12~15 + ex_10 10~15 | 3 · 45초 |
 | 4 상체 B | 피니셔 | ex_16 강하게 30초 / 가볍게 60초 | 3 |
 | 4 상체 B | 마무리 | ex_23 좌우 30초 → ex_24 60초 | 1 |
 | 5 전신 서킷 | 준비 | ex_25 좌우 8회 → ex_20 좌우 8회 → ex_16 가볍게 2분 → ex_17 15회 | 1 |
 | 5 전신 서킷 | 서킷 A | ex_11 12 + ex_01 12 + ex_04 15 | 3 · 75초 |
-| 5 전신 서킷 | 서킷 B | ex_12 15 + ex_07 10 + ex_09 좌우 8 | 3 · 60초 |
+| 5 전신 서킷 | 서킷 B | ex_12 15 + ex_07 10 + ex_30 좌우 8 | 3 · 60초 |
 | 5 전신 서킷 | 피니셔 | ex_16 강하게 20초 / 가볍게 40초 | 6 |
 | 5 전신 서킷 | 마무리 | ex_21 좌우 30초 → ex_23 좌우 30초 | 1 |
 

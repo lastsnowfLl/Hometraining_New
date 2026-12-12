@@ -21,17 +21,18 @@ const IDS = [
   'ex_16_stationary_bike', 'ex_17_band_pull_apart', 'ex_18_band_external_rotation',
   'ex_19_seated_thoracic_rotation', 'ex_20_standing_hip_circle', 'ex_21_supine_figure4_stretch',
   'ex_22_supine_hamstring_band_stretch', 'ex_23_wall_chest_stretch', 'ex_24_massage_ball_upper_back',
-  'ex_25_supine_heel_slide',
+  'ex_25_supine_heel_slide', 'ex_26_band_good_morning', 'ex_27_band_terminal_knee_extension',
+  'ex_28_seated_band_lat_pulldown', 'ex_29_band_curl', 'ex_30_band_pallof_press', 'ex_31_bench_lying_leg_raise',
 ];
 const WARMUP_IDS = [...IDS.slice(16, 20), 'ex_25_supine_heel_slide']; // 준비운동
 const LOWER_PREP = ['ex_25_supine_heel_slide', 'ex_20_standing_hip_circle'];   // 바이크보다 먼저 할 하체 준비
 const UPPER_PREP = ['ex_17_band_pull_apart', 'ex_18_band_external_rotation', 'ex_19_seated_thoracic_rotation'];
 const COOLDOWN_IDS = IDS.slice(20, 24); // ex_21~ex_24 마무리운동
-const BANNED_WORDS = ['큐브바이크', '큐바이크', '엑사이더', '커프'];
+const BANNED_WORDS = ['큐브바이크', '큐바이크', '엑사이더', '커프', '행잉', '스퀀즈'];
 const ROUTINE_IDS = ['day1_upper_a', 'day2_lower_glutes', 'day3_cardio_core', 'day4_upper_b', 'day5_full_circuit'];
 const ENUM = {
   category: ['warmup', 'strength', 'conditioning', 'cooldown'],
-  pattern: ['push-horizontal', 'push-vertical', 'pull-horizontal', 'raise', 'bridge', 'hip-abduction', 'hip-extension', 'core', 'cardio', 'mobility', 'stretch', 'release'],
+  pattern: ['push-horizontal', 'push-vertical', 'pull-horizontal', 'pull-vertical', 'raise', 'curl', 'bridge', 'hinge', 'knee-extension', 'hip-abduction', 'hip-extension', 'core', 'anti-rotation', 'cardio', 'mobility', 'stretch', 'release'],
   muscle: ['chest', 'back', 'shoulders', 'rear-delts', 'triceps', 'biceps', 'glutes', 'hamstrings', 'quads', 'core', 'cardio'],
   equipment: ['dumbbell', 'barbell-plate', 'ez-bar', 'flat-bench', 'incline-bench', 'pullup-bar', 'pushup-bar', 'pullup-band', 'resistance-band', 'thera-band', 'hip-band', 'massage-ball', 'bike', 'mat', 'bodyweight'],
   loadType: ['dumbbell-pair', 'dumbbell-single', 'plate', 'band', 'bodyweight', 'none'],
@@ -73,7 +74,7 @@ for (const ex of exercises) {
   const w = ex.id ?? '(id 없음)';
   if (byId.has(ex.id)) err(w, 'id가 중복됩니다');
   byId.set(ex.id, ex);
-  if (!IDS.includes(ex.id)) err(w, '매핑표(25종)에 없는 id입니다');
+  if (!IDS.includes(ex.id)) err(w, '매핑표(31종)에 없는 id입니다');
   if (WARMUP_IDS.includes(ex.id) && ex.category !== 'warmup') err(w, 'ex_17~ex_20, ex_25는 category가 warmup이어야 합니다');
   if (COOLDOWN_IDS.includes(ex.id) && ex.category !== 'cooldown') err(w, 'ex_21~ex_24는 category가 cooldown이어야 합니다');
   const text = JSON.stringify(ex);
@@ -132,6 +133,8 @@ for (const ex of exercises) {
     if (!c) err(w, `phaseCues.${k}가 없습니다`);
     else if (len(c) > 60) err(w, `phaseCues.${k}가 60자를 넘습니다 (${len(c)}자)`);
   }
+  if (ex.progression !== undefined && (typeof ex.progression !== 'string' || len(ex.progression) > 120)) err(w, 'progression은 120자 이내 문장이어야 합니다');
+  if (ex.id === 'ex_11_banded_plate_hip_thrust' && !/EZ/.test(ex.progression ?? '')) err(w, 'ex_11 progression에 EZ바 단계가 필요합니다');
   const g = ex.guide ?? {};
   const between = (arr, a, b) => Array.isArray(arr) && arr.length >= a && arr.length <= b;
   if (!between(g.setup, 1, 2)) err(w, 'guide.setup은 1~2개여야 합니다');
@@ -236,6 +239,12 @@ for (const r of routines) {
   } else {
     report.push(`  ${r.id}: 종목 데이터가 일부만 있어 시간 계산을 건너뜀`);
   }
+}
+
+// 모든 종목은 적어도 한 루틴에서 쓰여야 한다(전체 검사일 때)
+if (!partial) {
+  const used = new Set(routines.flatMap((r) => (r.blocks ?? []).flatMap((b) => (b.items ?? []).map((i) => i.exerciseId))));
+  for (const id of IDS) if (!used.has(id)) err(id, '어느 루틴에도 쓰이지 않습니다');
 }
 
 // ---------- 결과 ----------

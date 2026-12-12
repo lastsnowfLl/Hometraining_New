@@ -76,7 +76,13 @@
             "ex_22_supine_hamstring_band_stretch",
             "ex_23_wall_chest_stretch",
             "ex_24_massage_ball_upper_back",
-            "ex_25_supine_heel_slide"
+            "ex_25_supine_heel_slide",
+            "ex_26_band_good_morning",
+            "ex_27_band_terminal_knee_extension",
+            "ex_28_seated_band_lat_pulldown",
+            "ex_29_band_curl",
+            "ex_30_band_pallof_press",
+            "ex_31_bench_lying_leg_raise"
           ]
         },
         "name": {
@@ -98,11 +104,16 @@
             "push-horizontal",
             "push-vertical",
             "pull-horizontal",
+            "pull-vertical",
             "raise",
+            "curl",
             "bridge",
+            "hinge",
+            "knee-extension",
             "hip-abduction",
             "hip-extension",
             "core",
+            "anti-rotation",
             "cardio",
             "mobility",
             "stretch",
@@ -408,7 +419,13 @@
                       "ex_22_supine_hamstring_band_stretch",
                       "ex_23_wall_chest_stretch",
                       "ex_24_massage_ball_upper_back",
-                      "ex_25_supine_heel_slide"
+                      "ex_25_supine_heel_slide",
+                      "ex_26_band_good_morning",
+                      "ex_27_band_terminal_knee_extension",
+                      "ex_28_seated_band_lat_pulldown",
+                      "ex_29_band_curl",
+                      "ex_30_band_pallof_press",
+                      "ex_31_bench_lying_leg_raise"
                     ]
                   }
                 ]
@@ -499,6 +516,10 @@
               ]
             }
           }
+        },
+        "progression": {
+          "type": "string",
+          "maxLength": 120
         }
       }
     }
