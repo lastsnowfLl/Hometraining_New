@@ -21,8 +21,11 @@ const IDS = [
   'ex_16_stationary_bike', 'ex_17_band_pull_apart', 'ex_18_band_external_rotation',
   'ex_19_seated_thoracic_rotation', 'ex_20_standing_hip_circle', 'ex_21_supine_figure4_stretch',
   'ex_22_supine_hamstring_band_stretch', 'ex_23_wall_chest_stretch', 'ex_24_massage_ball_upper_back',
+  'ex_25_supine_heel_slide',
 ];
-const WARMUP_IDS = IDS.slice(16, 20);   // ex_17~ex_20 준비운동
+const WARMUP_IDS = [...IDS.slice(16, 20), 'ex_25_supine_heel_slide']; // 준비운동
+const LOWER_PREP = ['ex_25_supine_heel_slide', 'ex_20_standing_hip_circle'];   // 바이크보다 먼저 할 하체 준비
+const UPPER_PREP = ['ex_17_band_pull_apart', 'ex_18_band_external_rotation', 'ex_19_seated_thoracic_rotation'];
 const COOLDOWN_IDS = IDS.slice(20, 24); // ex_21~ex_24 마무리운동
 const BANNED_WORDS = ['큐브바이크', '큐바이크', '엑사이더', '커프'];
 const ROUTINE_IDS = ['day1_upper_a', 'day2_lower_glutes', 'day3_cardio_core', 'day4_upper_b', 'day5_full_circuit'];
@@ -70,8 +73,8 @@ for (const ex of exercises) {
   const w = ex.id ?? '(id 없음)';
   if (byId.has(ex.id)) err(w, 'id가 중복됩니다');
   byId.set(ex.id, ex);
-  if (!IDS.includes(ex.id)) err(w, '매핑표(24종)에 없는 id입니다');
-  if (WARMUP_IDS.includes(ex.id) && ex.category !== 'warmup') err(w, 'ex_17~ex_20은 category가 warmup이어야 합니다');
+  if (!IDS.includes(ex.id)) err(w, '매핑표(25종)에 없는 id입니다');
+  if (WARMUP_IDS.includes(ex.id) && ex.category !== 'warmup') err(w, 'ex_17~ex_20, ex_25는 category가 warmup이어야 합니다');
   if (COOLDOWN_IDS.includes(ex.id) && ex.category !== 'cooldown') err(w, 'ex_21~ex_24는 category가 cooldown이어야 합니다');
   const text = JSON.stringify(ex);
   for (const word of BANNED_WORDS) if (text.includes(word)) err(w, `쓰지 않기로 한 말 "${word}"가 들어 있습니다`);                                   // 규칙 1
@@ -205,7 +208,12 @@ for (const r of routines) {
   const last = r.blocks[r.blocks.length - 1];
   if (last.type !== 'cooldown') err(w, '마지막 블록은 cooldown이어야 합니다');
   const kinds = (b, list) => new Set((b.items ?? []).map((i) => i.exerciseId).filter((id) => list.includes(id))).size;
-  if (kinds(r.blocks[0], WARMUP_IDS) < 2) err(w, '준비 블록에 ex_17~ex_20 중 2종 이상이 필요합니다');
+  const warm = (r.blocks[0].items ?? []).map((i) => i.exerciseId);
+  for (const id of LOWER_PREP) if (!warm.includes(id)) err(w, `준비 블록에 ${id}가 필요합니다`);
+  const bikeAt = warm.indexOf('ex_16_stationary_bike');
+  const lowerLast = Math.max(...LOWER_PREP.map((id) => warm.indexOf(id)));
+  if (bikeAt !== -1 && lowerLast > bikeAt) err(w, '하체 준비(ex_25, ex_20)는 바이크보다 먼저 와야 합니다');
+  if ([1, 4].includes(r.day) && !warm.some((id, i) => UPPER_PREP.includes(id) && i > bikeAt)) err(w, '상체 날은 바이크 뒤에 어깨·등 준비(ex_17~ex_19) 1종 이상이 필요합니다');
   if (kinds(last, COOLDOWN_IDS) < 2) err(w, '마무리 블록에 ex_21~ex_24 중 2종 이상이 필요합니다');
   if (/큐브바이크|큐바이크|엑사이더/.test(JSON.stringify(r))) err(w, '쓰지 않기로 한 자전거 상표 이름이 들어 있습니다');                         // 규칙 11
   let complete = true;

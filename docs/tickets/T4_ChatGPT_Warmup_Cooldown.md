@@ -1,14 +1,14 @@
-# [티켓 T4-C] ChatGPT · 준비·마무리 운동 8종 추가
+# [티켓 T4-C v1.1] ChatGPT · 준비·마무리 운동 9종 추가
 
-발행: Claude (PM·테크 리드) · 2026-12-12
+발행: Claude (PM·테크 리드) · 2026-12-12 · v1.1: 무릎 준비 동작 ex_25 추가, 준비운동 순서(하체·고관절 → 바이크 → 어깨) 확정
 첨부: ① 이 티켓 ② `HT2_SPEC_v1.3.md`(규격서 v1.3) ③ `validate.mjs`(검사기 v1.3) ④ 분석 자료 md
 
 ## 배경
 
-사용자 확인 결과, 지금 루틴은 준비·마무리가 바이크뿐이라 가동성 준비운동과 스트레칭이 빠져 있다. 규격서 v1.3에서 종목 8개(ex_17~ex_24)를 추가하고, 모든 루틴의 첫 블록과 마지막 블록 규칙을 바꿨다(규격서 3장 매핑표, 4-4 규칙 1·11, 6장 표).
+사용자 확인 결과, 지금 루틴은 준비·마무리가 바이크뿐이라 가동성 준비운동과 스트레칭이 빠져 있다. 규격서 v1.3에서 종목 9개(ex_17~ex_25)를 추가하고, 모든 루틴의 첫 블록과 마지막 블록 규칙을 바꿨다(규격서 3장 매핑표, 4-4 규칙 1·11, 6장 표).
 또 사용자 요청으로 자전거 상표 이름을 쓰지 않는다. "실내자전거"라고만 쓴다.
 
-## 할 일 1. data/exercises.json — 8종 추가 (16 → 24종)
+## 할 일 1. data/exercises.json — 9종 추가 (16 → 25종)
 
 | ID | 종목 | category · mode | 핵심 조건 |
 | --- | --- | --- | --- |
@@ -20,8 +20,9 @@
 | ex_22_supine_hamstring_band_stretch | 누워서 밴드 햄스트링 스트레칭 | cooldown · time, 좌우 | 저항밴드를 발바닥 중앙에 걸고 밴드 끝을 손목에 감는다. 발목 중립, 발가락을 몸 쪽으로 꺾지 않는다 |
 | ex_23_wall_chest_stretch | 벽 가슴 스트레칭 | cooldown · time, 좌우 | 손바닥과 아래팔을 어깨 높이 아래에서 벽에 대고 몸을 반대로 돌린다. 어깨 앞 통증이면 손 위치를 낮춘다 |
 | ex_24_massage_ball_upper_back | 벽에 기대 마사지볼 등 풀기 | cooldown · time | 서서 등 위쪽(견갑골 사이)과 벽 사이에 마사지볼을 두고 무릎을 살짝 굽혀 위아래로 굴린다. 손 부담 없음, 척추 위는 피한다 |
+| ex_25_supine_heel_slide | 누워서 발뒤꿈치 미끄러뜨리기 | warmup · reps, 좌우 | 누워서 발뒤꿈치를 바닥에 댄 채 엉덩이 쪽으로 천천히 끌어 무릎을 굽혔다 편다. 통증 없는 범위까지만, 체중이 실리지 않는 무릎 데우기. knee는 moderate + rightKnee 대처법 |
 
-- pattern: ex_17~ex_20은 `mobility`, ex_21~ex_23은 `stretch`, ex_24는 `release`.
+- pattern: ex_17~ex_20, ex_25는 `mobility`, ex_21~ex_23은 `stretch`, ex_24는 `release`.
 - load: 모두 `band` 또는 `bodyweight`, suggestedKg는 null.
 - defaults 시작값: 준비 동작은 sets 1, reps [8, 15], restSec 0~10. 스트레칭은 sets 1, durationSec 30(좌우), restSec 0. ex_24는 60초.
 - tempo: 준비 동작은 activeSec 1~2, peakHoldSec 0.5~1, returnSec 1~2. 스트레칭은 들어가는 동작 2초, 유지 4초 등 한 바퀴 4~8초(GIF는 천천히 들어갔다 나오는 루프).
@@ -32,7 +33,7 @@
 
 규격서 v1.3 6장 표대로 바꾼다.
 
-- 첫 블록(warmup): 바이크 2~3분 + ex_17~ex_20 중 2종. straight 형식, 4분 이상.
+- 첫 블록(warmup) 순서: **ex_25 → ex_20 → 바이크(ex_16) 2~3분**, 상체 날(Day 1·4)은 그 뒤에 ex_17·ex_18·ex_19 중 1~2종. straight 형식, 4분 이상. 무릎·고관절을 먼저 움직이고 페달을 밟는다.
 - 마지막 블록(cooldown): ex_21~ex_24 중 2종 이상, 3분 이상. 바이크만으로 끝내지 않는다.
 - 38~42분은 그대로. 넘치면 피니셔·인터벌 라운드부터 줄인다.
 
@@ -46,6 +47,6 @@
 
 ## 확인 방법과 출력 형식
 
-- 첨부한 `validate.mjs`(v1.3)를 `tools/validate.mjs`에 두고 `node tools/validate.mjs` → "통과". 지금 저장소 데이터는 이 검사기에서 22건이 걸린다(정상: 이번 티켓으로 고칠 부분).
+- 첨부한 `validate.mjs`(v1.3)를 `tools/validate.mjs`에 두고 `node tools/validate.mjs` → "통과". 지금 저장소 데이터는 이 검사기에서 30건이 걸린다(정상: 이번 티켓으로 고칠 부분).
 - 자체 테스트 FINAL PASS.
 - 출력: `data/exercises.json`, `data/routines.json`, `handoff/test.mjs`를 zip 하나로. 요약에 검사기 출력 전문과 루틴별 준비·마무리 구성.
