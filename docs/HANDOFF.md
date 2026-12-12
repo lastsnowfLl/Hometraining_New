@@ -1,5 +1,9 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-12 — T17-G 발행 (Claude)
+
+- 사용자: 슈퍼세트 번갈아 진행이 헷갈림 → 설명 후 '슈퍼세트 유지 + 화면 표시' 선택. T17-G(운동 화면 짝·바퀴 줄, PlateBar '바퀴', 휴식 안내, 자세 보기 안내). core 변경 없음.
+
 ## 2026-12-12 — T16-G 통합 (Claude)
 
 - js/app.js(시작 가드 시트, try/catch, 토스트, 실제 core만 로드), css/style.css. index.html 변경 없음(CSP·pwa.js 유지 확인).
