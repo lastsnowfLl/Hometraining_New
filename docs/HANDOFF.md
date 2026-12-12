@@ -1,5 +1,10 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-12 — T8-G 키프레임 6종 통합 (Claude)
+
+- ex_26~ex_31 18장 통과 → GIF 6종(0.4~0.63MB). GIF 총 31종(ex_01~ex_31 전부), 남은 그림은 ex_32~ex_39(T12-G).
+- 참고: ex_31은 손이 슬링 줄을 가볍게 감싸고, ex_26은 손이 어깨 위 밴드를 받치는 모양. 체중·저항은 팔꿈치·어깨에 실리는 구도라 통과(ex_31은 사용자 확인 구도).
+
 ## 2026-12-12 — T12-C 통합 (Claude)
 
 - 적용: data/exercises.json(39종), data/routines.json(7개), js/core/data.js·stats.js·storage.js, docs/handoff/T1-C/test.mjs.
