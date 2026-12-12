@@ -1,5 +1,13 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-13 — v2.5 소도구·SNPE 10종 (Claude, 브랜치 feat/props-snpe, 아직 푸시 안 함)
+
+- 사용자 요청: 요가 블럭 240g·420g, 요가 스트랩, 스트레칭 밴드, SNPE 벨트 운동을 루틴에 추가. 선택: '매일 짧게 + 7일차 확대'.
+- 적용: 규격 v2.5·v2.5.1(ARCHITECTURE 7장, 실제 상품 반영), 검사 규칙 12, 스키마·test.mjs 49종(d2b9c60) → GPT T20-C 데이터·루틴(c49753b) → GPT T20-C1 문구 보정(e209460) → Gemini 그림 1차 중 통과 5종 GIF(4b2f83d).
+- 확인(실제 결과): validate.mjs 통과, test.mjs FINAL PASS GROUPS 33, 기존 39종 변화 없음, 예상 시간 Day1~6 61.6~64.3분·Day7 33.9분. GIF 5종 접촉 시트로 확인.
+- 통합 예외: Gemini 그림이 2048px로 와서 assets/frames/ex_4*/ 를 1024px로 줄여 저장(내용 변경 없음, 저장소 용량 때문).
+- 남음: ① Gemini 재작업 T20-G1(ex_40 3장, ex_42 peak, ex_47 start·active, ex_48·49 peak) → GIF 조립. 그림이 없는 5종은 화면에서 그림 자리 대체 표시(components.js onerror). ② 390·320px 화면 운동 흐름 확인 ③ 사용자 확인 후 푸시·PR, 'main 병합 승인' 후 sw.js VERSION ht2-3·GIF 캐시 이름 변경·배포.
+
 ## 2026-12-12 — main 병합·운영 배포 (Claude, 사용자 'main 병합 승인')
 
 - 사용자: "이전 버전은 완전히 지우고 main 병합 승인". legacy/ 폴더(v21 앱, 19MB) 삭제. 참조 정리: sw.js(legacy 경로 예외 제거, 옛 legacy 캐시도 정리 대상), README, CLAUDE.md, ARCHITECTURE 폴더 구조. 예전 코드는 git 72679b2에서 찾을 수 있음.
