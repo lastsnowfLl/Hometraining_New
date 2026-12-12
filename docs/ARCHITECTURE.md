@@ -55,8 +55,7 @@ Hometraining_New/                   ← 브랜치 rebuild/v2
 ├─ assets/gifs/{ID}.gif · {ID}.jpg  [Claude] 완성 GIF · 첫 장면
 ├─ assets/fonts/                    [Claude] 숫자 글꼴(Archivo Black, OFL)
 ├─ tools/                           [Claude] make_gif.py, validate.mjs
-├─ docs/                            [Claude] 규격서·디자인 가이드·시안·티켓
-└─ legacy/                          기존 앱(v21) 보관. 이전 기록 키 `ht-plan-v1` 확인용
+└─ docs/                            [Claude] 규격서·디자인 가이드·시안·티켓
 ```
 
 화면 이동은 해시 라우팅: `#/home`, `#/run`, `#/done`, `#/calendar`(v2.2), `#/history`. 모든 경로는 상대경로(앞에 `/` 없이).

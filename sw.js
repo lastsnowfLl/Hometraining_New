@@ -2,7 +2,7 @@
 // 앱 파일을 고친 뒤 배포할 때는 VERSION을 올린다. 그래야 휴대폰에 새 버전이 반영된다.
 // 원칙(기존 v21과 같음):
 //  - 캐시 이름은 PREFIX + 버전 + '@' + 이 앱 경로. 지울 때도 이 앱 경로의 캐시만 지운다.
-//    (legacy/ 보관본은 경로가 달라 '@/…/legacy/'로 끝나므로 건드리지 않는다)
+//    (예전 v21 보관본 legacy/는 2026-12-12 사용자 요청으로 삭제. 그 경로의 옛 캐시도 이 앱 것으로 보고 지운다)
 //  - 이 앱 경로 밖의 요청, 다른 출처 요청은 손대지 않는다.
 //  - 정상(200, 같은 출처) 응답만 저장한다.
 const VERSION = 'ht2-2';
@@ -46,10 +46,10 @@ const okToStore = (res) => res && res.ok && res.status === 200 && res.type === '
 // 지워도 되는 캐시인지: 이 앱 경로가 붙은 이름이거나, 경로 없는 아주 옛날 이름이면서 안의 항목이 전부 이 앱 경로 안일 때만
 async function isOwnCache(k) {
   if (!k.startsWith(PREFIX)) return false;
-  if (k.includes('@')) return k.endsWith('@' + SCOPE);
+  if (k.includes('@')) return k.endsWith('@' + SCOPE) || k.endsWith('@' + SCOPE + 'legacy/');
   const reqs = await (await caches.open(k)).keys();
   const base = self.location.origin + SCOPE;
-  return reqs.length > 0 && reqs.every((r) => r.url.startsWith(base) && !r.url.startsWith(base + 'legacy/'));
+  return reqs.length > 0 && reqs.every((r) => r.url.startsWith(base));
 }
 
 self.addEventListener('install', (e) => {
@@ -76,7 +76,6 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin || !url.pathname.startsWith(SCOPE)) return;
-  if (url.pathname.startsWith(SCOPE + 'legacy/')) return;          // 보관본은 자기 캐시를 쓴다
 
   // 앱 화면: 인터넷이 되면 최신본, 안 되면 저장본
   if (req.mode === 'navigate') {
