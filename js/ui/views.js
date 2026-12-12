@@ -186,7 +186,7 @@ function pickNextRoutine(routines, records) {
 // ---------------------------------------------------------------------
 // 1. 홈 화면 (#/home)
 // ---------------------------------------------------------------------
-export function renderHomeView(container, { core, data, activeSession, onStartRoutine, onResume }) {
+export function renderHomeView(container, { core, data, activeSession, onStartRoutine, onResume, onCancelWorkout }) {
   container.innerHTML = '';
 
   const records = core.getRecords();
@@ -209,7 +209,8 @@ export function renderHomeView(container, { core, data, activeSession, onStartRo
   // 진행 중 운동 이어하기 한 줄
   if (activeSession) {
     const cur = activeSession.current();
-    const activeRoutine = data.routines.find((r) => r.id === activeSession.routineId);
+    const activeRid = activeSession.routineId || (typeof core.getActive === 'function' ? core.getActive()?.routineId : null);
+    const activeRoutine = data.routines.find((r) => r.id === activeRid);
     const activeDay = activeRoutine ? activeRoutine.day : 1;
     const remainSets = Math.max(0, (cur.progress?.total || 0) - (cur.progress?.done || 0));
 
@@ -225,7 +226,26 @@ export function renderHomeView(container, { core, data, activeSession, onStartRo
       <span class="resume-banner-cta">이어하기</span>
     `;
     banner.addEventListener('click', onResume);
-    scrollArea.appendChild(banner);
+    // v2.4.2(Claude): 홈에서 바로 취소
+    const row = document.createElement('div');
+    row.className = 'resume-row';
+    row.dataset.day = String(activeDay);
+    const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.className = 'btn-text btn-text-warn resume-cancel';
+    cancelBtn.textContent = '취소';
+    cancelBtn.addEventListener('click', () => {
+      const n = typeof activeSession.completedSets === 'function' ? activeSession.completedSets().length : 0;
+      openConfirmSheet({
+        title: '진행 중인 운동을 취소할까요?',
+        body: n > 0 ? `${activeRoutine ? activeRoutine.name : '이 운동'}에서 한 ${n}세트는 기록에 남지 않아요.` : '기록 없이 지웁니다.',
+        confirmLabel: '취소하기',
+        danger: true,
+        onConfirm: () => onCancelWorkout && onCancelWorkout()
+      });
+    });
+    row.append(banner, cancelBtn);
+    scrollArea.appendChild(row);
   }
 
   // 이번 주 요약 (v2.0: 주 7일 순환, done / 7 고정 표시)

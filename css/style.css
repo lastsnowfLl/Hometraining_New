@@ -1857,3 +1857,17 @@ button.calendar-cell:active {
 /* v2.4.1: 기록 머리 버튼이 좁은 화면에서 잘리지 않게 줄바꿈 */
 .history-header { flex-wrap: wrap; row-gap: var(--s-2); }
 .history-backup-actions { flex-wrap: wrap; gap: var(--s-2); }
+/* v2.4.2: 홈 진행 중 운동 줄 — 이어하기 + 취소 */
+.resume-row {
+  display: flex;
+  align-items: stretch;
+  background-color: var(--c-graphite);
+  border-bottom: 1px solid var(--c-line);
+}
+.resume-row .resume-banner { flex: 1; border-bottom: none; min-width: 0; }
+.resume-cancel {
+  flex: none;
+  padding: 0 var(--s-4);
+  font-size: var(--t-small);
+  min-height: 48px;
+}

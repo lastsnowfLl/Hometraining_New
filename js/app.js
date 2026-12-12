@@ -512,7 +512,11 @@ function renderCurrentRoute() {
     data,
     activeSession,
     onStartRoutine: handleStartRoutine,
-    onResume: handleResume
+    onResume: handleResume,
+    onCancelWorkout: async () => {
+      if (!activeSession && core.resumeSession) activeSession = await core.resumeSession();
+      await handleCancelWorkout();
+    }
   });
 }
 
