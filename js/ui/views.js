@@ -625,22 +625,54 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
         else session.skipRest();
       },
       onFinishEarly: onGoDone,
-      canUndo: typeof session.canUndo === 'function' && session.canUndo(),
+      canUndo: typeof session.canGoBack === 'function' ? session.canGoBack() : (typeof session.canUndo === 'function' && session.canUndo()),
       onUndo: onUndoSet,
       setCount: typeof session.completedSets === 'function' ? session.completedSets().length : 0,
       onRestart: onRestartWorkout,
       onCancel: onCancelWorkout
     });
   };
-  // v2.4(Claude): 방금 세트 되돌리기 작은 버튼
+  // v2.4.1(Claude): 화면에 늘 보이는 '이전 단계' · '운동 취소'
   const makeUndoBtn = () => {
-    if (!onUndoSet || typeof session.canUndo !== 'function' || !session.canUndo()) return null;
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'btn-text undo-set-btn';
-    b.textContent = '방금 세트 되돌리기';
-    b.addEventListener('click', onUndoSet);
-    return b;
+    const row = document.createElement('div');
+    row.className = 'run-quick-actions';
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'btn-text run-quick-back';
+    back.textContent = '← 이전 단계';
+    const canBack = typeof session.canGoBack === 'function' && session.canGoBack();
+    back.disabled = !canBack;
+    back.addEventListener('click', () => onUndoSet && onUndoSet());
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'btn-text btn-text-warn run-quick-cancel';
+    cancel.textContent = '운동 취소';
+    cancel.addEventListener('click', () => {
+      const n = typeof session.completedSets === 'function' ? session.completedSets().length : 0;
+      openConfirmSheet({
+        title: '이 운동을 취소할까요?',
+        body: n > 0 ? `지금까지 한 ${n}세트는 기록에 남지 않아요.` : '기록 없이 홈으로 돌아갑니다.',
+        confirmLabel: '취소하고 홈으로',
+        danger: true,
+        onConfirm: () => onCancelWorkout && onCancelWorkout()
+      });
+    });
+    const restart = document.createElement('button');
+    restart.type = 'button';
+    restart.className = 'btn-text run-quick-restart';
+    restart.textContent = '처음부터';
+    restart.addEventListener('click', () => {
+      const n = typeof session.completedSets === 'function' ? session.completedSets().length : 0;
+      openConfirmSheet({
+        title: '처음부터 다시 할까요?',
+        body: n > 0 ? `지금까지 한 ${n}세트는 기록에 남지 않고, 이 루틴을 처음부터 시작합니다.` : '이 루틴을 처음부터 시작합니다.',
+        confirmLabel: '처음부터 다시',
+        danger: true,
+        onConfirm: () => onRestartWorkout && onRestartWorkout()
+      });
+    });
+    row.append(back, restart, cancel);
+    return row;
   };
 
   // [휴식 상태]
@@ -869,8 +901,7 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
     titleRow.appendChild(badge);
   }
   titleGroup.appendChild(titleRow);
-  const undoReady = phase === 'ready' ? makeUndoBtn() : null;
-  if (undoReady) titleGroup.appendChild(undoReady);
+  titleGroup.appendChild(makeUndoBtn());
   body.appendChild(titleGroup);
 
   // 큰 목표 숫자 + PlateBar
@@ -1276,6 +1307,28 @@ export function renderHistoryView(container, { core, data, focusRecordId = null,
     statusBox.style.display = 'block';
   };
 
+  // v2.4.1(Claude): 초기화 — 기록 화면 위쪽에 늘 보임, 두 번 확인
+  const resetBtn = document.createElement('button');
+  resetBtn.type = 'button';
+  resetBtn.className = 'btn-secondary-compact history-reset-btn';
+  resetBtn.textContent = '초기화';
+  resetBtn.addEventListener('click', () => {
+    const n = (core.getRecords() || []).length;
+    openConfirmSheet({
+      title: '모든 기록을 지울까요?',
+      body: `운동 기록 ${n}개와 진행 중인 운동이 모두 지워지고 되돌릴 수 없어요. 필요하면 먼저 '내보내기'로 백업하세요.`,
+      confirmLabel: '다음',
+      danger: true,
+      onConfirm: () => openConfirmSheet({
+        title: '정말 초기화할까요?',
+        body: '마지막 확인입니다. 소리·진동 설정은 남습니다.',
+        confirmLabel: '모두 지우기',
+        danger: true,
+        onConfirm: () => onResetAll && onResetAll()
+      })
+    });
+  });
+
   const exportBtn = document.createElement('button');
   exportBtn.type = 'button';
   exportBtn.className = 'btn-secondary-compact';
@@ -1313,7 +1366,7 @@ export function renderHistoryView(container, { core, data, focusRecordId = null,
   importBtn.textContent = '가져오기';
   importBtn.addEventListener('click', () => fileInput.click());
 
-  actions.append(exportBtn, importBtn, fileInput);
+  actions.append(exportBtn, importBtn, resetBtn, fileInput);
   header.append(title, actions);
   layout.append(header, statusBox);
 
@@ -1406,30 +1459,6 @@ export function renderHistoryView(container, { core, data, focusRecordId = null,
 
   layout.appendChild(list);
 
-  // v2.4(Claude): 모든 기록 초기화 — 두 번 확인. 먼저 내보내기를 권한다.
-  if (onResetAll) {
-    const resetWrap = document.createElement('div');
-    resetWrap.className = 'history-reset';
-    const resetBtn = document.createElement('button');
-    resetBtn.type = 'button';
-    resetBtn.className = 'btn-text btn-text-warn';
-    resetBtn.textContent = '모든 기록 초기화';
-    resetBtn.addEventListener('click', () => openConfirmSheet({
-      title: '모든 기록을 지울까요?',
-      body: `운동 기록 ${records.length}개와 진행 중인 운동이 모두 지워지고 되돌릴 수 없어요. 필요하면 먼저 위의 '내보내기'로 백업하세요.`,
-      confirmLabel: '다음',
-      danger: true,
-      onConfirm: () => openConfirmSheet({
-        title: '정말 초기화할까요?',
-        body: '마지막 확인입니다. 소리·진동 설정은 남습니다.',
-        confirmLabel: '모두 지우기',
-        danger: true,
-        onConfirm: onResetAll
-      })
-    }));
-    resetWrap.appendChild(resetBtn);
-    layout.appendChild(resetWrap);
-  }
   container.appendChild(layout);
 }
 

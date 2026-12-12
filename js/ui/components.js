@@ -447,7 +447,7 @@ export function openRunMenuSheet({ isPaused, canSkipStep, onTogglePause, onSkipS
       };
 
       add(isPaused ? '재개' : '일시정지', 'btn-secondary', onTogglePause);
-      if (canUndo && onUndo) add('방금 세트 되돌리기', 'btn-secondary', onUndo);
+      if (canUndo && onUndo) add('← 이전 단계', 'btn-secondary', onUndo);
       if (canSkipStep) add('이 종목 건너뛰기', 'btn-secondary', onSkipStep);
       if (setCount > 0) {
         add('저장하고 끝내기', 'btn-secondary', () => openConfirmSheet({

@@ -1833,14 +1833,27 @@ button.calendar-cell:active {
 }
 
 /* v2.4(Claude): 방금 세트 되돌리기 · 모든 기록 초기화 */
-.undo-set-btn {
-  align-self: flex-start;
+.run-quick-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-3);
   margin-top: var(--s-2);
-  color: var(--c-chalk-2);
-  font-size: var(--t-small);
 }
+.run-quick-actions .btn-text {
+  font-size: var(--t-small);
+  min-height: 40px;
+  padding: 0 var(--s-1);
+}
+.run-quick-back { color: var(--c-chalk-2); }
+.run-quick-back:disabled { color: var(--c-chalk-3); opacity: 0.5; }
 .history-reset {
   display: flex;
   justify-content: center;
   padding: var(--s-6, 32px) 0 var(--s-4, 24px);
 }
+.run-quick-restart { color: var(--c-chalk-2); }
+.history-reset-btn { color: var(--c-warn); }
+/* v2.4.1: 기록 머리 버튼이 좁은 화면에서 잘리지 않게 줄바꿈 */
+.history-header { flex-wrap: wrap; row-gap: var(--s-2); }
+.history-backup-actions { flex-wrap: wrap; gap: var(--s-2); }

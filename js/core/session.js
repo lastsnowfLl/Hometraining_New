@@ -164,6 +164,25 @@ function build(a, by) {
       return (a.phase === "rest" && a.stepIndex === i)
         || (a.phase === "ready" && a.stepIndex === i + 1);
     },
+    // 이전 단계로 갈 수 있는지(v2.4.1). 첫 단계 준비 상태에서는 false.
+    canGoBack() {
+      if (closed || a.phase === "done") return false;
+      return session.canUndo() || a.phase === "rest" || a.stepIndex > 0;
+    },
+    // 이전 단계로 돌아간다(v2.4.1). 방금 세트가 있으면 그 세트를 되돌리고,
+    // 휴식 중이면 그 세트를 지우고 같은 단계로, 아니면 바로 앞 단계 준비로 간다(그 단계의 마지막 기록 세트가 있으면 함께 지운다).
+    goBack() {
+      if (!session.canGoBack()) return false;
+      if (session.canUndo()) return !!session.undoLastSet();
+      stop();
+      if (a.phase !== "rest") a.stepIndex = Math.max(0, a.stepIndex - 1);
+      const s = step(), last = a.sets[a.sets.length - 1];
+      if (s && last && last.exerciseId === s.exerciseId && last.setIndex === s.setIndex) a.sets.pop();
+      a.lastSetStepIndex = null;
+      a.phase = "ready";
+      notify();
+      return true;
+    },
     // 방금 완료한 세트를 지우고 그 세트의 준비 상태로 돌아간다(v2.4).
     undoLastSet() {
       if (!session.canUndo()) return null;

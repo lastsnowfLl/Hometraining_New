@@ -344,11 +344,11 @@ async function handleStartRoutine(routineId) {
 
 // v2.4(Claude): 되돌리기 · 처음부터 다시 · 운동 취소 · 모든 기록 초기화
 function handleUndoSet() {
-  if (!activeSession || typeof activeSession.undoLastSet !== 'function') return;
-  const removed = activeSession.undoLastSet();
-  if (removed) {
+  if (!activeSession) return;
+  const ok = typeof activeSession.goBack === 'function' ? activeSession.goBack() : !!activeSession.undoLastSet?.();
+  if (ok) {
     isPaused = false;
-    showToast('세트를 되돌렸어요');
+    showToast('이전 단계로 돌아갔어요');
     renderCurrentRoute();
   }
 }
