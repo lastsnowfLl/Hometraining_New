@@ -392,48 +392,89 @@ export function openPainSheet({ exercise, exercisesById, onSwap }) {
   });
 }
 
-// 9. 실행/휴식 공통 메뉴 시트 (일시정지/재개, 이 종목 건너뛰기, 운동 종료)
-export function openRunMenuSheet({ isPaused, canSkipStep, onTogglePause, onSkipStep, onFinishEarly }) {
+// 9-0. 확인 시트 (confirm() 대신 — 미리보기 창에서도 동작). v2.4 Claude
+export function openConfirmSheet({ title, body = '', confirmLabel, cancelLabel = '계속하기', danger = false, onConfirm }) {
+  openBaseSheet({
+    title,
+    isPain: false,
+    buildBody(panel) {
+      if (body) {
+        const p = document.createElement('p');
+        p.className = 'start-guard-body';
+        p.textContent = body;
+        panel.appendChild(p);
+      }
+      const actions = document.createElement('div');
+      actions.className = 'start-guard-actions';
+      const keep = document.createElement('button');
+      keep.type = 'button';
+      keep.className = 'btn-primary';
+      keep.textContent = cancelLabel;
+      keep.addEventListener('click', closeSheet);
+      const ok = document.createElement('button');
+      ok.type = 'button';
+      ok.className = danger ? 'btn-text btn-text-warn start-guard-discard' : 'btn-secondary';
+      ok.textContent = confirmLabel;
+      ok.addEventListener('click', () => {
+        closeSheet();
+        onConfirm();
+      });
+      actions.append(keep, ok);
+      panel.appendChild(actions);
+    }
+  });
+}
+
+// 9. 실행/휴식 공통 메뉴 시트 (v2.4: 되돌리기·저장하고 끝내기·처음부터 다시·운동 취소)
+export function openRunMenuSheet({ isPaused, canSkipStep, onTogglePause, onSkipStep, onFinishEarly,
+  canUndo = false, onUndo = null, setCount = 0, onRestart = null, onCancel = null }) {
   openBaseSheet({
     title: '운동 메뉴',
     isPain: false,
     buildBody(panel) {
       const wrap = document.createElement('div');
       wrap.className = 'menu-sheet-actions';
-
-      const pauseBtn = document.createElement('button');
-      pauseBtn.type = 'button';
-      pauseBtn.className = 'btn-secondary';
-      pauseBtn.textContent = isPaused ? '재개' : '일시정지';
-      pauseBtn.addEventListener('click', () => {
-        closeSheet();
-        onTogglePause();
-      });
-      wrap.appendChild(pauseBtn);
-
-      if (canSkipStep) {
-        const skipBtn = document.createElement('button');
-        skipBtn.type = 'button';
-        skipBtn.className = 'btn-secondary';
-        skipBtn.textContent = '이 종목 건너뛰기';
-        skipBtn.addEventListener('click', () => {
+      const add = (label, cls, fn) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = cls;
+        b.textContent = label;
+        b.addEventListener('click', () => {
           closeSheet();
-          onSkipStep();
+          fn();
         });
-        wrap.appendChild(skipBtn);
-      }
+        wrap.appendChild(b);
+      };
 
-      const endBtn = document.createElement('button');
-      endBtn.type = 'button';
-      endBtn.className = 'btn-secondary';
-      endBtn.textContent = '운동 종료';
-      endBtn.addEventListener('click', () => {
-        closeSheet();
-        if (confirm('운동을 마치고 완료 화면으로 이동할까요?')) {
-          onFinishEarly();
-        }
-      });
-      wrap.appendChild(endBtn);
+      add(isPaused ? '재개' : '일시정지', 'btn-secondary', onTogglePause);
+      if (canUndo && onUndo) add('방금 세트 되돌리기', 'btn-secondary', onUndo);
+      if (canSkipStep) add('이 종목 건너뛰기', 'btn-secondary', onSkipStep);
+      if (setCount > 0) {
+        add('저장하고 끝내기', 'btn-secondary', () => openConfirmSheet({
+          title: '저장하고 끝낼까요?',
+          body: `지금까지 ${setCount}세트를 기록하고 완료 화면으로 갑니다.`,
+          confirmLabel: '끝내기',
+          onConfirm: onFinishEarly
+        }));
+      }
+      if (onRestart) {
+        add('처음부터 다시', 'btn-secondary', () => openConfirmSheet({
+          title: '처음부터 다시 할까요?',
+          body: setCount > 0 ? `지금까지 한 ${setCount}세트는 기록에 남지 않고, 이 루틴을 처음부터 시작합니다.` : '이 루틴을 처음부터 시작합니다.',
+          confirmLabel: '처음부터 다시',
+          danger: true,
+          onConfirm: onRestart
+        }));
+      }
+      if (onCancel) {
+        add('운동 취소', 'btn-text btn-text-warn', () => openConfirmSheet({
+          title: '이 운동을 취소할까요?',
+          body: setCount > 0 ? `지금까지 한 ${setCount}세트는 기록에 남지 않아요.` : '기록 없이 홈으로 돌아갑니다.',
+          confirmLabel: '취소하고 홈으로',
+          danger: true,
+          onConfirm: onCancel
+        }));
+      }
 
       panel.appendChild(wrap);
     }

@@ -7,6 +7,7 @@ import {
   createThumb,
   openPainSheet,
   openRunMenuSheet,
+  openConfirmSheet,
   formatTimerShort,
   formatElapsed,
   formatRepsRange
@@ -589,7 +590,7 @@ function replacePlateBarUnit(plateBarEl, newUnit) {
 // ---------------------------------------------------------------------
 // 2. 실행 & 휴식 화면 (#/run)
 // ---------------------------------------------------------------------
-export function renderRunView(container, { core, data, session, elapsedMs, isPaused, restTotalMs, onTogglePause, onGoHome, onGoDone }) {
+export function renderRunView(container, { core, data, session, elapsedMs, isPaused, restTotalMs, onTogglePause, onGoHome, onGoDone, onUndoSet, onRestartWorkout, onCancelWorkout }) {
   container.innerHTML = '';
 
   const state = session.current();
@@ -623,8 +624,23 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
         if (typeof session.skipStep === 'function') session.skipStep();
         else session.skipRest();
       },
-      onFinishEarly: onGoDone
+      onFinishEarly: onGoDone,
+      canUndo: typeof session.canUndo === 'function' && session.canUndo(),
+      onUndo: onUndoSet,
+      setCount: typeof session.completedSets === 'function' ? session.completedSets().length : 0,
+      onRestart: onRestartWorkout,
+      onCancel: onCancelWorkout
     });
+  };
+  // v2.4(Claude): 방금 세트 되돌리기 작은 버튼
+  const makeUndoBtn = () => {
+    if (!onUndoSet || typeof session.canUndo !== 'function' || !session.canUndo()) return null;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn-text undo-set-btn';
+    b.textContent = '방금 세트 되돌리기';
+    b.addEventListener('click', onUndoSet);
+    return b;
   };
 
   // [휴식 상태]
@@ -698,6 +714,8 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
         : '다음 세트를 준비하며 숨을 고르세요.';
     }
     body.appendChild(guide);
+    const undoRest = makeUndoBtn();
+    if (undoRest) body.appendChild(undoRest);
 
     // 다음 종목 썸네일 미리보기
     if (next && data.exercisesById[next.exerciseId]) {
@@ -851,6 +869,8 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
     titleRow.appendChild(badge);
   }
   titleGroup.appendChild(titleRow);
+  const undoReady = phase === 'ready' ? makeUndoBtn() : null;
+  if (undoReady) titleGroup.appendChild(undoReady);
   body.appendChild(titleGroup);
 
   // 큰 목표 숫자 + PlateBar
@@ -1230,7 +1250,7 @@ export function renderDoneView(container, { data, session, elapsedMs, onSaved })
 // ---------------------------------------------------------------------
 // 4. 기록 화면 (#/history)
 // ---------------------------------------------------------------------
-export function renderHistoryView(container, { core, data, focusRecordId = null, onStartFirst }) {
+export function renderHistoryView(container, { core, data, focusRecordId = null, onStartFirst, onResetAll }) {
   container.innerHTML = '';
 
   const layout = document.createElement('div');
@@ -1385,6 +1405,31 @@ export function renderHistoryView(container, { core, data, focusRecordId = null,
   });
 
   layout.appendChild(list);
+
+  // v2.4(Claude): 모든 기록 초기화 — 두 번 확인. 먼저 내보내기를 권한다.
+  if (onResetAll) {
+    const resetWrap = document.createElement('div');
+    resetWrap.className = 'history-reset';
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'btn-text btn-text-warn';
+    resetBtn.textContent = '모든 기록 초기화';
+    resetBtn.addEventListener('click', () => openConfirmSheet({
+      title: '모든 기록을 지울까요?',
+      body: `운동 기록 ${records.length}개와 진행 중인 운동이 모두 지워지고 되돌릴 수 없어요. 필요하면 먼저 위의 '내보내기'로 백업하세요.`,
+      confirmLabel: '다음',
+      danger: true,
+      onConfirm: () => openConfirmSheet({
+        title: '정말 초기화할까요?',
+        body: '마지막 확인입니다. 소리·진동 설정은 남습니다.',
+        confirmLabel: '모두 지우기',
+        danger: true,
+        onConfirm: onResetAll
+      })
+    }));
+    resetWrap.appendChild(resetBtn);
+    layout.appendChild(resetWrap);
+  }
   container.appendChild(layout);
 }
 

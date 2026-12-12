@@ -342,6 +342,46 @@ async function handleStartRoutine(routineId) {
   await startNewSession(routineId);
 }
 
+// v2.4(Claude): 되돌리기 · 처음부터 다시 · 운동 취소 · 모든 기록 초기화
+function handleUndoSet() {
+  if (!activeSession || typeof activeSession.undoLastSet !== 'function') return;
+  const removed = activeSession.undoLastSet();
+  if (removed) {
+    isPaused = false;
+    showToast('세트를 되돌렸어요');
+    renderCurrentRoute();
+  }
+}
+
+async function handleRestartWorkout() {
+  const routineId = activeSession ? (core.getActive?.()?.routineId) : null;
+  stopElapsedTicker();
+  await discardCurrentActive();
+  if (routineId) {
+    await startNewSession(routineId);
+    renderCurrentRoute();
+    showToast('처음부터 다시 시작해요');
+  } else {
+    window.location.hash = '#/home';
+  }
+}
+
+async function handleCancelWorkout() {
+  stopElapsedTicker();
+  await discardCurrentActive();
+  showToast('운동을 취소했어요');
+  window.location.hash = '#/home';
+  renderCurrentRoute();
+}
+
+async function handleResetAll() {
+  stopElapsedTicker();
+  await discardCurrentActive();
+  core.clearAllRecords?.();
+  showToast('모든 기록을 지웠어요');
+  renderCurrentRoute();
+}
+
 async function handleResume() {
   try {
     if (!activeSession && core?.resumeSession) {
@@ -413,7 +453,8 @@ function renderCurrentRoute() {
       onStartFirst: () => {
         const first = data.routines.find((r) => r.day === 1) || data.routines[0];
         if (first) handleStartRoutine(first.id);
-      }
+      },
+      onResetAll: handleResetAll
     });
     return;
   }
@@ -437,7 +478,10 @@ function renderCurrentRoute() {
       onGoDone: () => {
         stopElapsedTicker();
         window.location.hash = '#/done';
-      }
+      },
+      onUndoSet: handleUndoSet,
+      onRestartWorkout: handleRestartWorkout,
+      onCancelWorkout: handleCancelWorkout
     });
     return;
   }

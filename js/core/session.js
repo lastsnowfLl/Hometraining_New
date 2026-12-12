@@ -132,6 +132,7 @@ function build(a, by) {
       && (!Number.isFinite(durationSec)
       || durationSec < 0))
       throw new Error("세트 기록 값 오류");
+    a.lastSetStepIndex = a.stepIndex;   // 되돌리기용(Claude, v2.4). 기록에는 들어가지 않는다.
     a.sets.push({
       exerciseId: s.exerciseId,
       setIndex: s.setIndex,
@@ -156,6 +157,26 @@ function build(a, by) {
     },
     completeSet: complete,
     startWork,
+    // 방금 완료한 세트를 되돌릴 수 있는지 확인한다(v2.4).
+    canUndo() {
+      const i = a.lastSetStepIndex;
+      if (closed || !a.sets.length || !Number.isInteger(i)) return false;
+      return (a.phase === "rest" && a.stepIndex === i)
+        || (a.phase === "ready" && a.stepIndex === i + 1);
+    },
+    // 방금 완료한 세트를 지우고 그 세트의 준비 상태로 돌아간다(v2.4).
+    undoLastSet() {
+      if (!session.canUndo()) return null;
+      stop();
+      const removed = a.sets.pop();
+      a.stepIndex = a.lastSetStepIndex;
+      a.lastSetStepIndex = null;
+      a.phase = "ready";
+      const s = step();
+      if (s && s.mode === "reps" && removed.weightKg !== null && removed.weightKg !== undefined) s.weightKg = removed.weightKg;
+      notify();
+      return { ...removed };
+    },
     // 현재 휴식 시간을 연장한다.
     addRest(sec) {
       if (closed || a.phase !== "rest" || !Number.isFinite(sec) || sec <= 0)

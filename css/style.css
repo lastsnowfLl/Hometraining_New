@@ -1831,3 +1831,16 @@ button.calendar-cell:active {
   padding-bottom: var(--s-2);
   border-bottom: 1px solid var(--c-line);
 }
+
+/* v2.4(Claude): 방금 세트 되돌리기 · 모든 기록 초기화 */
+.undo-set-btn {
+  align-self: flex-start;
+  margin-top: var(--s-2);
+  color: var(--c-chalk-2);
+  font-size: var(--t-small);
+}
+.history-reset {
+  display: flex;
+  justify-content: center;
+  padding: var(--s-6, 32px) 0 var(--s-4, 24px);
+}

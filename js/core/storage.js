@@ -100,6 +100,11 @@ export function saveSettings(s) {
   const { weeklyTarget, ...v } = { ...getSettings(), ...s };
   return write(keys.settings, v);
 }
+// 모든 운동 기록과 진행 중 운동을 지운다(v2.4 초기화). 설정(소리·진동)은 남긴다.
+export function clearAllRecords() {
+  localStorage.removeItem(keys.records);
+  localStorage.removeItem(keys.active);
+}
 // 전체 기록을 JSON 백업 Blob으로 반환한다.
 export function exportBackup() {
   return new Blob([JSON.stringify({

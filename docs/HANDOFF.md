@@ -1,5 +1,12 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-12 — v2.4 취소·초기화 직접 구현 (Claude, 사용자 요청)
+
+- 사용자가 "현재 버전에서 추가해 줘"라고 요청해 담당 규칙 예외로 Claude가 직접 수정. **T19-C, T19-G 티켓은 폐기**(보내지 않음). 다음 작업은 이 파일들 위에서 한다.
+- core: js/core/session.js(`canUndo`, `undoLastSet`, 상태에 `lastSetStepIndex` — 기록에는 안 들어감), js/core/storage.js(`clearAllRecords` — 기록·진행 중 삭제, 설정 유지).
+- 화면: js/ui/components.js(`openConfirmSheet`, 운동 메뉴: 일시정지/방금 세트 되돌리기/이 종목 건너뛰기/저장하고 끝내기/처음부터 다시/운동 취소 — confirm() 제거), js/ui/views.js(휴식·준비 화면 '방금 세트 되돌리기', 기록 화면 맨 아래 '모든 기록 초기화' 2단계 확인), js/app.js(handleUndoSet·handleRestartWorkout·handleCancelWorkout·handleResetAll), css/style.css(2개 규칙).
+- 확인(390·320, 오류 0, 브라우저 대화상자 0): 되돌리기 → 같은 세트 준비 + 토스트, 처음부터 다시 → 첫 동작·기록 없음, 운동 취소 → 홈·active/records 없음, 저장하고 끝내기 → 완료 → 저장 → 기록 1, 모든 기록 초기화 → 기록 없음. validate.mjs 통과, FINAL PASS GROUPS 33.
+
 ## 2026-12-12 — T18-G 통합 (Claude)
 
 - js/ui/views.js(getSupersetDisplayName). 확인(390·320, 오류 0): '슈퍼세트 · 인클라인 프레스 ↔ 엎드려 로우 · 1/4바퀴', 휴식 다음 '엎드려 로우', Day 3 '서킷 · 행잉 니 레이즈 → 팔로프 프레스 → 슈퍼맨 풀다운 · 1/3바퀴'. T19-G는 이 views.js 위에서 작업해야 함.
