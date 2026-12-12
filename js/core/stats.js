@@ -57,3 +57,74 @@ export function lastSetOf(records, exerciseId) {
     reps: latest.reps ?? null
   } : null;
 }
+
+// 한국 날짜 기준 월간 달력과 운동 기록 요약을 만든다.
+export function monthCalendar(records, routines, year, month, now = new Date()) {
+  const instant = new Date(now);
+  const today = dateKey(Number.isFinite(+instant) ? instant : new Date());
+  const valid = Number.isInteger(year) && year >= 1 && year <= 9998
+    && Number.isInteger(month) && month >= 1 && month <= 12;
+  if (!valid) {
+    year = Number(today.slice(0, 4));
+    month = Number(today.slice(5, 7));
+  }
+  // UTC 날짜 객체를 달력 좌표로만 사용해 실행 환경의 시간대 영향을 없앤다.
+  const first = new Date(0);
+  first.setUTCFullYear(year, month - 1, 1);
+  first.setUTCHours(0, 0, 0, 0);
+  const next = new Date(first);
+  next.setUTCMonth(next.getUTCMonth() + 1);
+  const cursor = new Date(first);
+  cursor.setUTCDate(cursor.getUTCDate() - (cursor.getUTCDay() + 6) % 7);
+  const routineMap = new Map((Array.isArray(routines) ? routines : [])
+    .filter(r => r && typeof r.id === 'string').map(r => [r.id, r]));
+  const grouped = new Map();
+  const rows = valid && Array.isArray(routines) ? list(records) : [];
+  // 종료 시각 순서로 정렬하고 날짜별 표시 데이터를 구성한다.
+  for (const s of (Array.isArray(rows) ? rows : []).filter(s =>
+    s && Number.isFinite(Date.parse(s.endedAt))).slice().sort((a, b) =>
+    Date.parse(a.endedAt) - Date.parse(b.endedAt))) {
+    const date = dateKey(new Date(s.endedAt));
+    const r = routineMap.get(s.routineId);
+    const sessions = grouped.get(date) ?? [];
+    sessions.push({
+      id: s.id,
+      routineId: s.routineId,
+      name: r?.name ?? '이전 루틴',
+      day: r?.day ?? null,
+      kind: r?.kind ?? null,
+      startedAt: s.startedAt,
+      endedAt: s.endedAt,
+      setCount: Array.isArray(s.sets) ? s.sets.length : 0
+    });
+    grouped.set(date, sessions);
+  }
+  const summary = { total: 0, strength: 0, cardio: 0, recovery: 0,
+    activeDays: 0, longestStreak: 0 };
+  const weeks = [];
+  let streak = 0;
+  // 마지막 주 일요일까지 채우되 월간 통계는 해당 월만 집계한다.
+  while (cursor < next) {
+    const week = [];
+    for (let i = 0; i < 7; i++) {
+      const date = cursor.toISOString().slice(0, 10);
+      const inMonth = cursor >= first && cursor < next;
+      const sessions = grouped.get(date) ?? [];
+      week.push({ date, day: cursor.getUTCDate(), inMonth,
+        isToday: date === today, isFuture: date > today, sessions });
+      if (inMonth) {
+        summary.total += sessions.length;
+        for (const s of sessions) {
+          if (['strength', 'cardio', 'recovery'].includes(s.kind)) summary[s.kind]++;
+        }
+        if (sessions.length) {
+          summary.activeDays++;
+          summary.longestStreak = Math.max(summary.longestStreak, ++streak);
+        } else streak = 0;
+      }
+      cursor.setUTCDate(cursor.getUTCDate() + 1);
+    }
+    weeks.push(week);
+  }
+  return { year, month, weeks, summary };
+}

@@ -1,5 +1,11 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-12 — T15-C 통합 (Claude)
+
+- js/core/stats.js(monthCalendar), js/core/index.js(공개), docs/handoff/T1-C/test.mjs. validate.mjs 통과, FINAL PASS GROUPS 29.
+- 직접 확인: 2026-12 → 5주, 첫 칸 11-30, UTC 16:30 기록 → 12-13 칸·isToday, 이전 루틴 → name '이전 루틴'·day null·종류별 미집계, 잘못된 월(13) → 빈 요약. 반환 형식 규격서 v2.2와 일치.
+- 달력 화면 연결 검증은 T15-G 대기.
+
 ## 2026-12-12 — v2.2 월간 달력 설계 (Claude)
 
 - 사용자 요청: 별도 달력에서 운동 완료 여부 표시. 규격서 v2.2(`#/calendar`, core `monthCalendar(records, routines, year, month, now)`, 한국 시간 기준, 월요일 시작). 티켓 T15-C(core), T15-G(화면·하단 탭 3칸).

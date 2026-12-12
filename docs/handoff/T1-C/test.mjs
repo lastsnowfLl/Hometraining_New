@@ -9,16 +9,16 @@ await test('expired rest recovery',async()=>{let s=await c.startSession(routines
 await test('KST week',()=>{const r=[{endedAt:'2026-12-06T14:59:59Z',routineId:'a'},{endedAt:'2026-12-06T15:00:00Z',routineId:'b'},{endedAt:'2026-12-07T01:00:00Z',routineId:'b'}];assert.equal(c.weeklyProgress(r,4,new Date('2026-12-12T00:00:00Z')).done,2)});
 await test('timer completion',async()=>{let done=0;const t=c.createTimer({onDone:()=>done++});t.start(30);await new Promise(r=>setTimeout(r,300));assert.equal(done,1);assert.equal(t.state().remainingMs,0)});
 await test('corruption recovery',()=>{m.set('ht2.records','bad');assert.deepEqual(c.getRecords(),[]);assert([...m.keys()].some(k=>k.startsWith('ht2.records.broken-')))});console.log('PASS GROUPS',count);
-await test('beep 3/2/1 and automatic work completion',async()=>{let s=await c.startSession(routines[2].id);skipTo(s,exercises[15].id);let a=c.getActive();a.steps[a.stepIndex].durationSec=3;a.steps[a.stepIndex].restAfterSec=0;c.saveActive(a);s=await c.resumeSession();const beeps=[];s.on('beep',v=>beeps.push(v));s.startWork();await new Promise(r=>setTimeout(r,3350));assert.deepEqual(beeps,[3,2,1]);assert.equal(s.current().phase,'ready');assert.equal(c.getActive().sets[0].durationSec,3);s.abandon()});
+await test('beep 3/2/1 and automatic work completion',async()=>{let s=await c.startSession('day3_cardio_core');skipTo(s,exercises[15].id);let a=c.getActive();a.steps[a.stepIndex].durationSec=3;a.steps[a.stepIndex].restAfterSec=0;c.saveActive(a);s=await c.resumeSession();const beeps=[];s.on('beep',v=>beeps.push(v));s.startWork();await new Promise(r=>setTimeout(r,3350));assert.deepEqual(beeps,[3,2,1]);assert.equal(s.current().phase,'ready');assert.equal(c.getActive().sets[0].durationSec,3);s.abandon()});
 await test('zero-rest auto-start same block',async()=>{let s=await c.startSession(routines[2].id);while(s.current().step.blockType==='warmup')s.skipStep();let a=c.getActive();const idx=a.stepIndex;a.steps[idx].durationSec=1;a.steps[idx+1].durationSec=10;c.saveActive(a);s=await c.resumeSession();s.startWork();await new Promise(r=>setTimeout(r,1300));assert.equal(s.current().phase,'work');assert.equal(s.current().step.index,idx+1);s.abandon()});
 await test('completedSets returns defensive copies before finish and after recovery',async()=>{let s=await c.startSession(routines[0].id);assert.deepEqual(s.completedSets(),[]);skipTo(s,exercises[0].id);s.completeSet({weightKg:5,reps:11});const sets=s.completedSets();assert.equal(sets.length,1);assert.equal(sets[0].reps,11);sets[0].reps=999;sets.push({});assert.equal(s.completedSets().length,1);assert.equal(s.completedSets()[0].reps,11);s=await c.resumeSession();assert.equal(s.completedSets()[0].reps,11);s.skipRest();s.skipStep();assert.equal(s.completedSets().length,1);const record=s.finish();assert.deepEqual(s.completedSets(),record.sets)});
 await test('warmup and cooldown rules',()=>routines.forEach(r=>{
  const first=r.blocks[0], last=r.blocks.at(-1), steps=c.flattenRoutine(r,by);
  assert.equal(first.format,'straight'); assert.equal(last.format,'straight');
- assert.deepEqual(first.items.slice(0,2).map(i=>i.exerciseId),[exercises[24].id,exercises[19].id]);
- const usesBike=r.blocks.some(b=>b.items.some(i=>i.exerciseId===exercises[15].id)); assert.equal(usesBike,r.kind==='cardio');
- if(r.kind==='cardio'){assert.equal(first.items[2].exerciseId,exercises[15].id);assert(first.items[2].durationSec>=120&&first.items[2].durationSec<=300);}
- if([1,4,6].includes(r.day))assert(first.items.slice(3).some(i=>exercises.slice(16,19).some(e=>e.id===i.exerciseId)));
+ const expected = [1,4,6].includes(r.day) ? [[25,8],[20,8],[19,8],[17,15],[18,12]] : [2,5].includes(r.day) ? [[25,10],[20,10],[12,12],[27,10]] : r.day===7 ? [[25,10],[20,10],[19,10],[18,12]] : [[25,8],[20,8],[16,300]];
+ assert.deepEqual(first.items.map(i=>i.exerciseId),expected.map(([n])=>exercises[n-1].id));
+ first.items.forEach((i,j)=>{assert.equal(i.sets,1);assert.equal(i.restSec,0);if(expected[j][0]===16)assert.equal(i.durationSec,300);else assert.deepEqual(i.reps,[expected[j][1],expected[j][1]]);});
+ if(r.day!==3)assert(!steps.some(s=>s.exerciseId===exercises[15].id));
  assert.equal(last.type,'cooldown');assert(new Set(last.items.map(i=>i.exerciseId)).size>=2);
  assert(last.items.every(i=>by[i.exerciseId].category=== "cooldown"));
  assert(c.estimateMinutes(steps.filter(s=>s.blockType==='warmup'),by)>=4);
@@ -59,5 +59,61 @@ await test('1320 second timed step through deadline',async()=>{
   offset=660000;await new Promise(r=>setTimeout(r,300));assert(s.current().remainingMs>659000);assert.equal(s.current().phase,'work');
   offset=1320001;await new Promise(r=>setTimeout(r,300));assert.equal(s.completedSets().at(-1).durationSec,1320);assert.notEqual(s.current().phase,'work');
  } finally {Date.now=realNow;s.abandon();}
+});
+// T15-C: 월간 달력의 날짜, 집계, 경계 조건을 검증한다.
+const calendarNow = new Date('2026-12-12T16:30:00Z');
+const calendarRecord = (id, endedAt, routineId = routines[0].id) =>
+  ({ id, endedAt, routineId, sets: [{}, {}] });
+const calendar = (records = [], year = 2026, month = 12) =>
+  c.monthCalendar(records, routines, year, month, calendarNow);
+const cell = (cal, date) => cal.weeks.flat().find(d => d.date === date);
+await test('calendar Monday start and adjacent month', () => {
+  const cal = calendar([calendarRecord('prev', '2026-11-30T00:00:00Z')]);
+  assert.equal(cal.weeks[0][0].date, '2026-11-30');
+  assert.equal(cal.weeks[0][0].inMonth, false);
+  assert.equal(cal.weeks[0][0].sessions.length, 1);
+  assert.equal(cell(cal, '2026-12-01').inMonth, true);
+  assert.equal(cal.summary.total, 0);
+});
+await test('calendar KST midnight and today flags', () => {
+  const cal = calendar([calendarRecord('a', '2026-12-12T16:30:00Z')]);
+  assert.equal(cell(cal, '2026-12-12').sessions.length, 0);
+  assert.equal(cell(cal, '2026-12-13').sessions[0].id, 'a');
+  assert.equal(cell(cal, '2026-12-13').isToday, true);
+  assert.equal(cell(cal, '2026-12-14').isFuture, true);
+  assert.equal(cell(cal, '2026-12-13').sessions[0].setCount, 2);
+});
+await test('calendar two sessions sorted on one day', () => {
+  const cal = calendar([calendarRecord('b', '2026-12-12T09:00:00Z', routines[2].id),
+    calendarRecord('a', '2026-12-12T01:00:00Z')]);
+  assert.deepEqual(cell(cal, '2026-12-12').sessions.map(s => s.id), ['a', 'b']);
+  assert.equal(cal.summary.total, 2);
+  assert.equal(cal.summary.activeDays, 1);
+  assert.equal(cal.summary.strength, 1);
+  assert.equal(cal.summary.cardio, 1);
+});
+await test('calendar longest streak within month', () => {
+  const cal = calendar([10, 11, 12, 15].map(d =>
+    calendarRecord(String(d), `2026-12-${d}T00:00:00Z`)));
+  assert.equal(cal.summary.longestStreak, 3);
+});
+await test('calendar unknown routine', () => {
+  const cal = calendar([calendarRecord('old', '2026-12-12T01:00:00Z', 'old')]);
+  const s = cell(cal, '2026-12-12').sessions[0];
+  assert.equal(s.name, '이전 루틴'); assert.equal(s.day, null); assert.equal(s.kind, null);
+  assert.deepEqual(cal.summary, {total:1,strength:0,cardio:0,recovery:0,
+    activeDays:1,longestStreak:1});
+});
+await test('calendar four and six week months', () => {
+  assert.equal(calendar([], 2027, 2).weeks.length, 4);
+  assert.equal(calendar([], 2026, 3).weeks.length, 6);
+  assert.equal(calendar([], 2024, 2).weeks.flat().filter(d => d.inMonth).length, 29);
+});
+await test('calendar empty and invalid month', () => {
+  const cal = calendar([calendarRecord('a', '2026-12-12T01:00:00Z')], 2026, 13);
+  assert.equal(cal.month, 12); assert.equal(cal.year, 2026);
+  assert(cal.weeks.flat().every(d => d.sessions.length === 0));
+  assert.equal(calendar(null).summary.total, 0);
+  assert.equal(c.monthCalendar(null, null, 2026, 12, calendarNow).summary.total, 0);
 });
 console.log('FINAL PASS GROUPS',count);
