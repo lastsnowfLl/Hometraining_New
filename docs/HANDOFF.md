@@ -1,5 +1,9 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-12 — T14-G 통합 (Claude)
+
+- ex_33(인클라인 벤치 가슴 지지, 발바닥 전체), ex_37(골반 단계적 상승, 팔꿈치·발 옆면 지지) 통과 → GIF. **39종 GIF 모두 완료.**
+
 ## 2026-12-12 — T15-C 통합 (Claude)
 
 - js/core/stats.js(monthCalendar), js/core/index.js(공개), docs/handoff/T1-C/test.mjs. validate.mjs 통과, FINAL PASS GROUPS 29.
