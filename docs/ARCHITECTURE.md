@@ -1,6 +1,6 @@
 # HT2 공통 규격서 v1.4 (홈트 PWA 재제작)
 
-작성: Claude (PM·테크 리드) · 2026-12-12 · v1.1: 디자인 기준(`docs/DESIGN.md`, `css/tokens.css`) 추가, 루틴 이름 형식 정리 · v1.2: 통합 검증 결과 반영(완료 세트 조회 함수, 비율 단위, 출처 URL null 허용) · v1.3: 준비·마무리 운동 9종(ex_17~ex_25) 추가, 준비운동은 하체·고관절 가동성 → 바이크 → (상체 날) 어깨 준비 순서, 스트레칭 마무리 필수 · **v2.1: 실내자전거는 유산소 날(Day 3)에만. 다른 날 준비운동은 가동성·밴드 동작으로** · **v2.0: 주 7일 순환(근력 5 · 유산소 1 · 스트레칭 1), 회당 약 60분, 종목 39종(ex_32~ex_39 추가), 루틴 `kind` 필수, 주간 목표 7칸 고정** · v1.5(폐기): 추가 루틴 '가벼운 유산소' · v1.4.1: 사용자 허용으로 루틴 시간 상한 42 → 45분 · v1.4: 근력 보강 6종(ex_26~ex_31: 햄스트링·허벅지 앞·위에서 당기기·이두·코어 2, ex_31은 암 슬링 행잉 니 레이즈) 추가, 장비에 암 슬링 추가, `progression` 필드 추가
+작성: Claude (PM·테크 리드) · 2026-12-12 · v1.1: 디자인 기준(`docs/DESIGN.md`, `css/tokens.css`) 추가, 루틴 이름 형식 정리 · v1.2: 통합 검증 결과 반영(완료 세트 조회 함수, 비율 단위, 출처 URL null 허용) · v1.3: 준비·마무리 운동 9종(ex_17~ex_25) 추가, 준비운동은 하체·고관절 가동성 → 바이크 → (상체 날) 어깨 준비 순서, 스트레칭 마무리 필수 · **v2.2: 월간 달력 화면 `#/calendar`, `monthCalendar()`** · **v2.1: 실내자전거는 유산소 날(Day 3)에만. 다른 날 준비운동은 가동성·밴드 동작으로** · **v2.0: 주 7일 순환(근력 5 · 유산소 1 · 스트레칭 1), 회당 약 60분, 종목 39종(ex_32~ex_39 추가), 루틴 `kind` 필수, 주간 목표 7칸 고정** · v1.5(폐기): 추가 루틴 '가벼운 유산소' · v1.4.1: 사용자 허용으로 루틴 시간 상한 42 → 45분 · v1.4: 근력 보강 6종(ex_26~ex_31: 햄스트링·허벅지 앞·위에서 당기기·이두·코어 2, ex_31은 암 슬링 행잉 니 레이즈) 추가, 장비에 암 슬링 추가, `progression` 필드 추가
 이 문서는 Gemini·ChatGPT가 함께 따르는 단일 기준이다. 우선순위: **작업 티켓 > 이 규격서 > ArielYu_Fit 분석 자료**.
 분석 자료 5장의 "AI별 작업 지시서"는 이 규격서로 대체되었으니 따르지 않는다.
 
@@ -59,7 +59,7 @@ Hometraining_New/                   ← 브랜치 rebuild/v2
 └─ legacy/                          기존 앱(v21) 보관. 이전 기록 키 `ht-plan-v1` 확인용
 ```
 
-화면 이동은 해시 라우팅: `#/home`, `#/run`, `#/done`, `#/history`. 모든 경로는 상대경로(앞에 `/` 없이).
+화면 이동은 해시 라우팅: `#/home`, `#/run`, `#/done`, `#/calendar`(v2.2), `#/history`. 모든 경로는 상대경로(앞에 `/` 없이).
 
 보안·개인정보: 기존 앱과 같은 CSP(외부 접속 차단)와 `noindex`를 유지한다. 기록은 휴대폰 밖으로 나가지 않는다. 디자인 기준은 `docs/DESIGN.md`와 `css/tokens.css`.
 
@@ -350,6 +350,13 @@ importBackup(file) → Promise<{ added, skipped }>
 weeklyProgress(records, now) → { done, target, rate, days }   // v2.0: target은 항상 7(이번 주 월~일). done = 이번 주에 끝낸 기록 수(같은 날 2개면 2). rate = done/7(0~1)
 lastPerformed(records, routineId) → Date | null
 lastSetOf(records, exerciseId) → { weightKg, reps } | null
+monthCalendar(records, routines, year, month, now) → {   // v2.2. month는 1~12. 날짜는 한국 시간(+09:00) 기준
+  year, month,
+  weeks: [ [ { date: "2026-12-01", inMonth: true, isToday: false, isFuture: false,
+               sessions: [ { routineId, day, kind, name, endedAt, setCount } ] } × 7 ] ],   // 월요일 시작, 앞뒤 달 날짜로 주를 채움
+  summary: { total, strength, cardio, recovery, activeDays, longestStreak }   // 이 달 안의 기록만. activeDays = 기록 있는 날 수, longestStreak = 이 달 안 연속 기록일 최댓값
+}
+// routines에 없는 routineId(옛 기록)는 day: null, kind: null, name: "이전 루틴"으로 넣고 summary.total에만 센다
 ```
 
 - 주(週)는 월요일 0시(Asia/Seoul) 시작.

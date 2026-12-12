@@ -1,5 +1,9 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-12 — v2.2 월간 달력 설계 (Claude)
+
+- 사용자 요청: 별도 달력에서 운동 완료 여부 표시. 규격서 v2.2(`#/calendar`, core `monthCalendar(records, routines, year, month, now)`, 한국 시간 기준, 월요일 시작). 티켓 T15-C(core), T15-G(화면·하단 탭 3칸).
+
 ## 2026-12-12 — T12-G v1.2 통합 (Claude)
 
 - 화면 코드 통과: css/style.css, js/ui/views.js, js/core/_mock.js. 확인(390×844, 320×700, 오류 0): 홈 7줄·종류 꼬리표·`n / 7`·4/5 토글 없음, Day 3 접힘 '실내자전거 41분', 펼침 '실내자전거 합계 41분'·준비 5분·인터벌 (14분)·22분, 펼치면 하단 버튼이 그 루틴으로 바뀜, Day 7 기록 → 다음 Day 1, Day 3 기록 → 다음 Day 4, 22분 스텝 목표 '22 분'.
