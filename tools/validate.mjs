@@ -236,6 +236,7 @@ for (const r of routines) {
   const lowerLast = Math.max(...LOWER_PREP.map((id) => warm.indexOf(id)));
   if (bikeAt !== -1 && lowerLast > bikeAt) err(w, '하체 준비(ex_25, ex_20)는 바이크보다 먼저 와야 합니다');
   if ([1, 4, 6].includes(r.day) && !warm.some((id, i) => UPPER_PREP.includes(id) && i > bikeAt)) err(w, '상체 날은 바이크 뒤에 어깨·등 준비(ex_17~ex_19) 1종 이상이 필요합니다');
+  if (r.kind !== 'cardio' && r.blocks.some((b) => (b.items ?? []).some((i) => i.exerciseId === 'ex_16_stationary_bike'))) err(w, '실내자전거는 유산소 날(cardio)에만 넣습니다(v2.1)');
   if (r.kind === 'strength' && r.blocks.some((b) => b.type === 'finisher')) err(w, '근력 날에는 피니셔 블록을 넣지 않습니다(v2.0)');
   if (kinds(last, COOLDOWN_IDS) < 2) err(w, '마무리 블록에 ex_21~ex_24 중 2종 이상이 필요합니다');
   if (/큐브바이크|큐바이크|엑사이더/.test(JSON.stringify(r))) err(w, '쓰지 않기로 한 자전거 상표 이름이 들어 있습니다');                         // 규칙 11
