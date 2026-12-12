@@ -24,7 +24,12 @@ def load(path: pathlib.Path) -> Image.Image:
     im = Image.open(path).convert("RGBA")
     base = Image.new("RGBA", im.size, BG + (255,))
     base.alpha_composite(im)
-    im = base.convert("RGB").resize((SIZE, SIZE), Image.LANCZOS)
+    im = base.convert("RGB")
+    # 이미지 생성 도구의 오른쪽 아래 워터마크(✦) 자리를 배경색으로 덮는다
+    w, h = im.size
+    m = int(w * 0.09)
+    im.paste(BG, (w - m, h - m, w, h))
+    im = im.resize((SIZE, SIZE), Image.LANCZOS)
     # 배경 평탄화: 배경색과 거의 같은 밝은 픽셀(그림자·비네팅 포함)을 BG로 바꾼다
     px = im.load()
     for y in range(SIZE):

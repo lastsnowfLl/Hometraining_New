@@ -437,7 +437,7 @@ export const exercises = [
   },
   {
     id: "ex_16_stationary_bike",
-    name: "실내자전거(큐브바이크2)",
+    name: "실내자전거",
     category: "cardio",
     mode: "time",
     perSide: false,

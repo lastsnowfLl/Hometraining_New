@@ -300,7 +300,7 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
   if (appRoot) appRoot.dataset.day = String(dayNum);
 
   const layout = document.createElement('div');
-  layout.className = 'run-layout';
+  layout.className = step.mode === 'time' ? 'run-layout is-time-mode' : 'run-layout';
   layout.dataset.day = String(dayNum);
 
   // 공통 메뉴 버튼 핸들러 (B3 수정: 실행·휴식 모두 접근 가능)

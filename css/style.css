@@ -1362,3 +1362,21 @@ textarea:focus-visible {
 .side-switch-banner.visible {
   display: block;
 }
+
+/* T6-G: 작은 화면(320x700 등)에서 시간형 카운트다운 가림 방지 */
+.run-body,
+.rest-body {
+  padding-bottom: calc(var(--touch-primary) + var(--s-4) + env(safe-area-inset-bottom, 0px));
+}
+
+.run-layout.is-time-mode .gif-lightbox {
+  width: min(100%, 38dvh);
+  margin: 0 auto;
+}
+
+@media (max-height: 739px) {
+  .work-timer-num,
+  .rest-timer-num {
+    font-size: var(--n-target);
+  }
+}

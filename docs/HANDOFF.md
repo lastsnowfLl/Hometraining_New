@@ -1,5 +1,13 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-12 — 키프레임 12종 + T6-G 통합, GIF 12개 조립 (Claude)
+
+- Gemini 그림: ex_01·ex_11·ex_16(10장), 준비·마무리 ex_17~ex_25(24장) → `assets/frames/`. `js/core/_mock.js` 상표 이름 제거본 반영.
+- `tools/make_gif.py`: 오른쪽 아래 워터마크(✦) 자리를 배경색으로 덮도록 수정. GIF 12개 조립(0.3~0.9MB, 총 6.6MB), 첫 장면 JPG 12개.
+- 검수: 장면 고정 양호(파일럿의 튐 해소), 전환 구간은 겹침 효과로 약간 잔상. **ex_23 손이 머리 위(어깨 조건 위반) → 다시 그리기.**
+- T6-G 반영(`css/style.css`, `js/ui/views.js`): 320×700·360×780·390×844에서 카운트다운과 하단 버튼 겹침 없음, 가로 스크롤 없음.
+- 발행: `docs/tickets/T7_Gemini_Remaining_Frames.md`(ex_23 재작업 + 근력 13종).
+
 ## 2026-12-12 — T5-G + T2-G 작은 수정 통합 (Claude)
 
 - Gemini 코드 4개 반영: `css/style.css`, `js/app.js`, `js/ui/components.js`, `js/ui/views.js`. `index.html`은 변경 없음(pwa.js 줄 유지).
@@ -70,7 +78,8 @@
 | Gemini | T2-G 수정 3: 혼합 그림체 키프레임(ex_11 나머지 → ex_01 → ex_16) | 진행 |
 | ChatGPT | T4-C v1.1 | 완료·통합 |
 | Gemini | T5-G + T2-G 작은 수정 3건 | 완료·통합 |
-| Gemini | T6-G: 작은 화면 카운트다운 가림 | 대기 |
+| Gemini | T6-G, T2-G 수정 3, T4-G | 완료·통합 |
+| Gemini | T7-G: ex_23 다시 그리기 + 근력 13종 키프레임 | 대기 |
 | Gemini | T4-G v1.1: 준비·마무리 9종 키프레임(T2-G 다음) | 대기 |
 | Claude | T2-G 통합, 나머지 GIF 조립, 미리보기 링크 | T2-G 도착 후 |
 
