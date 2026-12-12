@@ -33,13 +33,13 @@
   --c-lightbox: #f2f3f5;
 
   /* ---- 원판 색 = Day 색 (역도 원판 색 규칙에서 가져옴) ---- */
-  --plate-1: #d64541;  --plate-1-ink: #ffffff;   /* Day 1 상체 A   · 빨강 */
-  --plate-2: #2f6bd8;  --plate-2-ink: #ffffff;   /* Day 2 하체·둔근 · 파랑 */
-  --plate-3: #e9b53c;  --plate-3-ink: #1c1f23;   /* Day 3 유산소·코어 · 노랑 */
-  --plate-4: #23874c;  --plate-4-ink: #ffffff;   /* Day 4 상체 B   · 초록 */
-  --plate-5: #edebe5;  --plate-5-ink: #1c1f23;   /* Day 5 전신 서킷 · 흰색 */
+  --plate-1: #d64541;  --plate-1-ink: #ffffff;   /* 상체(Day 1·4·6) · 빨강 */
+  --plate-2: #2f6bd8;  --plate-2-ink: #ffffff;   /* 하체(Day 2·5) · 파랑 */
+  --plate-3: #e9b53c;  --plate-3-ink: #1c1f23;   /* 유산소(Day 3) · 노랑 */
+  --plate-4: #23874c;  --plate-4-ink: #ffffff;   /* 스트레칭(Day 7) · 초록 */
+  --plate-5: #edebe5;  --plate-5-ink: #1c1f23;   /* 예비 · 흰색 (v2.0 Day에는 안 씀) */
 
-  /* 현재 화면의 Day 색. 화면 최상위 요소에 data-day="1"~"5"를 달면 바뀐다. */
+  /* 현재 화면의 Day 색. 화면 최상위 요소에 data-day="1"~"7"을 달면 바뀐다. */
   --plate: var(--plate-1);
   --plate-ink: var(--plate-1-ink);
 
@@ -92,11 +92,14 @@
 
 html { word-break: keep-all; }  /* 한글은 단어 단위로 줄바꿈 */
 
+/* v2.0: 7일 순환. 색은 운동 종류로 묶는다 — 상체 빨강, 하체 파랑, 유산소 노랑, 스트레칭 초록 */
 [data-day="1"] { --plate: var(--plate-1); --plate-ink: var(--plate-1-ink); }
 [data-day="2"] { --plate: var(--plate-2); --plate-ink: var(--plate-2-ink); }
 [data-day="3"] { --plate: var(--plate-3); --plate-ink: var(--plate-3-ink); }
-[data-day="4"] { --plate: var(--plate-4); --plate-ink: var(--plate-4-ink); }
-[data-day="5"] { --plate: var(--plate-5); --plate-ink: var(--plate-5-ink); }
+[data-day="4"] { --plate: var(--plate-1); --plate-ink: var(--plate-1-ink); }
+[data-day="5"] { --plate: var(--plate-2); --plate-ink: var(--plate-2-ink); }
+[data-day="6"] { --plate: var(--plate-1); --plate-ink: var(--plate-1-ink); }
+[data-day="7"] { --plate: var(--plate-4); --plate-ink: var(--plate-4-ink); }
 
 @media (prefers-reduced-motion: reduce) {
   :root { --d-fast: 0ms; --d-base: 0ms; }

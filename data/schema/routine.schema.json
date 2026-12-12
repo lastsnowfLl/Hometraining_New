@@ -25,6 +25,7 @@
         "required": [
           "id",
           "day",
+          "kind",
           "name",
           "focus",
           "targetMinutes",
@@ -34,17 +35,18 @@
           "id": {
             "enum": [
               "day1_upper_a",
-              "day2_lower_glutes",
+              "day2_lower_a",
               "day3_cardio_core",
               "day4_upper_b",
-              "day5_full_circuit",
-              "extra_easy_ride"
+              "day5_lower_b",
+              "day6_upper_c",
+              "day7_stretch"
             ]
           },
           "day": {
             "type": "integer",
-            "minimum": 0,
-            "maximum": 5
+            "minimum": 1,
+            "maximum": 7
           },
           "name": {
             "type": "string"
@@ -55,8 +57,8 @@
           },
           "targetMinutes": {
             "enum": [
-              40,
-              30
+              60,
+              35
             ]
           },
           "blocks": {
@@ -174,8 +176,9 @@
           },
           "kind": {
             "enum": [
-              "main",
-              "extra"
+              "strength",
+              "cardio",
+              "recovery"
             ]
           }
         }

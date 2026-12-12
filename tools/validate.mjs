@@ -23,14 +23,17 @@ const IDS = [
   'ex_22_supine_hamstring_band_stretch', 'ex_23_wall_chest_stretch', 'ex_24_massage_ball_upper_back',
   'ex_25_supine_heel_slide', 'ex_26_band_good_morning', 'ex_27_band_terminal_knee_extension',
   'ex_28_seated_band_lat_pulldown', 'ex_29_band_curl', 'ex_30_band_pallof_press', 'ex_31_strap_hanging_knee_raise',
+  'ex_32_incline_db_press', 'ex_33_chest_supported_db_row', 'ex_34_lying_db_triceps_extension',
+  'ex_35_seated_db_hammer_curl', 'ex_36_db_romanian_deadlift', 'ex_37_side_plank',
+  'ex_38_supine_spinal_twist', 'ex_39_massage_ball_glute',
 ];
 const WARMUP_IDS = [...IDS.slice(16, 20), 'ex_25_supine_heel_slide']; // 준비운동
 const LOWER_PREP = ['ex_25_supine_heel_slide', 'ex_20_standing_hip_circle'];   // 바이크보다 먼저 할 하체 준비
 const UPPER_PREP = ['ex_17_band_pull_apart', 'ex_18_band_external_rotation', 'ex_19_seated_thoracic_rotation'];
 const COOLDOWN_IDS = IDS.slice(20, 24); // ex_21~ex_24 마무리운동
 const BANNED_WORDS = ['큐브바이크', '큐바이크', '엑사이더', '커프', '스퀀즈'];
-const ROUTINE_IDS = ['day1_upper_a', 'day2_lower_glutes', 'day3_cardio_core', 'day4_upper_b', 'day5_full_circuit'];
-const EXTRA_IDS = ['extra_easy_ride'];   // v1.5 추가 루틴(kind extra, 주간 횟수 제외)
+const ROUTINE_IDS = ['day1_upper_a', 'day2_lower_a', 'day3_cardio_core', 'day4_upper_b', 'day5_lower_b', 'day6_upper_c', 'day7_stretch'];   // v2.0 7일 순환
+const KIND_OF = { day1_upper_a: 'strength', day2_lower_a: 'strength', day3_cardio_core: 'cardio', day4_upper_b: 'strength', day5_lower_b: 'strength', day6_upper_c: 'strength', day7_stretch: 'recovery' };
 const ENUM = {
   category: ['warmup', 'strength', 'conditioning', 'cooldown'],
   pattern: ['push-horizontal', 'push-vertical', 'pull-horizontal', 'pull-vertical', 'raise', 'curl', 'bridge', 'hinge', 'knee-extension', 'hip-abduction', 'hip-extension', 'core', 'anti-rotation', 'cardio', 'mobility', 'stretch', 'release'],
@@ -75,7 +78,7 @@ for (const ex of exercises) {
   const w = ex.id ?? '(id 없음)';
   if (byId.has(ex.id)) err(w, 'id가 중복됩니다');
   byId.set(ex.id, ex);
-  if (!IDS.includes(ex.id)) err(w, '매핑표(31종)에 없는 id입니다');
+  if (!IDS.includes(ex.id)) err(w, '매핑표(39종)에 없는 id입니다');
   if (WARMUP_IDS.includes(ex.id) && ex.category !== 'warmup') err(w, 'ex_17~ex_20, ex_25는 category가 warmup이어야 합니다');
   if (COOLDOWN_IDS.includes(ex.id) && ex.category !== 'cooldown') err(w, 'ex_21~ex_24는 category가 cooldown이어야 합니다');
   const text = JSON.stringify(ex);
@@ -212,14 +215,13 @@ function estimate(r) {
 const report = [];
 for (const r of routines) {
   const w = r.id ?? '(루틴 id 없음)';
-  const extra = r.kind === 'extra';
-  if (r.kind !== undefined && !['main', 'extra'].includes(r.kind)) err(w, 'kind는 main 또는 extra입니다');
-  if (extra) {
-    if (!EXTRA_IDS.includes(r.id)) err(w, '정해진 추가 루틴 id(extra_…)가 아닙니다');
-    if (r.day !== 0) err(w, '추가 루틴의 day는 0입니다');
-  } else {
-    if (!ROUTINE_IDS.includes(r.id)) err(w, '정해진 루틴 id가 아닙니다');
-    if (!(r.day >= 1 && r.day <= 5)) err(w, 'day는 1~5입니다');
+  const recovery = r.kind === 'recovery';
+  if (!ROUTINE_IDS.includes(r.id)) err(w, '정해진 루틴 id가 아닙니다');
+  else {
+    if (r.day !== ROUTINE_IDS.indexOf(r.id) + 1) err(w, `day는 ${ROUTINE_IDS.indexOf(r.id) + 1}이어야 합니다`);
+    if (r.kind !== KIND_OF[r.id]) err(w, `kind는 ${KIND_OF[r.id]}이어야 합니다`);
+    const tm = recovery ? 35 : 60;
+    if (r.targetMinutes !== tm) err(w, `targetMinutes는 ${tm}입니다`);
   }
   if (/day\s*\d|·/i.test(r.name ?? '')) err(w, 'name에 "Day n ·"를 붙이지 않습니다');
   if (len(r.focus) > 14) warn(w, `focus가 14자를 넘습니다 (${len(r.focus)}자)`);
@@ -233,7 +235,8 @@ for (const r of routines) {
   const bikeAt = warm.indexOf('ex_16_stationary_bike');
   const lowerLast = Math.max(...LOWER_PREP.map((id) => warm.indexOf(id)));
   if (bikeAt !== -1 && lowerLast > bikeAt) err(w, '하체 준비(ex_25, ex_20)는 바이크보다 먼저 와야 합니다');
-  if ([1, 4].includes(r.day) && !warm.some((id, i) => UPPER_PREP.includes(id) && i > bikeAt)) err(w, '상체 날은 바이크 뒤에 어깨·등 준비(ex_17~ex_19) 1종 이상이 필요합니다');
+  if ([1, 4, 6].includes(r.day) && !warm.some((id, i) => UPPER_PREP.includes(id) && i > bikeAt)) err(w, '상체 날은 바이크 뒤에 어깨·등 준비(ex_17~ex_19) 1종 이상이 필요합니다');
+  if (r.kind === 'strength' && r.blocks.some((b) => b.type === 'finisher')) err(w, '근력 날에는 피니셔 블록을 넣지 않습니다(v2.0)');
   if (kinds(last, COOLDOWN_IDS) < 2) err(w, '마무리 블록에 ex_21~ex_24 중 2종 이상이 필요합니다');
   if (/큐브바이크|큐바이크|엑사이더/.test(JSON.stringify(r))) err(w, '쓰지 않기로 한 자전거 상표 이름이 들어 있습니다');                         // 규칙 11
   let complete = true;
@@ -250,7 +253,7 @@ for (const r of routines) {
   if (complete) {
     const e = estimate(r);
     report.push(`  ${r.id}: 약 ${e.minutes}분 (준비 ${e.warmupMin}분, 마무리 ${e.cooldownMin}분)`);
-    const [lo, hi] = extra ? [25, 35] : [38, 45];
+    const [lo, hi] = recovery ? [30, 40] : [55, 65];
     if (e.minutes < lo || e.minutes > hi) (partial ? warn : err)(w, `예상 시간 ${e.minutes}분 — ${lo}~${hi}분이어야 합니다`);
     if (e.warmupMin < 4) err(w, `준비운동이 ${e.warmupMin}분 — 4분 이상이어야 합니다`);
     if (e.cooldownMin < 3) err(w, `마무리운동이 ${e.cooldownMin}분 — 3분 이상이어야 합니다`);
@@ -261,6 +264,8 @@ for (const r of routines) {
 
 // 모든 종목은 적어도 한 루틴에서 쓰여야 한다(전체 검사일 때)
 if (!partial) {
+  const slingDays = routines.filter((r) => (r.blocks ?? []).some((b) => (b.items ?? []).some((i) => i.exerciseId === 'ex_31_strap_hanging_knee_raise'))).length;
+  if (slingDays > 3) err('ex_31_strap_hanging_knee_raise', `주 ${slingDays}회 — 어깨 보호를 위해 주 3회까지입니다`);
   const used = new Set(routines.flatMap((r) => (r.blocks ?? []).flatMap((b) => (b.items ?? []).map((i) => i.exerciseId))));
   for (const id of IDS) if (!used.has(id)) err(id, '어느 루틴에도 쓰이지 않습니다');
 }
