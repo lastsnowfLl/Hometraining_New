@@ -15,8 +15,14 @@
 ## 2. 달력 화면
 
 ```
-monthCalendar(records, data.routines, year, month) → { year, month, weeks, summary }
+monthCalendar(records, data.routines, year, month) → {
+  year, month,
+  weeks: [ [ { date: "2026-12-01", inMonth: true, isToday: false, isFuture: false,
+               sessions: [ { id, routineId, day, kind, name, endedAt, setCount } ] } × 7 ] ],   // 월요일 시작
+  summary: { total, strength, cardio, recovery, activeDays, longestStreak }
+}
 ```
+(ChatGPT가 같은 형식으로 만든다. `day`·`kind`는 이전 루틴이면 null.)
 
 - **머리:** `2026년 12월` + 이전 달 / 다음 달 버튼(아이콘, aria-label "이전 달", "다음 달"). 다음 달 버튼은 이번 달이면 흐리게(비활성). 제목을 누르면 이번 달로.
 - **이 달 요약 한 줄:** `12회 · 근력 8 · 유산소 2 · 회복 2 · 최장 연속 4일`. 숫자는 Archivo Black(`--font-num`), 글자 `--c-chalk-2`. 상자 없이.

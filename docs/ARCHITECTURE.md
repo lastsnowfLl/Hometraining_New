@@ -353,7 +353,7 @@ lastSetOf(records, exerciseId) → { weightKg, reps } | null
 monthCalendar(records, routines, year, month, now) → {   // v2.2. month는 1~12. 날짜는 한국 시간(+09:00) 기준
   year, month,
   weeks: [ [ { date: "2026-12-01", inMonth: true, isToday: false, isFuture: false,
-               sessions: [ { routineId, day, kind, name, endedAt, setCount } ] } × 7 ] ],   // 월요일 시작, 앞뒤 달 날짜로 주를 채움
+               sessions: [ { id, routineId, day, kind, name, endedAt, setCount } ] } × 7 ] ],   // 월요일 시작, 앞뒤 달 날짜로 주를 채움
   summary: { total, strength, cardio, recovery, activeDays, longestStreak }   // 이 달 안의 기록만. activeDays = 기록 있는 날 수, longestStreak = 이 달 안 연속 기록일 최댓값
 }
 // routines에 없는 routineId(옛 기록)는 day: null, kind: null, name: "이전 루틴"으로 넣고 summary.total에만 센다

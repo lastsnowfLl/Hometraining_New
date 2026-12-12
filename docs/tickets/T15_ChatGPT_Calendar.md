@@ -17,7 +17,7 @@ monthCalendar(records, routines, year, month, now = new Date())
 - 반환 형식은 규격서 v2.2 5장 그대로.
 - 날짜 계산은 **한국 시간(+09:00)** 기준. `endedAt`이 UTC로 저장돼 있어도 한국 날짜로 바꿔 넣는다(예: `2026-12-12T16:30:00Z` → 12월 13일).
 - `weeks`: 월요일 시작, 6주 이하. 첫 주 앞과 마지막 주 뒤는 앞뒤 달 날짜로 채우고 `inMonth: false`(그 날의 sessions도 채운다).
-- `sessions`: 그날 기록, 끝난 시간 순. `setCount` = 그 기록의 sets 개수. `name`·`day`·`kind`는 routines에서 찾는다. 없으면 `name: "이전 루틴"`, `day: null`, `kind: null`.
+- `sessions`: 그날 기록, 끝난 시간 순. 각 항목에 기록의 `id`도 넣는다(화면이 기록 화면으로 연결할 때 씀). `setCount` = 그 기록의 sets 개수. `name`·`day`·`kind`는 routines에서 찾는다. 없으면 `name: "이전 루틴"`, `day: null`, `kind: null`.
 - `isToday`, `isFuture`: now 기준(한국 날짜).
 - `summary`: **inMonth 날짜만** 센다. `total` 기록 수, `strength`·`cardio`·`recovery` 종류별 수, `activeDays` 기록 있는 날 수, `longestStreak` 이 달 안 연속 기록일 최댓값.
 - 입력이 비었거나 month가 1~12가 아니면 throw하지 말고 빈 달(sessions 모두 []·summary 0)을 돌려준다(month가 범위를 벗어나면 now의 달).
