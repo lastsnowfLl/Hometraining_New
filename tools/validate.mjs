@@ -241,7 +241,7 @@ for (const r of routines) {
   if (complete) {
     const e = estimate(r);
     report.push(`  ${r.id}: 약 ${e.minutes}분 (준비 ${e.warmupMin}분, 마무리 ${e.cooldownMin}분)`);
-    if (e.minutes < 38 || e.minutes > 42) (partial ? warn : err)(w, `예상 시간 ${e.minutes}분 — 38~42분이어야 합니다`);
+    if (e.minutes < 38 || e.minutes > 45) (partial ? warn : err)(w, `예상 시간 ${e.minutes}분 — 38~45분이어야 합니다`);
     if (e.warmupMin < 4) err(w, `준비운동이 ${e.warmupMin}분 — 4분 이상이어야 합니다`);
     if (e.cooldownMin < 3) err(w, `마무리운동이 ${e.cooldownMin}분 — 3분 이상이어야 합니다`);
   } else {

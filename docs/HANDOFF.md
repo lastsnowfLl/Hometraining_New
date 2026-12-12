@@ -1,5 +1,9 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-12 — 루틴 시간 상한 45분으로 (사용자 허용)
+
+- 규격서 v1.4.1·검사기: 38~42분 → 38~45분. T9-C v1.1: Day 1 피니셔를 줄이지 않음.
+
 ## 2026-12-12 — T8-C v1.1 통합 (Claude)
 
 - ChatGPT T8-C 4개 파일 반영: `data/exercises.json`(31종), `data/routines.json`, `js/core/data.js`(ID·허용값만 변경), `docs/handoff/T1-C/test.mjs`.
@@ -96,7 +100,7 @@
 | Gemini | T6-G, T2-G 수정 3, T4-G | 완료·통합 |
 | Gemini | T7-G: ex_23 다시 그리기 + 근력 13종 키프레임 | 대기 |
 | ChatGPT | T8-C v1.1 | 완료·통합 |
-| ChatGPT | T9-C: 세트 균형 맞바꾸기 2건 | 대기 |
+| ChatGPT | T9-C v1.1: 세트 균형 맞바꾸기 2건(피니셔 유지, 상한 45분) | 대기 |
 | Gemini | T8-G v1.1: 보강 6종 키프레임 + 진행 단계 표시(T7-G 다음) | 대기 |
 | Gemini | T4-G v1.1: 준비·마무리 9종 키프레임(T2-G 다음) | 대기 |
 | Claude | T2-G 통합, 나머지 GIF 조립, 미리보기 링크 | T2-G 도착 후 |
