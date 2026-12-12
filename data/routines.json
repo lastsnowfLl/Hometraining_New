@@ -121,6 +121,14 @@
               "restSec": 15
             },
             {
+              "exerciseId": "ex_29_band_curl",
+              "reps": [
+                12,
+                15
+              ],
+              "restSec": 15
+            },
+            {
               "exerciseId": "ex_09_dead_bug_hold",
               "reps": [
                 8,
@@ -686,10 +694,10 @@
               "restSec": 15
             },
             {
-              "exerciseId": "ex_30_band_pallof_press",
+              "exerciseId": "ex_27_band_terminal_knee_extension",
               "reps": [
-                8,
-                8
+                12,
+                15
               ],
               "restSec": 0
             }
