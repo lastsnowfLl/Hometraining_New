@@ -1,4 +1,4 @@
-// 모듈 연결 규격 (HT2_SPEC_v1.md)에 맞춘 임시 Mock 모듈
+// 모듈 연결 규격 (HT2_SPEC_v2.0)에 맞춘 임시 Mock 모듈
 export async function loadData() {
   return { exercises, exercisesById, routines };
 }
@@ -7,16 +7,18 @@ export function flattenRoutine(routine, exercisesById, lastSetOfFn) {
   const steps = [];
   let index = 0;
 
-  routine.blocks.forEach(block => {
+  routine.blocks.forEach((block, blockIndex) => {
     if (block.format === 'straight') {
-      block.items.forEach(item => {
+      block.items.forEach((item) => {
         const ex = exercisesById[item.exerciseId];
+        if (!ex) return;
         const setsCount = item.sets || ex.defaults.sets;
         for (let s = 1; s <= setsCount; s++) {
           const lastSet = lastSetOfFn ? lastSetOfFn(item.exerciseId) : null;
           const weight = item.weightKg !== undefined ? item.weightKg : (lastSet ? lastSet.weightKg : (ex.load.suggestedKg || null));
           steps.push({
             index: index++,
+            blockIndex,
             exerciseId: item.exerciseId,
             blockType: block.type,
             label: item.label || '',
@@ -27,7 +29,7 @@ export function flattenRoutine(routine, exercisesById, lastSetOfFn) {
             durationSec: item.durationSec || ex.defaults.durationSec,
             weightKg: weight,
             perSide: ex.perSide,
-            restAfterSec: s === setsCount ? item.restSec : (ex.defaults.restSec || 60),
+            restAfterSec: s === setsCount ? (item.restSec ?? 0) : (item.restSec ?? ex.defaults.restSec ?? 60),
             autoStart: false
           });
         }
@@ -37,12 +39,14 @@ export function flattenRoutine(routine, exercisesById, lastSetOfFn) {
       for (let r = 1; r <= rounds; r++) {
         block.items.forEach((item, idx) => {
           const ex = exercisesById[item.exerciseId];
+          if (!ex) return;
           const lastSet = lastSetOfFn ? lastSetOfFn(item.exerciseId) : null;
           const weight = item.weightKg !== undefined ? item.weightKg : (lastSet ? lastSet.weightKg : (ex.load.suggestedKg || null));
           const isLastItem = idx === block.items.length - 1;
-          const rest = isLastItem ? (block.restAfterRoundSec ?? 60) : item.restSec;
+          const rest = isLastItem ? (block.restAfterRoundSec ?? 60) : (item.restSec ?? 0);
           steps.push({
             index: index++,
+            blockIndex,
             exerciseId: item.exerciseId,
             blockType: block.type,
             label: item.label || '',
@@ -69,23 +73,22 @@ export function flattenRoutine(routine, exercisesById, lastSetOfFn) {
 
 export function estimateMinutes(steps, exercisesById) {
   let totalSec = 0;
-  steps.forEach(step => {
+  steps.forEach((step) => {
     const ex = exercisesById[step.exerciseId];
     if (step.mode === 'reps') {
       const avgReps = step.reps ? (step.reps[0] + step.reps[1]) / 2 : 12;
-      const tempoSum = ex.tempo ? (ex.tempo.activeSec + ex.tempo.peakHoldSec + ex.tempo.returnSec) : 4;
+      const tempoSum = ex?.tempo ? (ex.tempo.activeSec + ex.tempo.peakHoldSec + ex.tempo.returnSec) : 4;
       let setSec = avgReps * tempoSum;
       if (step.perSide) setSec *= 2;
       totalSec += setSec;
     } else {
-      totalSec += step.durationSec || 0;
+      totalSec += (step.durationSec || 0) * (step.perSide ? 2 : 1);
     }
     totalSec += step.restAfterSec || 0;
   });
   return Math.round((totalSec / 60) * 10) / 10;
 }
 
-// 타이머 Mock
 export function createTimer({ onTick, onDone }) {
   let timerId = null;
   let endsAt = 0;
@@ -130,14 +133,13 @@ export function createTimer({ onTick, onDone }) {
   };
 }
 
-// 세션 상태 클래스 Mock
 class MockSession {
   constructor(routineId) {
     this.routineId = routineId;
-    this.routine = routines.find(r => r.id === routineId);
+    this.routine = routines.find((r) => r.id === routineId) || routines[0];
     this.steps = flattenRoutine(this.routine, exercisesById, (exId) => lastSetOf(mockRecords, exId));
     this.currentStepIndex = 0;
-    this.phase = 'ready'; // ready, work, rest, done
+    this.phase = 'ready';
     this.completedSets = [];
     this.listeners = {};
     this.timer = null;
@@ -157,7 +159,7 @@ class MockSession {
 
   emit(event, data) {
     if (this.listeners[event]) {
-      this.listeners[event].forEach(cb => cb(data));
+      this.listeners[event].forEach((cb) => cb(data));
     }
   }
 
@@ -206,7 +208,8 @@ class MockSession {
   startWork() {
     const step = this.steps[this.currentStepIndex];
     this.phase = 'work';
-    this.restTimeLeftMs = (step.durationSec || 30) * 1000;
+    const totalSec = step.perSide ? (step.durationSec || 30) * 2 : (step.durationSec || 30);
+    this.restTimeLeftMs = totalSec * 1000;
     this.lastBeepSec = null;
     this.emit('change');
     this.timer = createTimer({
@@ -306,24 +309,9 @@ export async function resumeSession() {
   return activeSessionInstance;
 }
 
-// 스토리지 Mock
-let mockRecords = [
-  {
-    id: "s-20261210-0730",
-    routineId: "day1_upper_a",
-    startedAt: "2026-12-10T07:30:00+09:00",
-    endedAt: "2026-12-10T08:11:00+09:00",
-    sets: [
-      { exerciseId: "ex_01_floor_press", setIndex: 1, weightKg: 7, reps: 12, completedAt: "2026-12-10T07:35:00+09:00" },
-      { exerciseId: "ex_01_floor_press", setIndex: 2, weightKg: 7, reps: 11, completedAt: "2026-12-10T07:37:00+09:00" }
-    ],
-    pain: { finger: 0, rightKnee: 0, toe: 0, shoulder: 1 },
-    memo: "어깨 약간 뻐근했으나 플로어 프레스 안전하게 수행"
-  }
-];
-
+let mockRecords = [];
 let mockActive = null;
-let mockSettings = { sound: true, vibrate: true, weeklyTarget: 4 };
+let mockSettings = { sound: true, vibrate: true };
 
 export function getRecords() { return mockRecords; }
 export function addRecord(rec) { mockRecords.unshift(rec); }
@@ -337,35 +325,40 @@ export function exportBackup() {
   return new Blob([JSON.stringify({ schemaVersion: 1, sessions: mockRecords }, null, 2)], { type: 'application/json' });
 }
 
-export async function importBackup(file) {
+export async function importBackup() {
   return { added: 0, skipped: 1 };
 }
 
-// 통계 Mock
-export function weeklyProgress(records, weeklyTarget, now = new Date()) {
-  const target = weeklyTarget || 4;
+// 통계 Mock (v2.0: target 7 고정)
+export function weeklyProgress(records = []) {
+  const target = 7;
+  const sortedAsc = [...records].sort((a, b) => new Date(a.startedAt) - new Date(b.startedAt));
+  const days = sortedAsc.map((r) => ({
+    date: (r.startedAt || '').slice(0, 10),
+    routineId: r.routineId
+  }));
+  const done = records.length;
   return {
-    done: records.length,
+    done,
     target,
-    rate: Math.min(100, Math.round((records.length / target) * 100)),
-    days: records.map(r => ({ date: r.startedAt.split('T')[0], routineId: r.routineId }))
+    rate: Math.min(1, done / target),
+    days
   };
 }
 
 export function lastPerformed(records, routineId) {
-  const match = records.find(r => r.routineId === routineId);
+  const match = records.find((r) => r.routineId === routineId);
   return match ? new Date(match.endedAt) : null;
 }
 
 export function lastSetOf(records, exerciseId) {
   for (const r of records) {
-    const found = r.sets.find(s => s.exerciseId === exerciseId);
+    const found = r.sets.find((s) => s.exerciseId === exerciseId);
     if (found) return { weightKg: found.weightKg, reps: found.reps };
   }
   return null;
 }
 
-// 테스트용 데이터 정의
 export const exercises = [
   {
     id: "ex_01_floor_press",
@@ -387,8 +380,7 @@ export const exercises = [
       posterUrl: "assets/frames/ex_01_floor_press/start.png"
     },
     painModifications: [
-      { area: "shoulder", action: "가동 범위를 줄이고 팔꿈치를 바닥에 가볍게 대기", alternativeId: null },
-      { area: "finger", action: "덤벨 무게를 5kg으로 낮추고 손바닥 밑동으로 받쳐 밀기", alternativeId: null }
+      { area: "shoulder", action: "가동 범위를 줄이고 팔꿈치를 바닥에 가볍게 대기", alternativeId: null }
     ]
   },
   {
@@ -409,32 +401,7 @@ export const exercises = [
       gifUrl: "assets/gifs/ex_11_banded_plate_hip_thrust.gif",
       posterUrl: "assets/frames/ex_11_banded_plate_hip_thrust/start.png"
     },
-    painModifications: [
-      { area: "rightKnee", action: "무릎 각도 90도 유지, 통증 시 원판 제외 또는 브릿지로 교체", alternativeId: "ex_12_banded_glute_bridge" },
-      { area: "finger", action: "원판은 쥐지 말고 손바닥으로 위에서 눌러 고정만 한다.", alternativeId: null }
-    ]
-  },
-  {
-    id: "ex_12_banded_glute_bridge",
-    name: "힙업밴드 글루트 브릿지",
-    category: "strength",
-    mode: "reps",
-    perSide: false,
-    load: { type: "band", suggestedKg: null },
-    defaults: { sets: 3, reps: [15, 20], durationSec: null, restSec: 45 },
-    phaseCues: {
-      start: "매트에 누워 무릎을 90도로 세우고 발바닥 전체를 붙인다.",
-      active: "발바닥으로 바닥을 밀며 골반을 들어 올린다.",
-      peak: "어깨-골반-무릎 일직선에서 엉덩이를 1초 조인다.",
-      return: "천천히 골반을 매트로 내린다."
-    },
-    media: {
-      gifUrl: "assets/gifs/ex_12_banded_glute_bridge.gif",
-      posterUrl: "assets/gifs/ex_12_banded_glute_bridge.jpg"
-    },
-    painModifications: [
-      { area: "rightKnee", action: "발 위치를 조정해 무릎 각도를 편안하게 맞춘다.", alternativeId: null }
-    ]
+    painModifications: []
   },
   {
     id: "ex_16_stationary_bike",
@@ -443,7 +410,7 @@ export const exercises = [
     mode: "time",
     perSide: false,
     load: { type: "none", suggestedKg: null },
-    defaults: { sets: 1, reps: null, durationSec: 240, restSec: 30 },
+    defaults: { sets: 1, reps: null, durationSec: 300, restSec: 30 },
     phaseCues: {
       start: "안장에 앉아 발바닥 중앙을 페달에 둔다.",
       active: "발을 앞으로 밀어낸다.",
@@ -454,11 +421,47 @@ export const exercises = [
       gifUrl: "assets/gifs/ex_16_stationary_bike.gif",
       posterUrl: "assets/frames/ex_16_stationary_bike/start.png"
     },
-    painModifications: [
-      { area: "rightKnee", action: "안장을 높여 무릎 굽힘 최소화", alternativeId: null },
-      { area: "toe", action: "페달을 발끝이 아닌 발바닥 중앙으로 밟기", alternativeId: null },
-      { area: "finger", action: "손잡이는 쥐지 말고 손바닥만 가볍게 얹기", alternativeId: null }
-    ]
+    painModifications: []
+  },
+  {
+    id: "ex_31_strap_hanging_knee_raise",
+    name: "암 슬링 행잉 니 레이즈",
+    category: "strength",
+    mode: "reps",
+    perSide: false,
+    load: { type: "bodyweight", suggestedKg: null },
+    defaults: { sets: 3, reps: [10, 15], durationSec: null, restSec: 60 },
+    phaseCues: {
+      start: "암 슬링에 위팔을 걸고 다리를 아래로 늘어뜨린다.",
+      active: "복근 힘으로 무릎을 굽혀 끌어올린다.",
+      peak: "무릎이 배꼽 높이에 올 때 골반을 살짝 만다.",
+      return: "천천히 다리를 내린다."
+    },
+    media: {
+      gifUrl: "assets/gifs/ex_31_strap_hanging_knee_raise.gif",
+      posterUrl: "assets/frames/ex_31_strap_hanging_knee_raise/start.png"
+    },
+    painModifications: []
+  },
+  {
+    id: "ex_23_wall_chest_stretch",
+    name: "벽 가슴 스트레칭",
+    category: "cooldown",
+    mode: "time",
+    perSide: true,
+    load: { type: "none", suggestedKg: null },
+    defaults: { sets: 1, reps: null, durationSec: 45, restSec: 15 },
+    phaseCues: {
+      start: "손바닥을 어깨보다 낮게 벽에 댄다.",
+      active: "몸통을 벽 반대쪽으로 천천히 돌린다.",
+      peak: "가슴 앞쪽이 부드럽게 늘어나는 지점에서 유지한다.",
+      return: "천천히 정면으로 돌아온다."
+    },
+    media: {
+      gifUrl: "assets/gifs/ex_23_wall_chest_stretch.gif",
+      posterUrl: "assets/frames/ex_23_wall_chest_stretch/start.png"
+    },
+    painModifications: []
   }
 ];
 
@@ -468,12 +471,100 @@ export const routines = [
   {
     id: "day1_upper_a",
     day: 1,
-    name: "Day 1 · 상체 A",
-    focus: "가슴·등·어깨 + 바이크 피니셔",
-    targetMinutes: 40,
+    name: "상체 A",
+    kind: "strength",
+    focus: "가슴·등·어깨",
+    targetMinutes: 60,
     blocks: [
-      { type: "warmup", format: "straight", items: [{ exerciseId: "ex_16_stationary_bike", sets: 1, durationSec: 240, restSec: 30, label: "가볍게" }] },
-      { type: "main", format: "superset", rounds: 4, restAfterRoundSec: 60, items: [{ exerciseId: "ex_01_floor_press", reps: [10, 12], restSec: 15 }, { exerciseId: "ex_11_banded_plate_hip_thrust", reps: [10, 12], restSec: 0 }] }
+      { type: "warmup", format: "straight", items: [{ exerciseId: "ex_16_stationary_bike", sets: 1, durationSec: 300, restSec: 30, label: "준비" }] },
+      { type: "main", format: "straight", items: [{ exerciseId: "ex_01_floor_press", sets: 4, reps: [8, 12], restSec: 60 }] },
+      { type: "cooldown", format: "straight", items: [{ exerciseId: "ex_23_wall_chest_stretch", sets: 1, durationSec: 45, restSec: 0 }] }
+    ]
+  },
+  {
+    id: "day2_lower_a",
+    day: 2,
+    name: "하체 A",
+    kind: "strength",
+    focus: "둔근·허벅지 뒤",
+    targetMinutes: 60,
+    blocks: [
+      { type: "warmup", format: "straight", items: [{ exerciseId: "ex_16_stationary_bike", sets: 1, durationSec: 300, restSec: 30 }] },
+      { type: "main", format: "straight", items: [{ exerciseId: "ex_11_banded_plate_hip_thrust", sets: 4, reps: [10, 12], restSec: 60 }] }
+    ]
+  },
+  {
+    id: "day3_cardio_core",
+    day: 3,
+    name: "유산소와 코어",
+    kind: "cardio",
+    focus: "인터벌·지구력·복근",
+    targetMinutes: 60,
+    blocks: [
+      { type: "warmup", format: "straight", items: [{ exerciseId: "ex_16_stationary_bike", sets: 1, durationSec: 300, restSec: 30, label: "가볍게" }] },
+      {
+        type: "main",
+        format: "superset",
+        rounds: 7,
+        restAfterRoundSec: 0,
+        items: [
+          { exerciseId: "ex_16_stationary_bike", durationSec: 40, restSec: 0, label: "강하게" },
+          { exerciseId: "ex_16_stationary_bike", durationSec: 80, restSec: 0, label: "가볍게" }
+        ]
+      },
+      {
+        type: "main",
+        format: "straight",
+        items: [
+          { exerciseId: "ex_16_stationary_bike", sets: 1, durationSec: 1320, restSec: 60, label: "대화 가능한 강도" },
+          { exerciseId: "ex_31_strap_hanging_knee_raise", sets: 3, reps: [10, 15], restSec: 60 }
+        ]
+      },
+      { type: "cooldown", format: "straight", items: [{ exerciseId: "ex_23_wall_chest_stretch", sets: 1, durationSec: 45, restSec: 0 }] }
+    ]
+  },
+  {
+    id: "day4_upper_b",
+    day: 4,
+    name: "상체 B",
+    kind: "strength",
+    focus: "등·가슴·팔",
+    targetMinutes: 60,
+    blocks: [
+      { type: "main", format: "straight", items: [{ exerciseId: "ex_01_floor_press", sets: 4, reps: [10, 12], restSec: 60 }] }
+    ]
+  },
+  {
+    id: "day5_lower_b",
+    day: 5,
+    name: "하체 B",
+    kind: "strength",
+    focus: "둔근·무릎 안정",
+    targetMinutes: 60,
+    blocks: [
+      { type: "main", format: "straight", items: [{ exerciseId: "ex_11_banded_plate_hip_thrust", sets: 4, reps: [10, 12], restSec: 60 }] }
+    ]
+  },
+  {
+    id: "day6_upper_c",
+    day: 6,
+    name: "상체 C",
+    kind: "strength",
+    focus: "어깨·등·가슴",
+    targetMinutes: 60,
+    blocks: [
+      { type: "main", format: "straight", items: [{ exerciseId: "ex_01_floor_press", sets: 4, reps: [10, 12], restSec: 60 }] }
+    ]
+  },
+  {
+    id: "day7_recovery",
+    day: 7,
+    name: "스트레칭과 회복",
+    kind: "recovery",
+    focus: "전신 이완·가동성",
+    targetMinutes: 35,
+    blocks: [
+      { type: "main", format: "straight", items: [{ exerciseId: "ex_23_wall_chest_stretch", sets: 2, durationSec: 45, restSec: 15 }] }
     ]
   }
 ];

@@ -41,16 +41,145 @@ function formatLastPerformed(dateObj) {
   return `${diffDays}일 전`;
 }
 
-// 다음 차례 루틴 결정 (가장 최근 수행한 루틴의 다음 Day)
-function pickNextRoutine(routines, records, weeklyTarget) {
-  const pool = routines.filter((r) => r.day <= (weeklyTarget || 4));
-  const list = pool.length > 0 ? pool : routines;
-  if (!records || records.length === 0) return list[0];
+// 시간(초)을 한글 분/초 표기로 변환 (예: 180 -> 3분, 90 -> 1분 30초, 45 -> 45초)
+function formatDurationKo(sec) {
+  const total = Math.max(0, Math.round(sec || 0));
+  if (total < 60) return `${total}초`;
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return s === 0 ? `${m}분` : `${m}분 ${s}초`;
+}
+
+// 실행/휴식 화면용 시간형 목표 HTML (60초 이상이면 분/초 단위 분리)
+function buildTimeTargetHtml(durationSec, perSide, numClass, unitClass, prefixClass) {
+  const total = Math.max(0, Math.round(durationSec || 0));
+  const prefix = perSide ? `<span class="${prefixClass}">좌우 각</span>` : '';
+  if (total < 60) {
+    return `${prefix}<span class="${numClass}">${total}</span><span class="${unitClass}">초</span>`;
+  }
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  if (s === 0) {
+    return `${prefix}<span class="${numClass}">${m}</span><span class="${unitClass}">분</span>`;
+  }
+  return `${prefix}<span class="${numClass}">${m}</span><span class="${unitClass}">분</span><span class="${numClass}">${s}</span><span class="${unitClass}">초</span>`;
+}
+
+const KIND_LABELS = {
+  strength: '근력',
+  cardio: '유산소',
+  recovery: '회복'
+};
+
+const BLOCK_LABELS = {
+  warmup: '준비',
+  main: '본 운동',
+  finisher: '마무리 인터벌',
+  cooldown: '마무리'
+};
+
+// 루틴 내 여러 블록에 등장하는 시간형 종목의 합계(분) 계산
+function computeMultiBlockTimeTotals(steps, exercisesById) {
+  const byEx = new Map();
+  steps.forEach((st) => {
+    if (st.mode !== 'time') return;
+    const blkKey = st.blockIndex !== undefined ? st.blockIndex : (st.blockType || 0);
+    if (!byEx.has(st.exerciseId)) {
+      byEx.set(st.exerciseId, { blocks: new Set(), totalSec: 0 });
+    }
+    const entry = byEx.get(st.exerciseId);
+    entry.blocks.add(blkKey);
+    entry.totalSec += (st.durationSec || 0) * (st.perSide ? 2 : 1);
+  });
+  const result = [];
+  byEx.forEach((entry, exId) => {
+    if (entry.blocks.size >= 2) {
+      const ex = exercisesById[exId];
+      const totalMin = Math.round(entry.totalSec / 60);
+      if (ex && totalMin > 0) {
+        result.push({ exerciseId: exId, name: ex.name, totalMin });
+      }
+    }
+  });
+  return result;
+}
+
+// 펼침 목록용 그룹핑: `${blockIndex}:${exerciseId}`
+function groupStepsForPreview(steps) {
+  const groups = [];
+  const map = new Map();
+  steps.forEach((st) => {
+    const blkKey = st.blockIndex !== undefined ? st.blockIndex : (st.blockType || 0);
+    const key = `${blkKey}:${st.exerciseId}`;
+    if (!map.has(key)) {
+      const grp = {
+        key,
+        blockIndex: blkKey,
+        blockType: st.blockType || 'main',
+        exerciseId: st.exerciseId,
+        mode: st.mode,
+        steps: []
+      };
+      map.set(key, grp);
+      groups.push(grp);
+    }
+    map.get(key).steps.push(st);
+  });
+  return groups;
+}
+
+// 펼침 목록 한 줄의 목표 문구 포맷
+function formatPreviewGroupTarget(grp) {
+  const list = grp.steps;
+  const first = list[0];
+  if (grp.mode === 'time') {
+    if (list.length === 1) {
+      const dur = formatDurationKo(first.durationSec);
+      return first.perSide ? `좌우 각 ${dur}` : dur;
+    }
+    const totalSec = list.reduce((acc, s) => acc + (s.durationSec || 0) * (s.perSide ? 2 : 1), 0);
+    const totalText = formatDurationKo(totalSec);
+    const pattern = [];
+    const seenSig = new Set();
+    for (const s of list) {
+      const sig = `${s.label || ''}|${s.durationSec || 0}`;
+      if (seenSig.has(sig)) break;
+      seenSig.add(sig);
+      pattern.push({ label: s.label || '', durationSec: s.durationSec || 0 });
+    }
+    if (pattern.length >= 2 && list.length % pattern.length === 0) {
+      const rounds = list.length / pattern.length;
+      const matchesAll = list.every((s, idx) => {
+        const p = pattern[idx % pattern.length];
+        return (s.label || '') === p.label && (s.durationSec || 0) === p.durationSec;
+      });
+      if (matchesAll) {
+        const patStr = pattern
+          .map((p) => (p.label ? `${p.label} ${formatDurationKo(p.durationSec)}` : formatDurationKo(p.durationSec)))
+          .join(' + ');
+        return `${rounds}회 · ${patStr} (${totalText})`;
+      }
+    }
+    const dur = formatDurationKo(first.durationSec);
+    const base = first.perSide ? `좌우 각 ${dur}` : dur;
+    return `${list.length}세트 ${base} (${totalText})`;
+  }
+  const repsSteps = list.filter((s) => s.mode === 'reps');
+  const count = repsSteps.length || list.length;
+  return `${count}세트 ${formatRepsRange(first.reps)}회`;
+}
+
+// 다음 차례 루틴 결정 (v2.0: 7일 순환)
+function pickNextRoutine(routines, records) {
+  if (!routines || routines.length === 0) return null;
+  const day1 = routines.find((r) => r.day === 1) || routines[0];
+  if (!records || records.length === 0) return day1;
   const latest = records[0];
   const lastRoutine = routines.find((r) => r.id === latest.routineId);
-  if (!lastRoutine) return list[0];
-  const nextDay = (lastRoutine.day % list.length) + 1;
-  return list.find((r) => r.day === nextDay) || list[0];
+  if (!lastRoutine) return day1;
+  const maxDay = routines.reduce((m, r) => Math.max(m, r.day || 0), 7);
+  const nextDay = (lastRoutine.day % maxDay) + 1;
+  return routines.find((r) => r.day === nextDay) || day1;
 }
 
 // ---------------------------------------------------------------------
@@ -60,12 +189,11 @@ export function renderHomeView(container, { core, data, activeSession, onStartRo
   container.innerHTML = '';
 
   const records = core.getRecords();
-  const settings = core.getSettings();
-  const target = settings.weeklyTarget || 4;
   const now = new Date();
-  const wp = core.weeklyProgress(records, target, now);
+  const wp = core.weeklyProgress(records);
+  const weekGoal = wp.target || 7;
 
-  const nextRoutine = pickNextRoutine(data.routines, records, target);
+  const nextRoutine = pickNextRoutine(data.routines, records);
   const nextDayNum = nextRoutine ? nextRoutine.day : 1;
 
   const appRoot = document.getElementById('app-container');
@@ -99,7 +227,7 @@ export function renderHomeView(container, { core, data, activeSession, onStartRo
     scrollArea.appendChild(banner);
   }
 
-  // 이번 주 요약 (B1 수정: rate는 0~1 비율, 시안대로 "n / 목표회" 표시)
+  // 이번 주 요약 (v2.0: 주 7일 순환, done / 7 고정 표시)
   const weeklySection = document.createElement('section');
   weeklySection.className = 'weekly-section';
 
@@ -110,23 +238,16 @@ export function renderHomeView(container, { core, data, activeSession, onStartRo
   weeklyTitle.className = 'weekly-title';
   weeklyTitle.textContent = '이번 주';
 
-  const weeklyBtn = document.createElement('button');
-  weeklyBtn.type = 'button';
-  weeklyBtn.className = 'weekly-stat-btn';
-  weeklyBtn.setAttribute('aria-label', `주간 목표 주 ${target}회 변경`);
-  weeklyBtn.innerHTML = `
+  const weeklyStat = document.createElement('div');
+  weeklyStat.className = 'weekly-stat';
+  weeklyStat.innerHTML = `
     <span class="weekly-done-num">${wp.done}</span>
-    <span class="weekly-target-text">/ ${target}회</span>
+    <span class="weekly-target-text">/ ${weekGoal}</span>
   `;
-  weeklyBtn.addEventListener('click', () => {
-    const nextTarget = target === 4 ? 5 : 4;
-    core.saveSettings({ weeklyTarget: nextTarget });
-    renderHomeView(container, { core, data, activeSession, onStartRoutine, onResume });
-  });
 
-  weeklyTop.append(weeklyTitle, weeklyBtn);
+  weeklyTop.append(weeklyTitle, weeklyStat);
 
-  // 월~일 7칸 원판 표시
+  // 월~일 7칸 원판 표시 (같은 날 두 개면 마지막 것)
   const weekDates = getCurrentWeekDates(now);
   const todayStr = toKstDateString(now);
   const doneMap = new Map();
@@ -163,15 +284,43 @@ export function renderHomeView(container, { core, data, activeSession, onStartRo
   weeklySection.append(weeklyTop, weekGrid);
   scrollArea.appendChild(weeklySection);
 
-  // Day 1~5 루틴 구분선 목록 (카드 상자 없음, B4 수정: 예상 시간만 표시)
+  // 하단 고정 주 버튼 (펼친 루틴이 있으면 그 루틴, 접으면 다음 차례)
+  const bottomBar = document.createElement('div');
+  bottomBar.className = 'sticky-bottom-bar-home';
+
+  const mainStartBtn = document.createElement('button');
+  mainStartBtn.type = 'button';
+  mainStartBtn.className = 'btn-primary';
+
+  let selectedRoutine = nextRoutine;
+
+  function syncBottomBar() {
+    const targetRoutine = selectedRoutine || nextRoutine;
+    const dayVal = targetRoutine ? targetRoutine.day : 1;
+    bottomBar.dataset.day = String(dayVal);
+    mainStartBtn.textContent = `${targetRoutine ? targetRoutine.name : '운동'} 시작`;
+  }
+
+  mainStartBtn.addEventListener('click', () => {
+    const targetRoutine = selectedRoutine || nextRoutine;
+    if (targetRoutine) onStartRoutine(targetRoutine.id);
+  });
+
+  syncBottomBar();
+
+  // Day 1~7 루틴 구분선 목록 (한 번에 하나만 펼침)
   const listEl = document.createElement('section');
   listEl.className = 'routine-list';
+
+  let openPreviewEl = null;
+  let openRowBtnEl = null;
 
   data.routines.forEach((routine) => {
     const steps = core.flattenRoutine(routine, data.exercisesById, (exId) => core.lastSetOf(records, exId));
     const estMin = Math.round(core.estimateMinutes(steps, data.exercisesById));
     const lastDate = core.lastPerformed(records, routine.id);
     const isNext = nextRoutine && routine.id === nextRoutine.id;
+    const multiBlockTotals = computeMultiBlockTimeTotals(steps, data.exercisesById);
 
     const wrap = document.createElement('div');
     wrap.className = isNext ? 'routine-row-wrap is-next' : 'routine-row-wrap';
@@ -180,6 +329,7 @@ export function renderHomeView(container, { core, data, activeSession, onStartRo
     const rowBtn = document.createElement('button');
     rowBtn.type = 'button';
     rowBtn.className = 'routine-row';
+    rowBtn.setAttribute('aria-expanded', 'false');
 
     const dayNum = document.createElement('span');
     dayNum.className = 'routine-day-num';
@@ -187,10 +337,36 @@ export function renderHomeView(container, { core, data, activeSession, onStartRo
 
     const info = document.createElement('div');
     info.className = 'routine-info';
-    info.innerHTML = `
-      <span class="routine-name">${routine.name}</span>
-      <span class="routine-focus">${routine.focus}</span>
-    `;
+
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'routine-name';
+    nameSpan.textContent = routine.name;
+
+    const focusRow = document.createElement('div');
+    focusRow.className = 'routine-focus-row';
+
+    const focusSpan = document.createElement('span');
+    focusSpan.className = 'routine-focus';
+    focusSpan.textContent = routine.focus || '';
+    focusRow.appendChild(focusSpan);
+
+    const kindLabel = KIND_LABELS[routine.kind];
+    if (kindLabel) {
+      const kindSpan = document.createElement('span');
+      kindSpan.className = 'routine-kind-tag';
+      kindSpan.textContent = kindLabel;
+      focusRow.appendChild(kindSpan);
+    }
+
+    info.append(nameSpan, focusRow);
+
+    // 접힌 상태: 여러 블록에 나오는 시간형 종목 합계 표시 (예: 실내자전거 41분)
+    multiBlockTotals.forEach((item) => {
+      const sumLine = document.createElement('span');
+      sumLine.className = 'routine-time-summary';
+      sumLine.textContent = `${item.name} ${item.totalMin}분`;
+      info.appendChild(sumLine);
+    });
 
     const meta = document.createElement('div');
     meta.className = 'routine-meta';
@@ -202,19 +378,48 @@ export function renderHomeView(container, { core, data, activeSession, onStartRo
 
     rowBtn.append(dayNum, info, meta);
 
-    // 탭 시 종목 미리보기 펼침
+    // 탭 시 종목 미리보기 펼침 (블록 제목 + 합친 시간 + 내부 시작 버튼 없음)
     const preview = document.createElement('div');
     preview.className = 'routine-preview';
+
+    multiBlockTotals.forEach((item) => {
+      const topSummary = document.createElement('div');
+      topSummary.className = 'preview-time-summary';
+      topSummary.innerHTML = `<span class="preview-time-summary-label">${item.name} 합계</span><span class="preview-time-summary-val">${item.totalMin}분</span>`;
+      preview.appendChild(topSummary);
+    });
 
     const previewList = document.createElement('div');
     previewList.className = 'preview-list';
 
-    const seen = new Set();
-    steps.forEach((st) => {
-      if (seen.has(st.exerciseId)) return;
-      seen.add(st.exerciseId);
-      const ex = data.exercisesById[st.exerciseId];
+    const groups = groupStepsForPreview(steps);
+    let lastBlockType = null;
+    let mainHeadingShown = false;
+
+    groups.forEach((grp) => {
+      const ex = data.exercisesById[grp.exerciseId];
       if (!ex) return;
+
+      if (grp.blockType !== lastBlockType) {
+        const bLabel = BLOCK_LABELS[grp.blockType];
+        if (bLabel) {
+          if (grp.blockType === 'main') {
+            if (!mainHeadingShown) {
+              const heading = document.createElement('div');
+              heading.className = 'preview-block-heading';
+              heading.textContent = bLabel;
+              previewList.appendChild(heading);
+              mainHeadingShown = true;
+            }
+          } else {
+            const heading = document.createElement('div');
+            heading.className = 'preview-block-heading';
+            heading.textContent = bLabel;
+            previewList.appendChild(heading);
+          }
+        }
+        lastBlockType = grp.blockType;
+      }
 
       const item = document.createElement('div');
       item.className = 'preview-item';
@@ -226,31 +431,34 @@ export function renderHomeView(container, { core, data, activeSession, onStartRo
 
       const targetEl = document.createElement('span');
       targetEl.className = 'preview-target';
-      if (st.mode === 'time') {
-        targetEl.textContent = st.perSide ? `좌우 각 ${st.durationSec}초` : `${st.durationSec}초`;
-      } else {
-        const repsSteps = steps.filter((s) => s.exerciseId === st.exerciseId && s.mode === 'reps');
-        const repsText = `${formatRepsRange(st.reps)}회`;
-        targetEl.textContent = `${repsSteps.length}세트 ${repsText}`;
-      }
+      targetEl.textContent = formatPreviewGroupTarget(grp);
 
       item.append(nameEl, targetEl);
       previewList.appendChild(item);
     });
 
-    const startThisBtn = document.createElement('button');
-    startThisBtn.type = 'button';
-    startThisBtn.className = 'btn-secondary';
-    startThisBtn.textContent = `${routine.name} 시작`;
-    startThisBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      onStartRoutine(routine.id);
-    });
-
-    preview.append(previewList, startThisBtn);
+    preview.appendChild(previewList);
 
     rowBtn.addEventListener('click', () => {
-      preview.classList.toggle('open');
+      const willOpen = !preview.classList.contains('open');
+      if (openPreviewEl && openPreviewEl !== preview) {
+        openPreviewEl.classList.remove('open');
+        if (openRowBtnEl) openRowBtnEl.setAttribute('aria-expanded', 'false');
+      }
+      if (willOpen) {
+        preview.classList.add('open');
+        rowBtn.setAttribute('aria-expanded', 'true');
+        openPreviewEl = preview;
+        openRowBtnEl = rowBtn;
+        selectedRoutine = routine;
+      } else {
+        preview.classList.remove('open');
+        rowBtn.setAttribute('aria-expanded', 'false');
+        openPreviewEl = null;
+        openRowBtnEl = null;
+        selectedRoutine = nextRoutine;
+      }
+      syncBottomBar();
     });
 
     wrap.append(rowBtn, preview);
@@ -258,19 +466,6 @@ export function renderHomeView(container, { core, data, activeSession, onStartRo
   });
 
   scrollArea.appendChild(listEl);
-
-  // 하단 고정 주 버튼: 다음 차례 루틴 시작 (해당 Day 원판 색)
-  const bottomBar = document.createElement('div');
-  bottomBar.className = 'sticky-bottom-bar-home';
-  bottomBar.dataset.day = String(nextDayNum);
-
-  const mainStartBtn = document.createElement('button');
-  mainStartBtn.type = 'button';
-  mainStartBtn.className = 'btn-primary';
-  mainStartBtn.textContent = `${nextRoutine ? nextRoutine.name : '운동'} 시작`;
-  mainStartBtn.addEventListener('click', () => {
-    if (nextRoutine) onStartRoutine(nextRoutine.id);
-  });
 
   bottomBar.appendChild(mainStartBtn);
   layout.append(scrollArea, bottomBar);
@@ -394,9 +589,7 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
       const tgt = document.createElement('div');
       tgt.className = 'rest-next-target';
       if (next.mode === 'time') {
-        tgt.innerHTML = next.perSide
-          ? `<span class="stepper-unit">좌우 각</span><span class="rest-next-target-num">${next.durationSec}</span><span class="stepper-unit">초</span>`
-          : `<span class="rest-next-target-num">${next.durationSec}</span><span class="stepper-unit">초</span>`;
+        tgt.innerHTML = buildTimeTargetHtml(next.durationSec, next.perSide, 'rest-next-target-num', 'stepper-unit', 'stepper-unit');
       } else {
         const repsStr = formatRepsRange(next.reps);
         tgt.innerHTML = `<span class="rest-next-target-num">${repsStr}</span><span class="stepper-unit">회</span>`;
@@ -530,9 +723,7 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
   const valLine = document.createElement('div');
   valLine.className = 'target-value-line';
   if (step.mode === 'time') {
-    valLine.innerHTML = step.perSide
-      ? `<span class="target-side-prefix">좌우 각</span><span class="target-big-num">${step.durationSec}</span><span class="target-unit">초</span>`
-      : `<span class="target-big-num">${step.durationSec}</span><span class="target-unit">초</span>`;
+    valLine.innerHTML = buildTimeTargetHtml(step.durationSec, step.perSide, 'target-big-num', 'target-unit', 'target-side-prefix');
   } else {
     const repsText = formatRepsRange(step.reps);
     valLine.innerHTML = `<span class="target-big-num">${repsText}</span><span class="target-unit">회</span>`;

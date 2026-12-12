@@ -383,15 +383,10 @@ textarea:focus-visible {
   color: var(--c-chalk);
 }
 
-.weekly-stat-btn {
-  background: transparent;
-  border: none;
-  cursor: pointer;
+.weekly-stat {
   display: inline-flex;
   align-items: baseline;
   gap: var(--s-1);
-  min-height: var(--touch-min);
-  padding: 0 var(--s-1);
 }
 
 .weekly-done-num {
@@ -1400,4 +1395,70 @@ textarea:focus-visible {
 .progression-text {
   font-size: var(--t-small);
   color: var(--c-chalk);
+}
+
+/* =====================================================================
+   T12-G v1.2: 주 7일 순환(v2.0) + 펼침 목록 + 합친 시간 표시
+   ===================================================================== */
+.routine-focus-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-2);
+}
+
+.routine-kind-tag {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+  flex-shrink: 0;
+}
+
+.routine-time-summary {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+}
+
+.preview-time-summary {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  padding: var(--s-2) 0 var(--s-1);
+  border-top: 1px solid var(--c-line);
+  font-size: var(--t-small);
+}
+
+.preview-time-summary-label {
+  color: var(--c-chalk-2);
+}
+
+.preview-time-summary-val {
+  color: var(--c-chalk);
+  font-weight: 600;
+}
+
+.preview-block-heading {
+  font-size: var(--t-caption);
+  font-weight: 600;
+  color: var(--c-chalk-2);
+  padding: var(--s-3) 0 var(--s-1);
+}
+
+.preview-block-heading:first-child {
+  padding-top: var(--s-1);
+}
+
+.preview-item {
+  align-items: flex-start;
+}
+
+.preview-item .preview-name {
+  padding-top: var(--s-2);
+  min-width: 0;
+}
+
+.preview-item .preview-target {
+  padding-top: var(--s-2);
+  text-align: right;
+  flex-shrink: 0;
+  max-width: 55%;
 }
