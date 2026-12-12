@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-12",
+  "updatedAt": "2026-12-13",
   "exercises": [
     {
       "id": "ex_01_floor_press",
@@ -3463,6 +3463,850 @@
         "title": "HT2 v2.0 Specification (Video Unverified)",
         "url": null
       }
+    },
+    {
+      "id": "ex_40_block_pelvic_tilt",
+      "name": "누워서 블럭 끼고 골반 말기",
+      "shortName": "블럭 골반말기",
+      "nameEn": "Block Pelvic Tilt",
+      "category": "strength",
+      "pattern": "core",
+      "muscles": {
+        "primary": [
+          "core",
+          "glutes"
+        ],
+        "secondary": []
+      },
+      "equipment": [
+        "yoga-block",
+        "mat"
+      ],
+      "mode": "reps",
+      "perSide": false,
+      "load": {
+        "type": "none",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 2,
+        "reps": [
+          12,
+          15
+        ],
+        "durationSec": null,
+        "restSec": 15
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1,
+        "peakHoldSec": 3,
+        "returnSec": 1
+      },
+      "phaseCues": {
+        "start": "누워 무릎을 90°로 굽히고 240g 블럭을 무릎 사이에 둔다.",
+        "active": "블럭을 가볍게 조이며 허리를 바닥에 눌러 골반을 만다.",
+        "peak": "허리를 바닥에 붙인 채 3초 유지한다.",
+        "return": "힘을 풀어 중립으로 돌아온다."
+      },
+      "rom": "무릎 90°, 골반은 작은 범위",
+      "safety": {
+        "finger": "none",
+        "knee": "moderate",
+        "impact": false,
+        "toeLoad": false,
+        "shoulder": "none"
+      },
+      "painModifications": [
+        {
+          "area": "rightKnee",
+          "action": "무릎 굽힘을 줄이고 블럭 압력을 낮춘다. 통증이 있으면 멈춘다.",
+          "alternativeId": null
+        }
+      ],
+      "guide": {
+        "setup": [
+          "누워 무릎을 90°로 굽히고 240g 블럭을 무릎 사이에 둔다."
+        ],
+        "keyCues": [
+          "블럭을 가볍게 조이며 허리를 바닥에 눌러 골반을 만다.",
+          "허리를 바닥에 붙인 채 3초 유지한다.",
+          "통증이 있으면 범위를 줄이거나 멈춘다."
+        ],
+        "mistakes": [
+          "통증을 참고 범위를 강제로 늘림"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_40_block_pelvic_tilt.gif",
+        "posterUrl": "assets/gifs/ex_40_block_pelvic_tilt.jpg",
+        "loopDurationSec": 5.5,
+        "camera": "완전 측면",
+        "alt": "누워 무릎을 90°로 굽히고 240g 블럭을 무릎 사이에 둔다. 블럭을 가볍게 조이며 허리를 바닥에 눌러 골반을 만다."
+      },
+      "source": {
+        "title": "ARCHITECTURE v2.5 · T20-C",
+        "url": null
+      },
+      "progression": "통증 없이 기본 범위를 유지할 수 있을 때만 정해진 횟수 또는 시간을 상한까지 늘린다."
+    },
+    {
+      "id": "ex_41_block_supported_bridge",
+      "name": "블럭 받친 브릿지 휴식 (마무리)",
+      "shortName": "블럭 브릿지",
+      "nameEn": "Block Supported Bridge",
+      "category": "cooldown",
+      "pattern": "release",
+      "muscles": {
+        "primary": [
+          "glutes",
+          "core"
+        ],
+        "secondary": []
+      },
+      "equipment": [
+        "yoga-block",
+        "mat"
+      ],
+      "mode": "time",
+      "perSide": false,
+      "load": {
+        "type": "none",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 1,
+        "reps": null,
+        "durationSec": 60,
+        "restSec": 0
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1,
+        "peakHoldSec": 3,
+        "returnSec": 1
+      },
+      "phaseCues": {
+        "start": "누워 무릎 90°, 발바닥 전체를 붙인다.",
+        "active": "골반을 들고 420g 블럭의 가장 낮은 면을 천골 아래에 둔다.",
+        "peak": "블럭에 골반을 기대고 편하게 숨쉰다.",
+        "return": "골반을 살짝 들어 블럭을 빼고 천천히 내린다."
+      },
+      "rom": "무릎 90°, 블럭 최저 높이",
+      "safety": {
+        "finger": "none",
+        "knee": "moderate",
+        "impact": false,
+        "toeLoad": false,
+        "shoulder": "none"
+      },
+      "painModifications": [
+        {
+          "area": "rightKnee",
+          "action": "무릎 굽힘을 줄이고 불편하면 블럭 없이 쉰다. 통증이 있으면 멈춘다.",
+          "alternativeId": null
+        }
+      ],
+      "guide": {
+        "setup": [
+          "누워 무릎 90°, 발바닥 전체를 붙인다."
+        ],
+        "keyCues": [
+          "골반을 들고 420g 블럭의 가장 낮은 면을 천골 아래에 둔다.",
+          "블럭에 골반을 기대고 편하게 숨쉰다.",
+          "통증이 있으면 범위를 줄이거나 멈춘다."
+        ],
+        "mistakes": [
+          "통증을 참고 범위를 강제로 늘림"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_41_block_supported_bridge.gif",
+        "posterUrl": "assets/gifs/ex_41_block_supported_bridge.jpg",
+        "loopDurationSec": 5.5,
+        "camera": "완전 측면",
+        "alt": "누워 무릎 90°, 발바닥 전체를 붙인다. 골반을 들고 420g 블럭의 가장 낮은 면을 천골 아래에 둔다."
+      },
+      "source": {
+        "title": "ARCHITECTURE v2.5 · T20-C",
+        "url": null
+      }
+    },
+    {
+      "id": "ex_42_block_chest_opener",
+      "name": "블럭 위에 누워 가슴 열기 (마무리)",
+      "shortName": "블럭 가슴열기",
+      "nameEn": "Block Chest Opener",
+      "category": "cooldown",
+      "pattern": "stretch",
+      "muscles": {
+        "primary": [
+          "chest",
+          "shoulders"
+        ],
+        "secondary": []
+      },
+      "equipment": [
+        "yoga-block",
+        "mat"
+      ],
+      "mode": "time",
+      "perSide": false,
+      "load": {
+        "type": "none",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 1,
+        "reps": null,
+        "durationSec": 60,
+        "restSec": 0
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1,
+        "peakHoldSec": 3,
+        "returnSec": 1
+      },
+      "phaseCues": {
+        "start": "240g 블럭은 날개뼈 아래 세로로, 420g은 머리 아래 둔다.",
+        "active": "천천히 기대어 팔을 어깨 높이 아래로 벌린다.",
+        "peak": "손등을 바닥에 두고 편하게 숨쉰다.",
+        "return": "팔을 몸 옆으로 모으고 옆으로 돌아 일어난다."
+      },
+      "rom": "팔 어깨 높이 미만, 목 중립",
+      "safety": {
+        "finger": "none",
+        "knee": "none",
+        "impact": false,
+        "toeLoad": false,
+        "shoulder": "caution"
+      },
+      "painModifications": [
+        {
+          "area": "shoulder",
+          "action": "팔을 몸에 가깝게 두고 블럭 높이를 낮춘다. 통증이 있으면 멈춘다.",
+          "alternativeId": null
+        }
+      ],
+      "guide": {
+        "setup": [
+          "240g 블럭은 날개뼈 아래 세로로, 420g은 머리 아래 둔다."
+        ],
+        "keyCues": [
+          "천천히 기대어 팔을 어깨 높이 아래로 벌린다.",
+          "손등을 바닥에 두고 편하게 숨쉰다.",
+          "통증이 있으면 범위를 줄이거나 멈춘다."
+        ],
+        "mistakes": [
+          "통증을 참고 범위를 강제로 늘림"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_42_block_chest_opener.gif",
+        "posterUrl": "assets/gifs/ex_42_block_chest_opener.jpg",
+        "loopDurationSec": 5.5,
+        "camera": "완전 측면",
+        "alt": "240g 블럭은 날개뼈 아래 세로로, 420g은 머리 아래 둔다. 천천히 기대어 팔을 어깨 높이 아래로 벌린다."
+      },
+      "source": {
+        "title": "ARCHITECTURE v2.5 · T20-C",
+        "url": null
+      }
+    },
+    {
+      "id": "ex_43_strap_supine_leg_open",
+      "name": "누워서 스트랩 다리 옆으로 벌리기 (마무리)",
+      "shortName": "스트랩 다리열기",
+      "nameEn": "Strap Supine Leg Open",
+      "category": "cooldown",
+      "pattern": "stretch",
+      "muscles": {
+        "primary": [
+          "hamstrings",
+          "glutes"
+        ],
+        "secondary": []
+      },
+      "equipment": [
+        "yoga-strap",
+        "mat"
+      ],
+      "mode": "time",
+      "perSide": true,
+      "load": {
+        "type": "none",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 1,
+        "reps": null,
+        "durationSec": 45,
+        "restSec": 0
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1,
+        "peakHoldSec": 3,
+        "returnSec": 1
+      },
+      "phaseCues": {
+        "start": "누워 스트랩을 한쪽 발바닥에 걸고 끝 고리를 같은 쪽 팔뚝에 감는다.",
+        "active": "편 다리를 옆으로 천천히 벌린다.",
+        "peak": "반대쪽 골반을 바닥에 두고 편하게 숨쉰다.",
+        "return": "다리를 천천히 중앙으로 되돌린다."
+      },
+      "rom": "골반 고정, 통증 없는 범위",
+      "safety": {
+        "finger": "none",
+        "knee": "none",
+        "impact": false,
+        "toeLoad": false,
+        "shoulder": "none"
+      },
+      "painModifications": [
+        {
+          "area": "finger",
+          "action": "도구 압박이나 통증이 있으면 범위를 줄이거나 멈춘다.",
+          "alternativeId": null
+        }
+      ],
+      "guide": {
+        "setup": [
+          "누워 스트랩을 한쪽 발바닥에 걸고 끝 고리를 같은 쪽 팔뚝에 감는다."
+        ],
+        "keyCues": [
+          "편 다리를 옆으로 천천히 벌린다.",
+          "반대쪽 골반을 바닥에 두고 편하게 숨쉰다.",
+          "통증이 있으면 범위를 줄이거나 멈춘다."
+        ],
+        "mistakes": [
+          "통증을 참고 범위를 강제로 늘림"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_43_strap_supine_leg_open.gif",
+        "posterUrl": "assets/gifs/ex_43_strap_supine_leg_open.jpg",
+        "loopDurationSec": 5.5,
+        "camera": "정면 또는 사선",
+        "alt": "누워 스트랩을 한쪽 발바닥에 걸고 끝 고리를 같은 쪽 팔뚝에 감는다. 편 다리를 옆으로 천천히 벌린다."
+      },
+      "source": {
+        "title": "ARCHITECTURE v2.5 · T20-C",
+        "url": null
+      }
+    },
+    {
+      "id": "ex_44_strap_behind_back_chest_open",
+      "name": "스트랩 등 뒤로 가슴 열기",
+      "shortName": "스트랩 가슴열기",
+      "nameEn": "Strap Behind Back Chest Open",
+      "category": "strength",
+      "pattern": "mobility",
+      "muscles": {
+        "primary": [
+          "rear-delts",
+          "back"
+        ],
+        "secondary": []
+      },
+      "equipment": [
+        "yoga-strap"
+      ],
+      "mode": "reps",
+      "perSide": false,
+      "load": {
+        "type": "none",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 2,
+        "reps": [
+          10,
+          12
+        ],
+        "durationSec": null,
+        "restSec": 15
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1,
+        "peakHoldSec": 1,
+        "returnSec": 2
+      },
+      "phaseCues": {
+        "start": "등 뒤 스트랩 양 끝 고리를 손목에 건다.",
+        "active": "팔을 아래로 뻗으며 날개뼈를 모은다.",
+        "peak": "팔을 어깨 위로 올리지 않고 가슴을 연다.",
+        "return": "날개뼈의 힘을 천천히 푼다."
+      },
+      "rom": "팔 아래 방향, 어깨 높이 미만",
+      "safety": {
+        "finger": "none",
+        "knee": "none",
+        "impact": false,
+        "toeLoad": false,
+        "shoulder": "caution"
+      },
+      "painModifications": [
+        {
+          "area": "shoulder",
+          "action": "스트랩 길이를 늘리고 팔을 몸 가까이 둔다. 통증이 있으면 멈춘다.",
+          "alternativeId": "ex_49_snpe_wall_posture_hold"
+        }
+      ],
+      "guide": {
+        "setup": [
+          "등 뒤 스트랩 양 끝 고리를 손목에 건다."
+        ],
+        "keyCues": [
+          "팔을 아래로 뻗으며 날개뼈를 모은다.",
+          "팔을 어깨 위로 올리지 않고 가슴을 연다.",
+          "통증이 있으면 범위를 줄이거나 멈춘다."
+        ],
+        "mistakes": [
+          "통증을 참고 범위를 강제로 늘림"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_44_strap_behind_back_chest_open.gif",
+        "posterUrl": "assets/gifs/ex_44_strap_behind_back_chest_open.jpg",
+        "loopDurationSec": 4.5,
+        "camera": "정면 또는 사선",
+        "alt": "등 뒤 스트랩 양 끝 고리를 손목에 건다. 팔을 아래로 뻗으며 날개뼈를 모은다."
+      },
+      "source": {
+        "title": "ARCHITECTURE v2.5 · T20-C",
+        "url": null
+      },
+      "progression": "통증 없이 기본 범위를 유지할 수 있을 때만 정해진 횟수 또는 시간을 상한까지 늘린다."
+    },
+    {
+      "id": "ex_45_band_seated_no_money",
+      "name": "앉아서 밴드 팔 바깥 벌리기",
+      "shortName": "밴드 팔벌리기",
+      "nameEn": "Band Seated No Money",
+      "category": "warmup",
+      "pattern": "mobility",
+      "muscles": {
+        "primary": [
+          "rear-delts",
+          "shoulders"
+        ],
+        "secondary": []
+      },
+      "equipment": [
+        "stretch-band",
+        "flat-bench"
+      ],
+      "mode": "reps",
+      "perSide": false,
+      "load": {
+        "type": "band",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 1,
+        "reps": [
+          12,
+          15
+        ],
+        "durationSec": null,
+        "restSec": 0
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1,
+        "peakHoldSec": 1,
+        "returnSec": 2
+      },
+      "phaseCues": {
+        "start": "평벤치에 앉아 스트레칭 밴드를 양 손목에 감는다.",
+        "active": "팔꿈치를 옆구리에 붙이고 손을 바깥으로 벌린다.",
+        "peak": "어깨를 으쓱하지 않고 잠시 유지한다.",
+        "return": "밴드 장력을 천천히 줄인다."
+      },
+      "rom": "팔꿈치 몸 옆 고정, 통증 없는 외회전",
+      "safety": {
+        "finger": "none",
+        "knee": "none",
+        "impact": false,
+        "toeLoad": false,
+        "shoulder": "caution"
+      },
+      "painModifications": [
+        {
+          "area": "shoulder",
+          "action": "밴드 장력을 줄이고 벌리는 범위를 좁힌다. 통증이 있으면 멈춘다.",
+          "alternativeId": null
+        }
+      ],
+      "guide": {
+        "setup": [
+          "평벤치에 앉아 스트레칭 밴드를 양 손목에 감는다."
+        ],
+        "keyCues": [
+          "팔꿈치를 옆구리에 붙이고 손을 바깥으로 벌린다.",
+          "어깨를 으쓱하지 않고 잠시 유지한다.",
+          "통증이 있으면 범위를 줄이거나 멈춘다."
+        ],
+        "mistakes": [
+          "통증을 참고 범위를 강제로 늘림"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_45_band_seated_no_money.gif",
+        "posterUrl": "assets/gifs/ex_45_band_seated_no_money.jpg",
+        "loopDurationSec": 4.5,
+        "camera": "정면 또는 사선",
+        "alt": "평벤치에 앉아 스트레칭 밴드를 양 손목에 감는다. 팔꿈치를 옆구리에 붙이고 손을 바깥으로 벌린다."
+      },
+      "source": {
+        "title": "ARCHITECTURE v2.5 · T20-C",
+        "url": null
+      }
+    },
+    {
+      "id": "ex_46_snpe_belt_bridge",
+      "name": "SNPE 허벅지 벨트 브릿지",
+      "shortName": "벨트 브릿지",
+      "nameEn": "Snpe Belt Bridge",
+      "category": "strength",
+      "pattern": "bridge",
+      "muscles": {
+        "primary": [
+          "glutes",
+          "core"
+        ],
+        "secondary": []
+      },
+      "equipment": [
+        "snpe-belt",
+        "mat"
+      ],
+      "mode": "reps",
+      "perSide": false,
+      "load": {
+        "type": "none",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 2,
+        "reps": [
+          12,
+          15
+        ],
+        "durationSec": null,
+        "restSec": 15
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1,
+        "peakHoldSec": 2,
+        "returnSec": 1
+      },
+      "phaseCues": {
+        "start": "허벅지에 벨트를 감고 누워 무릎 90°, 발바닥을 붙인다.",
+        "active": "무릎을 벨트에 맞대고 모으며 골반을 든다.",
+        "peak": "허리를 꺾지 않고 2초 유지한다.",
+        "return": "골반을 천천히 내린다."
+      },
+      "rom": "무릎 90°, 허리 중립",
+      "safety": {
+        "finger": "none",
+        "knee": "moderate",
+        "impact": false,
+        "toeLoad": false,
+        "shoulder": "none"
+      },
+      "painModifications": [
+        {
+          "area": "rightKnee",
+          "action": "발 위치를 조정하고 골반 높이를 낮춘다. 통증이 있으면 멈춘다.",
+          "alternativeId": null
+        }
+      ],
+      "guide": {
+        "setup": [
+          "허벅지에 벨트를 감고 누워 무릎 90°, 발바닥을 붙인다."
+        ],
+        "keyCues": [
+          "무릎을 벨트에 맞대고 모으며 골반을 든다.",
+          "허리를 꺾지 않고 2초 유지한다.",
+          "통증이 있으면 범위를 줄이거나 멈춘다."
+        ],
+        "mistakes": [
+          "통증을 참고 범위를 강제로 늘림"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_46_snpe_belt_bridge.gif",
+        "posterUrl": "assets/gifs/ex_46_snpe_belt_bridge.jpg",
+        "loopDurationSec": 4.5,
+        "camera": "완전 측면",
+        "alt": "허벅지에 벨트를 감고 누워 무릎 90°, 발바닥을 붙인다. 무릎을 벨트에 맞대고 모으며 골반을 든다."
+      },
+      "source": {
+        "title": "ARCHITECTURE v2.5 · T20-C",
+        "url": null
+      },
+      "progression": "통증 없이 기본 범위를 유지할 수 있을 때만 정해진 횟수 또는 시간을 상한까지 늘린다."
+    },
+    {
+      "id": "ex_47_snpe_prone_leg_lift",
+      "name": "SNPE 엎드려 다리 들기",
+      "shortName": "벨트 다리들기",
+      "nameEn": "Snpe Prone Leg Lift",
+      "category": "strength",
+      "pattern": "hip-extension",
+      "muscles": {
+        "primary": [
+          "glutes",
+          "hamstrings"
+        ],
+        "secondary": []
+      },
+      "equipment": [
+        "snpe-belt",
+        "mat"
+      ],
+      "mode": "reps",
+      "perSide": false,
+      "load": {
+        "type": "none",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 2,
+        "reps": [
+          10,
+          12
+        ],
+        "durationSec": null,
+        "restSec": 15
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1,
+        "peakHoldSec": 1,
+        "returnSec": 2
+      },
+      "phaseCues": {
+        "start": "허벅지·발목에 벨트를 감고 엎드려 이마를 손등 위에 둔다.",
+        "active": "무릎을 90° 이하로 굽히고 다리를 낮게 든다.",
+        "peak": "허리를 꺾지 않고 잠시 유지한다.",
+        "return": "다리를 내려 발등을 바닥에 둔다."
+      },
+      "rom": "무릎 굽힘 90° 이하, 발끝 지지 없음",
+      "safety": {
+        "finger": "none",
+        "knee": "moderate",
+        "impact": false,
+        "toeLoad": false,
+        "shoulder": "none"
+      },
+      "painModifications": [
+        {
+          "area": "rightKnee",
+          "action": "굽힘을 줄이고 무릎을 편 채 다리만 낮게 든다. 통증이 있으면 멈춘다.",
+          "alternativeId": "ex_46_snpe_belt_bridge"
+        }
+      ],
+      "guide": {
+        "setup": [
+          "허벅지·발목에 벨트를 감고 엎드려 이마를 손등 위에 둔다."
+        ],
+        "keyCues": [
+          "무릎을 90° 이하로 굽히고 다리를 낮게 든다.",
+          "허리를 꺾지 않고 잠시 유지한다.",
+          "통증이 있으면 범위를 줄이거나 멈춘다."
+        ],
+        "mistakes": [
+          "통증을 참고 범위를 강제로 늘림"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_47_snpe_prone_leg_lift.gif",
+        "posterUrl": "assets/gifs/ex_47_snpe_prone_leg_lift.jpg",
+        "loopDurationSec": 4.5,
+        "camera": "완전 측면",
+        "alt": "허벅지·발목에 벨트를 감고 엎드려 이마를 손등 위에 둔다. 무릎을 90° 이하로 굽히고 다리를 낮게 든다."
+      },
+      "source": {
+        "title": "ARCHITECTURE v2.5 · T20-C",
+        "url": null
+      },
+      "progression": "통증 없이 기본 범위를 유지할 수 있을 때만 정해진 횟수 또는 시간을 상한까지 늘린다."
+    },
+    {
+      "id": "ex_48_snpe_chair_pose",
+      "name": "SNPE 벨트 의자 자세",
+      "shortName": "벨트 의자자세",
+      "nameEn": "Snpe Chair Pose",
+      "category": "strength",
+      "pattern": "hinge",
+      "muscles": {
+        "primary": [
+          "quads",
+          "glutes"
+        ],
+        "secondary": []
+      },
+      "equipment": [
+        "snpe-belt",
+        "yoga-strap"
+      ],
+      "mode": "time",
+      "perSide": false,
+      "load": {
+        "type": "none",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 2,
+        "reps": null,
+        "durationSec": 30,
+        "restSec": 15
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1,
+        "peakHoldSec": 3,
+        "returnSec": 1
+      },
+      "phaseCues": {
+        "start": "허벅지 벨트를 감고 등 뒤 스트랩 고리를 손목에 건다.",
+        "active": "발바닥 전체를 붙이고 무릎 45° 이하로 앉듯 내려간다.",
+        "peak": "가슴을 열고 목은 통증 없는 범위에서만 살짝 뒤로 한다.",
+        "return": "천천히 일어서고 팔의 힘을 푼다."
+      },
+      "rom": "무릎 45° 이하, 목 무리한 신전 금지",
+      "safety": {
+        "finger": "none",
+        "knee": "shallow",
+        "impact": false,
+        "toeLoad": false,
+        "shoulder": "caution"
+      },
+      "painModifications": [
+        {
+          "area": "rightKnee",
+          "action": "무릎 굽힘을 줄이고 통증이 남으면 중단한다. 통증이 있으면 멈춘다.",
+          "alternativeId": null
+        },
+        {
+          "area": "shoulder",
+          "action": "스트랩 장력을 풀고 팔을 몸 가까이 둔다. 통증이 있으면 멈춘다.",
+          "alternativeId": "ex_49_snpe_wall_posture_hold"
+        }
+      ],
+      "guide": {
+        "setup": [
+          "허벅지 벨트를 감고 등 뒤 스트랩 고리를 손목에 건다."
+        ],
+        "keyCues": [
+          "발바닥 전체를 붙이고 무릎 45° 이하로 앉듯 내려간다.",
+          "가슴을 열고 목은 통증 없는 범위에서만 살짝 뒤로 한다.",
+          "통증이 있으면 범위를 줄이거나 멈춘다."
+        ],
+        "mistakes": [
+          "통증을 참고 범위를 강제로 늘림"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_48_snpe_chair_pose.gif",
+        "posterUrl": "assets/gifs/ex_48_snpe_chair_pose.jpg",
+        "loopDurationSec": 5.5,
+        "camera": "완전 측면",
+        "alt": "허벅지 벨트를 감고 등 뒤 스트랩 고리를 손목에 건다. 발바닥 전체를 붙이고 무릎 45° 이하로 앉듯 내려간다."
+      },
+      "source": {
+        "title": "ARCHITECTURE v2.5 · T20-C",
+        "url": null
+      },
+      "progression": "통증 없이 기본 범위를 유지할 수 있을 때만 정해진 횟수 또는 시간을 상한까지 늘린다."
+    },
+    {
+      "id": "ex_49_snpe_wall_posture_hold",
+      "name": "SNPE 골반 벨트 벽 바른 자세",
+      "shortName": "벨트 벽자세",
+      "nameEn": "Snpe Wall Posture Hold",
+      "category": "strength",
+      "pattern": "core",
+      "muscles": {
+        "primary": [
+          "core",
+          "back"
+        ],
+        "secondary": []
+      },
+      "equipment": [
+        "snpe-belt"
+      ],
+      "mode": "time",
+      "perSide": false,
+      "load": {
+        "type": "none",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 2,
+        "reps": null,
+        "durationSec": 45,
+        "restSec": 15
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1,
+        "peakHoldSec": 3,
+        "returnSec": 1
+      },
+      "phaseCues": {
+        "start": "골반 벨트를 차고 벽에 뒤통수·날개뼈·엉덩이를 댄다.",
+        "active": "발바닥 전체를 붙이고 턱을 살짝 당긴다.",
+        "peak": "허리를 과하게 펴지 않고 편하게 숨쉰다.",
+        "return": "턱과 몸의 힘을 풀고 벽에서 천천히 떨어진다."
+      },
+      "rom": "목 중립, 편안한 벽 접촉",
+      "safety": {
+        "finger": "none",
+        "knee": "none",
+        "impact": false,
+        "toeLoad": false,
+        "shoulder": "none"
+      },
+      "painModifications": [
+        {
+          "area": "finger",
+          "action": "도구 압박이나 통증이 있으면 범위를 줄이거나 멈춘다.",
+          "alternativeId": null
+        }
+      ],
+      "guide": {
+        "setup": [
+          "골반 벨트를 차고 벽에 뒤통수·날개뼈·엉덩이를 댄다."
+        ],
+        "keyCues": [
+          "발바닥 전체를 붙이고 턱을 살짝 당긴다.",
+          "허리를 과하게 펴지 않고 편하게 숨쉰다.",
+          "통증이 있으면 범위를 줄이거나 멈춘다."
+        ],
+        "mistakes": [
+          "통증을 참고 범위를 강제로 늘림"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_49_snpe_wall_posture_hold.gif",
+        "posterUrl": "assets/gifs/ex_49_snpe_wall_posture_hold.jpg",
+        "loopDurationSec": 5.5,
+        "camera": "완전 측면",
+        "alt": "골반 벨트를 차고 벽에 뒤통수·날개뼈·엉덩이를 댄다. 발바닥 전체를 붙이고 턱을 살짝 당긴다."
+      },
+      "source": {
+        "title": "ARCHITECTURE v2.5 · T20-C",
+        "url": null
+      },
+      "progression": "통증 없이 기본 범위를 유지할 수 있을 때만 정해진 횟수 또는 시간을 상한까지 늘린다."
     }
   ]
 }
