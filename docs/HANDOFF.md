@@ -1,5 +1,12 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-12 — T16-G 통합 (Claude)
+
+- js/app.js(시작 가드 시트, try/catch, 토스트, 실제 core만 로드), css/style.css. index.html 변경 없음(CSP·pwa.js 유지 확인).
+- 확인(390·320, 오류 0): 상체 A 진행 중 → 하체 A 시작 → 시트 '상체 A · 1세트 완료' / '이어서 하기' → 상체 A 다음 동작으로 복귀 / 같은 루틴 시작 → 바로 이어하기 / '버리고 하체 A 시작' → 하체 A 시작, 버린 운동은 기록에 남지 않음 / 옛 버전 진행 상태 → 홈 정상, 이어하기 배너 없음.
+- 작은 점: 이어서 하기 후 상단 경과 시간이 00:00부터 다시 셈(동작 위치·세트는 그대로). 필요하면 다음 UI 티켓에서.
+- 미리보기 전용 보정(preview-shim의 옛 진행 상태 정리)은 이제 필요 없지만 해가 없어 둠.
+
 ## 2026-12-12 — T16-C 통합 (Claude)
 
 - js/core/storage.js·session.js·index.js(discardActive), test.mjs. validate.mjs 통과, FINAL PASS GROUPS 33.

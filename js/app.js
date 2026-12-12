@@ -1,4 +1,4 @@
-// HT2 앱 엔트리 및 해시 라우터 (v2.2: #/calendar 추가)
+// HT2 앱 엔트리 및 해시 라우터 (v2.2 + T16-G 시작 가드)
 import {
   renderHomeView,
   renderCalendarView,
@@ -17,11 +17,31 @@ let elapsedMs = 0;
 let isPaused = false;
 let restTotalMs = 0;
 let audioCtx = null;
+let toastTimerId = null;
 
-// 코어 모듈 로드 (통합 환경에서는 ./core/index.js, 단독 실행 시 ./core/_mock.js)
+// 실제 코어 모듈 로드 (_mock.js로 대체하지 않음)
 async function loadCoreModule() {
-  // 통합: 실제 코어만 쓴다. 실패 시 목업으로 바꾸면 기록이 저장되지 않는 것처럼 보이므로 오류를 그대로 낸다(Claude, T15 통합).
   return await import('./core/index.js');
+}
+
+function showToast(message, durationMs = 3000) {
+  const appRoot = document.getElementById('app-container') || document.body;
+  let toastEl = document.getElementById('app-toast');
+  if (!toastEl) {
+    toastEl = document.createElement('div');
+    toastEl.id = 'app-toast';
+    toastEl.className = 'app-toast';
+    toastEl.setAttribute('role', 'status');
+    toastEl.setAttribute('aria-live', 'polite');
+    appRoot.appendChild(toastEl);
+  }
+  toastEl.textContent = message;
+  toastEl.classList.add('show');
+  if (toastTimerId) clearTimeout(toastTimerId);
+  toastTimerId = setTimeout(() => {
+    toastEl.classList.remove('show');
+    toastTimerId = null;
+  }, durationMs);
 }
 
 function playBeep() {
@@ -144,29 +164,208 @@ function bindSessionEvents(session) {
   });
 }
 
-async function handleStartRoutine(routineId) {
-  if (!core) return;
-  activeSession = await core.startSession(routineId);
+function getCompletedSetCount(activeMeta) {
+  if (Array.isArray(activeMeta?.sets)) return activeMeta.sets.length;
+  if (Array.isArray(activeMeta?.completedSets)) return activeMeta.completedSets.length;
+  if (typeof activeMeta?.completedCount === 'number') return activeMeta.completedCount;
+  if (activeSession) {
+    try {
+      const cur = activeSession.current?.();
+      if (typeof cur?.progress?.done === 'number') return cur.progress.done;
+    } catch (_) {
+      // 무시
+    }
+  }
+  if (typeof activeMeta?.stepIndex === 'number') return activeMeta.stepIndex;
+  return 0;
+}
+
+async function discardCurrentActive() {
+  stopElapsedTicker();
+  if (activeSession && typeof activeSession.pause === 'function') {
+    try {
+      activeSession.pause();
+    } catch (_) {
+      // 무시
+    }
+  }
+
+  if (typeof core.discardActive === 'function') {
+    await core.discardActive();
+  } else if (activeSession && typeof activeSession.abandon === 'function') {
+    activeSession.abandon();
+  } else if (typeof core.resumeSession === 'function') {
+    const s = await core.resumeSession();
+    s?.abandon?.();
+  }
+
+  activeSession = null;
   elapsedMs = 0;
-  sessionStartMs = Date.now();
+  sessionStartMs = 0;
   isPaused = false;
   restTotalMs = 0;
-  bindSessionEvents(activeSession);
-  startElapsedTicker();
-  window.location.hash = '#/run';
+}
+
+async function startNewSession(routineId) {
+  try {
+    activeSession = await core.startSession(routineId);
+    elapsedMs = 0;
+    sessionStartMs = Date.now();
+    isPaused = false;
+    restTotalMs = 0;
+    bindSessionEvents(activeSession);
+    startElapsedTicker();
+    window.location.hash = '#/run';
+  } catch (err) {
+    console.error('운동 시작 실패:', err);
+    showToast('운동을 시작하지 못했어요. 다시 눌러 주세요.');
+  }
+}
+
+function openStartGuardSheet({ activeRoutine, doneSets, nextRoutine, onResumeActive, onDiscardAndStart }) {
+  const appRoot = document.getElementById('app-container') || document.body;
+
+  // 이미 열려 있는 가드 시트가 있으면 제거
+  const existingBackdrop = document.getElementById('start-guard-backdrop');
+  const existingPanel = document.getElementById('start-guard-panel');
+  if (existingBackdrop) existingBackdrop.remove();
+  if (existingPanel) existingPanel.remove();
+
+  const backdrop = document.createElement('div');
+  backdrop.id = 'start-guard-backdrop';
+  backdrop.className = 'sheet-backdrop';
+
+  const panel = document.createElement('div');
+  panel.id = 'start-guard-panel';
+  panel.className = 'sheet-panel pain-sheet';
+  panel.dataset.day = String(activeRoutine?.day || 1);
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-modal', 'true');
+  panel.setAttribute('aria-label', '진행 중인 운동이 있어요');
+
+  const closeSheet = () => {
+    panel.classList.remove('open');
+    setTimeout(() => {
+      backdrop.remove();
+      panel.remove();
+    }, 180);
+  };
+
+  backdrop.addEventListener('click', closeSheet);
+
+  const header = document.createElement('div');
+  header.className = 'sheet-header';
+
+  const title = document.createElement('h2');
+  title.className = 'sheet-title';
+  title.textContent = '진행 중인 운동이 있어요';
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'btn-text';
+  closeBtn.textContent = '닫기';
+  closeBtn.addEventListener('click', closeSheet);
+
+  header.append(title, closeBtn);
+
+  const bodyText = document.createElement('p');
+  bodyText.className = 'start-guard-body';
+  const activeName = activeRoutine?.name || '진행 중인 운동';
+  bodyText.textContent = `${activeName} · ${doneSets}세트 완료`;
+
+  const actions = document.createElement('div');
+  actions.className = 'start-guard-actions';
+
+  const resumeBtn = document.createElement('button');
+  resumeBtn.type = 'button';
+  resumeBtn.className = 'btn-primary';
+  resumeBtn.textContent = '이어서 하기';
+  resumeBtn.addEventListener('click', () => {
+    closeSheet();
+    onResumeActive();
+  });
+
+  const discardBtn = document.createElement('button');
+  discardBtn.type = 'button';
+  discardBtn.className = 'btn-text btn-text-warn start-guard-discard';
+  const nextName = nextRoutine?.name || '새 운동';
+  discardBtn.textContent = `버리고 ${nextName} 시작`;
+  discardBtn.addEventListener('click', () => {
+    closeSheet();
+    onDiscardAndStart();
+  });
+
+  actions.append(resumeBtn, discardBtn);
+  panel.append(header, bodyText, actions);
+  appRoot.append(backdrop, panel);
+
+  requestAnimationFrame(() => {
+    panel.classList.add('open');
+  });
+}
+
+async function handleStartRoutine(routineId) {
+  if (!core) return;
+
+  const activeMeta = typeof core.getActive === 'function' ? core.getActive() : null;
+  if (activeMeta) {
+    // 같은 루틴의 시작 버튼이면 묻지 않고 바로 이어서 하기
+    if (activeMeta.routineId === routineId) {
+      await handleResume();
+      return;
+    }
+
+    const activeRoutine = data?.routines?.find((r) => r.id === activeMeta.routineId) || null;
+    const nextRoutine = data?.routines?.find((r) => r.id === routineId) || null;
+    const doneSets = getCompletedSetCount(activeMeta);
+
+    openStartGuardSheet({
+      activeRoutine,
+      doneSets,
+      nextRoutine,
+      onResumeActive: () => {
+        handleResume();
+      },
+      onDiscardAndStart: async () => {
+        try {
+          await discardCurrentActive();
+          await startNewSession(routineId);
+        } catch (err) {
+          console.error('기존 운동 종료 및 새 운동 시작 실패:', err);
+          showToast('운동을 시작하지 못했어요. 다시 눌러 주세요.');
+        }
+      }
+    });
+    return;
+  }
+
+  await startNewSession(routineId);
 }
 
 async function handleResume() {
-  if (!activeSession && core?.resumeSession) {
-    activeSession = await core.resumeSession();
-    if (activeSession) {
-      bindSessionEvents(activeSession);
+  try {
+    if (!activeSession && core?.resumeSession) {
+      const resumed = await core.resumeSession();
+      if (resumed && resumed.current?.()) {
+        activeSession = resumed;
+        bindSessionEvents(activeSession);
+      } else {
+        activeSession = null;
+      }
     }
-  }
-  if (activeSession) {
-    isPaused = false;
-    startElapsedTicker();
-    window.location.hash = '#/run';
+    if (activeSession) {
+      isPaused = false;
+      startElapsedTicker();
+      window.location.hash = '#/run';
+    } else {
+      showToast('운동을 시작하지 못했어요. 다시 눌러 주세요.');
+      renderCurrentRoute();
+    }
+  } catch (err) {
+    console.error('운동 이어하기 실패:', err);
+    activeSession = null;
+    showToast('운동을 시작하지 못했어요. 다시 눌러 주세요.');
+    renderCurrentRoute();
   }
 }
 
@@ -278,8 +477,18 @@ async function init() {
   data = await core.loadData();
 
   if (core.getActive && core.getActive() && core.resumeSession) {
-    activeSession = await core.resumeSession();
-    if (activeSession) bindSessionEvents(activeSession);
+    try {
+      const resumed = await core.resumeSession();
+      if (resumed && resumed.current?.()) {
+        activeSession = resumed;
+        bindSessionEvents(activeSession);
+      } else {
+        activeSession = null;
+      }
+    } catch (err) {
+      console.error('진행 중인 운동 복원 실패:', err);
+      activeSession = null;
+    }
   }
 
   window.addEventListener('hashchange', renderCurrentRoute);
