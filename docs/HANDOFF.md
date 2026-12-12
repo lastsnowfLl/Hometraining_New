@@ -1,5 +1,15 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-12 — T2-C 통합, 오프라인 캐시 (Claude)
+
+- ChatGPT T2-C 4개 파일 반영(`data/exercises.json`, `data/routines.json`, `js/core/session.js`, `docs/handoff/T1-C/test.mjs`).
+- 검사기 통과(오류 0), JSON 스키마 오류 0, ChatGPT 테스트 17개 그룹 통과(Claude 환경 재실행).
+- 루틴 이름 5개 수정 확인, Day 2 라운드 3/3/2(39.3분), "커프" 0건, 같은 부위 동일 통증 문구 0건.
+- 브라우저: 통증 시트에 종목별 문구 표시 확인. `Session.completedSets()`가 실제 세트 3개를 돌려줌 확인. 완료 화면은 아직 "0세트" — Gemini 화면이 이 함수를 쓰지 않아서이며 T2-G B2에서 해결 예정.
+- 새 파일(Claude): `sw.js`(ht2-1), `manifest.webmanifest`, `js/pwa.js`. 오프라인 새로고침 동작, 이전 캐시 `hometraining-v21@/` 삭제·`legacy/` 캐시 보존 확인.
+- 통합 예외 1줄: `index.html`에 `<script type="module" src="js/pwa.js">` 추가. **T2-G로 새 index.html이 오면 이 줄을 다시 넣는다.**
+- 발행: `docs/tickets/T3_ChatGPT_Readable.md`(압축된 js/core 코드 정리, 급하지 않음).
+
 ## 2026-12-12 — T1 산출물 통합·검수 (Claude)
 
 - Gemini T1-G(v1 기준)와 ChatGPT T1-C 납품본을 `rebuild/v2`에 반영. 원본 인수인계는 `docs/handoff/`.
@@ -17,9 +27,10 @@
 | 담당 | 작업 | 상태 |
 | --- | --- | --- |
 | 사용자 | GIF 화풍 결정 | 완료: A+B 혼합(DESIGN.md 6-6) |
-| ChatGPT | T2-C: 루틴 이름, Day 2 라운드, 전완 커프 → 손목 감기, 종목별 통증 문구, completedSets() | 대기 |
+| ChatGPT | T2-C | 완료·통합 |
+| ChatGPT | T3-C: js/core 가독성 정리(동작 변경 없음) | 대기(급하지 않음) |
 | Gemini | T2-G: 디자인 기준 적용, 연결 버그 4건, GIF 키프레임 재작업(혼합 그림체, ex_11 start 1장 먼저) | 대기 |
-| Claude | T2 산출물 검사·통합, 나머지 GIF 조립, sw.js·manifest | 산출물 도착 후 |
+| Claude | T2-G 통합, 나머지 GIF 조립, 미리보기 링크 | T2-G 도착 후 |
 
 ## 다음에 확인할 것
 

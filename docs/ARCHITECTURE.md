@@ -28,7 +28,7 @@
 
 | 담당 | 하는 일 | 수정하는 파일 |
 | --- | --- | --- |
-| Claude | 설계·규격·티켓, 디자인 기준, 통합·코드 리뷰, GIF 조립·압축, GitHub | `docs/`, `css/tokens.css`, `assets/fonts/`, `data/schema/`, `data/samples/`, `tools/`, `assets/gifs/`, `assets/icons/`, `sw.js`, `manifest.webmanifest` |
+| Claude | 설계·규격·티켓, 디자인 기준, 통합·코드 리뷰, GIF 조립·압축, GitHub | `docs/`, `css/tokens.css`, `assets/fonts/`, `data/schema/`, `data/samples/`, `tools/`, `assets/gifs/`, `assets/icons/`, `sw.js`, `manifest.webmanifest`, `js/pwa.js` |
 | Gemini | 운동 키프레임·GIF 화풍, 모바일 UI 화면·컴포넌트 | `index.html`, `css/style.css`, `js/app.js`, `js/ui/`, `assets/frames/` |
 | ChatGPT | 운동·루틴 JSON, 타이머·세트 기록·통계 로직, 데이터 검수 | `data/exercises.json`, `data/routines.json`, `js/core/` |
 
