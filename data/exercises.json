@@ -4398,7 +4398,7 @@
     {
       "id": "ex_51_standing_bicycle_crunch",
       "name": "스탠딩 바이시클 크런치",
-      "shortName": "바이시클",
+      "shortName": "바이시클 크런치",
       "nameEn": "Standing Bicycle Crunch",
       "category": "conditioning",
       "pattern": "core",
@@ -4485,7 +4485,7 @@
     {
       "id": "ex_52_knee_up_under_clap",
       "name": "니업 언더클랩",
-      "shortName": "언더클랩",
+      "shortName": "니업 언더클랩",
       "nameEn": "Knee Up Under Clap",
       "category": "conditioning",
       "pattern": "cardio",
@@ -4571,8 +4571,8 @@
     },
     {
       "id": "ex_53_knee_up_arms_up",
-      "name": "만세 니업",
-      "shortName": "만세 니업",
+      "name": "니업 만세 동작",
+      "shortName": "니업 만세",
       "nameEn": "Knee Up Arms Up",
       "category": "conditioning",
       "pattern": "cardio",
@@ -4665,7 +4665,7 @@
     {
       "id": "ex_54_overhead_knee_up",
       "name": "오버헤드 니업",
-      "shortName": "오버헤드",
+      "shortName": "오버헤드 니업",
       "nameEn": "Overhead Knee Up",
       "category": "conditioning",
       "pattern": "cardio",

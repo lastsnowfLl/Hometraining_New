@@ -166,7 +166,7 @@ const VIDEO_QUERIES = {
   ex_50_snpe_spine_rock: 'SNPE 구르기',
   ex_51_standing_bicycle_crunch: '스탠딩 바이시클 크런치',
   ex_52_knee_up_under_clap: '니업 언더클랩',
-  ex_53_knee_up_arms_up: '만세 니업 제자리 운동',
+  ex_53_knee_up_arms_up: '니업 만세 동작',
   ex_54_overhead_knee_up: '오버헤드 니업'
 };
 
