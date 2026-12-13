@@ -197,3 +197,61 @@ export function exerciseStats(records, exerciseId) {
   const series = metric ? days.map(d => ({ date: d.date, value: Math.max(...d.sets.map(s => pick(s) ?? 0)) })) : [];
   return { days: days.length, totalSets, volumeKg: Math.round(volumeKg), bestKg, bestReps, bestSec, metric, series };
 }
+
+// 단계 번호가 없는 예전 기록은 순서대로 한 번씩만 매칭한다.
+export function doneSummary(sets, steps) {
+  const totals = { warmup: 0, main: 0, cooldown: 0 };
+  const counts = new Map();
+  let cursor = 0;
+  for (const set of sets) {
+    const match = s => s && (s.exerciseId === set.exerciseId || s.exerciseId === set.swappedFrom)
+      && (set.setIndex == null || s.setIndex === set.setIndex);
+    let i = set.stepIndex;
+    if (!Number.isInteger(i) || i < cursor || !match(steps[i]))
+      i = steps.findIndex((s, j) => j >= cursor && match(s));
+    if (i < 0) continue;
+    cursor = i + 1;
+    const type = steps[i].blockType;
+    totals[type === "warmup" || type === "cooldown" ? type : "main"]++;
+    counts.set(set.exerciseId, (counts.get(set.exerciseId) ?? 0) + 1);
+  }
+  return { ...totals, exercises: Array.from(counts, ([exerciseId, sets]) => ({ exerciseId, sets })) };
+}
+
+// 한국 날짜별 최고 횟수. 사용 일수가 같으면 최근 사용한 무게를 우선한다.
+export function sameWeightSeries(records, exerciseId) {
+  const byWeight = {}, recent = new Map();
+  let defaultWeight = null;
+  for (const { date, sets } of exerciseHistory(records, exerciseId).reverse()) {
+    const best = new Map();
+    for (const { weightKg: kg, reps } of sets) {
+      if (!Number.isFinite(kg) || kg <= 0 || !Number.isFinite(reps) || reps <= 0) continue;
+      best.set(kg, Math.max(best.get(kg) ?? 0, reps));
+      recent.delete(kg);
+      recent.set(kg, true);
+      defaultWeight = kg;
+    }
+    for (const [kg, maxReps] of best)
+      (byWeight[kg] ??= []).push({ date, maxReps });
+  }
+  const weights = [...recent.keys()].reverse().sort((a, b) => byWeight[b].length - byWeight[a].length);
+  return { weights, defaultWeight, byWeight };
+}
+
+// 월요일을 시작점으로 삼아 월말과 연말에도 일곱 칸을 구성한다.
+export function weekStrip(records, now = new Date()) {
+  const today = dateKey(new Date(now));
+  const monday = new Date(today + "T00:00:00Z");
+  monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay() + 6) % 7);
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(+monday + i * 86400000);
+    const date = d.toISOString().slice(0, 10);
+    return { date, dayOfMonth: d.getUTCDate(), isToday: date === today, routineIds: [] };
+  });
+  for (const s of list(records).filter(s => Number.isFinite(Date.parse(s?.endedAt)))
+    .sort((a, b) => Date.parse(a.endedAt) - Date.parse(b.endedAt))) {
+    const date = dateKey(new Date(s.endedAt));
+    days.find(d => d.date === date)?.routineIds.push(s.routineId);
+  }
+  return days;
+}

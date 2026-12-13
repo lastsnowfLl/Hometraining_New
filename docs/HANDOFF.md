@@ -1,5 +1,13 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-13 — 홈트-13 화면별 파일 나누기·v3 토큰 (Claude) + 홈트-14 core 통합 (ChatGPT 납품)
+- 홈트-13: js/ui/views.js(1,928줄)를 home·run·done·history·calendar.js와 공통 날짜 함수 common.js로 옮김(views.js는 다시 내보내기만, app.js 수정 없음). css/style.css는 공통만 남기고 css/screens/home·run·done·history·progress.css로 옮김(원래 순서 유지, index.html 링크 5줄). sw ht2-13(캐시 목록에 새 파일 11개).
+- 확인(나누기): 나누기 전 커밋을 다른 포트로 띄워 22개 화면 상태(홈·펼침·운동 6단계·메뉴·완료·7일차 시간형·취소 시트·기록·달력·동작 목록·상세 3탭·벽 스쿼트·목표)의 모든 요소 계산된 스타일을 비교 → 390×844·320×700 모두 차이 0. 줄 단위로도 빠진 CSS 0.
+- v3 토큰: --n-timer min(128px,30vw)('10:00'이 320폭에서도 안 넘치게, 390폭 117px), --n-reps 88px, --n-weight 40px, --r-card 20px, --line-card, --touch-thumb 64px, --gif-max-h 34vh, --thumb-zone 40vh. DESIGN.md 맨 앞에 v3 절.
+- 홈트-14(GPT, 홈트-14_GPT_coreAPI.zip): session.js restInfo·nextPreview·steps()·current().restInfo/nextPreview, stats.js doneSummary·sameWeightSeries·weekStrip, index.js 내보내기, test.mjs. 저장 형식 변경 없음, 홈트-12 줄 유지. ARCHITECTURE 5.9절에 계약 추가안 반영.
+- 확인(통합): validate 통과, test FINAL PASS GROUPS 40, Playwright 1~7일 390·3일 320 끝까지 오류 0, B1·B3·B4·B6 재확인 통과. 실제 데이터로 1일차 46단계 → 전환 switch 19·round 13·block 13, 덤벨 '한 손', 요가볼 '무게'(무게 값 없음 → 화면에서 숫자·라벨 함께 숨김), weekStrip 월~일 7칸.
+- 남음: Gemini 홈트-15~18(시작 가능), 홈트-19 통합.
+
 ## 2026-12-13 — 홈트-12 UI v3 앞 오류 6건 수정 (사용자 요청 예외, Claude)
 - 사용자: "ChatGPT가 발견한 오류 우선 검증 및 수정". T21 검수 문서 B1~B6을 코드로 재현해 확인 후 수정. 다른 담당 파일(views.js·session.js·style.css·app.js)을 고쳤으므로 사용자 요청 예외로 기록.
 - B1 다음 차례: records[0](가장 옛 기록) 대신 endedAt이 가장 늦은 기록 기준(views.js pickNextRoutine).
