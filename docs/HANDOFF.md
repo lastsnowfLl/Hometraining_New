@@ -6,6 +6,7 @@
 - 디자인: Canva(Claude가 직접 다룰 수 있어 사용자 전달 불필요)로 시안 DAHdk_TjPeU → 세트 진행 줄(가로 칸 + 'n / N 세트') 하나, 횟수 카드(− 큰 숫자 +, 아래 '목표 …회 · 좌우 각각') 하나로 정리. 큰 숫자·원판 바·스테퍼가 숫자를 두 번 보이던 것 없앰. 덤벨 날은 카드 안에 '무게 − 7kg +' 작은 줄. 시간형은 타이머 가운데 + 목표 문구.
 - 내 목표: 동작 상세에 '내 목표' 카드(−/+ 저장, '기본값으로'). 저장 위치 ht2.settings.targets[exerciseId] = {reps} 또는 {durationSec}(기록과 따로라 기록 초기화에도 남음). core: storage.getTarget/saveTarget, data.flattenRoutine 4번째 인자 targetOf, session.startSession·홈 미리보기에 연결. 진행 중인 운동에는 다음 운동부터 적용.
 - ex_10 도구 'incline-bench' 삭제(맨몸). ex_03 이름 '원판 스벤드 프레스'(Svend press)로. 참고 영상 검색어를 library.js VIDEO_QUERIES(23종, 널리 쓰는 이름)로.
+- ex_03을 사용자 요청으로 '요가볼 스벤드 프레스'로(원판 → 요가볼 0.5·1kg, 손바닥으로 누름, finger none, load none). 장비 값 weight-ball 추가(스키마·검사기·data.js·library 라벨). 그림은 Gemini 티켓 T20-G5(보드 홈트-3f) 대기 — 그전까지는 옛 원판 그림이 보임.
 - 확인: validate 통과, test 33 PASS, Day1·7(390), Day3·4(320) #/done 오류 0(ex_50 그림 404만), 목표 15→17 저장 후 홈 미리보기·운동 화면 '목표 17회' 확인.
 
 ## 2026-12-13 — v2.7 벽 자세 빼기·SNPE 구르기 변형 추가 (Claude, 브랜치 feat/remove-ex49-add-roll)

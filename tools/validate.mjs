@@ -52,7 +52,7 @@ const ENUM = {
   category: ['warmup', 'strength', 'conditioning', 'cooldown'],
   pattern: ['push-horizontal', 'push-vertical', 'pull-horizontal', 'pull-vertical', 'raise', 'curl', 'bridge', 'hinge', 'knee-extension', 'hip-abduction', 'hip-extension', 'core', 'anti-rotation', 'cardio', 'mobility', 'stretch', 'release'],
   muscle: ['chest', 'back', 'shoulders', 'rear-delts', 'triceps', 'biceps', 'glutes', 'hamstrings', 'quads', 'core', 'cardio'],
-  equipment: ['dumbbell', 'barbell-plate', 'ez-bar', 'flat-bench', 'incline-bench', 'pullup-bar', 'pushup-bar', 'pullup-band', 'resistance-band', 'thera-band', 'hip-band', 'massage-ball', 'bike', 'mat', 'ab-straps', 'bodyweight', 'yoga-block', 'yoga-strap', 'stretch-band', 'snpe-belt'],
+  equipment: ['dumbbell', 'barbell-plate', 'ez-bar', 'flat-bench', 'incline-bench', 'pullup-bar', 'pushup-bar', 'pullup-band', 'resistance-band', 'thera-band', 'hip-band', 'massage-ball', 'bike', 'mat', 'ab-straps', 'bodyweight', 'yoga-block', 'yoga-strap', 'stretch-band', 'snpe-belt', 'weight-ball'],
   loadType: ['dumbbell-pair', 'dumbbell-single', 'plate', 'band', 'bodyweight', 'none'],
   finger: ['none', 'low', 'medium'],
   knee: ['none', 'shallow', 'moderate'],

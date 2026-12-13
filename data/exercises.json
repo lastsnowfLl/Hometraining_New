@@ -188,9 +188,9 @@
     },
     {
       "id": "ex_03_standing_squeeze_press",
-      "name": "원판 스벤드 프레스",
-      "shortName": "스벤드 프레스",
-      "nameEn": "Plate Svend Press",
+      "name": "요가볼 스벤드 프레스",
+      "shortName": "볼 스벤드",
+      "nameEn": "Weight Ball Svend Press",
       "category": "strength",
       "pattern": "push-horizontal",
       "muscles": {
@@ -203,13 +203,13 @@
         ]
       },
       "equipment": [
-        "barbell-plate"
+        "weight-ball"
       ],
       "mode": "reps",
       "perSide": false,
       "load": {
-        "type": "plate",
-        "suggestedKg": 5
+        "type": "none",
+        "suggestedKg": null
       },
       "defaults": {
         "sets": 3,
@@ -227,14 +227,14 @@
         "returnSec": 2
       },
       "phaseCues": {
-        "start": "발 전체를 붙이고 원판을 양 손바닥으로 지지한다.",
-        "active": "원판을 가볍게 압박하며 가슴 앞쪽으로 민다.",
-        "peak": "어깨 높이 아래에서 멈춘다.",
-        "return": "원판을 가슴 가까이 되돌린다."
+        "start": "발 전체를 붙이고 1kg 요가볼을 양 손바닥 사이에 끼워 가슴 앞에 둔다.",
+        "active": "양 손바닥으로 볼을 가운데로 꾹 누르며 가슴 앞쪽으로 민다.",
+        "peak": "팔이 거의 펴지면 어깨 높이 아래에서 1초 멈추고 가슴을 조인다.",
+        "return": "누르는 힘을 유지한 채 볼을 가슴 가까이 되돌린다."
       },
       "rom": "팔꿈치 20~90°, 어깨 굴곡 60° 이하부터",
       "safety": {
-        "finger": "low",
+        "finger": "none",
         "knee": "none",
         "impact": false,
         "toeLoad": false,
@@ -242,27 +242,24 @@
       },
       "painModifications": [
         {
-          "area": "finger",
-          "action": "원판을 양 손바닥으로 안정적으로 지지한다. 미끄러지거나 손가락에 힘이 필요하면 원판 없이 한다.",
-          "alternativeId": null
-        },
-        {
           "area": "shoulder",
-          "action": "원판을 가슴 가까이에 두고 앞으로 미는 거리를 절반으로 줄인다. 아프면 무부하로 하거나 중단한다.",
+          "action": "볼을 가슴 가까이에 두고 앞으로 미는 거리를 절반으로 줄인다. 아프면 0.5kg 볼이나 맨손으로 한다.",
           "alternativeId": "ex_10_incline_push_up"
         }
       ],
       "guide": {
         "setup": [
-          "원판을 떨어뜨리지 않도록 가벼운 부하에서 안정적으로 지지한다.",
-          "손가락으로 쥐지 않아도 안정적으로 지지할 수 없으면 무부하로 한다."
+          "요가볼(0.5kg 또는 1kg)을 손가락이 아니라 양 손바닥 가운데로 누른다.",
+          "처음에는 0.5kg으로 시작하고 쉬우면 1kg으로 바꾼다."
         ],
         "keyCues": [
-          "원판을 가볍게 압박하며 가슴 앞쪽으로 민다.",
-          "어깨 높이 아래에서 멈춘다."
+          "미는 동안 손바닥 누르는 힘을 끝까지 유지한다.",
+          "어깨가 귀 쪽으로 올라가지 않게 한다.",
+          "팔은 어깨 높이보다 위로 올리지 않는다."
         ],
         "mistakes": [
-          "통증을 무시하거나 반동으로 가동범위를 늘림"
+          "손가락 끝으로 볼을 움켜쥠",
+          "누르는 힘을 풀고 팔만 앞뒤로 움직임"
         ]
       },
       "media": {
@@ -270,13 +267,13 @@
         "posterUrl": "assets/gifs/ex_03_standing_squeeze_press.jpg",
         "loopDurationSec": 4.0,
         "camera": "전면 45°",
-        "alt": "선 채로 원판을 양 손바닥 사이에 끼워 가슴 앞에서 앞으로 밀어내는 동작"
+        "alt": "선 채로 요가볼을 양 손바닥 사이에 끼워 누르며 가슴 앞에서 앞으로 밀어내는 동작"
       },
       "source": {
-        "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
-        "url": null
+        "title": "스벤드 프레스(Svend press) 볼 변형 · 사용자 요청 v2.8",
+        "url": "https://fitwill.app/ko/exercise/5332/svend-bench-press/"
       },
-      "progression": "원판을 안정적으로 지지하며 최대 횟수 2회 연속 달성 시 이완 시간을 3초로 늘린다."
+      "progression": "12~15회가 쉬우면 0.5kg에서 1kg 볼로 바꾸고, 그다음 정점에서 2초 멈춘다."
     },
     {
       "id": "ex_04_bent_over_band_row",

@@ -16,6 +16,7 @@ const MUSCLE_LABELS = {
 };
 
 const EQUIP_LABELS = {
+  'weight-ball': '요가볼(0.5·1kg)',
   'ab-straps': '복근 슬링', 'barbell-plate': '원판', bike: '실내자전거', bodyweight: '맨몸',
   dumbbell: '덤벨', 'flat-bench': '평벤치', 'hip-band': '힙업밴드', 'incline-bench': '인클라인 벤치',
   'massage-ball': '마사지볼', mat: '매트', 'pullup-bar': '철봉', 'resistance-band': '저항 밴드',
@@ -140,7 +141,7 @@ function createTargetEditor(ex) {
 
 // v2.8: 앱에서 붙인 이름은 유튜브에서 안 나오므로, 널리 쓰는 이름으로 검색한다(사용자 피드백 2026-12-13).
 const VIDEO_QUERIES = {
-  ex_03_standing_squeeze_press: '원판 스벤드 프레스',
+  ex_03_standing_squeeze_press: '스벤드 프레스 가슴 운동',
   ex_06_superman_pull_down: '엎드려 맨몸 랫풀다운 슈퍼맨',
   ex_09_dead_bug_hold: '데드버그 운동 방법',
   ex_10_incline_push_up: '벽 푸시업',
