@@ -1,5 +1,10 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-13 — 이어하기 후 걸린 시간 이어서 세기 (사용자 요청 "고쳐줘", Claude)
+- 원인: 걸린 시간은 app.js 메모리 값이라 새로고침·앱 재실행 뒤 0부터 셈. 운동 화면에서 새로고침하면 시간 표시가 아예 멈춰 있었음(앱 시작 때 세션만 되살리고 시계는 안 켬).
+- 수정: session.js에 읽기 전용 startedAt 추가(사용자 요청 예외), app.js syncElapsedFromSession()으로 시작 시각부터 다시 계산 + 앱 시작 때 되살린 세션도 일시정지 상태 맞추고 시계 켬. 일시정지했던 시간은 새로고침 뒤엔 포함됨(기록 시간과 같은 기준). sw ht2-15.
+- 확인: 4초 운동 후 운동 화면 새로고침 → 00:06, 홈에서 이어하기 → 00:10, 일시정지 중 멈춤. validate 통과, test 40, 1·7일 끝까지 오류 0, B4·B6 유지, 저장·인바디·내보내기 정상.
+
 ## 2026-12-13 — 홈트-15~18 Gemini 화면 v3 통합 (홈트-19 Claude)
 - 납품 4개 ZIP(홈트-15 홈은 07:41 마지막 판)을 각자 맡은 파일만 바뀐 것 확인 후 반영: home.js/css, run.js/css, done.js/css, history·library·goals·insights.js + history·progress.css. index.html·app.js·core 변경 없음. confirm/alert 없음, 토큰 밖 색 없음, innerHTML에 템플릿 값 없음.
 - 통합 중 고침(Claude 파일): 동작 상세 '내 목표'가 운동 화면 세트 카드 규칙(rep-card-*·rep-round-btn)을 빌려 쓰는데 v3 run.css에서 사라져 버튼이 깨짐 → style.css 끝에 .lib-target 안에서만 쓰는 규칙 추가. sw ht2-14.

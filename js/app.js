@@ -70,6 +70,16 @@ function playBeep() {
   }
 }
 
+// 새로고침·앱 재실행 뒤 이어하기: 걸린 시간을 0이 아니라 운동 시작 시각부터 다시 계산한다(사용자 요청, 2026-12-13).
+function syncElapsedFromSession() {
+  if (sessionStartMs || !activeSession) return;
+  const startedMs = Date.parse(activeSession.startedAt || '');
+  if (Number.isFinite(startedMs) && startedMs <= Date.now()) {
+    sessionStartMs = startedMs;
+    elapsedMs = Date.now() - startedMs;
+  }
+}
+
 function startElapsedTicker() {
   stopElapsedTicker();
   if (!sessionStartMs) sessionStartMs = Date.now() - elapsedMs;
@@ -399,6 +409,7 @@ async function handleResume() {
     if (activeSession) {
       // 홈트-12(B6): 화면의 일시정지 표시를 실제 세션 상태에 맞춘다.
       isPaused = typeof activeSession.isPaused === 'function' ? activeSession.isPaused() : false;
+      syncElapsedFromSession();
       startElapsedTicker();
       window.location.hash = '#/run';
     } else {
@@ -561,6 +572,10 @@ async function init() {
       if (resumed && resumed.current?.()) {
         activeSession = resumed;
         bindSessionEvents(activeSession);
+        // 운동 화면에서 새로고침해도 걸린 시간·일시정지 표시가 이어지게 한다.
+        isPaused = typeof activeSession.isPaused === 'function' ? activeSession.isPaused() : false;
+        syncElapsedFromSession();
+        startElapsedTicker();
       } else {
         activeSession = null;
       }
