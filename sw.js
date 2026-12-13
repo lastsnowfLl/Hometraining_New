@@ -5,7 +5,7 @@
 //    (예전 v21 보관본 legacy/는 2026-12-12 사용자 요청으로 삭제. 그 경로의 옛 캐시도 이 앱 것으로 보고 지운다)
 //  - 이 앱 경로 밖의 요청, 다른 출처 요청은 손대지 않는다.
 //  - 정상(200, 같은 출처) 응답만 저장한다.
-const VERSION = 'ht2-11';
+const VERSION = 'ht2-12';
 const PREFIX = 'hometraining-';
 const SCOPE = new URL(self.registration.scope).pathname;        // 예: /Hometraining_New/
 const CACHE = PREFIX + VERSION + '@' + SCOPE;
@@ -60,7 +60,9 @@ self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
     // 하나가 실패해도 나머지는 저장(배포 직후 일부 파일 지연 대비)
-    await Promise.all(CORE.map((u) => c.add(u).catch(() => {})));
+    // cache: 'reload' — 브라우저 HTTP 캐시(GitHub Pages 10분)를 건너뛰고 서버에서 새로 받는다.
+    // (2026-12-13: 연속 배포 때 옛 views.js가 새 캐시에 들어가 새 기능이 안 보인 문제)
+    await Promise.all(CORE.map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => {})));
     await self.skipWaiting();
   })());
 });
@@ -133,7 +135,7 @@ self.addEventListener('fetch', (e) => {
     const c = await caches.open(CACHE);
     const hit = await c.match(req);
     if (hit) return hit;
-    const res = await fetch(req);
+    const res = await fetch(req, { cache: 'reload' });
     if (okToStore(res)) await c.put(req, res.clone());
     return res;
   })());
