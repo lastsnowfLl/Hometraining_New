@@ -2145,3 +2145,38 @@ button.calendar-cell:active {
 .goals-restart { align-self: center; }
 .goals-foot { padding: 0 var(--s-2) var(--s-5); }
 .goals-card .rep-card-caption { text-align: left; }
+
+/* v2.11 사용 근육 그래프 · 동작 상세 탭 (Claude, 사용자 요청) */
+.ins-card { background: var(--c-graphite); border-radius: var(--r-button); padding: var(--s-4); margin: 0 0 var(--s-4); }
+.ins-title { font-size: var(--t-title); color: var(--c-chalk); margin: 0 0 var(--s-3); }
+.ins-sub { font-size: var(--t-small); color: var(--c-chalk-2); margin: var(--s-4) 0 var(--s-2); font-weight: 600; }
+.ins-seg { display: flex; gap: var(--s-2); flex-wrap: wrap; margin-bottom: var(--s-3); }
+.ins-seg-btn { min-height: 36px; padding: 0 var(--s-3); border-radius: var(--r-input); border: 1px solid var(--c-line); background: transparent; color: var(--c-chalk-2); font-size: var(--t-small); }
+.ins-seg-btn.is-on { border-color: var(--plate-3); color: var(--c-chalk); background: var(--c-steel); }
+.ins-radar, .ins-line { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; overflow: visible; }
+.ins-grid { fill: none; stroke: var(--c-line); stroke-width: 1; }
+.ins-radar-area { fill: var(--plate-3); fill-opacity: 0.22; stroke: var(--plate-3); stroke-width: 2; stroke-linejoin: round; }
+.ins-radar-dot { fill: var(--plate-3); stroke: var(--c-graphite); stroke-width: 2; }
+.ins-axis-name { fill: var(--c-chalk); font-size: 14px; font-weight: 700; }
+.ins-axis-val { fill: var(--c-chalk-2); font-size: 12px; }
+.ins-bar-val { fill: var(--c-chalk-2); font-size: 12px; font-family: var(--font-num); }
+.ins-line-path { fill: none; stroke: var(--plate-3); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.ins-note { font-size: var(--t-small); color: var(--c-chalk-2); margin: var(--s-3) 0 0; line-height: var(--lh-body); }
+.ins-ex { padding: var(--s-2) 0; }
+.ins-ex-list { list-style: none; margin: 0; padding: 0; }
+.ins-ex-row { display: flex; gap: var(--s-3); padding: var(--s-3) 0; border-bottom: 1px solid var(--c-line); font-size: var(--t-small); }
+.ins-ex-date { flex: 0 0 48px; color: var(--c-chalk-2); font-family: var(--font-num); }
+.ins-ex-sets { color: var(--c-chalk); line-height: var(--lh-body); min-width: 0; overflow-wrap: anywhere; }
+.ins-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+.ins-tile { background: var(--c-graphite); border-radius: var(--r-input); padding: var(--s-3); display: flex; flex-direction: column; gap: var(--s-1); min-width: 0; }
+.ins-tile-val { font-family: var(--font-num); font-size: var(--t-title); color: var(--c-chalk); overflow-wrap: anywhere; }
+.ins-tile-label { font-size: var(--t-caption); color: var(--c-chalk-2); }
+.lib-tabs { display: flex; border-bottom: 1px solid var(--c-line); margin: var(--s-3) 0 var(--s-3); }
+.lib-tab { flex: 1; min-height: var(--touch-min); background: transparent; border: 0; border-bottom: 3px solid transparent; color: var(--c-chalk-2); font-size: var(--t-body); }
+.lib-tab.is-on { color: var(--c-chalk); border-bottom-color: var(--plate-3); font-weight: 700; }
+.lib-jumps { display: flex; gap: var(--s-2); overflow-x: auto; padding-bottom: var(--s-2); margin-bottom: var(--s-2); }
+.lib-jump { flex: 0 0 auto; min-height: 40px; padding: 0 var(--s-4); border-radius: 999px; border: 1px solid var(--c-line); background: transparent; color: var(--c-chalk); font-size: var(--t-small); }
+.lib-section { scroll-margin-top: var(--s-4); }
+.lib-panel { display: flex; flex-direction: column; gap: var(--s-4); }
+.lib-panel[hidden] { display: none; }
+.lib-tabs { margin: 0; }

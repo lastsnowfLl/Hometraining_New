@@ -13,6 +13,7 @@ import {
   formatRepsRange
 } from './components.js';
 import { createVideoLink } from './library.js';
+import { createMuscleRadar } from './insights.js';
 
 const WEEKDAY_LABELS = ['월', '화', '수', '목', '금', '토', '일'];
 const DAY_FULL_NAMES = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
@@ -1424,6 +1425,9 @@ export function renderHistoryView(container, { core, data, focusRecordId = null,
     container.appendChild(layout);
     return;
   }
+
+  // v2.11: 사용 근육 그래프 (사용자 요청)
+  layout.appendChild(createMuscleRadar(data.exercisesById));
 
   const list = document.createElement('section');
   list.className = 'history-list';
