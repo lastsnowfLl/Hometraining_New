@@ -190,6 +190,10 @@ function build(a, by) {
   const session = {
     current: state,
     // 홈트-12(B3·B6): 완료 화면과 이어하기용 읽기 전용 값. 저장 형식은 그대로.
+    // 사용자 요청 예외(Claude, 2026-12-13): 이어하기 때 걸린 시간을 시작 시각부터 다시 계산하려고 읽기 전용으로 연다.
+    get startedAt() {
+      return a.startedAt;
+    },
     get routineId() {
       return a.routineId;
     },
