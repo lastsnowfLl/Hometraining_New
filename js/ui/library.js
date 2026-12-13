@@ -172,7 +172,7 @@ function createTargetEditor(ex) {
 const VIDEO_QUERIES = {
   ex_03_standing_squeeze_press: '스벤드 프레스 가슴 운동',
   ex_06_superman_pull_down: '엎드려 맨몸 랫풀다운 슈퍼맨',
-  ex_09_dead_bug_hold: '데드버그 운동 방법',
+  ex_09_dead_bug_hold: '토닝볼 데드버그',
   ex_10_incline_push_up: '벽 푸시업',
   ex_15_prone_bench_kickback: '벤치 엎드려 글루트 킥백',
   ex_19_seated_thoracic_rotation: '앉아서 흉추 회전 스트레칭',

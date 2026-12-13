@@ -736,9 +736,9 @@
     },
     {
       "id": "ex_09_dead_bug_hold",
-      "name": "데드버그 덤벨 홀드",
+      "name": "데드버그 요가볼",
       "shortName": "데드버그",
-      "nameEn": "Dead Bug Dumbbell Hold",
+      "nameEn": "Dead Bug with Weighted Balls",
       "category": "strength",
       "pattern": "core",
       "muscles": {
@@ -748,14 +748,14 @@
         "secondary": []
       },
       "equipment": [
-        "dumbbell",
+        "weight-ball",
         "mat"
       ],
       "mode": "reps",
       "perSide": true,
       "load": {
-        "type": "dumbbell-single",
-        "suggestedKg": 5
+        "type": "none",
+        "suggestedKg": null
       },
       "defaults": {
         "sets": 3,
@@ -773,14 +773,14 @@
         "returnSec": 2
       },
       "phaseCues": {
-        "start": "누워 고관절과 무릎을 약 90°로 두고 팔을 가슴 위에 둔다.",
-        "active": "허리 위치를 유지하며 한 발 뒤꿈치를 바닥 쪽으로 보낸다.",
-        "peak": "허리가 뜨기 전 멈춘다.",
-        "return": "다리를 되돌리고 반대쪽을 반복한다."
+        "start": "누워 고관절과 무릎을 90°로 두고, 양손에 요가볼을 하나씩 들고 팔을 어깨 위로 뻗는다.",
+        "active": "숨을 내쉬며 한 팔은 머리 위 바닥 쪽으로, 반대쪽 다리는 앞으로 길게 뻗는다.",
+        "peak": "허리가 매트에서 뜨기 전에 1초 멈춘다.",
+        "return": "숨을 들이쉬며 팔과 다리를 시작 자세로 되돌리고 반대쪽을 한다."
       },
-      "rom": "고관절 90°에서 통증 없는 범위, 무릎 90° 이하",
+      "rom": "허리가 매트에 붙어 있는 범위까지만 팔·다리를 뻗음, 무릎 90° 이하",
       "safety": {
-        "finger": "low",
+        "finger": "none",
         "knee": "moderate",
         "impact": false,
         "toeLoad": false,
@@ -789,30 +789,33 @@
       "painModifications": [
         {
           "area": "finger",
-          "action": "덤벨을 내려놓고 빈손으로 가슴 위에 팔을 유지한다. 손가락에 힘을 주지 않는다.",
+          "action": "요가볼을 쥐지 말고 손바닥 위에 올려 가볍게 감싼다. 불편하면 공 없이 빈손으로 한다.",
           "alternativeId": null
         },
         {
           "area": "rightKnee",
-          "action": "오른쪽 뒤꿈치를 바닥 쪽으로 보내는 거리를 줄이고 무릎 굽힘은 90° 이내로 유지한다. 아프면 중단한다.",
+          "action": "오른쪽 다리를 뻗는 거리를 줄이고 무릎 굽힘은 90° 이내로 유지한다. 아프면 중단한다.",
           "alternativeId": null
         },
         {
           "area": "shoulder",
-          "action": "덤벨 없이 팔을 몸통 옆 바닥에 내려놓고 다리만 움직인다. 어깨에 힘을 주지 않는다.",
+          "action": "팔을 머리 위까지 내리지 말고 귀 높이 전에서 멈춘다. 아프면 팔은 위로 고정하고 다리만 움직인다.",
           "alternativeId": null
         }
       ],
       "guide": {
         "setup": [
-          "누워 고관절과 무릎을 약 90°로 두고 팔을 가슴 위에 둔다."
+          "매트에 누워 고관절과 무릎을 90°로 접는다.",
+          "양손에 0.5~1kg 요가볼을 하나씩 들고 팔을 어깨 위로 뻗는다."
         ],
         "keyCues": [
-          "허리 위치를 유지하며 한 발 뒤꿈치를 바닥 쪽으로 보낸다.",
-          "허리가 뜨기 전 멈춘다."
+          "반대쪽 팔과 다리를 동시에 뻗는다(오른팔·왼다리 → 왼팔·오른다리).",
+          "동작 내내 허리를 매트에 붙이고 천천히 움직인다.",
+          "끝자세에서 1초 멈춘다."
         ],
         "mistakes": [
-          "통증을 무시하거나 반동으로 가동범위를 늘림"
+          "허리가 매트에서 뜰 때까지 팔·다리를 뻗음",
+          "공을 손가락으로 꽉 쥠"
         ]
       },
       "media": {
@@ -820,13 +823,13 @@
         "posterUrl": "assets/gifs/ex_09_dead_bug_hold.jpg",
         "loopDurationSec": 4.0,
         "camera": "측면 상단 사선",
-        "alt": "데드버그 덤벨 홀드 시작부터 복귀까지의 동작"
+        "alt": "누워서 양손에 요가볼을 들고 반대쪽 팔과 다리를 번갈아 뻗는 데드버그 동작"
       },
       "source": {
-        "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
-        "url": null
+        "title": "토닝볼 데드버그 (리부트필라테스 영상 참고) · 사용자 요청",
+        "url": "https://m.blog.naver.com/rebootpilates/224389878353"
       },
-      "progression": "허리가 뜨지 않고 좌우 최대 횟수 2회 연속 달성 시 다리 내리는 시간을 3초로 늘린다."
+      "progression": "허리가 뜨지 않고 좌우 최대 횟수를 2회 연속 달성하면 끝자세 멈춤을 3초로 늘린다."
     },
     {
       "id": "ex_10_incline_push_up",
