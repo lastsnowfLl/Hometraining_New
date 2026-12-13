@@ -2073,9 +2073,9 @@
     },
     {
       "id": "ex_24_massage_ball_upper_back",
-      "name": "벽에 기대 마사지볼 등 풀기",
-      "shortName": "마사지볼 등",
-      "nameEn": "Wall Massage Ball Upper Back Release",
+      "name": "폼롤러 등 위쪽 풀기",
+      "shortName": "폼롤러 등풀기",
+      "nameEn": "Foam Roller Upper Back Release",
       "category": "cooldown",
       "pattern": "release",
       "muscles": {
@@ -2087,7 +2087,8 @@
         ]
       },
       "equipment": [
-        "massage-ball"
+        "foam-roller",
+        "mat"
       ],
       "mode": "time",
       "perSide": false,
@@ -2108,15 +2109,15 @@
         "returnSec": 2
       },
       "phaseCues": {
-        "start": "등 위쪽 근육과 벽 사이에 마사지볼을 두고 양발을 바닥에 둔다.",
-        "active": "무릎을 얕게 굽히고 펴며 볼을 천천히 위아래로 굴린다.",
-        "peak": "편안한 압력으로 척추와 뼈 돌출부를 피해 움직인다.",
-        "return": "벽에서 몸을 떼어 압력을 풀고 위치를 조정한다."
+        "start": "폼롤러를 날개뼈 아래에 가로로 두고 누워 무릎을 세운다. 두 손은 머리 뒤를 받친다.",
+        "active": "엉덩이를 살짝 들고 발로 밀어 폼롤러를 날개뼈 위쪽까지 천천히 굴린다.",
+        "peak": "뻐근한 곳에서 멈추고 숨을 내쉬며 등 위쪽을 폼롤러 위로 살짝 젖힌다.",
+        "return": "엉덩이를 내리고 처음 위치로 천천히 굴러 돌아온다."
       },
-      "rom": "무릎 약 0~20° 굴곡, 볼 이동 약 5~10cm",
+      "rom": "폼롤러 이동은 날개뼈 아래~위(허리·목 제외), 무릎 약 90° 고정",
       "safety": {
         "finger": "none",
-        "knee": "shallow",
+        "knee": "moderate",
         "shoulder": "none",
         "impact": false,
         "toeLoad": false
@@ -2124,31 +2125,39 @@
       "painModifications": [
         {
           "area": "rightKnee",
-          "action": "벽 압력을 낮추고 무릎 움직임을 더 작게 하며 불편하면 볼을 제거한다.",
+          "action": "엉덩이를 바닥에 내려놓고 굴리지 않은 채 폼롤러 위에서 등만 살짝 젖혔다 돌아온다.",
+          "alternativeId": null
+        },
+        {
+          "area": "finger",
+          "action": "손가락을 깍지 끼지 말고 손바닥을 머리 뒤에 가볍게 댄다.",
           "alternativeId": null
         }
       ],
       "guide": {
         "setup": [
-          "볼은 척추 바로 위가 아닌 견갑골 사이 근육에 둔다."
+          "폼롤러를 날개뼈 아래에 가로로 두고 눕는다.",
+          "무릎을 세우고 발바닥 전체를 바닥에 둔다. 두 손은 머리 뒤를 받친다."
         ],
         "keyCues": [
-          "가벼운 압력 유지",
-          "저림이나 날카로운 통증 시 중단"
+          "날개뼈 아래부터 위까지만 천천히 굴린다.",
+          "뻐근한 곳에서 멈춰 숨을 내쉰다.",
+          "머리 무게는 손으로 받쳐 목이 꺾이지 않게 한다."
         ],
         "mistakes": [
-          "척추나 견갑골 뼈 위를 강하게 누름"
+          "허리 쪽까지 굴려 허리가 꺾임",
+          "빠르게 왔다 갔다 굴림"
         ]
       },
       "media": {
         "gifUrl": "assets/gifs/ex_24_massage_ball_upper_back.gif",
         "posterUrl": "assets/gifs/ex_24_massage_ball_upper_back.jpg",
         "loopDurationSec": 8,
-        "camera": "후면 45°",
-        "alt": "벽에 기대 마사지볼 등 풀기의 시작부터 복귀까지 동작"
+        "camera": "완전 측면",
+        "alt": "날개뼈 아래 가로로 놓은 폼롤러 위에 누워 엉덩이를 살짝 들고 등 위쪽을 굴리는 동작"
       },
       "source": {
-        "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
+        "title": "폼롤러 흉추 롤링 · 사용자 요청(2026-12-14, 마사지볼→폼롤러)",
         "url": null
       }
     },
