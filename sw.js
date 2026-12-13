@@ -9,7 +9,7 @@ const VERSION = 'ht2-7';
 const PREFIX = 'hometraining-';
 const SCOPE = new URL(self.registration.scope).pathname;        // 예: /Hometraining_New/
 const CACHE = PREFIX + VERSION + '@' + SCOPE;
-const MEDIA = PREFIX + 'gifs-5@' + SCOPE;                        // GIF는 버전이 바뀌어도 유지(처음 본 것만 저장)
+const MEDIA = PREFIX + 'gifs-6@' + SCOPE;                        // GIF는 버전이 바뀌어도 유지(처음 본 것만 저장)
 const INDEX = new URL('./index.html', self.registration.scope).href;
 
 // 설치 때 받아 두는 앱 뼈대. GIF는 용량이 커서 여기 넣지 않는다.
