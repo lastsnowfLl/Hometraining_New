@@ -10,7 +10,7 @@ wall_chest_stretch massage_ball_upper_back supine_heel_slide \
 band_good_morning band_terminal_knee_extension seated_band_lat_pulldown \
 band_curl band_pallof_press strap_hanging_knee_raise \
 incline_db_press chest_supported_db_row lying_db_triceps_extension seated_db_hammer_curl \
-db_romanian_deadlift side_plank supine_spinal_twist massage_ball_glute block_pelvic_tilt block_supported_bridge block_chest_opener strap_supine_leg_open strap_behind_back_chest_open band_seated_no_money snpe_belt_bridge snpe_prone_leg_lift snpe_chair_pose snpe_wall_posture_hold".split(" ").map((s, i) => `ex_${String(i + 1).padStart(2, "0")}_${s}`);
+db_romanian_deadlift side_plank supine_spinal_twist massage_ball_glute block_pelvic_tilt block_supported_bridge block_chest_opener strap_supine_leg_open strap_behind_back_chest_open band_seated_no_money snpe_belt_bridge snpe_prone_leg_lift snpe_chair_pose snpe_wall_posture_hold snpe_spine_rock".split(" ").map((s, i) => `ex_${String(i + 1).padStart(2, "0")}_${s}`);
 const allowed = {
   category: "warmup strength conditioning cooldown",
   pattern: "push-horizontal push-vertical pull-horizontal raise bridge hip-abduction hip-extension core cardio mobility stretch release \

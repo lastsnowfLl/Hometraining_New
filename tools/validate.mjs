@@ -37,12 +37,13 @@ const IDS = [
   'ex_47_snpe_prone_leg_lift',
   'ex_48_snpe_chair_pose',
   'ex_49_snpe_wall_posture_hold',
+  'ex_50_snpe_spine_rock', // v2.7 사용자 요청: SNPE 구르기 변형(작게 흔들기)
 ];
 const WARMUP_IDS = [...IDS.slice(16, 20), 'ex_25_supine_heel_slide']; // 준비운동
 const LOWER_PREP = ['ex_25_supine_heel_slide', 'ex_20_standing_hip_circle'];   // 바이크보다 먼저 할 하체 준비
 const UPPER_PREP = ['ex_17_band_pull_apart', 'ex_18_band_external_rotation', 'ex_19_seated_thoracic_rotation'];
 const COOLDOWN_IDS = [...IDS.slice(20, 24), 'ex_41_block_supported_bridge', 'ex_42_block_chest_opener', 'ex_43_strap_supine_leg_open']; // 마무리운동(v2.5: 블럭·스트랩 스트레칭 3종 추가)
-const SNPE_IDS = ['ex_46_snpe_belt_bridge', 'ex_47_snpe_prone_leg_lift', 'ex_48_snpe_chair_pose', 'ex_49_snpe_wall_posture_hold']; // v2.5
+const SNPE_IDS = ['ex_46_snpe_belt_bridge', 'ex_47_snpe_prone_leg_lift', 'ex_48_snpe_chair_pose', 'ex_49_snpe_wall_posture_hold', 'ex_50_snpe_spine_rock']; // v2.5, v2.7
 const PROP_IDS = IDS.slice(39); // v2.5 새 종목 ex_40~ex_49
 const BANNED_WORDS = ['큐브바이크', '큐바이크', '엑사이더', '커프', '스퀀즈'];
 const ROUTINE_IDS = ['day1_upper_a', 'day2_lower_a', 'day3_cardio_core', 'day4_upper_b', 'day5_lower_b', 'day6_upper_c', 'day7_stretch'];   // v2.0 7일 순환
@@ -91,7 +92,7 @@ for (const ex of exercises) {
   const w = ex.id ?? '(id 없음)';
   if (byId.has(ex.id)) err(w, 'id가 중복됩니다');
   byId.set(ex.id, ex);
-  if (!IDS.includes(ex.id)) err(w, '매핑표(49종)에 없는 id입니다');
+  if (!IDS.includes(ex.id)) err(w, '매핑표(50종)에 없는 id입니다');
   if (WARMUP_IDS.includes(ex.id) && ex.category !== 'warmup') err(w, 'ex_17~ex_20, ex_25는 category가 warmup이어야 합니다');
   if (COOLDOWN_IDS.includes(ex.id) && ex.category !== 'cooldown') err(w, 'ex_21~ex_24는 category가 cooldown이어야 합니다');
   const text = JSON.stringify(ex);
@@ -288,7 +289,10 @@ if (!partial) {
   const slingDays = routines.filter((r) => (r.blocks ?? []).some((b) => (b.items ?? []).some((i) => i.exerciseId === 'ex_31_strap_hanging_knee_raise'))).length;
   if (slingDays > 3) err('ex_31_strap_hanging_knee_raise', `주 ${slingDays}회 — 어깨 보호를 위해 주 3회까지입니다`);
   const used = new Set(routines.flatMap((r) => (r.blocks ?? []).flatMap((b) => (b.items ?? []).map((i) => i.exerciseId))));
-  for (const id of IDS) if (!used.has(id)) err(id, '어느 루틴에도 쓰이지 않습니다');
+  // v2.7 (2026-12-13): 사용자 요청으로 루틴에서 뺀 종목. '동작' 탭에서는 계속 볼 수 있다.
+  const EXCLUDED_FROM_ROUTINES = ['ex_49_snpe_wall_posture_hold'];
+  for (const id of IDS) if (!used.has(id) && !EXCLUDED_FROM_ROUTINES.includes(id)) err(id, '어느 루틴에도 쓰이지 않습니다');
+  for (const id of EXCLUDED_FROM_ROUTINES) if (used.has(id)) err(id, '사용자 요청으로 루틴에서 뺀 종목입니다');
 }
 
 // ---------- 결과 ----------

@@ -4309,6 +4309,95 @@
         "url": null
       },
       "progression": "통증 없이 기본 범위를 유지할 수 있을 때만 정해진 횟수 또는 시간을 상한까지 늘린다."
+    },
+    {
+      "id": "ex_50_snpe_spine_rock",
+      "name": "SNPE 척추 구르기(작게 흔들기)",
+      "shortName": "척추 구르기",
+      "nameEn": "Snpe Spine Rock",
+      "category": "cooldown",
+      "pattern": "mobility",
+      "muscles": {
+        "primary": [
+          "core"
+        ],
+        "secondary": [
+          "back"
+        ]
+      },
+      "equipment": [
+        "yoga-strap",
+        "mat"
+      ],
+      "mode": "reps",
+      "perSide": false,
+      "load": {
+        "type": "none",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 2,
+        "reps": [
+          10,
+          10
+        ],
+        "durationSec": null,
+        "restSec": 20
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1.5,
+        "peakHoldSec": 0.5,
+        "returnSec": 1.5
+      },
+      "phaseCues": {
+        "start": "매트에 앉아 스트랩을 허벅지 뒤에 걸고 양 끝을 팔뚝에 감는다. 무릎은 편하게 굽힌다.",
+        "active": "턱을 당기고 등을 둥글게 말아 엉덩이부터 등 가운데까지 천천히 뒤로 구른다.",
+        "peak": "날개뼈 아래까지만 닿게 하고 다리를 머리 위로 넘기지 않는다.",
+        "return": "배에 힘을 주고 같은 길로 천천히 앉은 자세로 돌아온다."
+      },
+      "rom": "날개뼈 아래까지만 구름, 다리 머리 위로 넘기지 않음, 무릎 굽힘 90° 이하",
+      "safety": {
+        "finger": "none",
+        "knee": "moderate",
+        "impact": false,
+        "toeLoad": false,
+        "shoulder": "none"
+      },
+      "painModifications": [
+        {
+          "area": "rightKnee",
+          "action": "무릎을 더 펴서 굽힘을 줄이고 구르는 폭을 작게 한다. 통증이 있으면 멈춘다.",
+          "alternativeId": "ex_40_block_pelvic_tilt"
+        }
+      ],
+      "guide": {
+        "setup": [
+          "두꺼운 매트(꼬리뼈가 아프면 두 겹)를 깔고 앉아 스트랩을 허벅지 뒤에 건다.",
+          "스트랩 양 끝은 손으로 쥐지 않고 팔뚝에 감는다."
+        ],
+        "keyCues": [
+          "처음부터 끝까지 턱을 당기고 등을 둥글게 유지한다.",
+          "반동 대신 배 힘으로 천천히 굴렀다가 돌아온다.",
+          "쿵 소리가 나지 않게 척추 마디를 하나씩 바닥에 닿게 한다."
+        ],
+        "mistakes": [
+          "다리를 머리 위로 넘겨 목에 체중을 실음",
+          "등을 편 채 뒤로 넘어가 등이 바닥에 쿵 떨어짐"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_50_snpe_spine_rock.gif",
+        "posterUrl": "assets/gifs/ex_50_snpe_spine_rock.jpg",
+        "loopDurationSec": 4.0,
+        "camera": "완전 측면",
+        "alt": "스트랩을 허벅지 뒤에 걸고 팔뚝에 감은 채 등을 둥글게 말아 날개뼈 아래까지 뒤로 구르는 옆모습"
+      },
+      "source": {
+        "title": "ARCHITECTURE v2.7 · SNPE 기본동작 4 구르기 변형(사용자 요청)",
+        "url": null
+      },
+      "progression": "처음 2주는 10회 2세트. 쿵 떨어지지 않고 편하게 되면 세트당 15회까지 늘린다."
     }
   ]
 }
