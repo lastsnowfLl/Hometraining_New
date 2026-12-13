@@ -6,6 +6,35 @@ import { createTimer } from "./timer.js";
 import { getRecords, getActive, saveActive, clearActive, addRecord, getTarget, getChoice } from "./storage.js";
 import { lastSetOf } from "./stats.js";
 let live = null;
+
+// 시간과 무관하게 실제 다음 단계로 전환 종류를 판단한다.
+export function restInfo(step, next) {
+  if (!next) return { kind: "end", round: null, totalRounds: null };
+  let kind = "block";
+  if (step && step.blockIndex === next.blockIndex) {
+    if (step.blockFormat === "straight")
+      kind = step.exerciseId === next.exerciseId ? "round" : "block";
+    else
+      kind = step.setIndex === next.setIndex ? "switch" : "round";
+  }
+  return { kind, round: next.setIndex, totalRounds: next.setTotal };
+}
+
+export function nextPreview(next, exercisesById) {
+  const ex = next && exercisesById?.[next.exerciseId];
+  if (!ex) return null;
+  const equipment = ex.equipment ?? [];
+  const weightKg = next.weightKg ?? null;
+  const weightLabel = equipment.includes("dumbbell") && weightKg != null ? "한 손"
+    : equipment.includes("barbell-plate") || equipment.includes("weight-ball") ? "무게" : null;
+  return {
+    exerciseId: next.exerciseId, name: ex.name, shortName: ex.shortName || ex.name,
+    gifUrl: ex.media?.gifUrl ?? null, posterUrl: ex.media?.posterUrl ?? null,
+    mode: next.mode, reps: next.reps ? [...next.reps] : null,
+    durationSec: next.durationSec ?? null, perSide: !!next.perSide, weightKg, weightLabel
+  };
+}
+
 // 현재 시각을 UTC ISO 문자열로 반환한다.
 const nowISO = () => new Date().toISOString();
 // 한국 시간 기준 세션 ID를 만든다.
@@ -17,6 +46,13 @@ const idFor = iso => "s-" + new Date(Date.parse(iso) + 32400000)
   .replace(":", "");
 // 저장된 상태를 바탕으로 세션과 이벤트 처리를 구성한다.
 function build(a, by) {
+  // 같은 종목이 여러 블록에 있을 때 실제 위치를 기억한다. 저장 레코드는 그대로 둔다.
+  const positions = new WeakMap();
+  if (a.sets.length && Number.isInteger(a.lastSetStepIndex)) {
+    const last = a.sets.at(-1), target = a.steps[a.lastSetStepIndex];
+    if (target?.exerciseId === last.exerciseId && target.setIndex === last.setIndex)
+      positions.set(last, a.lastSetStepIndex);
+  }
   const events = new Map(), beeped = new Set();
   let closed = false, record = null;
   // 등록된 구독자에게 이벤트를 전달한다.
@@ -54,6 +90,7 @@ function build(a, by) {
   });
   // 현재 세트와 진행률 및 남은 시간을 반환한다.
   function state() {
+    const next = a.steps[a.stepIndex + 1] ?? null;
     return {
       step: step(),
       phase: a.phase,
@@ -64,7 +101,9 @@ function build(a, by) {
         done: a.phase === "done" ? a.steps.length : a.stepIndex + (a.phase === "rest" ? 1 : 0),
         total: a.steps.length
       },
-      next: a.steps[a.stepIndex + 1] ?? null
+      next,
+      restInfo: a.phase === "rest" ? restInfo(step(), next) : null,
+      nextPreview: nextPreview(next, by)
     };
   }
   // 상태를 저장하고 변경 이벤트를 전달한다.
@@ -142,6 +181,7 @@ function build(a, by) {
       swappedFrom: s.swappedFrom ?? null,
       completedAt: nowISO()
     });
+    positions.set(a.sets.at(-1), a.stepIndex);
     if (s.restAfterSec > 0)
       timed("rest", s.restAfterSec * 1000);
     else
@@ -149,11 +189,24 @@ function build(a, by) {
   }
   const session = {
     current: state,
+    // 홈트-12(B3·B6): 완료 화면과 이어하기용 읽기 전용 값. 저장 형식은 그대로.
+    get routineId() {
+      return a.routineId;
+    },
+    isPaused() {
+      return !!a.paused;
+    },
     // 완료 세트의 복사본을 반환한다.
     completedSets() {
-      return a.sets.map(set => ({
-        ...set
-      }));
+      return a.sets.map(set => {
+        const copy = { ...set };
+        if (positions.has(set))
+          Object.defineProperty(copy, "stepIndex", { value: positions.get(set) });
+        return copy;
+      });
+    },
+    steps() {
+      return a.steps.map(s => ({ ...s, reps: s.reps ? [...s.reps] : null }));
     },
     completeSet: complete,
     startWork,

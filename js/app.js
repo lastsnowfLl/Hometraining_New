@@ -397,7 +397,8 @@ async function handleResume() {
       }
     }
     if (activeSession) {
-      isPaused = false;
+      // 홈트-12(B6): 화면의 일시정지 표시를 실제 세션 상태에 맞춘다.
+      isPaused = typeof activeSession.isPaused === 'function' ? activeSession.isPaused() : false;
       startElapsedTicker();
       window.location.hash = '#/run';
     } else {

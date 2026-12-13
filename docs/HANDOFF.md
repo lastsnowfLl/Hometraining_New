@@ -1,5 +1,31 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-13 — 홈트-15~18 Gemini 화면 v3 통합 (홈트-19 Claude)
+- 납품 4개 ZIP(홈트-15 홈은 07:41 마지막 판)을 각자 맡은 파일만 바뀐 것 확인 후 반영: home.js/css, run.js/css, done.js/css, history·library·goals·insights.js + history·progress.css. index.html·app.js·core 변경 없음. confirm/alert 없음, 토큰 밖 색 없음, innerHTML에 템플릿 값 없음.
+- 통합 중 고침(Claude 파일): 동작 상세 '내 목표'가 운동 화면 세트 카드 규칙(rep-card-*·rep-round-btn)을 빌려 쓰는데 v3 run.css에서 사라져 버튼이 깨짐 → style.css 끝에 .lib-target 안에서만 쓰는 규칙 추가. sw ht2-14.
+- 확인: validate 통과, test 40. Playwright 1~7일 390 + 1·3·7일 320·360·430 끝까지 오류 0·가로 넘침 0. 운동·휴식·시간형 화면은 320×700에서도 세로 스크롤 없음. 기록 있는 홈: 다음 차례(하체 A)·주간 줄(월1·수2·토1, 이번 주 3/7) 맞음. B3 data-day·B4 배너·B6 '재개' 유지. 완료 저장 → 기록 1건(세트·메모·통증) 후 홈 '하체 A 시작'. 인바디 시트 입력 6칸, 기록 내보내기 파일 받기 정상.
+- 알려진 기존 문제(v3 전부터): 이어하기 후 걸린 시간 표시가 0부터 다시 셈. 시트가 열린 채 주소가 바뀌면 시트가 남음.
+- 남음: PR → 사용자 'main 병합 승인' → 배포·실제 주소 확인.
+
+## 2026-12-13 — 홈트-13 화면별 파일 나누기·v3 토큰 (Claude) + 홈트-14 core 통합 (ChatGPT 납품)
+- 홈트-13: js/ui/views.js(1,928줄)를 home·run·done·history·calendar.js와 공통 날짜 함수 common.js로 옮김(views.js는 다시 내보내기만, app.js 수정 없음). css/style.css는 공통만 남기고 css/screens/home·run·done·history·progress.css로 옮김(원래 순서 유지, index.html 링크 5줄). sw ht2-13(캐시 목록에 새 파일 11개).
+- 확인(나누기): 나누기 전 커밋을 다른 포트로 띄워 22개 화면 상태(홈·펼침·운동 6단계·메뉴·완료·7일차 시간형·취소 시트·기록·달력·동작 목록·상세 3탭·벽 스쿼트·목표)의 모든 요소 계산된 스타일을 비교 → 390×844·320×700 모두 차이 0. 줄 단위로도 빠진 CSS 0.
+- v3 토큰: --n-timer min(128px,30vw)('10:00'이 320폭에서도 안 넘치게, 390폭 117px), --n-reps 88px, --n-weight 40px, --r-card 20px, --line-card, --touch-thumb 64px, --gif-max-h 34vh, --thumb-zone 40vh. DESIGN.md 맨 앞에 v3 절.
+- 홈트-14(GPT, 홈트-14_GPT_coreAPI.zip): session.js restInfo·nextPreview·steps()·current().restInfo/nextPreview, stats.js doneSummary·sameWeightSeries·weekStrip, index.js 내보내기, test.mjs. 저장 형식 변경 없음, 홈트-12 줄 유지. ARCHITECTURE 5.9절에 계약 추가안 반영.
+- 확인(통합): validate 통과, test FINAL PASS GROUPS 40, Playwright 1~7일 390·3일 320 끝까지 오류 0, B1·B3·B4·B6 재확인 통과. 실제 데이터로 1일차 46단계 → 전환 switch 19·round 13·block 13, 덤벨 '한 손', 요가볼 '무게'(무게 값 없음 → 화면에서 숫자·라벨 함께 숨김), weekStrip 월~일 7칸.
+- 남음: Gemini 홈트-15~18(시작 가능), 홈트-19 통합.
+
+## 2026-12-13 — 홈트-12 UI v3 앞 오류 6건 수정 (사용자 요청 예외, Claude)
+- 사용자: "ChatGPT가 발견한 오류 우선 검증 및 수정". T21 검수 문서 B1~B6을 코드로 재현해 확인 후 수정. 다른 담당 파일(views.js·session.js·style.css·app.js)을 고쳤으므로 사용자 요청 예외로 기록.
+- B1 다음 차례: records[0](가장 옛 기록) 대신 endedAt이 가장 늦은 기록 기준(views.js pickNextRoutine).
+- B2 기록 날짜: UTC 날짜 대신 끝난 시각의 한국 날짜, 기록 목록 최신 순(views.js 기록·달력).
+- B3 완료 화면 제목·색: session에 routineId getter 추가(session.js) → 완료 화면이 그날 이름·색으로 나옴.
+- B4 좌우 바꾸기 배너: CSS .visible → .show(app.js가 붙이는 이름과 맞춤, style.css).
+- B5 무게 버튼: 끝에서 순환하지 않고 멈춤, 끝에서 버튼 비활성(views.js).
+- B6 이어하기 일시정지: session.isPaused() 추가, 이어하기 때 화면 상태를 세션에 맞춤(session.js·app.js).
+- 확인: validate 통과, test 33, Playwright 1~7일 390×844·1·7일 320×700 끝까지 오류 0·넘침 0. B1 다음 차례 '유산소와 코어'(1·2일 기록 후), B2 06:00 KST 운동 날짜 정상·최신 순, B3 1·3·7일 제목·data-day 일치, B4 7일차 좌우 바뀔 때 배너 표시 후 2.5초 뒤 사라짐, B5 7→10→10kg·+ 비활성, B6 휴식 중 일시정지→새로고침→이어하기 후 메뉴 '재개'.
+- 남음: 홈트-13(토큰·파일 분리), 홈트-14(GPT core) 시작 가능.
+
 ## 2026-12-13 — sw.js 새 버전 설치 때 HTTP 캐시 건너뛰기 (ht2-12)
 - 사용자: v2.11.1 배포 후 "안보이는데". 원인: 설치 때 c.add()가 브라우저 HTTP 캐시(GitHub Pages max-age 10분)를 거쳐, 10분 안에 연속 배포하면 옛 views.js가 새 캐시(ht2-11)에 저장됨.
 - 수정: 설치 저장과 앱 파일 첫 저장을 cache:'reload'로 받음. VERSION ht2-12.

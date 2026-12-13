@@ -5,7 +5,7 @@
 //    (예전 v21 보관본 legacy/는 2026-12-12 사용자 요청으로 삭제. 그 경로의 옛 캐시도 이 앱 것으로 보고 지운다)
 //  - 이 앱 경로 밖의 요청, 다른 출처 요청은 손대지 않는다.
 //  - 정상(200, 같은 출처) 응답만 저장한다.
-const VERSION = 'ht2-12';
+const VERSION = 'ht2-14';
 const PREFIX = 'hometraining-';
 const SCOPE = new URL(self.registration.scope).pathname;        // 예: /Hometraining_New/
 const CACHE = PREFIX + VERSION + '@' + SCOPE;
@@ -19,9 +19,20 @@ const CORE = [
   './manifest.webmanifest',
   './css/tokens.css',
   './css/style.css',
+  './css/screens/home.css',
+  './css/screens/run.css',
+  './css/screens/done.css',
+  './css/screens/history.css',
+  './css/screens/progress.css',
   './js/app.js',
   './js/pwa.js',
   './js/ui/views.js',
+  './js/ui/common.js',
+  './js/ui/home.js',
+  './js/ui/run.js',
+  './js/ui/done.js',
+  './js/ui/history.js',
+  './js/ui/calendar.js',
   './js/ui/components.js',
   './js/ui/library.js',
   './js/ui/goals.js',

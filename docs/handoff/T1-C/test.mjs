@@ -177,4 +177,98 @@ await test('discard active stops timer, preserves records and allows new start',
   assert.deepEqual(c.getRecords(), records);
   next.abandon();
 });
+
+await test('T21 restInfo: superset, circuit, straight and end', async () => {
+  const s = await c.startSession(routines[0].id);
+  const a = s.steps(), i = a.findIndex(x => x.blockFormat === 'superset');
+  assert.deepEqual(c.restInfo(a[i], a[i+1]), {kind:'switch', round:1, totalRounds:4});
+  assert.deepEqual(c.restInfo(a[i+1], a[i+2]), {kind:'round', round:2, totalRounds:4});
+  assert.equal(c.restInfo(a[i+7], a[i+8]).kind, 'block');
+  assert.equal(c.restInfo(a.at(-1), null).kind, 'end');
+  assert.equal(c.restInfo(a[0], {...a[0], setIndex:2}).kind, 'round');
+  assert.equal(c.restInfo(a[0], a[1]).kind, 'block');
+  skipTo(s, a[i].exerciseId);
+  assert.equal(s.current().restInfo, null);
+  s.completeSet();
+  assert.equal(s.current().restInfo.kind, 'switch');
+  assert.equal(s.current().nextPreview.exerciseId, a[i+1].exerciseId);
+  s.skipRest();
+  assert.equal(s.current().restInfo, null);
+  s.abandon();
+  const circuit = c.flattenRoutine(routines[2], by);
+  const j = circuit.findIndex(x => x.exerciseId === exercises[50].id);
+  assert.equal(c.restInfo(circuit[j+1], circuit[j+2]).kind, 'switch');
+});
+await test('T21 nextPreview: equipment, copies, timed and empty', () => {
+  const preview = (n, weightKg) => c.nextPreview({exerciseId:exercises[n-1].id, weightKg}, by);
+  assert.equal(preview(32,7).weightLabel, '한 손');
+  assert.equal(preview(32,null).weightLabel, null);
+  assert.equal(preview(11,10).weightLabel, '무게');
+  assert.equal(preview(3,0.5).weightLabel, '무게');
+  for (const n of [17,55]) assert.equal(preview(n,null).weightLabel, null);
+  assert.equal(c.nextPreview(null,by), null);
+  const steps = c.flattenRoutine(routines[0],by);
+  const p = c.nextPreview(steps[5],by);
+  assert.equal(p.gifUrl, by[p.exerciseId].media.gifUrl);
+  p.reps[0] = 999;
+  assert.equal(steps[5].reps[0],8);
+  const last = c.nextPreview(steps.at(-1),by);
+  assert.equal(last.durationSec,steps.at(-1).durationSec);
+  assert.equal(last.reps,null);
+});
+await test('T21 doneSummary: two completed, rest skipped and deep copies', async () => {
+  const s = await c.startSession(routines[0].id);
+  const copy = s.steps();
+  copy[0].reps[0] = 999;
+  copy.pop();
+  assert.equal(s.steps()[0].reps[0],8);
+  assert.equal(s.steps().length,copy.length+1);
+  s.completeSet(); s.completeSet();
+  while(s.current().step) s.skipStep();
+  assert.deepEqual(c.doneSummary(s.completedSets(),s.steps()), {
+    warmup:2, main:0, cooldown:0,
+    exercises:s.steps().slice(0,2).map(x=>({exerciseId:x.exerciseId,sets:1}))
+  });
+  s.abandon();
+});
+await test('T21 summary: replacements, finishers and repeated exercise after skip',async()=>{
+  const s = await c.startSession(routines[1].id);
+  const index = s.steps().findIndex(x=>x.exerciseId===exercises[26].id && x.blockType==='main');
+  assert(index>0);
+  for(let k=0;k<index;k++) s.skipStep();
+  s.completeSet();
+  assert.equal(c.doneSummary(s.completedSets(),s.steps()).main,1);
+  assert(!Object.hasOwn(c.getActive().sets[0],'stepIndex'));
+  s.abandon();
+  const steps = ['main','finisher','cooldown'].map((blockType,i)=>({exerciseId:'a',blockType,setIndex:i+1}));
+  const sets = steps.map(x=>({exerciseId:'b',swappedFrom:'a',setIndex:x.setIndex}));
+  assert.deepEqual(c.doneSummary(sets,steps),{warmup:0,main:2,cooldown:1,exercises:[{exerciseId:'b',sets:3}]});
+});
+await test('T21 sameWeightSeries: KST max, valid sets, most recent weight',()=>{
+  const row=(day,kg,reps)=>({endedAt:'2026-12-0'+day+'T21:00:00Z',sets:[{exerciseId:'x',weightKg:kg,reps}]});
+  const r=[row(3,5,15),row(2,7,12),row(1,7,10),row(2,7,9),row(4,10,null),row(5,null,20)];
+  assert.deepEqual(c.sameWeightSeries(r,'x'),{weights:[7,5],defaultWeight:5,byWeight:{
+    7:[{date:'2026-12-02',maxReps:10},{date:'2026-12-03',maxReps:12}],
+    5:[{date:'2026-12-04',maxReps:15}]}});
+  assert.deepEqual(c.sameWeightSeries(r,'z'),{weights:[],defaultWeight:null,byWeight:{}});
+});
+await test('T21 weekStrip: KST Monday 06:00, same day order, year boundary',()=>{
+  const records = [{routineId:'b',endedAt:'2026-12-28T01:00:00Z'},
+    {routineId:'a',endedAt:'2026-12-27T21:00:00Z'},{routineId:'old',endedAt:'2026-12-27T14:59:59Z'}];
+  const days=c.weekStrip(records,new Date('2026-12-31T15:00:00Z'));
+  assert.equal(days.length,7);
+  assert.deepEqual(days[0],{date:'2026-12-28',dayOfMonth:28,isToday:false,routineIds:['a','b']});
+  assert.equal(days[4].isToday,true);
+  assert.equal(days[6].date,'2027-01-03');
+});
+await test('T21 isPaused: pause, restore and resume during rest',async()=>{
+  let s=await c.startSession(routines[0].id);
+  skipTo(s,exercises[31].id);
+  s.completeSet(); assert.equal(s.isPaused(),false);
+  s.pause(); assert.equal(s.isPaused(),true);
+  s=await c.resumeSession(); assert.equal(s.isPaused(),true);
+  assert.equal(s.current().restInfo.kind,'switch');
+  s.resume(); assert.equal(s.isPaused(),false);
+  s.abandon();
+});
 console.log('FINAL PASS GROUPS',count);

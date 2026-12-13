@@ -1,5 +1,7 @@
 # HT2 공통 규격서 v1.4 (홈트 PWA 재제작)
 
+> **v3.0-a (2026-12-13): UI v3 준비. 화면별 파일 나누기(js/ui/home·run·done·history·calendar·common.js, css/screens/*.css — 홈트-13), core 계약 추가 restInfo·nextPreview·session.steps()·doneSummary·sameWeightSeries·weekStrip(홈트-14, 5.9절). 담당은 docs/tickets/T21_UI_v3_검수와방향.md 4장.**
+
 > **v2.5.1 (2026-12-13): 실제 상품 구성 반영(블럭은 같은 크기·색으로 구분, 밴드는 6단계 고리형, 스트랩은 245cm 사각 버클). 7장 참고.**
 > **v2.11 (2026-12-13): 기록 화면 '사용 근육' 그래프, 동작 상세 '설명·나의 기록·통계' 탭 (stats.js muscleUsage·exerciseHistory·exerciseStats, js/ui/insights.js).**
 >
@@ -49,10 +51,10 @@ Hometraining_New/                   ← 브랜치 rebuild/v2
 ├─ manifest.webmanifest             [Claude]
 ├─ sw.js                            [Claude]
 ├─ css/tokens.css                   [Claude] 디자인 토큰 (색·글꼴·크기)
-├─ css/style.css                    [Gemini] 토큰만 써서 화면 스타일
+├─ css/style.css                    [Claude] 공통 스타일(버튼·탭바·시트·PlateBar). 화면별은 css/screens/*.css (토큰만 사용)
 ├─ js/
 │  ├─ app.js                        [Gemini] 시작·화면 전환
-│  ├─ ui/views.js                   [Gemini] 홈·실행·완료·기록 화면
+│  ├─ ui/views.js                   [Claude] 화면 다시 내보내기만(v3.0-a). 화면은 ui/home·run·done·history·calendar.js, 공통 날짜 함수 ui/common.js
 │  ├─ ui/components.js              [Gemini] GIF 플레이어·휴식 타이머·± 입력·통증 시트
 │  └─ core/
 │     ├─ data.js                    [ChatGPT]
@@ -375,6 +377,28 @@ monthCalendar(records, routines, year, month, now) → {   // v2.2. month는 1~1
 - `source.url`은 확인된 출처가 없으면 `null`(허위 출처 금지).
 - `beep`은 휴식·시간형 종료 3·2·1초 전에 한 번씩. 소리·진동은 화면 쪽이 낸다.
 - `weightKg` 자동 채움 순서: 루틴 항목 `weightKg` → `lastSetOf` → `load.suggestedKg`.
+
+### 5.9 UI v3 추가 계약 (홈트-14, ChatGPT, 2026-12-13)
+기준은 feat/ui-v3의 ccda5c2입니다. 기존 ht2.* 저장 형식과 홈트-12의 routineId, isPaused()를 유지합니다.
+
+#### session.js
+
+- `restInfo(step, next)` → { kind, round, totalRounds }. 같은 바퀴 내 동작 전환은 switch, 다음 바퀴 또는 같은 일반 운동 다음 세트는 round, 블록 전환 또는 일반 운동 종목 변경은 block입니다. round와 totalRounds는 다음 단계 기준이며 다음 단계가 없으면 end와 null 두 개를 반환합니다.
+- `nextPreview(next, exercisesById)` → { exerciseId, name, shortName, gifUrl, posterUrl, mode, reps, durationSec, perSide, weightKg, weightLabel } 또는 다음 동작이 없으면 null입니다. 중량이 있는 덤벨은 ‘한 손’, 원판과 요가볼은 ‘무게’, 나머지는 null입니다. weightKg가 null이면 숫자와 라벨을 함께 숨깁니다.
+- `session.current()`에 restInfo와 nextPreview를 추가합니다. restInfo는 휴식 중에만 값을 가지며 nextPreview는 다음 단계가 있으면 준비와 운동 중에도 사용할 수 있습니다.
+- `session.steps()` → Step[]. 대체 운동을 반영한 사본이며 횟수 배열도 복사합니다.
+- `session.isPaused()` → boolean. 기존 홈트-12 구현 그대로이며 복구한 세션에서도 실제 정지 상태를 읽습니다.
+
+#### stats.js
+
+- `doneSummary(session.completedSets(), session.steps())` → { warmup, main, cooldown, exercises: [{ exerciseId, sets }] }. 실제 완료된 세트만 집계합니다. finisher는 main에 더하고 대체 운동은 수행한 종목명 기준입니다.
+- `sameWeightSeries(records, exerciseId)` → { weights, defaultWeight, byWeight }. 유효한 중량과 횟수가 있는 날만 한국 날짜별 최고 횟수로 집계합니다. weights는 사용 일수 내림차순, 동률은 최근 사용순입니다. defaultWeight는 최근 유효 중량 또는 null입니다. byWeight[kg]는 { date, maxReps } 오름차순 배열입니다.
+- `weekStrip(records, now)` → 월요일부터 일요일까지 { date, dayOfMonth, isToday, routineIds } 일곱 칸입니다. 날짜는 한국 시간 YYYY-MM-DD이며 하루의 routineIds는 종료 시각 순입니다.
+
+#### 통합 참고
+
+- 위 다섯 함수는 js/core/index.js에서 가져올 수 있습니다. 완료 집계에는 completedSets()의 결과를 그대로 전달합니다. 같은 동작이 여러 블록에 등장하면 세트 사본의 비열거 속성 stepIndex로 구별합니다. 이 값은 저장하거나 내보내지 않습니다.
+- 기존 저장 형식에는 모든 세트의 단계 번호가 없습니다. 재접속 후 위치를 알 수 없는 과거 세트는 종목과 세트 번호를 순서대로 매칭합니다. 동일한 번호와 종목이 반복되고 앞 구간을 건너뛴 경우에는 복구된 과거 구간의 정확한 구분에 한계가 있습니다.
 
 ## 6. 7일 루틴 배치 (v2.0 시작값)
 

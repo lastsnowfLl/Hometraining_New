@@ -1,0 +1,609 @@
+/* 홈 화면 (#/home) v3 — 작업보드 홈트-15 / 티켓 T21-G1
+   Iron & Chalk 프리미엄. css/tokens.css 변수만 사용. */
+
+.home-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background-color: var(--c-iron);
+}
+
+.home-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--s-3) var(--s-4) var(--s-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+/* ---------------------------------------------------------------------
+   1. 상단 주간 줄 (월~일 7칸, 원판 색 점 + 일차 숫자)
+   --------------------------------------------------------------------- */
+.weekly-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.weekly-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.weekly-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.weekly-title {
+  font-size: var(--t-title);
+  font-weight: 700;
+  color: var(--c-chalk);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+
+.weekly-date {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+
+.weekly-stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-1);
+  flex-shrink: 0;
+}
+
+.weekly-stat-label {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+  white-space: nowrap;
+}
+
+.weekly-done-num {
+  font-family: var(--font-num);
+  font-size: var(--t-h1);
+  line-height: 1;
+  color: var(--c-chalk);
+}
+
+.weekly-target-text {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+}
+
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--s-1);
+  padding: var(--s-2);
+  background-color: var(--c-graphite);
+  border: var(--line-card);
+  border-radius: var(--r-card);
+}
+
+.week-day-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.week-day-label {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+  line-height: var(--lh-tight);
+}
+
+.week-day-label.today {
+  color: var(--c-chalk);
+  font-weight: 700;
+}
+
+.week-day-badge {
+  width: 100%;
+  max-width: 40px;
+  height: 32px;
+  border-radius: var(--r-input);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+  border: 1px solid transparent;
+  background-color: transparent;
+}
+
+.week-day-badge.done {
+  background-color: var(--c-steel);
+  border-color: var(--plate);
+}
+
+.week-day-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--plate);
+  flex-shrink: 0;
+}
+
+.week-day-num {
+  font-family: var(--font-num);
+  font-size: var(--t-small);
+  line-height: 1;
+  color: var(--c-chalk);
+}
+
+.week-day-badge.today-pending {
+  border: 2px solid var(--plate);
+  background-color: var(--c-iron);
+}
+
+.week-day-date-num {
+  font-family: var(--font-num);
+  font-size: var(--t-caption);
+  line-height: 1;
+  color: var(--c-chalk-3);
+}
+
+.week-day-badge.today-pending .week-day-date-num {
+  color: var(--c-chalk);
+}
+
+/* ---------------------------------------------------------------------
+   2. 오늘의 운동 카드 (28px 이상 루틴 이름 + 원판 색 일차 + 구성 요약)
+   --------------------------------------------------------------------- */
+.home-hero-slot {
+  display: flex;
+  flex-direction: column;
+}
+
+.today-card {
+  background-color: var(--c-graphite);
+  border: var(--line-card);
+  border-left: 4px solid var(--plate);
+  border-radius: var(--r-card);
+  padding: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.today-card-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.today-day-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-1);
+}
+
+.today-day-num {
+  font-family: var(--font-num);
+  font-size: var(--n-weight);
+  line-height: 1;
+  color: var(--plate);
+}
+
+.today-day-unit {
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--c-chalk-2);
+}
+
+.today-card-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex-shrink: 0;
+}
+
+.today-status-tag {
+  font-size: var(--t-caption);
+  font-weight: 600;
+  color: var(--c-chalk-2);
+  padding: var(--s-1) var(--s-2);
+  background-color: var(--c-steel);
+  border-radius: var(--r-input);
+  white-space: nowrap;
+}
+
+.today-status-tag.active {
+  background-color: var(--plate);
+  color: var(--plate-ink);
+  font-weight: 700;
+}
+
+.today-est-time {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+  white-space: nowrap;
+}
+
+.today-routine-name {
+  font-size: var(--n-stat);
+  font-weight: 700;
+  color: var(--c-chalk);
+  line-height: var(--lh-tight);
+}
+
+.today-sub-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.today-focus {
+  font-size: var(--t-small);
+  color: var(--c-chalk-2);
+}
+
+.today-kind-tag {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+  padding: 0 var(--s-2);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-input);
+}
+
+.today-comp-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  padding-top: var(--s-1);
+}
+
+.today-comp-chip {
+  font-size: var(--t-caption);
+  color: var(--c-chalk);
+  background-color: var(--c-iron);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-input);
+  padding: var(--s-1) var(--s-2);
+  white-space: nowrap;
+}
+
+.today-time-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.today-time-total-item {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+}
+
+/* 진행 중 운동 줄 (카드 내부 상시 노출 + 운동 취소) */
+.active-session-bar {
+  margin-top: var(--s-1);
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--c-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.active-session-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.active-session-label {
+  font-size: var(--t-caption);
+  font-weight: 600;
+  color: var(--c-chalk);
+}
+
+.active-cancel-btn {
+  flex-shrink: 0;
+  padding: 0 var(--s-2);
+  min-height: var(--touch-min);
+  font-size: var(--t-small);
+}
+
+/* ---------------------------------------------------------------------
+   3. 첫 본 운동 미리보기 2종 + 전체 순서 보기
+   --------------------------------------------------------------------- */
+.home-preview-slot {
+  background-color: var(--c-graphite);
+  border: var(--line-card);
+  border-radius: var(--r-card);
+  padding: var(--s-2) var(--s-4) var(--s-3);
+  display: flex;
+  flex-direction: column;
+}
+
+.preview-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: var(--touch-min);
+}
+
+.preview-section-title {
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-chalk);
+}
+
+.preview-order-toggle {
+  min-height: var(--touch-min);
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+  padding: 0 var(--s-1);
+  white-space: nowrap;
+}
+
+.preview-compact-list,
+.preview-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--c-line);
+}
+
+.routine-full-order {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.preview-item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) 0;
+  min-height: var(--touch-min);
+  text-decoration: none;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.preview-item:last-child {
+  border-bottom: none;
+}
+
+.preview-item-link:active {
+  background-color: var(--c-steel);
+}
+
+.preview-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-input);
+  background-color: var(--c-lightbox);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--c-chalk-3);
+  font-weight: 700;
+  font-size: var(--t-small);
+}
+
+.preview-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.preview-name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--c-chalk);
+  line-height: var(--lh-tight);
+}
+
+.preview-target {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+  text-align: right;
+  flex-shrink: 0;
+  max-width: 46%;
+}
+
+.preview-time-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: var(--s-2) 0 0;
+  border-top: 1px solid var(--c-line);
+  font-size: var(--t-small);
+}
+
+.preview-time-summary-label {
+  color: var(--c-chalk-2);
+}
+
+.preview-time-summary-val {
+  color: var(--c-chalk);
+  font-weight: 600;
+}
+
+.preview-block-heading {
+  font-size: var(--t-caption);
+  font-weight: 700;
+  color: var(--c-chalk-2);
+  padding: var(--s-3) 0 var(--s-1);
+}
+
+.preview-block-heading:first-child {
+  padding-top: var(--s-2);
+}
+
+/* ---------------------------------------------------------------------
+   4. 전체 루틴 보기 (7일 목록 접힘/펼침)
+   --------------------------------------------------------------------- */
+.home-all-routines-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.all-routines-toggle {
+  width: 100%;
+  white-space: nowrap;
+  min-height: var(--touch-min);
+  background-color: var(--c-graphite);
+  color: var(--c-chalk);
+  border: var(--line-card);
+  border-radius: var(--r-button);
+  font-size: var(--t-small);
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--d-fast) var(--ease-out);
+}
+
+.all-routines-toggle:active {
+  background-color: var(--c-steel);
+}
+
+.routine-list {
+  display: none;
+  flex-direction: column;
+  background-color: var(--c-graphite);
+  border: var(--line-card);
+  border-radius: var(--r-card);
+  overflow: hidden;
+}
+
+.routine-list.open {
+  display: flex;
+}
+
+.routine-row {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--c-line);
+  padding: var(--s-3) var(--s-4);
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  text-align: left;
+  cursor: pointer;
+  min-height: var(--touch-primary);
+  transition: background-color var(--d-fast) var(--ease-out);
+}
+
+.routine-row:last-child {
+  border-bottom: none;
+}
+
+.routine-row.is-selected {
+  background-color: var(--c-steel);
+  border-left: 4px solid var(--plate);
+}
+
+.routine-row:active {
+  background-color: var(--c-steel);
+}
+
+.routine-day-num {
+  font-family: var(--font-num);
+  font-size: var(--n-stat);
+  line-height: 1;
+  color: var(--plate);
+  width: 32px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.routine-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.routine-name {
+  font-size: var(--t-body);
+  font-weight: 700;
+  color: var(--c-chalk);
+  line-height: var(--lh-tight);
+}
+
+.routine-focus-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-2);
+}
+
+.routine-focus {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+}
+
+.routine-kind-tag {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+  flex-shrink: 0;
+}
+
+.routine-meta {
+  display: flex;
+  white-space: nowrap;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--s-1);
+  flex-shrink: 0;
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+  text-align: right;
+}
+
+.routine-meta-highlight {
+  color: var(--c-chalk);
+  font-weight: 700;
+}
+
+/* 좁은 화면(320px) 대응 */
+@media (max-width: 340px) {
+  .home-scroll {
+    padding: var(--s-2) var(--s-3) var(--s-3);
+    gap: var(--s-2);
+  }
+
+  .today-card {
+    padding: var(--s-3);
+  }
+
+  .today-routine-name {
+    font-size: var(--t-h1);
+  }
+
+  .week-day-badge {
+    height: 28px;
+  }
+
+  .week-day-dot {
+    width: 6px;
+    height: 6px;
+  }
+}
