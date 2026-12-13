@@ -73,7 +73,7 @@ Hometraining_New/                   ← 브랜치 rebuild/v2
 | --- | --- | --- | --- | --- |
 | ex_01_floor_press | 플로어 체스트 프레스 | 덤벨 1쌍 | 횟수 | 어깨 주의, 손가락 낮음 |
 | ex_02_close_grip_floor_press | 클로즈 그립 플로어 프레스 | 덤벨 1쌍 | 횟수 | 손가락 낮음 |
-| ex_03_standing_squeeze_press | 스탠딩 체스트 스퀴즈 프레스 | 원판 5kg 또는 덤벨 1개 | 횟수 | 손바닥 압박 |
+| ex_03_standing_squeeze_press | 원판 스벤드 프레스 (v2.8 이름 변경, 옛 이름 스탠딩 체스트 스퀴즈 프레스) | 원판 5kg 또는 덤벨 1개 | 횟수 | 손바닥 압박 |
 | ex_04_bent_over_band_row | 벤트 오버 밴드 로우 | 저항밴드(손목 감기) | 횟수 | 무릎 얕게 굽힘 |
 | ex_05_incline_reverse_fly | 인클라인 리버스 플라이 | 인클라인 벤치 + 덤벨 5kg 또는 세라밴드 | 횟수 | 어깨 주의 |
 | ex_06_superman_pull_down | 슈퍼맨 풀 다운 | 맨몸(매트) | 횟수 | 없음 |

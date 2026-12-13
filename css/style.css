@@ -1991,3 +1991,125 @@ button.calendar-cell:active {
   text-decoration: none;
   color: inherit;
 }
+
+/* ---------------------------------------------------------------------
+   v2.8 세트 표시 정리 (Canva 시안 DAHdk_TjPeU): 세트 진행 줄 + 횟수 카드
+   --------------------------------------------------------------------- */
+.set-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.set-progress-segs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: var(--s-1);
+}
+.set-seg {
+  flex: 1;
+  max-width: 64px;
+  height: 10px;
+  border-radius: 999px;
+  background-color: var(--c-steel);
+}
+.set-seg.done { background-color: var(--plate); opacity: 0.55; }
+.set-seg.current { background-color: var(--plate); }
+.set-progress-text {
+  flex-shrink: 0;
+  font-size: var(--t-small);
+  color: var(--c-chalk-2);
+}
+.set-progress-num {
+  font-family: var(--font-num);
+  color: var(--c-chalk);
+}
+.rep-card {
+  background-color: var(--c-graphite);
+  border-radius: var(--r-button);
+  padding: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+}
+.rep-card-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.rep-round-btn {
+  width: var(--touch-primary);
+  height: var(--touch-primary);
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: none;
+  background-color: var(--plate);
+  color: var(--plate-ink);
+  font-size: var(--n-stat);
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rep-round-btn:active { opacity: 0.8; }
+.rep-round-btn-sm {
+  width: var(--touch-min);
+  height: var(--touch-min);
+  font-size: var(--t-title);
+  background-color: var(--c-steel);
+  color: var(--c-chalk);
+}
+.rep-card-val {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-1);
+}
+.rep-card-num {
+  font-family: var(--font-num);
+  font-size: var(--n-target);
+  line-height: 1;
+  color: var(--c-chalk);
+  font-variant-numeric: tabular-nums;
+}
+.rep-card-unit {
+  font-size: var(--t-body);
+  color: var(--c-chalk-2);
+}
+.rep-card-caption {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+  text-align: center;
+}
+.rep-card-weight {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding-top: var(--s-2);
+}
+.rep-card-weight-label {
+  font-size: var(--t-small);
+  color: var(--c-chalk-2);
+}
+.rep-card-weight-val {
+  min-width: 56px;
+  text-align: center;
+  font-family: var(--font-num);
+  font-size: var(--t-title);
+  color: var(--c-chalk);
+}
+.lib-target {
+  background-color: var(--c-graphite);
+  border-radius: var(--r-button);
+  padding: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+}
+.lib-target .lib-section-title { align-self: flex-start; }
+.lib-target-reset { align-self: center; }
+.work-timer-block { align-items: center; text-align: center; }

@@ -1,5 +1,13 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-13 — v2.8 내 목표 횟수·세트 표시 정리·영상 검색어 (Claude, 브랜치 feat/remove-ex49-add-roll)
+
+- 사용자 요청: "모든 운동의 횟수는 내가 따로 변경", "세트 표시가 지저분, 제미나이·canva 중 잘할 애한테 디자인", "인클라인 푸시업에 벤치 필요 없음", "스탠딩 체스트 스퀴즈 프레스는 없는 운동 같고 유튜브 영상도 다름". **사용자 요청 예외**로 Gemini 소유 UI·ChatGPT 소유 core 파일을 Claude가 고침.
+- 디자인: Canva(Claude가 직접 다룰 수 있어 사용자 전달 불필요)로 시안 DAHdk_TjPeU → 세트 진행 줄(가로 칸 + 'n / N 세트') 하나, 횟수 카드(− 큰 숫자 +, 아래 '목표 …회 · 좌우 각각') 하나로 정리. 큰 숫자·원판 바·스테퍼가 숫자를 두 번 보이던 것 없앰. 덤벨 날은 카드 안에 '무게 − 7kg +' 작은 줄. 시간형은 타이머 가운데 + 목표 문구.
+- 내 목표: 동작 상세에 '내 목표' 카드(−/+ 저장, '기본값으로'). 저장 위치 ht2.settings.targets[exerciseId] = {reps} 또는 {durationSec}(기록과 따로라 기록 초기화에도 남음). core: storage.getTarget/saveTarget, data.flattenRoutine 4번째 인자 targetOf, session.startSession·홈 미리보기에 연결. 진행 중인 운동에는 다음 운동부터 적용.
+- ex_10 도구 'incline-bench' 삭제(맨몸). ex_03 이름 '원판 스벤드 프레스'(Svend press)로. 참고 영상 검색어를 library.js VIDEO_QUERIES(23종, 널리 쓰는 이름)로.
+- 확인: validate 통과, test 33 PASS, Day1·7(390), Day3·4(320) #/done 오류 0(ex_50 그림 404만), 목표 15→17 저장 후 홈 미리보기·운동 화면 '목표 17회' 확인.
+
 ## 2026-12-13 — v2.7 벽 자세 빼기·SNPE 구르기 변형 추가 (Claude, 브랜치 feat/remove-ex49-add-roll)
 
 - 사용자 요청: "이 운동(ex_49 SNPE 골반 벨트 벽 바른 자세)은 루틴에서 빼 주고, SNPE 구르기를 어떤 루틴에 넣을지 추천", "구르기 횟수는 웹 검색 참고". **사용자 요청 예외**로 GPT 소유 data/*.json, js/core/data.js(ID 한 단어), test.mjs(종목 수 49→50)를 Claude가 고침.

@@ -188,9 +188,9 @@
     },
     {
       "id": "ex_03_standing_squeeze_press",
-      "name": "스탠딩 체스트 스퀴즈 프레스",
-      "shortName": "스퀴즈 프레스",
-      "nameEn": "Standing Squeeze Press",
+      "name": "원판 스벤드 프레스",
+      "shortName": "스벤드 프레스",
+      "nameEn": "Plate Svend Press",
       "category": "strength",
       "pattern": "push-horizontal",
       "muscles": {
@@ -270,7 +270,7 @@
         "posterUrl": "assets/gifs/ex_03_standing_squeeze_press.jpg",
         "loopDurationSec": 4.0,
         "camera": "전면 45°",
-        "alt": "스탠딩 체스트 스퀴즈 프레스 시작부터 복귀까지의 동작"
+        "alt": "선 채로 원판을 양 손바닥 사이에 끼워 가슴 앞에서 앞으로 밀어내는 동작"
       },
       "source": {
         "title": "HT2 Specification and Independent Exercise Design (Video Unverified)",
@@ -848,7 +848,6 @@
         ]
       },
       "equipment": [
-        "incline-bench",
         "bodyweight"
       ],
       "mode": "reps",

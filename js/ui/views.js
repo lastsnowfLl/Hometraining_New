@@ -338,7 +338,7 @@ export function renderHomeView(container, { core, data, activeSession, onStartRo
   let openRowBtnEl = null;
 
   data.routines.forEach((routine) => {
-    const steps = core.flattenRoutine(routine, data.exercisesById, (exId) => core.lastSetOf(records, exId));
+    const steps = core.flattenRoutine(routine, data.exercisesById, (exId) => core.lastSetOf(records, exId), (exId) => (core.getTarget ? core.getTarget(exId) : null));
     const estMin = Math.round(core.estimateMinutes(steps, data.exercisesById));
     const lastDate = core.lastPerformed(records, routine.id);
     const isNext = nextRoutine && routine.id === nextRoutine.id;
@@ -594,6 +594,26 @@ function createSupersetStrip(ctx, step) {
   strip.appendChild(document.createTextNode(` · ${curRound}/${totalRounds}바퀴`));
 
   return strip;
+}
+
+// v2.8 세트 진행 줄: 가로 칸(지난 세트·지금 세트 채움) + 'n / N 세트'
+function createSetProgress(current, total, unit) {
+  const wrap = document.createElement('div');
+  wrap.className = 'set-progress';
+  const segs = document.createElement('div');
+  segs.className = 'set-progress-segs';
+  segs.setAttribute('aria-hidden', 'true');
+  const n = Math.max(1, total);
+  for (let i = 1; i <= n; i++) {
+    const seg = document.createElement('span');
+    seg.className = 'set-seg' + (i < current ? ' done' : i === current ? ' current' : '');
+    segs.appendChild(seg);
+  }
+  const txt = document.createElement('div');
+  txt.className = 'set-progress-text';
+  txt.innerHTML = `<span class="set-progress-num">${Math.min(current, n)}</span> / ${n} ${unit}`;
+  wrap.append(segs, txt);
+  return wrap;
 }
 
 // PlateBar의 '세트' 단위 문구를 '바퀴'로 교체 (components.js 미수정 호환)
@@ -927,46 +947,10 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
   titleGroup.appendChild(makeUndoBtn());
   body.appendChild(titleGroup);
 
-  // 큰 목표 숫자 + PlateBar
-  const metricRow = document.createElement('div');
-  metricRow.className = 'target-plate-row';
+  // v2.8 세트 표시 정리(Canva 시안): 세트 진행 줄 1개 + 횟수 카드 1개(숫자 한 번만)
+  const setUnit = supersetCtx.isSuperset ? '바퀴' : '세트';
+  body.appendChild(createSetProgress(step.setIndex || 1, step.setTotal || 1, setUnit));
 
-  const targetMetric = document.createElement('div');
-  targetMetric.className = 'target-metric';
-
-  const valLine = document.createElement('div');
-  valLine.className = 'target-value-line';
-  if (step.mode === 'time') {
-    valLine.innerHTML = buildTimeTargetHtml(step.durationSec, step.perSide, 'target-big-num', 'target-unit', 'target-side-prefix');
-  } else {
-    const repsText = formatRepsRange(step.reps);
-    valLine.innerHTML = `<span class="target-big-num">${repsText}</span><span class="target-unit">회</span>`;
-  }
-  targetMetric.appendChild(valLine);
-
-  if (step.perSide && step.mode !== 'time') {
-    const sideNote = document.createElement('span');
-    sideNote.className = 'target-side-note';
-    sideNote.textContent = '좌우 각각';
-    targetMetric.appendChild(sideNote);
-  }
-
-  const plateBar = createPlateBar({
-    completed: Math.max(0, (step.setIndex || 1) - 1),
-    total: step.setTotal || 1,
-    showCurrent: true,
-    showCount: true,
-    inline: true,
-    unit: supersetCtx.isSuperset ? '바퀴' : '세트'
-  });
-  if (supersetCtx.isSuperset) {
-    replacePlateBarUnit(plateBar, '바퀴');
-  }
-
-  metricRow.append(targetMetric, plateBar);
-  body.appendChild(metricRow);
-
-  // 횟수형 Stepper 또는 시간형 타이머
   let curWeight = null;
   let curReps = step.reps ? step.reps[1] : 12;
 
@@ -982,6 +966,11 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
     timerEl.className = 'work-timer-num';
     timerEl.textContent = formatTimerShort(displayMs);
     timeBlock.appendChild(timerEl);
+
+    const cap = document.createElement('div');
+    cap.className = 'rep-card-caption';
+    cap.textContent = `목표 ${step.perSide ? '좌우 각 ' : ''}${formatDurationKo(step.durationSec || 30)}`;
+    timeBlock.appendChild(cap);
 
     if (step.perSide && phase === 'work') {
       const halfMs = (step.durationSec || 0) * 1000;
@@ -1011,43 +1000,61 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
       curWeight = weightSteps.includes(step.weightKg) ? step.weightKg : weightSteps[0];
     }
 
-    const stepperRow = document.createElement('div');
-    stepperRow.className = 'stepper-row';
+    const card = document.createElement('div');
+    card.className = 'rep-card';
+
+    const row = document.createElement('div');
+    row.className = 'rep-card-row';
+    const mkBtn = (label, text, fn) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'rep-round-btn';
+      b.setAttribute('aria-label', label);
+      b.textContent = text;
+      b.addEventListener('click', fn);
+      return b;
+    };
+    const val = document.createElement('div');
+    val.className = 'rep-card-val';
+    val.innerHTML = '<span class="rep-card-num"></span><span class="rep-card-unit">회</span>';
+    const numEl = val.querySelector('.rep-card-num');
+    numEl.textContent = String(curReps);
+    row.append(
+      mkBtn('횟수 줄이기', '−', () => { curReps = Math.max(1, curReps - 1); numEl.textContent = String(curReps); }),
+      val,
+      mkBtn('횟수 늘리기', '+', () => { curReps += 1; numEl.textContent = String(curReps); })
+    );
+    card.appendChild(row);
+
+    const cap = document.createElement('div');
+    cap.className = 'rep-card-caption';
+    cap.textContent = `목표 ${formatRepsRange(step.reps)}회${step.perSide ? ' · 좌우 각각' : ''}`;
+    card.appendChild(cap);
 
     if (weightSteps.length > 0 && curWeight !== null) {
-      const weightStepper = createStepper({
-        value: curWeight,
-        unit: 'kg',
-        ariaLabel: '무게',
-        onDecrease: () => {
-          const idx = weightSteps.indexOf(curWeight);
-          curWeight = weightSteps[(idx - 1 + weightSteps.length) % weightSteps.length];
-          weightStepper.setValue(curWeight);
-        },
-        onIncrease: () => {
-          const idx = weightSteps.indexOf(curWeight);
-          curWeight = weightSteps[(idx + 1) % weightSteps.length];
-          weightStepper.setValue(curWeight);
-        }
-      });
-      stepperRow.appendChild(weightStepper.el);
+      const wRow = document.createElement('div');
+      wRow.className = 'rep-card-weight';
+      const wVal = document.createElement('span');
+      wVal.className = 'rep-card-weight-val';
+      const setW = () => { wVal.textContent = `${curWeight}kg`; };
+      setW();
+      const cycle = (dir) => {
+        const idx = weightSteps.indexOf(curWeight);
+        curWeight = weightSteps[(idx + dir + weightSteps.length) % weightSteps.length];
+        setW();
+      };
+      const wDec = mkBtn('무게 줄이기', '−', () => cycle(-1));
+      const wInc = mkBtn('무게 늘리기', '+', () => cycle(1));
+      wDec.classList.add('rep-round-btn-sm');
+      wInc.classList.add('rep-round-btn-sm');
+      const wLabel = document.createElement('span');
+      wLabel.className = 'rep-card-weight-label';
+      wLabel.textContent = '무게';
+      wRow.append(wLabel, wDec, wVal, wInc);
+      card.appendChild(wRow);
     }
 
-    const repsStepper = createStepper({
-      value: curReps,
-      unit: '회',
-      ariaLabel: '횟수',
-      onDecrease: () => {
-        curReps = Math.max(1, curReps - 1);
-        repsStepper.setValue(curReps);
-      },
-      onIncrease: () => {
-        curReps += 1;
-        repsStepper.setValue(curReps);
-      }
-    });
-    stepperRow.appendChild(repsStepper.el);
-    body.appendChild(stepperRow);
+    body.appendChild(card);
   }
 
   // 자세 보기 · 통증 있음 줄

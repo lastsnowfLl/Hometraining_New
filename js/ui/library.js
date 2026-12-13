@@ -1,6 +1,7 @@
 // v2.6 동작 사전 (#/exercises, #/exercise?id=) — 운동을 시작하지 않고 동작 그림·설명·참고 영상을 본다.
 // 사용자 요청(2026-12-13)으로 Claude 작성. 사용자 데이터가 들어가지 않으므로 textContent만 쓴다.
 import { createGifPlayer, createThumb, createSvgIcon } from './components.js';
+import { getTarget, saveTarget } from '../core/storage.js';
 
 const CATEGORY_ORDER = [
   ['warmup', '준비 운동'],
@@ -30,7 +31,7 @@ function cleanName(name) {
 
 // 참고 영상: 특정 영상 대신 유튜브 검색 결과를 연다(영상이 지워져도 링크가 깨지지 않음).
 export function videoSearchUrl(ex) {
-  const q = ex?.media?.videoQuery || `${cleanName(ex?.name)} 운동 방법`;
+  const q = ex?.media?.videoQuery || VIDEO_QUERIES[ex?.id] || `${cleanName(ex?.name)} 운동 방법`;
   return `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
 }
 
@@ -47,6 +48,12 @@ export function createVideoLink(ex, className = 'btn-secondary') {
 function targetText(ex) {
   const d = ex.defaults || {};
   const side = ex.perSide ? '좌우 각 ' : '';
+  const my = getTarget(ex.id);
+  if (ex.mode === 'time' && my?.durationSec) {
+    const m = Math.floor(my.durationSec / 60), s = my.durationSec % 60;
+    return `${side}${m ? `${m}분${s ? ` ${s}초` : ''}` : `${s}초`} (내 목표)`;
+  }
+  if (ex.mode !== 'time' && my?.reps) return `${side}${my.reps}회 (내 목표)`;
   if (ex.mode === 'time' && d.durationSec) {
     const m = Math.floor(d.durationSec / 60);
     const s = d.durationSec % 60;
@@ -56,6 +63,107 @@ function targetText(ex) {
   if (Array.isArray(d.reps)) return `${side}${d.reps[0]}–${d.reps[1]}회 · ${d.sets || 1}세트`;
   return '';
 }
+
+// v2.8 내 목표: 운동별 목표 횟수(또는 시간)를 사용자가 바꾼다. 모든 루틴의 이 운동에 적용(다음 운동부터).
+function createTargetEditor(ex) {
+  const isTime = ex.mode === 'time';
+  const d = ex.defaults || {};
+  const base = isTime ? (d.durationSec || 30) : (Array.isArray(d.reps) ? d.reps[1] : 10);
+  const step = isTime ? 5 : 1;
+  const min = isTime ? 5 : 1;
+  const max = isTime ? 600 : 100;
+  const saved = getTarget(ex.id);
+  let value = (isTime ? saved?.durationSec : saved?.reps) || base;
+
+  const box = document.createElement('section');
+  box.className = 'lib-section lib-target';
+  const h = document.createElement('h2');
+  h.className = 'lib-section-title';
+  h.textContent = '내 목표';
+  box.appendChild(h);
+
+  const row = document.createElement('div');
+  row.className = 'rep-card-row lib-target-row';
+  const num = document.createElement('span');
+  num.className = 'rep-card-num';
+  const unit = document.createElement('span');
+  unit.className = 'rep-card-unit';
+  const val = document.createElement('div');
+  val.className = 'rep-card-val';
+  val.append(num, unit);
+  const note = document.createElement('p');
+  note.className = 'rep-card-caption';
+  const reset = document.createElement('button');
+  reset.type = 'button';
+  reset.className = 'btn-text lib-target-reset';
+  reset.textContent = '기본값으로';
+
+  const render = () => {
+    const custom = !!getTarget(ex.id);
+    if (isTime) {
+      const m = Math.floor(value / 60), sec = value % 60;
+      num.textContent = m ? `${m}:${String(sec).padStart(2, '0')}` : String(sec);
+      unit.textContent = m ? '분' : '초';
+    } else {
+      num.textContent = String(value);
+      unit.textContent = '회';
+    }
+    note.textContent = custom
+      ? `${ex.perSide ? '좌우 각각 · ' : ''}내가 정한 목표예요. 모든 루틴의 이 운동에 다음 운동부터 적용돼요.`
+      : `${ex.perSide ? '좌우 각각 · ' : ''}지금은 루틴마다 정해진 기본 목표를 써요. −/+로 바꾸면 저장돼요.`;
+    reset.hidden = !custom;
+  };
+  const change = (dir) => {
+    value = Math.min(max, Math.max(min, value + dir * step));
+    saveTarget(ex.id, isTime ? { durationSec: value } : { reps: value });
+    render();
+  };
+  const mk = (label, text, dir) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'rep-round-btn';
+    b.setAttribute('aria-label', label);
+    b.textContent = text;
+    b.addEventListener('click', () => change(dir));
+    return b;
+  };
+  row.append(mk(isTime ? '시간 줄이기' : '횟수 줄이기', '−', -1), val, mk(isTime ? '시간 늘리기' : '횟수 늘리기', '+', 1));
+  reset.addEventListener('click', () => {
+    saveTarget(ex.id, null);
+    value = base;
+    render();
+  });
+  box.append(row, note, reset);
+  render();
+  return box;
+}
+
+// v2.8: 앱에서 붙인 이름은 유튜브에서 안 나오므로, 널리 쓰는 이름으로 검색한다(사용자 피드백 2026-12-13).
+const VIDEO_QUERIES = {
+  ex_03_standing_squeeze_press: '원판 스벤드 프레스',
+  ex_06_superman_pull_down: '엎드려 맨몸 랫풀다운 슈퍼맨',
+  ex_09_dead_bug_hold: '데드버그 운동 방법',
+  ex_10_incline_push_up: '벽 푸시업',
+  ex_15_prone_bench_kickback: '벤치 엎드려 글루트 킥백',
+  ex_19_seated_thoracic_rotation: '앉아서 흉추 회전 스트레칭',
+  ex_20_standing_hip_circle: '서서 고관절 돌리기 스트레칭',
+  ex_24_massage_ball_upper_back: '벽 마사지볼 등 마사지',
+  ex_25_supine_heel_slide: '힐 슬라이드 운동',
+  ex_27_band_terminal_knee_extension: 'TKE 밴드 무릎 운동',
+  ex_31_strap_hanging_knee_raise: '앱 스트랩 행잉 니 레이즈',
+  ex_39_massage_ball_glute: '마사지볼 엉덩이 풀기',
+  ex_40_block_pelvic_tilt: '요가블럭 펠빅 틸트',
+  ex_41_block_supported_bridge: '요가블럭 서포티드 브릿지',
+  ex_42_block_chest_opener: '요가블럭 가슴 열기 스트레칭',
+  ex_43_strap_supine_leg_open: '요가 스트랩 누워서 다리 옆으로 스트레칭',
+  ex_44_strap_behind_back_chest_open: '요가 스트랩 가슴 열기 스트레칭',
+  ex_45_band_seated_no_money: '밴드 노머니 운동',
+  ex_46_snpe_belt_bridge: 'SNPE 벨트 브릿지',
+  ex_47_snpe_prone_leg_lift: 'SNPE 엎드려 다리 들기',
+  ex_48_snpe_chair_pose: 'SNPE 의자 자세',
+  ex_49_snpe_wall_posture_hold: 'SNPE 벽 바른자세',
+  ex_50_snpe_spine_rock: 'SNPE 구르기'
+};
 
 function section(title) {
   const box = document.createElement('section');
@@ -201,6 +309,7 @@ export function renderExerciseDetailView(container, { data, exerciseId, onBack }
   const equip = (ex.equipment || []).map((k) => EQUIP_LABELS[k] || k).join(' · ');
   meta.textContent = [targetText(ex), muscles && `주로 ${muscles}`, equip].filter(Boolean).join('  |  ');
   body.appendChild(meta);
+  body.appendChild(createTargetEditor(ex));
 
   const setup = section('준비');
   setup.appendChild(listItems(ex.guide?.setup || []));

@@ -103,7 +103,8 @@ export async function loadData() {
   };
 }
 // 루틴을 실제 실행 순서의 세트 목록으로 펼친다.
-export function flattenRoutine(routine, exercisesById, lastSetOf = () => null) {
+// v2.8: targetOf(id)가 {reps} 또는 {durationSec}을 주면 사용자가 정한 목표로 바꾼다.
+export function flattenRoutine(routine, exercisesById, lastSetOf = () => null, targetOf = () => null) {
   const steps = [];
   routine.blocks.forEach((b, blockIndex) => {
     // 기본값과 이전 기록을 적용한 세트를 추가한다.
@@ -112,6 +113,7 @@ export function flattenRoutine(routine, exercisesById, lastSetOf = () => null) {
       check(!!e, i.exerciseId);
       const prev = steps.at(-1);
       const d = e.defaults;
+      const t = targetOf(e.id) || {};
       steps.push({
         index: steps.length,
         exerciseId: e.id,
@@ -120,8 +122,8 @@ export function flattenRoutine(routine, exercisesById, lastSetOf = () => null) {
         setIndex,
         setTotal,
         mode: e.mode,
-        reps: e.mode === "reps" ? (i.reps ?? d.reps) : null,
-        durationSec: e.mode === "time" ? (i.durationSec ?? d.durationSec) : null,
+        reps: e.mode === "reps" ? (Number.isInteger(t.reps) && t.reps > 0 ? [t.reps, t.reps] : (i.reps ?? d.reps)) : null,
+        durationSec: e.mode === "time" ? (Number.isInteger(t.durationSec) && t.durationSec > 0 ? t.durationSec : (i.durationSec ?? d.durationSec)) : null,
         weightKg: i.weightKg ?? lastSetOf(e.id)?.weightKg ?? e.load.suggestedKg,
         perSide: e.perSide,
         restAfterSec: rest,
