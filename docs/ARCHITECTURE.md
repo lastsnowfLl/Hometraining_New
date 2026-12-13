@@ -1,6 +1,7 @@
 # HT2 공통 규격서 v1.4 (홈트 PWA 재제작)
 
 > **v2.5.1 (2026-12-13): 실제 상품 구성 반영(블럭은 같은 크기·색으로 구분, 밴드는 6단계 고리형, 스트랩은 245cm 사각 버클). 7장 참고.**
+v2.11: 기록 화면 '사용 근육' 그래프, 동작 상세 '설명·나의 기록·통계' 탭 (stats.js muscleUsage·exerciseHistory·exerciseStats, js/ui/insights.js).
 > **v2.10 (2026-12-13): 목표 페이지 #/goals(하단 메뉴 '목표'). 인바디 2주 기록 ht2.body, 12주 6단계 계획(js/core/program.js), settings.programStart·programApplied.**
 
 > **v2.9 (2026-12-13): 바닥 푸시업 ex_55(발끝 지지 허용 예외) 4·6일차, 벽 스쿼트 3종 ex_56~58 중 사용자가 동작 상세에서 골라 2·5일차에 함(settings.choices, data.js CHOICE_GROUPS) → 58종.**

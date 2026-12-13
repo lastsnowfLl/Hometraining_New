@@ -128,3 +128,72 @@ export function monthCalendar(records, routines, year, month, now = new Date()) 
   }
   return { year, month, weeks, summary };
 }
+
+// v2.11(사용자 요청, Claude): 부위별 사용량·종목별 기록/통계.
+// 부위 6개(등·어깨·팔·가슴·하체·코어). 세트 수로 센다: 주 근육 부위 1, 보조 근육 부위 0.5(같은 부위면 1만).
+export const BODY_PARTS = [
+  ["back", "등"], ["shoulders", "어깨"], ["arms", "팔"],
+  ["chest", "가슴"], ["legs", "하체"], ["core", "코어"]
+];
+const PART_OF = {
+  back: "back", shoulders: "shoulders", "rear-delts": "shoulders", triceps: "arms", biceps: "arms",
+  chest: "chest", glutes: "legs", hamstrings: "legs", quads: "legs", core: "core"
+};
+function setWeights(ex) {
+  const w = {};
+  for (const m of ex?.muscles?.secondary ?? []) if (PART_OF[m]) w[PART_OF[m]] = 0.5;
+  for (const m of ex?.muscles?.primary ?? []) if (PART_OF[m]) w[PART_OF[m]] = 1;
+  return w;
+}
+function emptyParts() { return Object.fromEntries(BODY_PARTS.map(([k]) => [k, 0])); }
+function addSets(out, sets, exercisesById, from, to) {
+  for (const x of sets) {
+    const t = Date.parse(x.completedAt);
+    if (!Number.isFinite(t) || (from != null && t < from) || (to != null && t >= to)) continue;
+    const w = setWeights(exercisesById[x.exerciseId]);
+    for (const k in w) out[k] += w[k];
+  }
+  return out;
+}
+const allSets = records => list(records).flatMap(s => (s.sets ?? []).map(x => ({ ...x, completedAt: x.completedAt ?? s.endedAt })));
+const kstMidnight = d => Date.parse(`${dateKey(d)}T00:00:00+09:00`);
+
+// days: 7·30·90 또는 null(전체). 오늘을 포함한 최근 days일.
+export function muscleUsage(records, exercisesById, days = 7, now = new Date()) {
+  const n = new Date(now);
+  const from = days ? kstMidnight(n) - (days - 1) * 86400000 : null;
+  return addSets(emptyParts(), allSets(records), exercisesById, from, +n + 1);
+}
+
+// 한 종목의 기록을 날짜별로 묶는다(최근 날짜가 앞).
+export function exerciseHistory(records, exerciseId) {
+  const byDate = new Map();
+  for (const x of allSets(records)) {
+    if (x.exerciseId !== exerciseId) continue;
+    const t = Date.parse(x.completedAt);
+    if (!Number.isFinite(t)) continue;
+    const d = dateKey(new Date(t));
+    if (!byDate.has(d)) byDate.set(d, []);
+    byDate.get(d).push({ weightKg: x.weightKg ?? null, reps: x.reps ?? null, durationSec: x.durationSec ?? null, t });
+  }
+  return [...byDate.entries()]
+    .map(([date, sets]) => ({ date, sets: sets.sort((a, b) => a.t - b.t).map(({ t, ...s }) => s) }))
+    .sort((a, b) => (a.date < b.date ? 1 : -1));
+}
+
+// 종목 통계. series: 날짜별 대표값(오래된 날짜가 앞). 대표값 = 최고 무게(kg) → 없으면 최고 횟수 → 최고 시간(초).
+export function exerciseStats(records, exerciseId) {
+  const days = exerciseHistory(records, exerciseId).reverse();
+  let totalSets = 0, volumeKg = 0, bestKg = null, bestReps = null, bestSec = null;
+  for (const d of days) for (const s of d.sets) {
+    totalSets++;
+    if (s.weightKg && s.reps) volumeKg += s.weightKg * s.reps;
+    if (s.weightKg != null && (bestKg == null || s.weightKg > bestKg)) bestKg = s.weightKg;
+    if (s.reps != null && (bestReps == null || s.reps > bestReps)) bestReps = s.reps;
+    if (s.durationSec != null && (bestSec == null || s.durationSec > bestSec)) bestSec = s.durationSec;
+  }
+  const metric = bestKg ? "kg" : bestReps ? "reps" : bestSec ? "sec" : null;
+  const pick = s => metric === "kg" ? s.weightKg : metric === "reps" ? s.reps : s.durationSec;
+  const series = metric ? days.map(d => ({ date: d.date, value: Math.max(...d.sets.map(s => pick(s) ?? 0)) })) : [];
+  return { days: days.length, totalSets, volumeKg: Math.round(volumeKg), bestKg, bestReps, bestSec, metric, series };
+}

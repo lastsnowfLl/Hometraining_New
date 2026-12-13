@@ -3,4 +3,4 @@ export * from "./data.js";
 export * from "./timer.js";
 export { startSession, resumeSession, discardActive } from "./session.js";
 export * from "./storage.js";
-export { weeklyProgress, lastPerformed, lastSetOf, monthCalendar } from "./stats.js";
+export { weeklyProgress, lastPerformed, lastSetOf, monthCalendar, BODY_PARTS, muscleUsage, exerciseHistory, exerciseStats } from "./stats.js";

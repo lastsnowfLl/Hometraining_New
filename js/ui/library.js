@@ -3,6 +3,7 @@
 import { createGifPlayer, createThumb, createSvgIcon } from './components.js';
 import { getTarget, saveTarget, getChoice, saveChoice } from '../core/storage.js';
 import { CHOICE_GROUPS, choiceSlotOf } from '../core/data.js';
+import { createExerciseHistory, createExerciseStats } from './insights.js';
 
 const CATEGORY_ORDER = [
   ['warmup', '준비 운동'],
@@ -332,7 +333,7 @@ export function renderExerciseDetailView(container, { data, exerciseId, onBack }
   header.append(back, title);
   layout.appendChild(header);
 
-  const body = document.createElement('div');
+  let body = document.createElement('div');
   body.className = 'lib-body';
   layout.appendChild(body);
   container.appendChild(layout);
@@ -351,6 +352,55 @@ export function renderExerciseDetailView(container, { data, exerciseId, onBack }
   const equip = (ex.equipment || []).map((k) => EQUIP_LABELS[k] || k).join(' · ');
   meta.textContent = [targetText(ex), muscles && `주로 ${muscles}`, equip].filter(Boolean).join('  |  ');
   body.appendChild(meta);
+
+  // v2.11: 설명 · 나의 기록 · 통계 탭 (사용자 요청)
+  const TABS = [['desc', '설명'], ['log', '나의 기록'], ['stats', '통계']];
+  const tabRow = document.createElement('div');
+  tabRow.className = 'lib-tabs';
+  tabRow.setAttribute('role', 'tablist');
+  const panels = {};
+  const tabBtns = {};
+  const showTab = (key) => {
+    TABS.forEach(([k]) => {
+      const on = k === key;
+      tabBtns[k].classList.toggle('is-on', on);
+      tabBtns[k].setAttribute('aria-selected', on ? 'true' : 'false');
+      panels[k].hidden = !on;
+    });
+    if (key === 'log' && !panels.log.childElementCount) panels.log.appendChild(createExerciseHistory(ex.id));
+    if (key === 'stats' && !panels.stats.childElementCount) panels.stats.appendChild(createExerciseStats(ex.id));
+  };
+  TABS.forEach(([k, label]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'lib-tab';
+    b.setAttribute('role', 'tab');
+    b.textContent = label;
+    b.addEventListener('click', () => showTab(k));
+    tabBtns[k] = b;
+    tabRow.appendChild(b);
+    const panel = document.createElement('div');
+    panel.className = 'lib-panel';
+    panel.setAttribute('role', 'tabpanel');
+    panels[k] = panel;
+  });
+  body.appendChild(tabRow);
+  body.append(panels.desc, panels.log, panels.stats);
+  body = panels.desc;
+
+  // 항목 바로가기 버튼(누르면 그 항목으로 이동)
+  const jumps = document.createElement('div');
+  jumps.className = 'lib-jumps';
+  body.appendChild(jumps);
+  const addJump = (label, target) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'lib-jump';
+    b.textContent = label;
+    b.addEventListener('click', () => target.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    jumps.appendChild(b);
+  };
+
   const picker = createChoicePicker(ex, data.exercisesById);
   if (picker) body.appendChild(picker);
   body.appendChild(createTargetEditor(ex));
@@ -358,6 +408,7 @@ export function renderExerciseDetailView(container, { data, exerciseId, onBack }
   const setup = section('준비');
   setup.appendChild(listItems(ex.guide?.setup || []));
   body.appendChild(setup);
+  addJump('준비', setup);
 
   const steps = section('동작 순서');
   const ol = document.createElement('ol');
@@ -376,22 +427,26 @@ export function renderExerciseDetailView(container, { data, exerciseId, onBack }
   });
   steps.appendChild(ol);
   body.appendChild(steps);
+  addJump('동작 순서', steps);
 
   if (ex.guide?.keyCues?.length) {
     const cues = section('핵심');
     cues.appendChild(listItems(ex.guide.keyCues));
     body.appendChild(cues);
+    addJump('핵심', cues);
   }
   if (ex.guide?.mistakes?.length) {
     const mis = section('이렇게 하지 마세요');
     mis.appendChild(listItems(ex.guide.mistakes));
     body.appendChild(mis);
+    addJump('주의사항', mis);
   }
   const pain = (ex.painModifications || []).map((p) => p.action).filter(Boolean);
   if (pain.length) {
     const ps = section('불편할 때');
     ps.appendChild(listItems(pain));
     body.appendChild(ps);
+    addJump('불편할 때', ps);
   }
 
   const video = section('참고 영상');
@@ -401,4 +456,6 @@ export function renderExerciseDetailView(container, { data, exerciseId, onBack }
   note.textContent = '유튜브 검색 결과가 새 창으로 열려요. 영상마다 방법이 조금씩 달라요. 무릎 꿇기, 깊게 앉기, 손가락으로 세게 쥐기처럼 내 몸에 맞지 않는 부분은 이 앱의 안내를 따르세요.';
   video.appendChild(note);
   body.appendChild(video);
+  addJump('영상', video);
+  showTab('desc');
 }
