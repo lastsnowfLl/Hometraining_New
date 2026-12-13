@@ -1422,6 +1422,8 @@ export function renderHistoryView(container, { core, data, focusRecordId = null,
 
     empty.append(msg, startBtn);
     layout.appendChild(empty);
+    // v2.11.1: 기록이 없어도 사용 근육 그래프 틀을 보여 준다(사용자 화면에서 안 보여 혼동).
+    layout.appendChild(createMuscleRadar(data.exercisesById));
     container.appendChild(layout);
     return;
   }
