@@ -52,13 +52,13 @@ export function renderGoalsView(container, { core, data }) {
     absRow.appendChild(el('p', 'rep-card-caption', '아래에 인바디 수치를 넣으면 남은 양과 기간을 계산해요.'));
   }
   const shRow = el('div', 'goals-goal');
-  shRow.appendChild(el('p', 'goals-goal-title', '넓은 어깨 · 옆 어깨(삼각근) 키우기'));
+  shRow.appendChild(el('p', 'goals-goal-title', '넓은 어깨 · 어깨(삼각근)와 등 위쪽 키우기'));
   const records = core.getRecords();
   const lr = core.lastSetOf ? core.lastSetOf(records, SHOULDER_IDS[0]) : null;
   shRow.appendChild(el('p', 'goals-goal-now', lr
-    ? `사이드 레터럴 최근 ${lr.weightKg ?? '-'}kg × ${lr.reps ?? '-'}회`
-    : '사이드 레터럴 기록이 아직 없어요(4일차에 해요).'));
-  shRow.appendChild(el('p', 'rep-card-caption', `덤벨 ${DB_STEPS.join('·')}kg 순서로 올려요. 사이드 레터럴은 7kg에서 12회를 바른 자세로 하는 게 12주 목표예요.`));
+    ? `아놀드 프레스 최근 ${lr.weightKg ?? '-'}kg × ${lr.reps ?? '-'}회`
+    : '아놀드 프레스 기록이 아직 없어요(4일차에 해요).'));
+  shRow.appendChild(el('p', 'rep-card-caption', `덤벨 ${DB_STEPS.join('·')}kg 순서로 올려요. 아놀드 프레스를 7kg으로 12회 바른 자세로 하는 게 12주 목표예요. 어깨가 아프면 무게를 올리지 않아요.`));
   goals.append(absRow, shRow);
   body.appendChild(goals);
 
@@ -171,7 +171,13 @@ export function renderGoalsView(container, { core, data }) {
         for (const id of cur.apply) {
           const e = ex(id);
           if (!e || e.mode !== 'reps') continue;
-          const base = core.getTarget(id)?.reps ?? e.defaults.reps[1];
+          // 루틴마다 정한 횟수가 기본값보다 높을 수 있으니 가장 높은 상한을 기준으로 한다.
+          let routineMax = e.defaults.reps[1];
+          for (const r of data.routines || [])
+            for (const b of r.blocks || [])
+              for (const it of b.items || [])
+                if (it.exerciseId === id && Array.isArray(it.reps)) routineMax = Math.max(routineMax, it.reps[1]);
+          const base = core.getTarget(id)?.reps ?? routineMax;
           core.saveTarget(id, { reps: Math.min(100, base + cur.reps) });
           names.push(e.shortName || e.name);
         }
