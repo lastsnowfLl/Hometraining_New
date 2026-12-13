@@ -17,7 +17,7 @@ const MUSCLE_LABELS = {
 };
 
 const EQUIP_LABELS = {
-  'weight-ball': '요가볼(0.5·1kg)',
+  'weight-ball': '토닝볼(0.5·1kg)',
   'ab-straps': '복근 슬링', 'barbell-plate': '원판', bike: '실내자전거', bodyweight: '맨몸',
   dumbbell: '덤벨', 'flat-bench': '평벤치', 'hip-band': '힙업밴드', 'incline-bench': '인클라인 벤치',
   'massage-ball': '마사지볼', mat: '매트', 'pullup-bar': '철봉', 'resistance-band': '저항 밴드',
