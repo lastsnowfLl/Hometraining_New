@@ -1,5 +1,8 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-13 — 바닥 킥백 기본값을 맨몸으로 (사용자 요청 "미선택시 맨몸이 기본", Claude)
+- 2일차 자리를 ex_60(맨몸)으로, CHOICE_GROUPS 키를 ex_60(순서 맨몸→밴드), validate 선택 종목을 ex_59로, library.js CHOICE_DAYS 키 변경.
+
 ## 2026-12-13 — '요가볼' 표기를 '토닝볼'로 (사용자 요청, Claude)
 - weight-ball 장비 표시 '토닝볼(0.5·1kg)'(library.js), ex_03 '토닝볼 스벤드 프레스', ex_09 '데드버그 토닝볼' 및 설명 문장 전부. ID·장비 키(weight-ball)는 그대로. validate 통과, test 40, 동작 상세 표시 확인.
 

@@ -107,7 +107,7 @@ export async function loadData() {
 // v2.9: 루틴의 한 자리에서 사용자가 고를 수 있는 종목들. 키는 루틴에 적힌 기본 종목.
 export const CHOICE_GROUPS = {
   ex_56_wall_sit_shallow: ["ex_56_wall_sit_shallow", "ex_57_wall_slide_squat", "ex_58_wall_sit_90"],
-  ex_59_band_quadruped_kickback: ["ex_59_band_quadruped_kickback", "ex_60_bodyweight_quadruped_kickback"] // v2.12 바닥 킥백 밴드/맨몸
+  ex_60_bodyweight_quadruped_kickback: ["ex_60_bodyweight_quadruped_kickback", "ex_59_band_quadruped_kickback"] // v2.12 바닥 킥백 맨몸(기본)/밴드
 };
 // v2.9: 종목이 속한 선택 그룹의 기본 종목 id(없으면 null).
 export function choiceSlotOf(exerciseId) {

@@ -300,7 +300,7 @@ if (!partial) {
   // v2.7 (2026-12-13): 사용자 요청으로 루틴에서 뺀 종목. '동작' 탭에서는 계속 볼 수 있다.
   const EXCLUDED_FROM_ROUTINES = ['ex_49_snpe_wall_posture_hold', 'ex_08_alternating_lateral_raise', 'ex_15_prone_bench_kickback']; // v2.10 / v2.12 벤치가 낮아 바닥 킥백으로 사용자: 사레레 부상 위험으로 뺌
   // v2.9 루틴에 직접 없어도 되는 종목: 바닥 푸시업이 아플 때 바꾸는 인클라인 푸시업, 벽 스쿼트 선택지(사용자가 고름)
-  const OPTIONAL_IN_ROUTINES = ['ex_10_incline_push_up', 'ex_57_wall_slide_squat', 'ex_58_wall_sit_90', 'ex_60_bodyweight_quadruped_kickback'];
+  const OPTIONAL_IN_ROUTINES = ['ex_10_incline_push_up', 'ex_57_wall_slide_squat', 'ex_58_wall_sit_90', 'ex_59_band_quadruped_kickback'];
   for (const id of IDS) if (!used.has(id) && !EXCLUDED_FROM_ROUTINES.includes(id) && !OPTIONAL_IN_ROUTINES.includes(id)) err(id, '어느 루틴에도 쓰이지 않습니다');
   for (const id of EXCLUDED_FROM_ROUTINES) if (used.has(id)) err(id, '사용자 요청으로 루틴에서 뺀 종목입니다');
 }

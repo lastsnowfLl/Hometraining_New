@@ -173,7 +173,7 @@ function createTargetEditor(ex) {
 // 사용자 요청 예외(Claude, 2026-12-13): 선택 그룹마다 하는 날이 달라 안내 문구를 나눔
 const CHOICE_DAYS = {
   ex_56_wall_sit_shallow: '하체 날(2·5일차)',
-  ex_59_band_quadruped_kickback: '하체 A 날(2일차)'
+  ex_60_bodyweight_quadruped_kickback: '하체 A 날(2일차)'
 };
 
 const VIDEO_QUERIES = {
