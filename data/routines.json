@@ -375,6 +375,18 @@
         },
         {
           "type": "main",
+          "format": "straight",
+          "label": "벽 스쿼트",
+          "items": [
+            {
+              "exerciseId": "ex_56_wall_sit_shallow",
+              "sets": 3,
+              "restSec": 30
+            }
+          ]
+        },
+        {
+          "type": "main",
           "format": "superset",
           "rounds": 2,
           "restAfterRoundSec": 15,
@@ -702,21 +714,12 @@
         },
         {
           "type": "main",
-          "format": "superset",
-          "rounds": 4,
-          "restAfterRoundSec": 60,
+          "format": "straight",
           "items": [
             {
-              "exerciseId": "ex_08_alternating_lateral_raise",
-              "restSec": 15,
-              "reps": [
-                10,
-                12
-              ]
-            },
-            {
               "exerciseId": "ex_05_incline_reverse_fly",
-              "restSec": 0,
+              "sets": 4,
+              "restSec": 60,
               "reps": [
                 12,
                 15
@@ -779,7 +782,7 @@
           "restAfterRoundSec": 45,
           "items": [
             {
-              "exerciseId": "ex_10_incline_push_up",
+              "exerciseId": "ex_55_floor_push_up",
               "restSec": 15,
               "reps": [
                 10,
@@ -995,6 +998,18 @@
         },
         {
           "type": "main",
+          "format": "straight",
+          "label": "벽 스쿼트",
+          "items": [
+            {
+              "exerciseId": "ex_56_wall_sit_shallow",
+              "sets": 3,
+              "restSec": 30
+            }
+          ]
+        },
+        {
+          "type": "main",
           "format": "superset",
           "rounds": 2,
           "restAfterRoundSec": 15,
@@ -1158,7 +1173,7 @@
           "restAfterRoundSec": 60,
           "items": [
             {
-              "exerciseId": "ex_10_incline_push_up",
+              "exerciseId": "ex_55_floor_push_up",
               "restSec": 15,
               "reps": [
                 10,

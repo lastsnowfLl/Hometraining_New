@@ -338,7 +338,7 @@ export function renderHomeView(container, { core, data, activeSession, onStartRo
   let openRowBtnEl = null;
 
   data.routines.forEach((routine) => {
-    const steps = core.flattenRoutine(routine, data.exercisesById, (exId) => core.lastSetOf(records, exId), (exId) => (core.getTarget ? core.getTarget(exId) : null));
+    const steps = core.flattenRoutine(routine, data.exercisesById, (exId) => core.lastSetOf(records, exId), (exId) => (core.getTarget ? core.getTarget(exId) : null), (slot) => (core.getChoice ? core.getChoice(slot) : null));
     const estMin = Math.round(core.estimateMinutes(steps, data.exercisesById));
     const lastDate = core.lastPerformed(records, routine.id);
     const isNext = nextRoutine && routine.id === nextRoutine.id;

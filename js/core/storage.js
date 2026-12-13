@@ -1,7 +1,8 @@
 const keys = {
   records: "ht2.records",
   active: "ht2.active",
-  settings: "ht2.settings"
+  settings: "ht2.settings",
+  body: "ht2.body"
 };
 // 빈 운동 기록 기본값을 만든다.
 const defaults = () => ({
@@ -115,6 +116,41 @@ export function saveTarget(exerciseId, value) {
     delete targets[exerciseId];
   return saveSettings({ targets });
 }
+// v2.9: 선택형 자리(예: 벽 스쿼트 3종)에서 사용자가 고른 종목 id. 없으면 null.
+export function getChoice(slotId) {
+  const c = getSettings().choices;
+  return c && typeof c === "object" ? c[slotId] ?? null : null;
+}
+// v2.9: 선택형 자리의 종목을 저장한다. exerciseId가 null이거나 기본 종목이면 기본으로 되돌린다.
+export function saveChoice(slotId, exerciseId) {
+  const cur = getSettings().choices;
+  const choices = { ...(cur && typeof cur === "object" ? cur : {}) };
+  if (exerciseId && exerciseId !== slotId)
+    choices[slotId] = exerciseId;
+  else
+    delete choices[slotId];
+  return saveSettings({ choices });
+}
+// v2.10: 인바디(체성분) 기록. 이 기기에만 저장한다.
+const optNum = v => v === undefined || v === null || Number.isFinite(v);
+const validBodyEntry = b => !!b && /^\d{4}-\d{2}-\d{2}$/.test(b.date) && Number.isFinite(b.weightKg) && Number.isFinite(b.smmKg) && Number.isFinite(b.fatPct)
+  && optNum(b.abdRatio) && optNum(b.visceralLv); // v2.10: 복부지방률·내장지방레벨은 선택
+export function getBodyEntries() {
+  const v = read(keys.body, () => [], x => Array.isArray(x) && x.every(validBodyEntry));
+  return [...v].sort((a, b) => a.date.localeCompare(b.date));
+}
+// 같은 날짜가 있으면 바꾸고 없으면 추가한다.
+export function saveBodyEntry(entry) {
+  if (!validBodyEntry(entry))
+    throw new Error("체성분 기록 형식 오류");
+  const list = getBodyEntries().filter(b => b.date !== entry.date);
+  list.push(entry);
+  list.sort((a, b) => a.date.localeCompare(b.date));
+  return write(keys.body, list);
+}
+export function deleteBodyEntry(date) {
+  return write(keys.body, getBodyEntries().filter(b => b.date !== date));
+}
 // 모든 운동 기록과 진행 중 운동을 지운다(v2.4 초기화). 설정(소리·진동)은 남긴다.
 export function clearAllRecords() {
   localStorage.removeItem(keys.records);
@@ -124,7 +160,8 @@ export function clearAllRecords() {
 export function exportBackup() {
   return new Blob([JSON.stringify({
       schemaVersion: 1,
-      sessions: getRecords()
+      sessions: getRecords(),
+      body: getBodyEntries()
     }, null, 2)], {
     type: "application/json"
   });
@@ -149,6 +186,13 @@ export async function importBackup(file) {
     schemaVersion: 1,
     sessions
   });
+  // v2.10: 백업에 체성분 기록이 있으면 날짜 기준으로 합친다(이미 있는 날짜는 유지).
+  if (Array.isArray(v.body)) {
+    const have = new Set(getBodyEntries().map(b => b.date));
+    for (const b of v.body)
+      if (validBodyEntry(b) && !have.has(b.date))
+        saveBodyEntry(b);
+  }
   return {
     added,
     skipped

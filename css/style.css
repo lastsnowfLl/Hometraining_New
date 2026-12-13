@@ -2113,3 +2113,35 @@ button.calendar-cell:active {
 .lib-target .lib-section-title { align-self: flex-start; }
 .lib-target-reset { align-self: center; }
 .work-timer-block { align-items: center; text-align: center; }
+/* v2.9 벽 스쿼트 종류 고르기 */
+.lib-choice { background-color: var(--c-graphite); border-radius: var(--r-button); padding: var(--s-4); display: flex; flex-direction: column; gap: var(--s-3); }
+.lib-choice-list { display: flex; flex-direction: column; gap: var(--s-2); }
+.lib-choice-btn { min-height: var(--touch-min); padding: var(--s-2) var(--s-3); border-radius: var(--r-button); border: 2px solid var(--c-line); background: transparent; color: var(--c-chalk); font: inherit; font-size: var(--t-body); text-align: left; }
+.lib-choice-btn.is-on { border-color: var(--plate); color: var(--c-chalk); font-weight: 700; }
+/* v2.10 목표 페이지 */
+.goals-card { background-color: var(--c-graphite); border-radius: var(--r-button); padding: var(--s-4); display: flex; flex-direction: column; gap: var(--s-3); }
+.goals-goal { display: flex; flex-direction: column; gap: var(--s-1); }
+.goals-goal + .goals-goal { border-top: 1px solid var(--c-line); padding-top: var(--s-3); }
+.goals-goal-title { font-size: var(--t-body); font-weight: 700; color: var(--c-chalk); }
+.goals-goal-now, .goals-now, .goals-delta { font-size: var(--t-body); color: var(--c-chalk); }
+.goals-now { font-weight: 700; }
+.goals-form { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
+.goals-field { display: flex; flex-direction: column; gap: var(--s-1); min-width: 0; }
+.goals-field-label { font-size: var(--t-small); color: var(--c-chalk-2); }
+.goals-input { min-height: var(--touch-min); width: 100%; min-width: 0; box-sizing: border-box; padding: 0 var(--s-2); border-radius: var(--r-input); border: 1px solid var(--c-line); background: var(--c-iron); color: var(--c-chalk); font: inherit; font-size: var(--t-body); font-family: var(--font-num); }
+.goals-msg:empty { display: none; }
+.goals-advice, .goals-cycle-list { margin: 0; padding-left: var(--s-4); display: flex; flex-direction: column; gap: var(--s-1); font-size: var(--t-small); color: var(--c-chalk); line-height: var(--lh-body); }
+.goals-advice-good::marker { color: var(--plate-4); }
+.goals-advice-warn { color: var(--c-warn); }
+.goals-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.goals-list-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); min-height: var(--touch-min); border-top: 1px solid var(--c-line); font-size: var(--t-small); color: var(--c-chalk-2); }
+.goals-list-text { min-width: 0; overflow-wrap: anywhere; }
+.goals-cycles { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); }
+.goals-cycle { border: 1px solid var(--c-line); border-radius: var(--r-button); padding: var(--s-3); }
+.goals-cycle.is-now { border: 2px solid var(--plate); }
+.goals-cycle-title { font-weight: 700; color: var(--c-chalk); margin-bottom: var(--s-1); }
+.goals-food { color: var(--c-chalk-2); }
+.goals-link { color: var(--c-chalk); }
+.goals-restart { align-self: center; }
+.goals-foot { padding: 0 var(--s-2) var(--s-5); }
+.goals-card .rep-card-caption { text-align: left; }
