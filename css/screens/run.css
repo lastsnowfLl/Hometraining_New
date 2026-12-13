@@ -1,0 +1,627 @@
+/* 운동·휴식 화면 (#/run) — 홈트-16 Gemini
+   홈트-13(2026-12-13): css/style.css에서 옮김. tokens.css 변수만 사용. */
+
+/* ---------------------------------------------------------------------
+   2. 실행 화면 (#/run)
+   --------------------------------------------------------------------- */
+.run-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.run-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-2);
+  min-height: var(--touch-min);
+  flex-shrink: 0;
+}
+
+.run-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.run-topbar-title {
+  font-size: var(--t-body);
+  font-weight: 600;
+  color: var(--c-chalk);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.run-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  flex-shrink: 0;
+}
+
+.run-elapsed {
+  font-family: var(--font-num);
+  font-size: var(--t-small);
+  color: var(--c-chalk-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.run-progress-track {
+  width: 100%;
+  height: 2px;
+  background-color: var(--c-line);
+  flex-shrink: 0;
+}
+
+.run-progress-fill {
+  height: 100%;
+  background-color: var(--plate);
+  transition: width var(--d-base) var(--ease-out);
+}
+
+.run-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+/* GIF 라이트박스 */
+.gif-lightbox {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background-color: var(--c-lightbox);
+  border-radius: var(--r-media);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.gif-lightbox-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.gif-lightbox-img.is-loading {
+  animation: gifPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes gifPulse {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 0.95; }
+}
+
+.gif-pause-btn {
+  position: absolute;
+  right: var(--s-3);
+  bottom: var(--s-3);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: var(--c-overlay-pill);
+  color: var(--c-chalk);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gif-fallback-char {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: var(--n-day);
+  color: var(--c-chalk-3);
+  line-height: 1;
+}
+
+/* 종목명 + 목표 + PlateBar */
+.exercise-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.exercise-title {
+  font-size: var(--t-h1);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  color: var(--c-chalk);
+}
+
+.exercise-label-badge {
+  font-size: var(--t-caption);
+  font-weight: 600;
+  color: var(--c-chalk-2);
+  padding: var(--s-1) var(--s-2);
+  background-color: var(--c-graphite);
+  border-radius: var(--r-input);
+  flex-shrink: 0;
+}
+
+.target-plate-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+
+.target-metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  flex-shrink: 0;
+}
+
+.target-value-line {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-1);
+}
+
+.target-big-num {
+  font-family: var(--font-num);
+  font-size: var(--n-target);
+  line-height: 1;
+  color: var(--c-chalk);
+}
+
+.target-unit {
+  font-size: var(--t-body);
+  color: var(--c-chalk-2);
+}
+
+.target-side-note {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+}
+
+/* ± 입력 Stepper */
+.stepper-row {
+  display: flex;
+  gap: var(--s-3);
+}
+
+.stepper {
+  flex: 1;
+  min-width: 0;
+  height: var(--touch-primary);
+  background-color: var(--c-graphite);
+  border-radius: var(--r-input);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.stepper-btn {
+  width: var(--touch-min);
+  height: var(--touch-primary);
+  background-color: transparent;
+  border: none;
+  color: var(--c-chalk-2);
+  font-size: var(--t-title);
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stepper-btn:active {
+  background-color: var(--c-steel);
+  color: var(--c-chalk);
+}
+
+.stepper-val {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--s-1);
+}
+
+.stepper-num {
+  font-family: var(--font-num);
+  font-size: var(--n-stat);
+  line-height: 1;
+  color: var(--c-chalk);
+}
+
+.stepper-unit {
+  font-size: var(--t-small);
+  color: var(--c-chalk-2);
+}
+
+/* 자세 보기 · 통증 있음 줄 */
+.utility-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cues-panel {
+  background-color: var(--c-graphite);
+  border-radius: var(--r-input);
+  padding: var(--s-3) var(--s-4);
+  display: none;
+  flex-direction: column;
+  gap: var(--s-2);
+  font-size: var(--t-small);
+}
+
+.cues-panel.open {
+  display: flex;
+}
+
+.cue-item {
+  display: flex;
+  gap: var(--s-2);
+  color: var(--c-chalk);
+}
+
+.cue-phase {
+  color: var(--c-chalk-2);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* 시간형 타이머 */
+.work-timer-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.work-timer-num {
+  font-family: var(--font-num);
+  font-size: var(--n-timer);
+  line-height: 1;
+  color: var(--c-chalk);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------------
+   휴식 화면 (실행 화면 안의 rest 상태)
+   --------------------------------------------------------------------- */
+.rest-body {
+  flex: 1;
+  padding: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+
+.rest-timer-num {
+  font-family: var(--font-num);
+  font-size: var(--n-timer);
+  line-height: 1;
+  color: var(--c-chalk);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  margin-top: var(--s-4);
+}
+
+.rest-timer-num.flash {
+  opacity: 0.4;
+}
+
+.rest-guide-text {
+  font-size: var(--t-body);
+  color: var(--c-chalk-2);
+}
+
+.rest-next-box {
+  margin-top: auto;
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--c-line);
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+}
+
+.rest-next-thumb {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--r-input);
+  background-color: var(--c-lightbox);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--c-chalk-3);
+  font-weight: 700;
+  font-size: var(--t-title);
+}
+
+.rest-next-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.rest-next-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.rest-next-caption {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+}
+
+.rest-next-name {
+  font-size: var(--t-title);
+  font-weight: 600;
+  color: var(--c-chalk);
+}
+
+.rest-next-target {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-1);
+}
+
+.rest-next-target-num {
+  font-family: var(--font-num);
+  font-size: var(--t-title);
+  color: var(--c-chalk);
+}
+
+.rest-actions {
+  display: flex;
+  gap: var(--s-3);
+}
+
+.rest-bottom-bar {
+  width: 100%;
+  height: 6px;
+  background-color: var(--c-line);
+  flex-shrink: 0;
+}
+
+.rest-bottom-fill {
+  height: 100%;
+  background-color: var(--plate);
+  transition: width var(--d-fast) linear;
+}
+
+/* 좌우 시간형 방향 표시 및 전환 안내 (T5-G) */
+.target-side-prefix {
+  font-size: var(--t-body);
+  font-weight: 600;
+  color: var(--c-chalk-2);
+}
+
+.side-direction-label {
+  font-size: var(--t-title);
+  font-weight: 700;
+  color: var(--c-chalk);
+}
+
+.side-switch-banner {
+  display: none;
+  padding: var(--s-4);
+  border-radius: var(--r-button);
+  background-color: var(--plate);
+  color: var(--plate-ink);
+  font-size: var(--t-h1);
+  font-weight: 700;
+  line-height: var(--lh-tight);
+  text-align: center;
+}
+
+.side-switch-banner.show {
+  display: block;
+}
+
+/* T6-G: 작은 화면(320x700 등)에서 시간형 카운트다운 가림 방지 */
+.run-body,
+.rest-body {
+  padding-bottom: calc(var(--touch-primary) + var(--s-4) + env(safe-area-inset-bottom, 0px));
+}
+
+.run-layout.is-time-mode .gif-lightbox {
+  width: min(100%, 38dvh);
+  margin: 0 auto;
+}
+
+@media (max-height: 739px) {
+  .work-timer-num,
+  .rest-timer-num {
+    font-size: var(--n-target);
+  }
+}
+
+/* T8-G: 자세 보기 내부 다음 단계(progression) 표시 */
+.progression-block {
+  margin-top: var(--s-2);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--c-line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.progression-title {
+  font-size: var(--t-caption);
+  font-weight: 700;
+  color: var(--c-chalk-2);
+}
+
+.progression-text {
+  font-size: var(--t-small);
+  color: var(--c-chalk);
+}
+
+/* =====================================================================
+   T17-G: 운동 중 화면 슈퍼세트·서킷·인터벌 짝 및 바퀴 표시
+   ===================================================================== */
+.exercise-header-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.superset-strip {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+  line-height: var(--lh-body);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.superset-current {
+  color: var(--c-chalk);
+  font-weight: 600;
+}
+
+.cue-superset-note {
+  font-size: var(--t-small);
+  color: var(--c-chalk-2);
+  line-height: var(--lh-body);
+  padding-bottom: var(--s-2);
+  border-bottom: 1px solid var(--c-line);
+}
+
+/* v2.4(Claude): 방금 세트 되돌리기 · 모든 기록 초기화 */
+.run-quick-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+}
+.run-quick-actions .btn-text {
+  font-size: var(--t-small);
+  min-height: 40px;
+  padding: 0 var(--s-1);
+}
+.run-quick-back { color: var(--c-chalk-2); }
+.run-quick-back:disabled { color: var(--c-chalk-3); opacity: 0.5; }
+.run-quick-restart { color: var(--c-chalk-2); }
+
+/* ---------------------------------------------------------------------
+   v2.8 세트 표시 정리 (Canva 시안 DAHdk_TjPeU): 세트 진행 줄 + 횟수 카드
+   --------------------------------------------------------------------- */
+.set-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.set-progress-segs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: var(--s-1);
+}
+.set-seg {
+  flex: 1;
+  max-width: 64px;
+  height: 10px;
+  border-radius: 999px;
+  background-color: var(--c-steel);
+}
+.set-seg.done { background-color: var(--plate); opacity: 0.55; }
+.set-seg.current { background-color: var(--plate); }
+.set-progress-text {
+  flex-shrink: 0;
+  font-size: var(--t-small);
+  color: var(--c-chalk-2);
+}
+.set-progress-num {
+  font-family: var(--font-num);
+  color: var(--c-chalk);
+}
+.rep-card {
+  background-color: var(--c-graphite);
+  border-radius: var(--r-button);
+  padding: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+}
+.rep-card-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.rep-round-btn {
+  width: var(--touch-primary);
+  height: var(--touch-primary);
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: none;
+  background-color: var(--plate);
+  color: var(--plate-ink);
+  font-size: var(--n-stat);
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rep-round-btn:active { opacity: 0.8; }
+.rep-round-btn-sm {
+  width: var(--touch-min);
+  height: var(--touch-min);
+  font-size: var(--t-title);
+  background-color: var(--c-steel);
+  color: var(--c-chalk);
+}
+.rep-card-val {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-1);
+}
+.rep-card-num {
+  font-family: var(--font-num);
+  font-size: var(--n-target);
+  line-height: 1;
+  color: var(--c-chalk);
+  font-variant-numeric: tabular-nums;
+}
+.rep-card-unit {
+  font-size: var(--t-body);
+  color: var(--c-chalk-2);
+}
+.rep-card-caption {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+  text-align: center;
+}
+.rep-card-weight {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding-top: var(--s-2);
+}
+.rep-card-weight-label {
+  font-size: var(--t-small);
+  color: var(--c-chalk-2);
+}
+.rep-card-weight-val {
+  min-width: 56px;
+  text-align: center;
+  font-family: var(--font-num);
+  font-size: var(--t-title);
+  color: var(--c-chalk);
+}
+.work-timer-block { align-items: center; text-align: center; }

@@ -1,0 +1,71 @@
+/* 완료 화면 (#/done) — 홈트-17 Gemini
+   홈트-13(2026-12-13): css/style.css에서 옮김. tokens.css 변수만 사용. */
+
+/* ---------------------------------------------------------------------
+   3. 완료 화면 (#/done)
+   --------------------------------------------------------------------- */
+.done-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.done-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--s-5) var(--s-4) var(--s-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+
+.done-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding-bottom: var(--s-4);
+  border-bottom: 1px solid var(--c-line);
+}
+
+.done-heading {
+  font-size: var(--t-title);
+  font-weight: 600;
+  color: var(--c-chalk-2);
+}
+
+.done-time-num {
+  font-family: var(--font-num);
+  font-size: var(--n-target);
+  line-height: 1;
+  color: var(--c-chalk);
+}
+
+.done-sets-sub {
+  font-size: var(--t-small);
+  color: var(--c-chalk-2);
+}
+
+.done-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding-bottom: var(--s-4);
+  border-bottom: 1px solid var(--c-line);
+}
+
+.done-section-title {
+  font-size: var(--t-body);
+  font-weight: 600;
+  color: var(--c-chalk);
+}
+
+.done-ex-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.done-ex-name {
+  font-size: var(--t-small);
+  color: var(--c-chalk-2);
+}

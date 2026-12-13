@@ -1,0 +1,358 @@
+/* 홈 화면 (#/home) — 홈트-15 Gemini
+   홈트-13(2026-12-13): css/style.css에서 옮김. tokens.css 변수만 사용. */
+
+/* ---------------------------------------------------------------------
+   1. 홈 화면 (#/home)
+   --------------------------------------------------------------------- */
+.home-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.home-scroll {
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* 이어하기 한 줄 */
+.resume-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  background-color: var(--c-graphite);
+  border-left: 4px solid var(--plate);
+  border-bottom: 1px solid var(--c-line);
+  cursor: pointer;
+  width: 100%;
+  border-top: none;
+  border-right: none;
+  text-align: left;
+  min-height: var(--touch-min);
+}
+
+.resume-banner-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.resume-banner-title {
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-chalk);
+}
+
+.resume-banner-sub {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+}
+
+.resume-banner-cta {
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-chalk);
+  padding: var(--s-2) var(--s-3);
+  background-color: var(--c-steel);
+  border-radius: var(--r-input);
+  flex-shrink: 0;
+}
+
+/* 이번 주 요약 */
+.weekly-section {
+  padding: var(--s-5) var(--s-4) var(--s-4);
+  border-bottom: 1px solid var(--c-line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.weekly-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.weekly-title {
+  font-size: var(--t-title);
+  font-weight: 600;
+  color: var(--c-chalk);
+}
+
+.weekly-stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-1);
+}
+
+.weekly-done-num {
+  font-family: var(--font-num);
+  font-size: var(--n-stat);
+  line-height: 1;
+  color: var(--c-chalk);
+}
+
+.weekly-target-text {
+  font-size: var(--t-small);
+  color: var(--c-chalk-2);
+}
+
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--s-2);
+}
+
+.week-day-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.week-day-label {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+}
+
+.week-day-label.today {
+  color: var(--c-chalk);
+  font-weight: 700;
+}
+
+.week-day-plate {
+  width: 14px;
+  height: 36px;
+  border-radius: var(--r-plate);
+  border: 1px solid var(--c-line);
+  background-color: transparent;
+}
+
+.week-day-plate.done {
+  background-color: var(--plate);
+  border-color: var(--plate);
+}
+
+.week-day-plate.today-pending {
+  border: 2px solid var(--plate);
+}
+
+/* 루틴 구분선 목록 */
+.routine-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.routine-row-wrap {
+  border-bottom: 1px solid var(--c-line);
+  background-color: var(--c-iron);
+}
+
+.routine-row-wrap.is-next {
+  background-color: var(--c-graphite);
+}
+
+.routine-row {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: var(--s-4);
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  text-align: left;
+  cursor: pointer;
+  min-height: var(--touch-primary);
+}
+
+.routine-row:active {
+  background-color: var(--c-steel);
+}
+
+.routine-day-num {
+  font-family: var(--font-num);
+  font-size: var(--n-day);
+  line-height: 1;
+  color: var(--plate);
+  width: 48px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.routine-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.routine-name {
+  font-size: var(--t-title);
+  font-weight: 600;
+  color: var(--c-chalk);
+  line-height: var(--lh-tight);
+}
+
+.routine-focus {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+}
+
+.routine-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--s-1);
+  flex-shrink: 0;
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+  text-align: right;
+}
+
+.routine-meta-highlight {
+  color: var(--c-chalk);
+  font-weight: 600;
+}
+
+/* 루틴 미리보기 펼침 */
+.routine-preview {
+  padding: 0 var(--s-4) var(--s-4);
+  display: none;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.routine-preview.open {
+  display: flex;
+}
+
+.preview-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--c-line);
+  padding-top: var(--s-2);
+}
+
+.preview-item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) 0;
+}
+
+.preview-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-input);
+  background-color: var(--c-lightbox);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--c-chalk-3);
+  font-weight: 700;
+  font-size: var(--t-small);
+}
+
+.preview-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.preview-name {
+  flex: 1;
+  font-size: var(--t-small);
+  color: var(--c-chalk);
+}
+
+.preview-target {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+  flex-shrink: 0;
+}
+
+/* =====================================================================
+   T12-G v1.2: 주 7일 순환(v2.0) + 펼침 목록 + 합친 시간 표시
+   ===================================================================== */
+.routine-focus-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-2);
+}
+
+.routine-kind-tag {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+  flex-shrink: 0;
+}
+
+.routine-time-summary {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+}
+
+.preview-time-summary {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  padding: var(--s-2) 0 var(--s-1);
+  border-top: 1px solid var(--c-line);
+  font-size: var(--t-small);
+}
+
+.preview-time-summary-label {
+  color: var(--c-chalk-2);
+}
+
+.preview-time-summary-val {
+  color: var(--c-chalk);
+  font-weight: 600;
+}
+
+.preview-block-heading {
+  font-size: var(--t-caption);
+  font-weight: 600;
+  color: var(--c-chalk-2);
+  padding: var(--s-3) 0 var(--s-1);
+}
+
+.preview-block-heading:first-child {
+  padding-top: var(--s-1);
+}
+
+.preview-item {
+  align-items: flex-start;
+}
+
+.preview-item .preview-name {
+  padding-top: var(--s-2);
+  min-width: 0;
+}
+
+.preview-item .preview-target {
+  padding-top: var(--s-2);
+  text-align: right;
+  flex-shrink: 0;
+  max-width: 55%;
+}
+/* v2.4.2: 홈 진행 중 운동 줄 — 이어하기 + 취소 */
+.resume-row {
+  display: flex;
+  align-items: stretch;
+  background-color: var(--c-graphite);
+  border-bottom: 1px solid var(--c-line);
+}
+.resume-row .resume-banner { flex: 1; border-bottom: none; min-width: 0; }
+.resume-cancel {
+  flex: none;
+  padding: 0 var(--s-4);
+  font-size: var(--t-small);
+  min-height: 48px;
+}
