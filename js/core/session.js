@@ -3,7 +3,7 @@
 // 종료 시각과 진행 상태를 저장하여 새로고침 뒤 복구한다.
 import { loadData, flattenRoutine } from "./data.js";
 import { createTimer } from "./timer.js";
-import { getRecords, getActive, saveActive, clearActive, addRecord } from "./storage.js";
+import { getRecords, getActive, saveActive, clearActive, addRecord, getTarget } from "./storage.js";
 import { lastSetOf } from "./stats.js";
 let live = null;
 // 현재 시각을 UTC ISO 문자열로 반환한다.
@@ -372,7 +372,7 @@ export async function startSession(routineId) {
     phaseEndsAt: null,
     paused: false,
     pausedRemainingMs: 0,
-    steps: flattenRoutine(r, exercisesById, id => lastSetOf(getRecords(), id)),
+    steps: flattenRoutine(r, exercisesById, id => lastSetOf(getRecords(), id), getTarget),
     sets: []
   }, exercisesById);
   return live;

@@ -187,9 +187,12 @@
           "label": "자세",
           "items": [
             {
-              "exerciseId": "ex_49_snpe_wall_posture_hold",
+              "exerciseId": "ex_47_snpe_prone_leg_lift",
               "restSec": 10,
-              "durationSec": 45
+              "reps": [
+                10,
+                12
+              ]
             },
             {
               "exerciseId": "ex_44_strap_behind_back_chest_open",
@@ -496,6 +499,47 @@
         {
           "type": "main",
           "format": "superset",
+          "rounds": 1,
+          "restAfterRoundSec": 0,
+          "label": "니업",
+          "items": [
+            {
+              "exerciseId": "ex_51_standing_bicycle_crunch",
+              "restSec": 15,
+              "reps": [
+                50,
+                50
+              ]
+            },
+            {
+              "exerciseId": "ex_52_knee_up_under_clap",
+              "restSec": 15,
+              "reps": [
+                50,
+                50
+              ]
+            },
+            {
+              "exerciseId": "ex_53_knee_up_arms_up",
+              "restSec": 15,
+              "reps": [
+                50,
+                50
+              ]
+            },
+            {
+              "exerciseId": "ex_54_overhead_knee_up",
+              "restSec": 0,
+              "reps": [
+                50,
+                50
+              ]
+            }
+          ]
+        },
+        {
+          "type": "main",
+          "format": "superset",
           "rounds": 2,
           "restAfterRoundSec": 45,
           "items": [
@@ -760,9 +804,12 @@
           "label": "자세",
           "items": [
             {
-              "exerciseId": "ex_49_snpe_wall_posture_hold",
+              "exerciseId": "ex_47_snpe_prone_leg_lift",
               "restSec": 10,
-              "durationSec": 45
+              "reps": [
+                10,
+                12
+              ]
             },
             {
               "exerciseId": "ex_44_strap_behind_back_chest_open",
@@ -1181,9 +1228,12 @@
           "label": "자세",
           "items": [
             {
-              "exerciseId": "ex_49_snpe_wall_posture_hold",
+              "exerciseId": "ex_47_snpe_prone_leg_lift",
               "restSec": 10,
-              "durationSec": 45
+              "reps": [
+                10,
+                12
+              ]
             },
             {
               "exerciseId": "ex_44_strap_behind_back_chest_open",
@@ -1361,6 +1411,15 @@
                 12
               ],
               "sets": 1
+            },
+            {
+              "exerciseId": "ex_50_snpe_spine_rock",
+              "restSec": 20,
+              "reps": [
+                10,
+                10
+              ],
+              "sets": 2
             }
           ]
         },

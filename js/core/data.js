@@ -10,7 +10,7 @@ wall_chest_stretch massage_ball_upper_back supine_heel_slide \
 band_good_morning band_terminal_knee_extension seated_band_lat_pulldown \
 band_curl band_pallof_press strap_hanging_knee_raise \
 incline_db_press chest_supported_db_row lying_db_triceps_extension seated_db_hammer_curl \
-db_romanian_deadlift side_plank supine_spinal_twist massage_ball_glute block_pelvic_tilt block_supported_bridge block_chest_opener strap_supine_leg_open strap_behind_back_chest_open band_seated_no_money snpe_belt_bridge snpe_prone_leg_lift snpe_chair_pose snpe_wall_posture_hold".split(" ").map((s, i) => `ex_${String(i + 1).padStart(2, "0")}_${s}`);
+db_romanian_deadlift side_plank supine_spinal_twist massage_ball_glute block_pelvic_tilt block_supported_bridge block_chest_opener strap_supine_leg_open strap_behind_back_chest_open band_seated_no_money snpe_belt_bridge snpe_prone_leg_lift snpe_chair_pose snpe_wall_posture_hold snpe_spine_rock standing_bicycle_crunch knee_up_under_clap knee_up_arms_up overhead_knee_up".split(" ").map((s, i) => `ex_${String(i + 1).padStart(2, "0")}_${s}`);
 const allowed = {
   category: "warmup strength conditioning cooldown",
   pattern: "push-horizontal push-vertical pull-horizontal raise bridge hip-abduction hip-extension core cardio mobility stretch release \
@@ -18,7 +18,7 @@ pull-vertical curl hinge knee-extension anti-rotation",
   muscles: "chest back shoulders rear-delts triceps biceps glutes hamstrings quads core cardio",
   equipment: "dumbbell barbell-plate ez-bar flat-bench incline-bench pullup-bar pushup-bar \
 pullup-band resistance-band thera-band hip-band massage-ball bike mat \
-ab-straps bodyweight yoga-block yoga-strap stretch-band snpe-belt",
+ab-straps bodyweight yoga-block yoga-strap stretch-band snpe-belt weight-ball",
   load: "dumbbell-pair dumbbell-single plate band bodyweight none",
   finger: "none low medium",
   knee: "none shallow moderate",
@@ -103,7 +103,8 @@ export async function loadData() {
   };
 }
 // 루틴을 실제 실행 순서의 세트 목록으로 펼친다.
-export function flattenRoutine(routine, exercisesById, lastSetOf = () => null) {
+// v2.8: targetOf(id)가 {reps} 또는 {durationSec}을 주면 사용자가 정한 목표로 바꾼다.
+export function flattenRoutine(routine, exercisesById, lastSetOf = () => null, targetOf = () => null) {
   const steps = [];
   routine.blocks.forEach((b, blockIndex) => {
     // 기본값과 이전 기록을 적용한 세트를 추가한다.
@@ -112,6 +113,7 @@ export function flattenRoutine(routine, exercisesById, lastSetOf = () => null) {
       check(!!e, i.exerciseId);
       const prev = steps.at(-1);
       const d = e.defaults;
+      const t = targetOf(e.id) || {};
       steps.push({
         index: steps.length,
         exerciseId: e.id,
@@ -120,8 +122,8 @@ export function flattenRoutine(routine, exercisesById, lastSetOf = () => null) {
         setIndex,
         setTotal,
         mode: e.mode,
-        reps: e.mode === "reps" ? (i.reps ?? d.reps) : null,
-        durationSec: e.mode === "time" ? (i.durationSec ?? d.durationSec) : null,
+        reps: e.mode === "reps" ? (Number.isInteger(t.reps) && t.reps > 0 ? [t.reps, t.reps] : (i.reps ?? d.reps)) : null,
+        durationSec: e.mode === "time" ? (Number.isInteger(t.durationSec) && t.durationSec > 0 ? t.durationSec : (i.durationSec ?? d.durationSec)) : null,
         weightKg: i.weightKg ?? lastSetOf(e.id)?.weightKg ?? e.load.suggestedKg,
         perSide: e.perSide,
         restAfterSec: rest,

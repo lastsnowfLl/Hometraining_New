@@ -100,6 +100,21 @@ export function saveSettings(s) {
   const { weeklyTarget, ...v } = { ...getSettings(), ...s };
   return write(keys.settings, v);
 }
+// v2.8: 운동별 내 목표(횟수 또는 시간)를 읽는다. 없으면 null.
+export function getTarget(exerciseId) {
+  const t = getSettings().targets;
+  return t && typeof t === "object" ? t[exerciseId] ?? null : null;
+}
+// v2.8: 운동별 내 목표를 저장한다. value가 null이면 기본값으로 되돌린다.
+export function saveTarget(exerciseId, value) {
+  const cur = getSettings().targets;
+  const targets = { ...(cur && typeof cur === "object" ? cur : {}) };
+  if (value)
+    targets[exerciseId] = value;
+  else
+    delete targets[exerciseId];
+  return saveSettings({ targets });
+}
 // 모든 운동 기록과 진행 중 운동을 지운다(v2.4 초기화). 설정(소리·진동)은 남긴다.
 export function clearAllRecords() {
   localStorage.removeItem(keys.records);
