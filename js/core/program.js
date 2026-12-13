@@ -88,6 +88,13 @@ export function analyzeChange(prev, cur) {
   if (dSmm >= 0.1) out.push({ level: "good", text: `골격근이 ${dSmm.toFixed(1)}kg 늘었어요. 운동 강도가 잘 맞아요.` });
   else if (dSmm > -0.3) out.push({ level: "info", text: "골격근은 그대로예요. 이번 주기 계획대로 횟수나 무게를 올려 보세요." });
   else out.push({ level: "warn", text: `골격근이 ${Math.abs(dSmm).toFixed(1)}kg 줄었어요. 너무 적게 먹었을 수 있어요. 하루 200kcal 더 먹고 단백질 100g을 챙기세요.` });
+  // 선택 칸: 복부지방률(남성 0.90 미만이 표준)·내장지방레벨(낮을수록 좋음)
+  if (Number.isFinite(prev.abdRatio) && Number.isFinite(cur.abdRatio)) {
+    const d = cur.abdRatio - prev.abdRatio;
+    out.push({ level: d < 0 ? "good" : d > 0 ? "warn" : "info", text: `복부지방률 ${prev.abdRatio.toFixed(2)} → ${cur.abdRatio.toFixed(2)}${d < 0 ? ". 배 둘레 지방이 줄고 있어요." : d > 0 ? ". 배 둘레가 늘었어요. 식단부터 점검해요." : " 그대로예요."}${cur.abdRatio < 0.9 ? " 표준(0.90 미만)이에요." : ""}` });
+  }
+  if (Number.isFinite(prev.visceralLv) && Number.isFinite(cur.visceralLv) && cur.visceralLv !== prev.visceralLv)
+    out.push({ level: cur.visceralLv < prev.visceralLv ? "good" : "warn", text: `내장지방레벨 ${prev.visceralLv} → ${cur.visceralLv}.` });
   if (dW < -1.3) out.push({ level: "warn", text: "체중이 2주에 1.3kg 넘게 빠졌어요. 너무 빠르면 근육도 빠지니 조금 더 드세요." });
   if (days < 10) out.push({ level: "info", text: `앞 기록과 ${days}일 차이라 2주로 환산했어요. 2주 간격으로 재면 더 정확해요.` });
   return out;

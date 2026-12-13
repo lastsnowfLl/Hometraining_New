@@ -73,7 +73,9 @@ export function renderGoalsView(container, { core, data }) {
     ['date', '측정일', 'date', today()],
     ['weightKg', '체중(kg)', 'number', last?.weightKg ?? ''],
     ['smmKg', '골격근량(kg)', 'number', last?.smmKg ?? ''],
-    ['fatPct', '체지방률(%)', 'number', last?.fatPct ?? '']
+    ['fatPct', '체지방률(%)', 'number', last?.fatPct ?? ''],
+    ['abdRatio', '복부지방률(선택)', 'number', last?.abdRatio ?? ''],
+    ['visceralLv', '내장지방레벨(선택)', 'number', last?.visceralLv ?? '']
   ];
   const inputs = {};
   const grid = el('div', 'goals-form');
@@ -83,7 +85,7 @@ export function renderGoalsView(container, { core, data }) {
     const input = document.createElement('input');
     input.type = type;
     input.className = 'goals-input';
-    if (type === 'number') { input.step = '0.1'; input.inputMode = 'decimal'; input.min = '0'; }
+    if (type === 'number') { input.step = key === 'abdRatio' ? '0.01' : key === 'visceralLv' ? '1' : '0.1'; input.inputMode = key === 'visceralLv' ? 'numeric' : 'decimal'; input.min = '0'; }
     input.value = String(val);
     inputs[key] = input;
     wrap.appendChild(input);
@@ -99,11 +101,16 @@ export function renderGoalsView(container, { core, data }) {
       smmKg: Number(inputs.smmKg.value),
       fatPct: Number(inputs.fatPct.value)
     };
+    const abd = inputs.abdRatio.value.trim(), vis = inputs.visceralLv.value.trim();
+    if (abd) entry.abdRatio = Number(abd);
+    if (vis) entry.visceralLv = Number(vis);
     const ok = /^\d{4}-\d{2}-\d{2}$/.test(entry.date)
       && entry.weightKg > 20 && entry.weightKg < 250
       && entry.smmKg > 5 && entry.smmKg < entry.weightKg
-      && entry.fatPct > 2 && entry.fatPct < 60;
-    if (!ok) { msg.textContent = '숫자를 다시 확인해 주세요(체중·골격근량 kg, 체지방률 %).'; return; }
+      && entry.fatPct > 2 && entry.fatPct < 60
+      && (entry.abdRatio === undefined || (entry.abdRatio > 0.5 && entry.abdRatio < 1.5))
+      && (entry.visceralLv === undefined || (Number.isInteger(entry.visceralLv) && entry.visceralLv >= 1 && entry.visceralLv <= 30));
+    if (!ok) { msg.textContent = '숫자를 다시 확인해 주세요(체중·골격근량 kg, 체지방률 %, 복부지방률 예: 0.90, 내장지방레벨 예: 4).'; return; }
     core.saveBodyEntry(entry);
     rerender();
   });
@@ -127,7 +134,7 @@ export function renderGoalsView(container, { core, data }) {
     const list = el('ul', 'goals-list');
     [...entries].reverse().forEach((b) => {
       const li = el('li', 'goals-list-row');
-      li.appendChild(el('span', 'goals-list-text', `${md(b.date)} · ${b.weightKg}kg · 근육 ${b.smmKg}kg · 지방 ${b.fatPct}%`));
+      li.appendChild(el('span', 'goals-list-text', `${md(b.date)} · ${b.weightKg}kg · 근육 ${b.smmKg}kg · 지방 ${b.fatPct}%${Number.isFinite(b.abdRatio) ? ` · 복부 ${b.abdRatio.toFixed(2)}` : ''}${Number.isFinite(b.visceralLv) ? ` · 내장 ${b.visceralLv}` : ''}`));
       const del = el('button', 'btn-text goals-del', '삭제');
       del.type = 'button';
       del.setAttribute('aria-label', `${md(b.date)} 기록 삭제`);

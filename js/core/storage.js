@@ -132,7 +132,9 @@ export function saveChoice(slotId, exerciseId) {
   return saveSettings({ choices });
 }
 // v2.10: 인바디(체성분) 기록. 이 기기에만 저장한다.
-const validBodyEntry = b => !!b && /^\d{4}-\d{2}-\d{2}$/.test(b.date) && Number.isFinite(b.weightKg) && Number.isFinite(b.smmKg) && Number.isFinite(b.fatPct);
+const optNum = v => v === undefined || v === null || Number.isFinite(v);
+const validBodyEntry = b => !!b && /^\d{4}-\d{2}-\d{2}$/.test(b.date) && Number.isFinite(b.weightKg) && Number.isFinite(b.smmKg) && Number.isFinite(b.fatPct)
+  && optNum(b.abdRatio) && optNum(b.visceralLv); // v2.10: 복부지방률·내장지방레벨은 선택
 export function getBodyEntries() {
   const v = read(keys.body, () => [], x => Array.isArray(x) && x.every(validBodyEntry));
   return [...v].sort((a, b) => a.date.localeCompare(b.date));
