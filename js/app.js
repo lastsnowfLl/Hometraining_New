@@ -8,6 +8,7 @@ import {
 } from './ui/views.js';
 import { formatTimerShort, formatElapsed } from './ui/components.js';
 import { renderExerciseListView, renderExerciseDetailView } from './ui/library.js';
+import { renderGoalsView } from './ui/goals.js';
 
 let core = null;
 let data = null;
@@ -433,6 +434,13 @@ function renderCurrentRoute() {
   // v2.6 동작 사전 (사용자 요청 예외, Claude)
   if (path === '/exercises') {
     renderExerciseListView(container, { data });
+    window.scrollTo(0, 0);
+    return;
+  }
+
+  // v2.10 목표 페이지 (사용자 요청 예외, Claude)
+  if (path === '/goals') {
+    renderGoalsView(container, { core, data });
     window.scrollTo(0, 0);
     return;
   }

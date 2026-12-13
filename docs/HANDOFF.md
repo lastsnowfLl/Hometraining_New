@@ -1,5 +1,11 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-13 — v2.10 목표 페이지 (Claude, 브랜치 feat/pushup-wallsquat)
+- 사용자: "2주에 한번 인바디 수치를 넣으면 복근이 보일 정도고 어깨가 넓어지려면 주기별로 운동량이나 중량 증가 방법도 별도 페이지로 만들어줘."
+- 하단 메뉴에 '목표'(#/goals) 추가. js/ui/goals.js(화면), js/core/program.js(계산: 체지방률 12% 목표까지 뺄 지방, 2주 변화 분석, 12주 6단계 계획). 인바디 기록은 localStorage ht2.body(이 기기만, 백업 내보내기·가져오기에 포함). 시작일 settings.programStart, 단계 목표 적용은 settings.programApplied로 한 번만(어깨 3종·푸시업 내 목표 +2회, 2·5단계).
+- index.html 메뉴 한 줄, app.js 경로, storage.js, style.css 추가는 사용자 요청 예외. sw ht2-9(새 파일 2개 캐시 목록 추가).
+- 확인: validate 통과, test 33, Playwright 390·320 목표 화면 넘침 0·오류 0(그림 404만), 기록 저장·분석·시작·적용·재적용 막힘 확인, 1일차 흐름 정상.
+
 ## 2026-12-13 — v2.9 바닥 푸시업·벽 스쿼트 3종 고르기 (Claude, 브랜치 feat/pushup-wallsquat)
 - 사용자: "푸쉬업 다 가능해" → ex_55_floor_push_up(발끝 지지 허용, toeLoad true는 이 종목만 예외), 4·6일차 인클라인 푸시업 자리를 바닥 푸시업으로 교체. ex_10은 '아플 때 바꾸기' 대체 종목으로 남김.
 - 사용자: "벽스쿼트는 3개 중 내가 선택할 수 있게", "하는 날은 하체하는 날" → ex_56 얕게 버티기(30초×3, 기본), ex_57 얕게 앉았다 일어나기(10~12회×3), ex_58 90° 버티기(30초×3). 2·5일차 SNPE 블록 앞에 '벽 스쿼트' 블록. 동작 상세의 '루틴에서 할 종류'에서 고르면 ht2.settings.choices에 저장, flattenRoutine 5번째 인자(choiceOf)로 바꿔 넣음(data.js CHOICE_GROUPS). data.js·session.js·views.js·library.js·style.css는 사용자 요청 예외로 Claude가 수정.
