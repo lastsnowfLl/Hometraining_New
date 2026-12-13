@@ -5394,6 +5394,380 @@
         "title": "땅콩볼 목 뒤(후두하근) 풀기 · 사용자 요청(2026-12-14)",
         "url": null
       }
+    },
+    {
+      "id": "ex_62_flat_bench_db_press",
+      "name": "평벤치 덤벨 프레스",
+      "shortName": "평벤치 프레스",
+      "nameEn": "Flat Bench Dumbbell Press",
+      "category": "strength",
+      "pattern": "push-horizontal",
+      "muscles": {
+        "primary": [
+          "chest"
+        ],
+        "secondary": [
+          "shoulders",
+          "triceps"
+        ]
+      },
+      "equipment": [
+        "flat-bench",
+        "dumbbell"
+      ],
+      "mode": "reps",
+      "perSide": false,
+      "load": {
+        "type": "dumbbell-pair",
+        "suggestedKg": 7
+      },
+      "defaults": {
+        "sets": 3,
+        "reps": [
+          8,
+          12
+        ],
+        "durationSec": null,
+        "restSec": 60
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1,
+        "peakHoldSec": 0.5,
+        "returnSec": 2
+      },
+      "phaseCues": {
+        "start": "평벤치에 누워 발바닥을 바닥에 두고, 덤벨을 가슴 옆 높이에서 든다.",
+        "active": "숨을 내쉬며 덤벨을 가슴 위로 밀어 올린다.",
+        "peak": "팔꿈치를 완전히 잠그지 않고 잠깐 멈춘다.",
+        "return": "2초 동안 천천히 가슴 옆까지 내린다."
+      },
+      "rom": "벤치 30°, 팔꿈치 벌림 약 45°, 어깨 통증 없는 범위",
+      "safety": {
+        "finger": "low",
+        "knee": "none",
+        "shoulder": "caution",
+        "impact": false,
+        "toeLoad": false
+      },
+      "painModifications": [
+        {
+          "area": "finger",
+          "action": "가벼운 덤벨로 낮추고 안정적으로 잡을 수 없으면 중단한다.",
+          "alternativeId": null
+        },
+        {
+          "area": "shoulder",
+          "action": "벤치 각도와 하강 깊이를 줄이고 아프면 플로어 프레스로 바꾼다.",
+          "alternativeId": "ex_01_floor_press"
+        }
+      ],
+      "guide": {
+        "setup": [
+          "평벤치에 누워 발바닥 전체를 바닥에 둔다.",
+          "날개뼈를 모아 벤치에 붙인다."
+        ],
+        "keyCues": [
+          "팔꿈치는 몸통과 약 45° 벌린다.",
+          "손목을 곧게 세우고 손바닥 전체로 받친다.",
+          "내릴 때 천천히 조절한다."
+        ],
+        "mistakes": [
+          "팔꿈치를 어깨 높이로 활짝 벌림",
+          "허리를 크게 띄움"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_62_flat_bench_db_press.gif",
+        "posterUrl": "assets/gifs/ex_62_flat_bench_db_press.jpg",
+        "loopDurationSec": 4.0,
+        "camera": "완전 측면",
+        "alt": "평벤치에 누워 덤벨 두 개를 가슴 옆에서 위로 밀어 올리는 동작"
+      },
+      "source": {
+        "title": "평일 인클라인 벤치 대체 동작 · 사용자 요청(2026-12-14)",
+        "url": null
+      },
+      "progression": "통증 없이 최대 횟수를 두 차례 달성하면 7→10kg 또는 이완 시간을 늘린다."
+    },
+    {
+      "id": "ex_63_bench_supported_one_arm_row",
+      "name": "벤치 짚고 한 팔 덤벨 로우",
+      "shortName": "한팔 로우",
+      "nameEn": "Bench-Supported One-Arm Dumbbell Row",
+      "category": "strength",
+      "pattern": "pull-horizontal",
+      "muscles": {
+        "primary": [
+          "back"
+        ],
+        "secondary": [
+          "rear-delts",
+          "biceps"
+        ]
+      },
+      "equipment": [
+        "flat-bench",
+        "dumbbell"
+      ],
+      "mode": "reps",
+      "perSide": true,
+      "load": {
+        "type": "dumbbell-single",
+        "suggestedKg": 10
+      },
+      "defaults": {
+        "sets": 3,
+        "reps": [
+          10,
+          12
+        ],
+        "durationSec": null,
+        "restSec": 60
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1,
+        "peakHoldSec": 0.5,
+        "returnSec": 2
+      },
+      "phaseCues": {
+        "start": "두 발은 바닥에 둔 채 한 손바닥으로 평벤치를 짚고 상체를 숙여 반대 손에 덤벨을 든다.",
+        "active": "숨을 내쉬며 팔꿈치를 엉덩이 쪽으로 당겨 덤벨을 올린다.",
+        "peak": "날개뼈를 모은 채 잠깐 멈춘다.",
+        "return": "2초 동안 팔이 펴질 때까지 천천히 내린다. 횟수를 마치면 반대쪽."
+      },
+      "rom": "팔꿈치를 몸통 옆까지 당김, 무릎은 살짝만 굽힘(무릎을 벤치에 올리지 않음)",
+      "safety": {
+        "finger": "low",
+        "knee": "none",
+        "shoulder": "none",
+        "impact": false,
+        "toeLoad": false
+      },
+      "painModifications": [
+        {
+          "area": "finger",
+          "action": "덤벨을 꽉 쥐지 말고 손바닥 전체로 감싸며, 아프면 5kg로 낮추거나 벤트 오버 밴드 로우로 바꾼다.",
+          "alternativeId": "ex_04_bent_over_band_row"
+        }
+      ],
+      "guide": {
+        "setup": [
+          "평벤치 옆에 서서 한 손바닥으로 벤치를 짚는다(무릎은 바닥에 두 발).",
+          "등은 평평하게, 상체는 바닥과 거의 평행하게 숙인다."
+        ],
+        "keyCues": [
+          "팔이 아니라 팔꿈치를 엉덩이 쪽으로 당긴다.",
+          "몸통이 돌아가지 않게 고정한다.",
+          "내릴 때 천천히 조절한다."
+        ],
+        "mistakes": [
+          "상체를 비틀며 반동으로 올림",
+          "등이 둥글게 말림"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_63_bench_supported_one_arm_row.gif",
+        "posterUrl": "assets/gifs/ex_63_bench_supported_one_arm_row.jpg",
+        "loopDurationSec": 4.0,
+        "camera": "완전 측면",
+        "alt": "한 손으로 평벤치를 짚고 숙인 자세에서 반대 손 덤벨을 엉덩이 쪽으로 당기는 동작"
+      },
+      "source": {
+        "title": "평일 인클라인 벤치 대체 동작 · 사용자 요청(2026-12-14)",
+        "url": null
+      },
+      "progression": "최대 횟수를 안정적으로 두 차례 수행하면 7→10kg으로 올린다."
+    },
+    {
+      "id": "ex_64_seated_bent_over_reverse_fly",
+      "name": "벤치에 앉아 숙여 리버스 플라이",
+      "shortName": "앉아 리버스",
+      "nameEn": "Seated Bent-Over Reverse Fly",
+      "category": "strength",
+      "pattern": "raise",
+      "muscles": {
+        "primary": [
+          "rear-delts"
+        ],
+        "secondary": [
+          "back",
+          "shoulders"
+        ]
+      },
+      "equipment": [
+        "flat-bench",
+        "dumbbell"
+      ],
+      "mode": "reps",
+      "perSide": false,
+      "load": {
+        "type": "dumbbell-pair",
+        "suggestedKg": 5
+      },
+      "defaults": {
+        "sets": 3,
+        "reps": [
+          10,
+          12
+        ],
+        "durationSec": null,
+        "restSec": 60
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1,
+        "peakHoldSec": 0.5,
+        "returnSec": 2
+      },
+      "phaseCues": {
+        "start": "평벤치 끝에 앉아 상체를 허벅지 쪽으로 숙이고, 덤벨을 종아리 옆에 든다.",
+        "active": "팔꿈치를 살짝 굽힌 채 숨을 내쉬며 팔을 양옆으로 벌려 올린다.",
+        "peak": "팔이 어깨 높이에 오면 날개뼈를 모아 잠깐 멈춘다.",
+        "return": "2초 동안 천천히 종아리 옆으로 내린다."
+      },
+      "rom": "팔은 어깨 높이까지만, 상체는 허벅지 가까이 숙인 채 유지",
+      "safety": {
+        "finger": "low",
+        "knee": "none",
+        "impact": false,
+        "toeLoad": false,
+        "shoulder": "caution"
+      },
+      "painModifications": [
+        {
+          "area": "finger",
+          "action": "덤벨 대신 가벼운 세라밴드를 발로 밟고 손바닥에 감아 같은 동작을 한다.",
+          "alternativeId": null
+        },
+        {
+          "area": "shoulder",
+          "action": "팔을 어깨보다 낮게만 벌리고 5kg보다 가벼운 무게로 한다.",
+          "alternativeId": null
+        }
+      ],
+      "guide": {
+        "setup": [
+          "평벤치 끝에 앉아 두 발을 바닥에 둔다.",
+          "상체를 허벅지 쪽으로 숙이고 등은 평평하게 한다."
+        ],
+        "keyCues": [
+          "팔꿈치 각도를 고정한 채 양옆으로 벌린다.",
+          "어깨를 귀 쪽으로 올리지 않는다.",
+          "내릴 때 천천히 조절한다."
+        ],
+        "mistakes": [
+          "반동으로 상체를 들어 올림",
+          "팔꿈치를 굽혔다 폈다 하며 당김"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_64_seated_bent_over_reverse_fly.gif",
+        "posterUrl": "assets/gifs/ex_64_seated_bent_over_reverse_fly.jpg",
+        "loopDurationSec": 4.0,
+        "camera": "완전 측면",
+        "alt": "평벤치 끝에 앉아 상체를 숙이고 덤벨을 든 두 팔을 양옆으로 벌려 올리는 동작"
+      },
+      "source": {
+        "title": "평일 인클라인 벤치 대체 동작 · 사용자 요청(2026-12-14)",
+        "url": null
+      },
+      "progression": "어깨 통증 없이 최대 횟수 2회 연속 달성 시 먼저 이완을 3초로 늘리고 이후 낮은 저항부터 올린다."
+    },
+    {
+      "id": "ex_65_flat_bench_arnold_press",
+      "name": "평벤치에 앉아 아놀드 프레스",
+      "shortName": "평벤치 아놀드",
+      "nameEn": "Flat Bench Seated Arnold Press",
+      "category": "strength",
+      "pattern": "push-vertical",
+      "muscles": {
+        "primary": [
+          "shoulders"
+        ],
+        "secondary": [
+          "triceps"
+        ]
+      },
+      "equipment": [
+        "flat-bench",
+        "dumbbell"
+      ],
+      "mode": "reps",
+      "perSide": false,
+      "load": {
+        "type": "dumbbell-pair",
+        "suggestedKg": 5
+      },
+      "defaults": {
+        "sets": 3,
+        "reps": [
+          10,
+          12
+        ],
+        "durationSec": null,
+        "restSec": 60
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1,
+        "peakHoldSec": 0.5,
+        "returnSec": 2
+      },
+      "phaseCues": {
+        "start": "평벤치에 등을 곧게 펴고 앉아, 손바닥이 얼굴을 향하게 덤벨을 턱 높이에 든다.",
+        "active": "숨을 내쉬며 손목을 돌려 손바닥이 앞을 향하게 하면서 위로 밀어 올린다.",
+        "peak": "팔꿈치를 완전히 잠그지 않고 잠깐 멈춘다.",
+        "return": "2초 동안 손목을 다시 돌리며 턱 높이로 내린다."
+      },
+      "rom": "어깨 굴곡 90~150° 예시, 통증 시 머리 위 동작 제외",
+      "safety": {
+        "finger": "low",
+        "knee": "none",
+        "impact": false,
+        "toeLoad": false,
+        "shoulder": "caution"
+      },
+      "painModifications": [
+        {
+          "area": "finger",
+          "action": "덤벨을 5kg 이하의 안전한 부하로 낮추고 손목을 중립으로 둔다. 안정적으로 잡기 어렵다면 중단한다.",
+          "alternativeId": null
+        },
+        {
+          "area": "shoulder",
+          "action": "회전 없이 손바닥을 마주 보게 밀고 귀 높이 이하의 편한 범위만 쓴다. 아프면 벽 푸시업을 검토한다.",
+          "alternativeId": "ex_10_incline_push_up"
+        }
+      ],
+      "guide": {
+        "setup": [
+          "평벤치 가운데 앉아 두 발을 어깨너비로 바닥에 둔다.",
+          "배에 힘을 주고 등을 곧게 세운다(등받이 없음)."
+        ],
+        "keyCues": [
+          "허리가 뒤로 젖혀지지 않게 배에 힘을 준다.",
+          "손목을 곧게 세우고 손바닥 전체로 받친다.",
+          "내릴 때 천천히 조절한다."
+        ],
+        "mistakes": [
+          "허리를 뒤로 젖혀 밀어 올림",
+          "덤벨을 머리 뒤로 넘김"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_65_flat_bench_arnold_press.gif",
+        "posterUrl": "assets/gifs/ex_65_flat_bench_arnold_press.jpg",
+        "loopDurationSec": 4.0,
+        "camera": "완전 측면",
+        "alt": "평벤치에 앉아 덤벨을 돌리며 머리 위로 밀어 올리는 동작"
+      },
+      "source": {
+        "title": "평일 인클라인 벤치 대체 동작 · 사용자 요청(2026-12-14)",
+        "url": null
+      },
+      "progression": "머리 위 동작이 통증 없이 안정적일 때만 최대 횟수 2회 연속 달성 후 부하를 한 단계 올린다."
     }
   ]
 }

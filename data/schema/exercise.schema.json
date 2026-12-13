@@ -112,7 +112,11 @@
             "ex_58_wall_sit_90",
             "ex_59_band_quadruped_kickback",
             "ex_60_bodyweight_quadruped_kickback",
-            "ex_61_peanut_ball_neck_release"
+            "ex_61_peanut_ball_neck_release",
+            "ex_62_flat_bench_db_press",
+            "ex_63_bench_supported_one_arm_row",
+            "ex_64_seated_bent_over_reverse_fly",
+            "ex_65_flat_bench_arnold_press"
           ]
         },
         "name": {
@@ -493,7 +497,11 @@
                       "ex_58_wall_sit_90",
                       "ex_59_band_quadruped_kickback",
                       "ex_60_bodyweight_quadruped_kickback",
-                      "ex_61_peanut_ball_neck_release"
+                      "ex_61_peanut_ball_neck_release",
+                      "ex_62_flat_bench_db_press",
+                      "ex_63_bench_supported_one_arm_row",
+                      "ex_64_seated_bent_over_reverse_fly",
+                      "ex_65_flat_bench_arnold_press"
                     ]
                   }
                 ]

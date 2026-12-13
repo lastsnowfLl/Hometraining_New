@@ -1,7 +1,7 @@
 // 동작 사전 (#/exercises, #/exercise?id=) — 홈트-18 Gemini (UI v3)
 import { createGifPlayer, createThumb, createSvgIcon } from './components.js';
 import { getTarget, saveTarget, getChoice, saveChoice } from '../core/storage.js';
-import { CHOICE_GROUPS, choiceSlotOf } from '../core/data.js';
+import { CHOICE_GROUPS, choiceSlotOf, WEEKDAY_SWAPS } from '../core/data.js';
 import { createExerciseHistory, createExerciseStats } from './insights.js';
 
 const CATEGORY_ORDER = [
@@ -97,6 +97,19 @@ function createChoicePicker(ex, exercisesById, onPick) {
   return box;
 }
 
+// 사용자 요청 예외(Claude, 2026-12-14): 인클라인 벤치는 주말에만 써서 평일엔 대체 동작으로 바뀐다는 안내
+function createWeekdaySwapNote(ex, exercisesById) {
+  const to = WEEKDAY_SWAPS[ex.id];
+  const from = Object.keys(WEEKDAY_SWAPS).find((k) => WEEKDAY_SWAPS[k] === ex.id);
+  if (!to && !from) return null;
+  const p = document.createElement('p');
+  p.className = 'rep-card-caption';
+  p.textContent = to
+    ? `평일(월~금)에 시작한 운동에서는 '${exercisesById[to]?.name || to}'로 바뀌어요. 주말에만 이 동작을 해요.`
+    : `평일(월~금)에 '${exercisesById[from]?.name || from}' 대신 하는 동작이에요.`;
+  return p;
+}
+
 function createTargetEditor(ex) {
   const isTime = ex.mode === 'time';
   const d = ex.defaults || {};
@@ -188,6 +201,10 @@ const VIDEO_QUERIES = {
   ex_20_standing_hip_circle: '서서 고관절 돌리기 스트레칭',
   ex_24_massage_ball_upper_back: '땅콩볼 흉추 마사지',
   ex_61_peanut_ball_neck_release: '땅콩볼 목 마사지',
+  ex_62_flat_bench_db_press: '덤벨 벤치프레스',
+  ex_63_bench_supported_one_arm_row: '원암 덤벨 로우',
+  ex_64_seated_bent_over_reverse_fly: '시티드 벤트오버 리버스 플라이',
+  ex_65_flat_bench_arnold_press: '시티드 아놀드 프레스 덤벨',
   ex_25_supine_heel_slide: '힐 슬라이드 운동',
   ex_27_band_terminal_knee_extension: 'TKE 밴드 무릎 운동',
   ex_31_strap_hanging_knee_raise: '앱 스트랩 행잉 니 레이즈',
@@ -443,6 +460,8 @@ export function renderExerciseDetailView(container, { data, exerciseId, onBack }
 
   const picker = createChoicePicker(ex, data.exercisesById);
   if (picker) descBody.appendChild(picker);
+  const swapNote = createWeekdaySwapNote(ex, data.exercisesById);
+  if (swapNote) descBody.appendChild(swapNote);
   descBody.appendChild(createTargetEditor(ex));
 
   const setup = section('준비');

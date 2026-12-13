@@ -367,7 +367,8 @@ export function renderHomeView(container, { core, data, activeSession, onStartRo
       data.exercisesById,
       (exId) => core.lastSetOf(records, exId),
       (exId) => (core.getTarget ? core.getTarget(exId) : null),
-      (slot) => (core.getChoice ? core.getChoice(slot) : null)
+      (slot) => (core.getChoice ? core.getChoice(slot) : null),
+      (exId) => (core.weekdaySwapOf ? core.weekdaySwapOf(exId) : null)
     );
     const estMin = Math.round(core.estimateMinutes(steps, data.exercisesById));
     const groups = groupStepsForPreview(steps);

@@ -10,7 +10,7 @@ wall_chest_stretch massage_ball_upper_back supine_heel_slide \
 band_good_morning band_terminal_knee_extension seated_band_lat_pulldown \
 band_curl band_pallof_press strap_hanging_knee_raise \
 incline_db_press chest_supported_db_row lying_db_triceps_extension seated_db_hammer_curl \
-db_romanian_deadlift side_plank supine_spinal_twist massage_ball_glute block_pelvic_tilt block_supported_bridge block_chest_opener strap_supine_leg_open strap_behind_back_chest_open band_seated_no_money snpe_belt_bridge snpe_prone_leg_lift snpe_chair_pose snpe_wall_posture_hold snpe_spine_rock standing_bicycle_crunch knee_up_under_clap knee_up_arms_up overhead_knee_up floor_push_up wall_sit_shallow wall_slide_squat wall_sit_90 band_quadruped_kickback bodyweight_quadruped_kickback peanut_ball_neck_release".split(" ").map((s, i) => `ex_${String(i + 1).padStart(2, "0")}_${s}`);
+db_romanian_deadlift side_plank supine_spinal_twist massage_ball_glute block_pelvic_tilt block_supported_bridge block_chest_opener strap_supine_leg_open strap_behind_back_chest_open band_seated_no_money snpe_belt_bridge snpe_prone_leg_lift snpe_chair_pose snpe_wall_posture_hold snpe_spine_rock standing_bicycle_crunch knee_up_under_clap knee_up_arms_up overhead_knee_up floor_push_up wall_sit_shallow wall_slide_squat wall_sit_90 band_quadruped_kickback bodyweight_quadruped_kickback peanut_ball_neck_release flat_bench_db_press bench_supported_one_arm_row seated_bent_over_reverse_fly flat_bench_arnold_press".split(" ").map((s, i) => `ex_${String(i + 1).padStart(2, "0")}_${s}`);
 const allowed = {
   category: "warmup strength conditioning cooldown",
   pattern: "push-horizontal push-vertical pull-horizontal raise bridge hip-abduction hip-extension core cardio mobility stretch release \
@@ -110,15 +110,33 @@ export const CHOICE_GROUPS = {
   ex_60_bodyweight_quadruped_kickback: ["ex_60_bodyweight_quadruped_kickback", "ex_59_band_quadruped_kickback"] // v2.12 바닥 킥백 맨몸(기본)/밴드
 };
 // v2.9: 종목이 속한 선택 그룹의 기본 종목 id(없으면 null).
+// v2.14: 인클라인 벤치는 주말(토·일)에만 쓸 수 있어, 평일에 시작한 운동은 아래 대체 동작으로 바꾼다(사용자 요청).
+export const WEEKDAY_SWAPS = {
+  ex_32_incline_db_press: "ex_62_flat_bench_db_press",
+  ex_33_chest_supported_db_row: "ex_63_bench_supported_one_arm_row",
+  ex_05_incline_reverse_fly: "ex_64_seated_bent_over_reverse_fly",
+  ex_07_seated_arnold_press: "ex_65_flat_bench_arnold_press"
+};
+export function isWeekend(date = new Date()) {
+  const d = date.getDay();
+  return d === 0 || d === 6;
+}
+// 평일이면 대체 종목 id, 주말이거나 대체가 없으면 null.
+export function weekdaySwapOf(exerciseId, date = new Date()) {
+  return isWeekend(date) ? null : (WEEKDAY_SWAPS[exerciseId] ?? null);
+}
 export function choiceSlotOf(exerciseId) {
   for (const [slot, ids] of Object.entries(CHOICE_GROUPS))
     if (ids.includes(exerciseId)) return slot;
   return null;
 }
-export function flattenRoutine(routine, exercisesById, lastSetOf = () => null, targetOf = () => null, choiceOf = () => null) {
+export function flattenRoutine(routine, exercisesById, lastSetOf = () => null, targetOf = () => null, choiceOf = () => null, swapOf = () => null) {
   const steps = [];
   // v2.9: 선택형 자리는 사용자가 고른 종목으로 바꾸고, 기본 종목의 횟수·시간 대신 고른 종목의 기본값을 쓴다.
-  const pick = i => {
+  const pick = i0 => {
+    // v2.14: 평일 대체(swapOf)는 루틴의 횟수·세트를 그대로 두고 종목만 바꾼다.
+    const s = swapOf(i0.exerciseId);
+    const i = s && exercisesById[s] ? { ...i0, exerciseId: s } : i0;
     const c = CHOICE_GROUPS[i.exerciseId] ? choiceOf(i.exerciseId) : null;
     if (!c || c === i.exerciseId || !CHOICE_GROUPS[i.exerciseId].includes(c) || !exercisesById[c]) return i;
     const { reps, durationSec, ...rest } = i;

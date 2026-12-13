@@ -1,7 +1,7 @@
 // 상태 머신: ready(준비) → work(시간형 운동) → rest(휴식) → 다음 ready 또는 done(완료).
 // 횟수형은 ready에서 완료를 기록하며, 휴식이 없으면 다음 세트로 바로 이동한다.
 // 종료 시각과 진행 상태를 저장하여 새로고침 뒤 복구한다.
-import { loadData, flattenRoutine } from "./data.js";
+import { loadData, flattenRoutine, weekdaySwapOf } from "./data.js";
 import { createTimer } from "./timer.js";
 import { getRecords, getActive, saveActive, clearActive, addRecord, getTarget, getChoice } from "./storage.js";
 import { lastSetOf } from "./stats.js";
@@ -429,7 +429,7 @@ export async function startSession(routineId) {
     phaseEndsAt: null,
     paused: false,
     pausedRemainingMs: 0,
-    steps: flattenRoutine(r, exercisesById, id => lastSetOf(getRecords(), id), getTarget, getChoice),
+    steps: flattenRoutine(r, exercisesById, id => lastSetOf(getRecords(), id), getTarget, getChoice, id => weekdaySwapOf(id)),
     sets: []
   }, exercisesById);
   return live;
