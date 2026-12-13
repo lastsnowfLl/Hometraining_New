@@ -22,7 +22,7 @@ const EQUIP_LABELS = {
   dumbbell: '덤벨', 'flat-bench': '평벤치', 'hip-band': '힙업밴드', 'incline-bench': '인클라인 벤치',
   'massage-ball': '마사지볼', mat: '매트', 'pullup-bar': '철봉', 'resistance-band': '저항 밴드',
   'snpe-belt': 'SNPE 벨트', 'stretch-band': '스트레칭 밴드', 'thera-band': '세라밴드',
-  'yoga-block': '요가 블럭', 'foam-roller': '폼롤러', 'yoga-strap': '요가 스트랩'
+  'yoga-block': '요가 블럭', 'foam-roller': '폼롤러', 'peanut-ball': '땅콩볼', 'yoga-strap': '요가 스트랩'
 };
 
 const PHASE_LABELS = [['start', '시작'], ['active', '동작'], ['peak', '정점'], ['return', '복귀']];
@@ -186,7 +186,7 @@ const VIDEO_QUERIES = {
   ex_60_bodyweight_quadruped_kickback: '맨몸 글루트 킥백',
   ex_19_seated_thoracic_rotation: '앉아서 흉추 회전 스트레칭',
   ex_20_standing_hip_circle: '서서 고관절 돌리기 스트레칭',
-  ex_24_massage_ball_upper_back: '폼롤러 흉추 롤링',
+  ex_24_massage_ball_upper_back: '땅콩볼 흉추 마사지',
   ex_25_supine_heel_slide: '힐 슬라이드 운동',
   ex_27_band_terminal_knee_extension: 'TKE 밴드 무릎 운동',
   ex_31_strap_hanging_knee_raise: '앱 스트랩 행잉 니 레이즈',
