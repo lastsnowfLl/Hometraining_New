@@ -105,7 +105,11 @@
             "ex_51_standing_bicycle_crunch",
             "ex_52_knee_up_under_clap",
             "ex_53_knee_up_arms_up",
-            "ex_54_overhead_knee_up"
+            "ex_54_overhead_knee_up",
+            "ex_55_floor_push_up",
+            "ex_56_wall_sit_shallow",
+            "ex_57_wall_slide_squat",
+            "ex_58_wall_sit_90"
           ]
         },
         "name": {
@@ -477,7 +481,11 @@
                       "ex_51_standing_bicycle_crunch",
                       "ex_52_knee_up_under_clap",
                       "ex_53_knee_up_arms_up",
-                      "ex_54_overhead_knee_up"
+                      "ex_54_overhead_knee_up",
+                      "ex_55_floor_push_up",
+                      "ex_56_wall_sit_shallow",
+                      "ex_57_wall_slide_squat",
+                      "ex_58_wall_sit_90"
                     ]
                   }
                 ]

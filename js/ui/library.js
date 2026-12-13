@@ -1,7 +1,8 @@
 // v2.6 동작 사전 (#/exercises, #/exercise?id=) — 운동을 시작하지 않고 동작 그림·설명·참고 영상을 본다.
 // 사용자 요청(2026-12-13)으로 Claude 작성. 사용자 데이터가 들어가지 않으므로 textContent만 쓴다.
 import { createGifPlayer, createThumb, createSvgIcon } from './components.js';
-import { getTarget, saveTarget } from '../core/storage.js';
+import { getTarget, saveTarget, getChoice, saveChoice } from '../core/storage.js';
+import { CHOICE_GROUPS, choiceSlotOf } from '../core/data.js';
 
 const CATEGORY_ORDER = [
   ['warmup', '준비 운동'],
@@ -66,6 +67,38 @@ function targetText(ex) {
 }
 
 // v2.8 내 목표: 운동별 목표 횟수(또는 시간)를 사용자가 바꾼다. 모든 루틴의 이 운동에 적용(다음 운동부터).
+// v2.9: 선택형 자리(벽 스쿼트 3종)에서 루틴에 넣을 종류를 고른다.
+function createChoicePicker(ex, exercisesById, onPick) {
+  const slot = choiceSlotOf(ex.id);
+  if (!slot) return null;
+  const box = document.createElement('section');
+  box.className = 'lib-section lib-choice';
+  const h = document.createElement('h2');
+  h.className = 'lib-section-title';
+  h.textContent = '루틴에서 할 종류';
+  const note = document.createElement('p');
+  note.className = 'rep-card-caption';
+  const list = document.createElement('div');
+  list.className = 'lib-choice-list';
+  const render = () => {
+    const cur = getChoice(slot) || slot;
+    list.replaceChildren(...CHOICE_GROUPS[slot].map((id) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = id === cur ? 'lib-choice-btn is-on' : 'lib-choice-btn';
+      b.setAttribute('aria-pressed', String(id === cur));
+      b.textContent = exercisesById[id]?.name || id;
+      b.addEventListener('click', () => { saveChoice(slot, id); render(); if (onPick) onPick(id); });
+      return b;
+    }));
+    const n = exercisesById[cur]?.name || cur;
+    note.textContent = `하체 날(2·5일차)에는 '${n}'을 해요. 다음 운동부터 적용돼요.`;
+  };
+  box.append(h, list, note);
+  render();
+  return box;
+}
+
 function createTargetEditor(ex) {
   const isTime = ex.mode === 'time';
   const d = ex.defaults || {};
@@ -167,7 +200,11 @@ const VIDEO_QUERIES = {
   ex_51_standing_bicycle_crunch: '스탠딩 바이시클 크런치',
   ex_52_knee_up_under_clap: '니업 언더클랩',
   ex_53_knee_up_arms_up: '니업 만세 동작',
-  ex_54_overhead_knee_up: '오버헤드 니업'
+  ex_54_overhead_knee_up: '오버헤드 니업',
+  ex_55_floor_push_up: '푸시업 정자세',
+  ex_56_wall_sit_shallow: '벽 스쿼트 하프',
+  ex_57_wall_slide_squat: '월 슬라이드 스쿼트',
+  ex_58_wall_sit_90: '월싯 벽 스쿼트'
 };
 
 function section(title) {
@@ -314,6 +351,8 @@ export function renderExerciseDetailView(container, { data, exerciseId, onBack }
   const equip = (ex.equipment || []).map((k) => EQUIP_LABELS[k] || k).join(' · ');
   meta.textContent = [targetText(ex), muscles && `주로 ${muscles}`, equip].filter(Boolean).join('  |  ');
   body.appendChild(meta);
+  const picker = createChoicePicker(ex, data.exercisesById);
+  if (picker) body.appendChild(picker);
   body.appendChild(createTargetEditor(ex));
 
   const setup = section('준비');

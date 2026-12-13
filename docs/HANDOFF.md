@@ -1,5 +1,11 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-13 — v2.9 바닥 푸시업·벽 스쿼트 3종 고르기 (Claude, 브랜치 feat/pushup-wallsquat)
+- 사용자: "푸쉬업 다 가능해" → ex_55_floor_push_up(발끝 지지 허용, toeLoad true는 이 종목만 예외), 4·6일차 인클라인 푸시업 자리를 바닥 푸시업으로 교체. ex_10은 '아플 때 바꾸기' 대체 종목으로 남김.
+- 사용자: "벽스쿼트는 3개 중 내가 선택할 수 있게", "하는 날은 하체하는 날" → ex_56 얕게 버티기(30초×3, 기본), ex_57 얕게 앉았다 일어나기(10~12회×3), ex_58 90° 버티기(30초×3). 2·5일차 SNPE 블록 앞에 '벽 스쿼트' 블록. 동작 상세의 '루틴에서 할 종류'에서 고르면 ht2.settings.choices에 저장, flattenRoutine 5번째 인자(choiceOf)로 바꿔 넣음(data.js CHOICE_GROUPS). data.js·session.js·views.js·library.js·style.css는 사용자 요청 예외로 Claude가 수정.
+- 검사기: TOE_ALLOWED, 루틴에 없어도 되는 종목(OPTIONAL_IN_ROUTINES: ex_10·57·58), 58종. test.mjs 58종·ex_55 toeLoad. sw ht2-8.
+- 확인: validate 통과(5일차 약 67분 참고 알림), test 33, Playwright 2·4·5·6일차 끝까지 오류 0(새 그림 404만), 선택 저장·적용 확인(고른 종목의 기본 횟수·시간 사용). 남음: 그림 Gemini 홈트-3i(T20-G8).
+
 ## 2026-12-13 — 그림 검수: ex_50 구르기 새 판·니업 ex_52~54 (Claude)
 - 각 파일의 마지막 판 사용(사용자 규칙). ex_50 05:18 판(벨트, 앉아 균형→뒤로 구르기→발끝 머리 뒤) 통과. ex_52 05:18 판, ex_53 start 05:04·active/peak 05:10, ex_54 05:04 판 통과. ex_52 peak는 손뼉이 허벅지 뒤에 가려 잘 안 보임(사소).
 - GIF: ex_50 템포 0.5/1.5/0.5/1.5, 니업 0.5/0.5/0.3/0.7. 미디어 캐시 gifs-7. 54종 모두 GIF 있음.

@@ -375,6 +375,18 @@
         },
         {
           "type": "main",
+          "format": "straight",
+          "label": "벽 스쿼트",
+          "items": [
+            {
+              "exerciseId": "ex_56_wall_sit_shallow",
+              "sets": 3,
+              "restSec": 30
+            }
+          ]
+        },
+        {
+          "type": "main",
           "format": "superset",
           "rounds": 2,
           "restAfterRoundSec": 15,
@@ -779,7 +791,7 @@
           "restAfterRoundSec": 45,
           "items": [
             {
-              "exerciseId": "ex_10_incline_push_up",
+              "exerciseId": "ex_55_floor_push_up",
               "restSec": 15,
               "reps": [
                 10,
@@ -995,6 +1007,18 @@
         },
         {
           "type": "main",
+          "format": "straight",
+          "label": "벽 스쿼트",
+          "items": [
+            {
+              "exerciseId": "ex_56_wall_sit_shallow",
+              "sets": 3,
+              "restSec": 30
+            }
+          ]
+        },
+        {
+          "type": "main",
           "format": "superset",
           "rounds": 2,
           "restAfterRoundSec": 15,
@@ -1158,7 +1182,7 @@
           "restAfterRoundSec": 60,
           "items": [
             {
-              "exerciseId": "ex_10_incline_push_up",
+              "exerciseId": "ex_55_floor_push_up",
               "restSec": 15,
               "reps": [
                 10,

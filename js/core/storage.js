@@ -115,6 +115,21 @@ export function saveTarget(exerciseId, value) {
     delete targets[exerciseId];
   return saveSettings({ targets });
 }
+// v2.9: 선택형 자리(예: 벽 스쿼트 3종)에서 사용자가 고른 종목 id. 없으면 null.
+export function getChoice(slotId) {
+  const c = getSettings().choices;
+  return c && typeof c === "object" ? c[slotId] ?? null : null;
+}
+// v2.9: 선택형 자리의 종목을 저장한다. exerciseId가 null이거나 기본 종목이면 기본으로 되돌린다.
+export function saveChoice(slotId, exerciseId) {
+  const cur = getSettings().choices;
+  const choices = { ...(cur && typeof cur === "object" ? cur : {}) };
+  if (exerciseId && exerciseId !== slotId)
+    choices[slotId] = exerciseId;
+  else
+    delete choices[slotId];
+  return saveSettings({ choices });
+}
 // 모든 운동 기록과 진행 중 운동을 지운다(v2.4 초기화). 설정(소리·진동)은 남긴다.
 export function clearAllRecords() {
   localStorage.removeItem(keys.records);

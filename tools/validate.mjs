@@ -42,6 +42,7 @@ const IDS = [
   'ex_52_knee_up_under_clap',
   'ex_53_knee_up_arms_up',
   'ex_54_overhead_knee_up', // v2.8 사용자 평소 니업 4종
+  'ex_55_floor_push_up', 'ex_56_wall_sit_shallow', 'ex_57_wall_slide_squat', 'ex_58_wall_sit_90', // v2.9 푸시업·벽 스쿼트 3종
 ];
 const WARMUP_IDS = [...IDS.slice(16, 20), 'ex_25_supine_heel_slide']; // 준비운동
 const LOWER_PREP = ['ex_25_supine_heel_slide', 'ex_20_standing_hip_circle'];   // 바이크보다 먼저 할 하체 준비
@@ -65,7 +66,8 @@ const ENUM = {
   blockType: ['warmup', 'main', 'finisher', 'cooldown'],
   format: ['straight', 'superset'],
 };
-const TOE_REQUIRED = ['ex_10_incline_push_up', 'ex_16_stationary_bike'];
+const TOE_REQUIRED = ['ex_10_incline_push_up', 'ex_16_stationary_bike', 'ex_55_floor_push_up'];
+const TOE_ALLOWED = ['ex_55_floor_push_up']; // v2.9 사용자: '푸쉬업 다 가능해'
 
 const errors = [];
 const warns = [];
@@ -96,7 +98,7 @@ for (const ex of exercises) {
   const w = ex.id ?? '(id 없음)';
   if (byId.has(ex.id)) err(w, 'id가 중복됩니다');
   byId.set(ex.id, ex);
-  if (!IDS.includes(ex.id)) err(w, '매핑표(54종)에 없는 id입니다');
+  if (!IDS.includes(ex.id)) err(w, '매핑표(58종)에 없는 id입니다');
   if (WARMUP_IDS.includes(ex.id) && ex.category !== 'warmup') err(w, 'ex_17~ex_20, ex_25는 category가 warmup이어야 합니다');
   if (COOLDOWN_IDS.includes(ex.id) && ex.category !== 'cooldown') err(w, 'ex_21~ex_24는 category가 cooldown이어야 합니다');
   const text = JSON.stringify(ex);
@@ -120,7 +122,7 @@ for (const ex of exercises) {
   inEnum(w, 'safety.knee', s.knee, ENUM.knee);
   inEnum(w, 'safety.shoulder', s.shoulder, ENUM.shoulder);
   if (s.impact !== false) err(w, 'safety.impact는 false여야 합니다 (충격 동작 금지)');               // 규칙 4
-  if (s.toeLoad !== false) err(w, 'safety.toeLoad는 false여야 합니다 (발끝 지지 금지)');
+  if (s.toeLoad !== false && !(TOE_ALLOWED.includes(ex.id) && s.toeLoad === true)) err(w, 'safety.toeLoad는 false여야 합니다 (발끝 지지 금지)');
   const areas = new Set((ex.painModifications ?? []).map((p) => p.area));                             // 규칙 5
   for (const p of ex.painModifications ?? []) {
     inEnum(w, 'painModifications.area', p.area, ENUM.area);
@@ -297,7 +299,9 @@ if (!partial) {
   const used = new Set(routines.flatMap((r) => (r.blocks ?? []).flatMap((b) => (b.items ?? []).map((i) => i.exerciseId))));
   // v2.7 (2026-12-13): 사용자 요청으로 루틴에서 뺀 종목. '동작' 탭에서는 계속 볼 수 있다.
   const EXCLUDED_FROM_ROUTINES = ['ex_49_snpe_wall_posture_hold'];
-  for (const id of IDS) if (!used.has(id) && !EXCLUDED_FROM_ROUTINES.includes(id)) err(id, '어느 루틴에도 쓰이지 않습니다');
+  // v2.9 루틴에 직접 없어도 되는 종목: 바닥 푸시업이 아플 때 바꾸는 인클라인 푸시업, 벽 스쿼트 선택지(사용자가 고름)
+  const OPTIONAL_IN_ROUTINES = ['ex_10_incline_push_up', 'ex_57_wall_slide_squat', 'ex_58_wall_sit_90'];
+  for (const id of IDS) if (!used.has(id) && !EXCLUDED_FROM_ROUTINES.includes(id) && !OPTIONAL_IN_ROUTINES.includes(id)) err(id, '어느 루틴에도 쓰이지 않습니다');
   for (const id of EXCLUDED_FROM_ROUTINES) if (used.has(id)) err(id, '사용자 요청으로 루틴에서 뺀 종목입니다');
 }
 

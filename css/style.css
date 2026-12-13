@@ -2113,3 +2113,8 @@ button.calendar-cell:active {
 .lib-target .lib-section-title { align-self: flex-start; }
 .lib-target-reset { align-self: center; }
 .work-timer-block { align-items: center; text-align: center; }
+/* v2.9 벽 스쿼트 종류 고르기 */
+.lib-choice { background-color: var(--c-graphite); border-radius: var(--r-button); padding: var(--s-4); display: flex; flex-direction: column; gap: var(--s-3); }
+.lib-choice-list { display: flex; flex-direction: column; gap: var(--s-2); }
+.lib-choice-btn { min-height: var(--touch-min); padding: var(--s-2) var(--s-3); border-radius: var(--r-button); border: 2px solid var(--c-line); background: transparent; color: var(--c-chalk); font: inherit; font-size: var(--t-body); text-align: left; }
+.lib-choice-btn.is-on { border-color: var(--plate); color: var(--c-chalk); font-weight: 700; }
