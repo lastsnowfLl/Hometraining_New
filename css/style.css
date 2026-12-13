@@ -511,3 +511,13 @@ textarea:focus-visible {
   opacity: 1;
   transform: translateY(0);
 }
+
+/* 홈트-19 통합(Claude): 동작 상세 '내 목표'는 운동 화면 세트 카드 모양을 빌려 쓴다.
+   v3에서 run.css가 바뀌어 그 규칙이 사라졌으므로, 동작 상세 안에서만 쓰이게 여기 둔다. */
+.lib-target .rep-card-row { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.lib-target .rep-card-val { display: inline-flex; align-items: baseline; gap: var(--s-1); }
+.lib-target .rep-card-num { font-family: var(--font-num); font-size: var(--n-target); line-height: 1; color: var(--c-chalk); font-variant-numeric: tabular-nums; }
+.lib-target .rep-card-unit { font-size: var(--t-body); color: var(--c-chalk-2); }
+.lib-target .rep-card-caption { font-size: var(--t-caption); color: var(--c-chalk-2); text-align: center; }
+.lib-target .rep-round-btn { width: var(--touch-thumb); height: var(--touch-thumb); flex-shrink: 0; border-radius: 50%; border: none; background-color: var(--plate); color: var(--plate-ink); font-size: var(--n-stat); line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.lib-target .rep-round-btn:active { opacity: 0.8; }

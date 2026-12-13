@@ -1,5 +1,5 @@
-/* 완료 화면 (#/done) — 홈트-17 Gemini
-   홈트-13(2026-12-13): css/style.css에서 옮김. tokens.css 변수만 사용. */
+/* 완료 화면 (#/done) — 홈트-17 Gemini (UI v3 "Iron & Chalk 프리미엄")
+   tokens.css 변수만 사용. 그라데이션·그림자 금지. */
 
 /* ---------------------------------------------------------------------
    3. 완료 화면 (#/done)
@@ -7,29 +7,86 @@
 .done-layout {
   display: flex;
   flex-direction: column;
+  height: 100%;
   min-height: 100%;
+  overflow: hidden;
+}
+
+.done-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: var(--s-1) var(--s-3);
+  min-height: var(--touch-min);
+  flex-shrink: 0;
+}
+
+.done-leave-btn {
+  min-height: var(--touch-min);
+  padding: 0 var(--s-1);
+  font-size: var(--t-small);
+  color: var(--c-chalk-2);
 }
 
 .done-scroll {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  padding: var(--s-5) var(--s-4) var(--s-4);
+  overflow-x: hidden;
+  padding: var(--s-2) var(--s-4) var(--s-5);
   display: flex;
   flex-direction: column;
   gap: var(--s-5);
 }
 
-.done-summary {
+/* 상단 히어로: 일차 완료(원판 색 숫자) + 루틴 이름 + 걸린 시간 */
+.done-hero {
   display: flex;
   flex-direction: column;
-  gap: var(--s-2);
-  padding-bottom: var(--s-4);
-  border-bottom: 1px solid var(--c-line);
+  gap: var(--s-3);
 }
 
-.done-heading {
+.done-day-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.done-day-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-1);
+}
+
+.done-day-num {
+  font-family: var(--font-num);
+  font-size: var(--n-stat);
+  line-height: 1;
+  color: var(--plate);
+  font-variant-numeric: tabular-nums;
+}
+
+.done-day-suffix {
   font-size: var(--t-title);
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--c-chalk);
+}
+
+.done-routine-name {
+  font-size: var(--t-h1);
+  font-weight: 700;
+  line-height: var(--lh-tight);
+  color: var(--c-chalk);
+}
+
+.done-time-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.done-time-label {
+  font-size: var(--t-caption);
   color: var(--c-chalk-2);
 }
 
@@ -38,34 +95,149 @@
   font-size: var(--n-target);
   line-height: 1;
   color: var(--c-chalk);
+  font-variant-numeric: tabular-nums;
 }
 
-.done-sets-sub {
-  font-size: var(--t-small);
+/* 요약 3칸 카드: 준비 · 본 운동 · 마무리 실제 완료 세트 수 */
+.done-stat-card {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background-color: var(--c-graphite);
+  border: var(--line-card);
+  border-radius: var(--r-card);
+  overflow: hidden;
+}
+
+.done-stat-cell {
+  padding: var(--s-4) var(--s-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  border-right: 1px solid var(--c-line);
+}
+
+.done-stat-cell:last-child {
+  border-right: none;
+}
+
+.done-stat-label {
+  font-size: var(--t-caption);
+  font-weight: 600;
   color: var(--c-chalk-2);
 }
 
+.done-stat-val {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-1);
+}
+
+.done-stat-num {
+  font-family: var(--font-num);
+  font-size: var(--n-stat);
+  line-height: 1;
+  color: var(--c-chalk);
+  font-variant-numeric: tabular-nums;
+}
+
+.done-stat-unit {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+}
+
+/* 섹션 공통 */
 .done-section {
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
-  padding-bottom: var(--s-4);
-  border-bottom: 1px solid var(--c-line);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--c-line);
 }
 
 .done-section-title {
-  font-size: var(--t-body);
+  font-size: var(--t-title);
   font-weight: 600;
   color: var(--c-chalk);
+}
+
+/* 통증 4칸 분절 버튼 좁은 폭(320px) 넘침 방지 */
+.done-layout .pain-seg-btn {
+  min-width: 0;
+  min-height: var(--touch-min);
+  padding: 0 var(--s-1);
+  white-space: nowrap;
+}
+
+/* 완료한 종목 목록 접기/펼치기 */
+.done-exercises-section {
+  padding-bottom: var(--s-2);
+}
+
+.done-exercises-toggle {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: var(--s-3) var(--s-4);
+  background-color: var(--c-graphite);
+  border: var(--line-card);
+  border-radius: var(--r-button);
+  color: var(--c-chalk);
+  font-size: var(--t-small);
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  transition: background-color var(--d-fast) var(--ease-out);
+}
+
+.done-exercises-toggle:active {
+  background-color: var(--c-steel);
+}
+
+.done-exercises-toggle-label {
+  text-align: left;
+}
+
+.done-exercises-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding-top: var(--s-2);
+}
+
+.done-exercises-list[hidden] {
+  display: none;
 }
 
 .done-ex-row {
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
+  padding: var(--s-3) var(--s-4);
+  background-color: var(--c-graphite);
+  border: var(--line-card);
+  border-radius: var(--r-button);
 }
 
 .done-ex-name {
   font-size: var(--t-small);
-  color: var(--c-chalk-2);
+  font-weight: 600;
+  color: var(--c-chalk);
+}
+
+@media (max-width: 340px) {
+  .done-scroll {
+    padding-left: var(--s-3);
+    padding-right: var(--s-3);
+  }
+
+  .done-stat-cell {
+    padding: var(--s-3) var(--s-1);
+  }
+
+  .done-stat-num {
+    font-size: var(--t-h1);
+  }
 }

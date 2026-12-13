@@ -1,23 +1,15 @@
-// 운동·휴식 화면 (홈트-13에서 views.js에서 옮김, 이후 담당: 홈트-16 Gemini)
-import { createSvgIcon, createPlateBar, createGifPlayer, createThumb, openPainSheet, openRunMenuSheet, openConfirmSheet, formatTimerShort, formatElapsed, formatRepsRange } from './components.js';
+// 운동·휴식 화면 (홈트-16 Gemini — UI v3 "Iron & Chalk 프리미엄")
+import {
+  createSvgIcon,
+  createGifPlayer,
+  openPainSheet,
+  openRunMenuSheet,
+  formatTimerShort,
+  formatElapsed,
+  formatRepsRange
+} from './components.js';
 import { formatDurationKo } from './common.js';
 import { createVideoLink } from './library.js';
-
-
-// 실행/휴식 화면용 시간형 목표 HTML (60초 이상이면 분/초 단위 분리)
-function buildTimeTargetHtml(durationSec, perSide, numClass, unitClass, prefixClass) {
-  const total = Math.max(0, Math.round(durationSec || 0));
-  const prefix = perSide ? `<span class="${prefixClass}">좌우 각</span>` : '';
-  if (total < 60) {
-    return `${prefix}<span class="${numClass}">${total}</span><span class="${unitClass}">초</span>`;
-  }
-  const m = Math.floor(total / 60);
-  const s = total % 60;
-  if (s === 0) {
-    return `${prefix}<span class="${numClass}">${m}</span><span class="${unitClass}">분</span>`;
-  }
-  return `${prefix}<span class="${numClass}">${m}</span><span class="${unitClass}">분</span><span class="${numClass}">${s}</span><span class="${unitClass}">초</span>`;
-}
 
 // 한국어 받침 여부에 따라 '과'/'와' 반환
 function withGwaWa(word) {
@@ -37,14 +29,14 @@ function shortenExerciseName(name, maxLen = 6) {
   return `${s.slice(0, maxLen).trimEnd()}…`;
 }
 
-// 슈퍼세트·서킷·휴식·자세 안내용 짧은 이름 (T18-G: shortName 우선, 없으면 name 6자 + …)
-function getSupersetDisplayName(exObj, fallbackId = '') {
+// 슈퍼세트·서킷·휴식·다음 동작용 짧은 이름 (shortName 우선, 없으면 name 6자 + …)
+function getShortDisplayName(exObj, fallbackId = '') {
   const short = String(exObj?.shortName || '').trim();
   if (short) return short;
   return shortenExerciseName(exObj?.name || fallbackId, 6);
 }
 
-// 현재 스텝의 슈퍼세트/서킷/인터벌 정보 추출 (core 변경 없음)
+// 현재 스텝의 슈퍼세트/서킷/인터벌 정보 추출
 function getSupersetContext(step, routine, exercisesById) {
   const block = routine?.blocks?.[step.blockIndex] || null;
   const blockFormat = step.blockFormat || block?.format || 'straight';
@@ -66,7 +58,7 @@ function getSupersetContext(step, routine, exercisesById) {
     list.push({
       id,
       name: exObj?.name || id,
-      displayName: getSupersetDisplayName(exObj, id),
+      displayName: getShortDisplayName(exObj, id),
       isCurrent: id === step.exerciseId
     });
   });
@@ -76,7 +68,7 @@ function getSupersetContext(step, routine, exercisesById) {
     list.push({
       id: step.exerciseId,
       name: exObj?.name || step.exerciseId,
-      displayName: getSupersetDisplayName(exObj, step.exerciseId),
+      displayName: getShortDisplayName(exObj, step.exerciseId),
       isCurrent: true
     });
   }
@@ -86,77 +78,285 @@ function getSupersetContext(step, routine, exercisesById) {
   return { isSuperset: true, kind, exercises: list, uniqueCount };
 }
 
-// 운동 화면 상단 슈퍼세트·서킷·인터벌 표시 줄 생성
-function createSupersetStrip(ctx, step) {
-  if (!ctx.isSuperset) return null;
-
-  const strip = document.createElement('div');
-  strip.className = 'superset-strip';
-
-  const curRound = step.setIndex || 1;
-  const totalRounds = step.setTotal || 1;
-
-  if (ctx.kind === 'interval') {
-    strip.textContent = `인터벌 · ${curRound}/${totalRounds}회`;
-    return strip;
-  }
-
-  const prefix = ctx.kind === 'circuit' ? '서킷 · ' : '슈퍼세트 · ';
-  const sep = ctx.kind === 'circuit' ? ' → ' : ' ↔ ';
-
-  strip.appendChild(document.createTextNode(prefix));
-  ctx.exercises.forEach((item, idx) => {
-    if (idx > 0) {
-      strip.appendChild(document.createTextNode(sep));
-    }
-    const nameSpan = document.createElement('span');
-    if (item.isCurrent) nameSpan.className = 'superset-current';
-    nameSpan.textContent = item.displayName;
-    strip.appendChild(nameSpan);
-  });
-  strip.appendChild(document.createTextNode(` · ${curRound}/${totalRounds}바퀴`));
-
-  return strip;
-}
-
-// v2.8 세트 진행 줄: 가로 칸(지난 세트·지금 세트 채움) + 'n / N 세트'
-function createSetProgress(current, total, unit) {
+// 진행 표시 1줄: 가로 세그먼트 + '슈퍼세트 2 / 4바퀴' 또는 '2 / 4 세트'
+function createRunProgressRow(step, supersetCtx) {
   const wrap = document.createElement('div');
-  wrap.className = 'set-progress';
+  wrap.className = 'run-set-progress';
+
+  const cur = step.setIndex || 1;
+  const total = Math.max(1, step.setTotal || 1);
+
   const segs = document.createElement('div');
   segs.className = 'set-progress-segs';
   segs.setAttribute('aria-hidden', 'true');
-  const n = Math.max(1, total);
-  for (let i = 1; i <= n; i++) {
+  for (let i = 1; i <= total; i++) {
     const seg = document.createElement('span');
-    seg.className = 'set-seg' + (i < current ? ' done' : i === current ? ' current' : '');
+    seg.className = 'set-seg' + (i < cur ? ' done' : i === cur ? ' current' : '');
     segs.appendChild(seg);
   }
+
   const txt = document.createElement('div');
   txt.className = 'set-progress-text';
-  txt.innerHTML = `<span class="set-progress-num">${Math.min(current, n)}</span> / ${n} ${unit}`;
+
+  let prefix = '';
+  let unit = '세트';
+  if (supersetCtx.isSuperset) {
+    if (supersetCtx.kind === 'circuit') {
+      prefix = '서킷 ';
+      unit = '바퀴';
+    } else if (supersetCtx.kind === 'interval') {
+      prefix = '인터벌 ';
+      unit = '회';
+    } else {
+      prefix = '슈퍼세트 ';
+      unit = '바퀴';
+    }
+  }
+
+  if (prefix) {
+    const prefEl = document.createElement('span');
+    prefEl.className = 'set-progress-prefix';
+    prefEl.textContent = prefix;
+    txt.appendChild(prefEl);
+  }
+
+  const numEl = document.createElement('span');
+  numEl.className = 'set-progress-num';
+  numEl.textContent = String(Math.min(cur, total));
+  txt.appendChild(numEl);
+
+  const restEl = document.createElement('span');
+  restEl.textContent = ` / ${total}${unit}`;
+  txt.appendChild(restEl);
+
   wrap.append(segs, txt);
   return wrap;
 }
 
-// PlateBar의 '세트' 단위 문구를 '바퀴'로 교체 (components.js 미수정 호환)
-function replacePlateBarUnit(plateBarEl, newUnit) {
-  if (!plateBarEl) return;
-  const countEl = plateBarEl.querySelector('.plate-bar-count');
-  if (!countEl) return;
-  const walker = document.createTreeWalker(countEl, NodeFilter.SHOW_TEXT);
-  let node;
-  while ((node = walker.nextNode())) {
-    if (node.nodeValue && node.nodeValue.includes('세트')) {
-      node.nodeValue = node.nodeValue.replace(/세트/g, newUnit);
+// restInfo 해석 (core 5.9 우선, 없으면 step/next로 폴백)
+function resolveRestInfo(state, step, next, supersetCtx) {
+  if (state.restInfo && typeof state.restInfo === 'object') {
+    return state.restInfo;
+  }
+  if (!next) {
+    return { kind: 'end', round: null, totalRounds: null };
+  }
+  const sameBlock = step.blockIndex !== undefined && next.blockIndex === step.blockIndex;
+  if (supersetCtx.isSuperset && sameBlock) {
+    if ((next.setIndex || 1) > (step.setIndex || 1)) {
+      return { kind: 'round', round: next.setIndex || 1, totalRounds: next.setTotal || step.setTotal || 1 };
+    }
+    if (next.exerciseId !== step.exerciseId) {
+      return { kind: 'switch', round: next.setIndex || 1, totalRounds: next.setTotal || step.setTotal || 1 };
     }
   }
+  if (sameBlock && next.exerciseId === step.exerciseId) {
+    return { kind: 'round', round: next.setIndex || 1, totalRounds: next.setTotal || step.setTotal || 1 };
+  }
+  return { kind: 'block', round: next.setIndex || 1, totalRounds: next.setTotal || 1 };
+}
+
+// nextPreview 해석 (core 5.9 우선, 없으면 next + exercisesById로 폴백)
+function resolveNextPreview(state, next, exercisesById) {
+  if (state.nextPreview && typeof state.nextPreview === 'object') {
+    return state.nextPreview;
+  }
+  if (!next) return null;
+  const nextEx = exercisesById?.[next.exerciseId];
+  if (!nextEx) return null;
+  const loadType = nextEx?.load?.type || 'bodyweight';
+  let weightLabel = null;
+  if (next.weightKg != null) {
+    if (loadType.includes('dumbbell')) weightLabel = '한 손';
+    else if (loadType === 'plate' || loadType === 'ball' || loadType === 'yogaball') weightLabel = '무게';
+  }
+  return {
+    exerciseId: next.exerciseId,
+    name: nextEx.name || next.exerciseId,
+    shortName: nextEx.shortName || '',
+    gifUrl: nextEx.media?.gifUrl || null,
+    posterUrl: nextEx.media?.posterUrl || null,
+    mode: next.mode,
+    reps: next.reps || null,
+    durationSec: next.durationSec || null,
+    perSide: Boolean(next.perSide),
+    weightKg: next.weightKg ?? null,
+    weightLabel
+  };
+}
+
+// 다음 운동 카드용 썸네일 (preview 객체 직접 지원)
+function createPreviewThumb(preview, className) {
+  const box = document.createElement('div');
+  box.className = className;
+  const fallbackText = (preview?.name || '운').trim().charAt(0);
+  const src = preview?.posterUrl || preview?.gifUrl;
+  if (src) {
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = preview?.name || '';
+    img.onerror = () => {
+      box.textContent = fallbackText;
+    };
+    box.appendChild(img);
+  } else {
+    box.textContent = fallbackText;
+  }
+  return box;
+}
+
+// GIF 확대 + 자세 보기 라이트박스 닫기
+function closeGifLightbox() {
+  document.getElementById('ht-gif-lightbox-modal')?.remove();
+}
+
+// GIF 누르면 확대 + 자세 안내 라이트박스 열기
+function openGifLightbox({ ex, supersetCtx, dayNum }) {
+  closeGifLightbox();
+  const root = document.getElementById('app-container') || document.body;
+
+  const modal = document.createElement('div');
+  modal.id = 'ht-gif-lightbox-modal';
+  modal.className = 'gif-modal-backdrop';
+  modal.dataset.day = String(dayNum);
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-label', `${ex?.name || '운동'} 자세 보기`);
+
+  const panel = document.createElement('div');
+  panel.className = 'gif-modal-panel';
+
+  const header = document.createElement('div');
+  header.className = 'gif-modal-header';
+
+  const titleEl = document.createElement('h2');
+  titleEl.className = 'gif-modal-title';
+  titleEl.textContent = ex?.name || '자세 보기';
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'btn-icon';
+  closeBtn.setAttribute('aria-label', '닫기');
+  closeBtn.appendChild(createSvgIcon('close'));
+  closeBtn.addEventListener('click', closeGifLightbox);
+
+  header.append(titleEl, closeBtn);
+  panel.appendChild(header);
+
+  const playerWrap = document.createElement('div');
+  playerWrap.className = 'gif-modal-player';
+  playerWrap.appendChild(
+    createGifPlayer({
+      gifUrl: ex?.media?.gifUrl,
+      posterUrl: ex?.media?.posterUrl,
+      alt: ex?.media?.alt || ex?.name,
+      exerciseName: ex?.name
+    })
+  );
+  panel.appendChild(playerWrap);
+
+  const cuesWrap = document.createElement('div');
+  cuesWrap.className = 'gif-modal-cues';
+
+  if (supersetCtx.isSuperset && supersetCtx.uniqueCount >= 2) {
+    const others = supersetCtx.exercises
+      .filter((item) => !item.isCurrent)
+      .map((item) => item.displayName);
+    if (others.length > 0) {
+      const noteEl = document.createElement('p');
+      noteEl.className = 'cue-superset-note';
+      if (others.length === 1) {
+        noteEl.textContent = `이 운동은 ${others[0]}${withGwaWa(others[0])} 번갈아 해요. 한 바퀴 = 두 운동 1세트씩.`;
+      } else {
+        const lastOther = others[others.length - 1];
+        noteEl.textContent = `이 운동은 ${others.join(', ')}${withGwaWa(lastOther)} 차례로 해요. 한 바퀴 = 각 운동 1세트씩.`;
+      }
+      cuesWrap.appendChild(noteEl);
+    }
+  }
+
+  if (ex?.phaseCues) {
+    const phases = [
+      ['시작', ex.phaseCues.start],
+      ['수축·이완', ex.phaseCues.active],
+      ['최대 범위', ex.phaseCues.peak],
+      ['복귀', ex.phaseCues.return]
+    ];
+    phases.forEach(([label, desc]) => {
+      if (!desc) return;
+      const item = document.createElement('div');
+      item.className = 'cue-item';
+      const phaseEl = document.createElement('span');
+      phaseEl.className = 'cue-phase';
+      phaseEl.textContent = label;
+      const descEl = document.createElement('span');
+      descEl.textContent = desc;
+      item.append(phaseEl, descEl);
+      cuesWrap.appendChild(item);
+    });
+  }
+
+  if (ex?.progression) {
+    const progBlock = document.createElement('div');
+    progBlock.className = 'progression-block';
+    const progTitle = document.createElement('span');
+    progTitle.className = 'progression-title';
+    progTitle.textContent = '다음 단계';
+    const progText = document.createElement('span');
+    progText.className = 'progression-text';
+    progText.textContent = ex.progression;
+    progBlock.append(progTitle, progText);
+    cuesWrap.appendChild(progBlock);
+  }
+
+  if (ex) {
+    cuesWrap.appendChild(createVideoLink(ex, 'btn-secondary btn-secondary-compact'));
+  }
+
+  panel.appendChild(cuesWrap);
+  modal.appendChild(panel);
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeGifLightbox();
+  });
+
+  const onKeyDown = (e) => {
+    if (e.key === 'Escape') {
+      closeGifLightbox();
+      document.removeEventListener('keydown', onKeyDown);
+    }
+  };
+  document.addEventListener('keydown', onKeyDown);
+
+  root.appendChild(modal);
+}
+
+// 숫자 변경 시 짧은 반응 효과 (120ms)
+function flashNumericChange(el) {
+  if (!el) return;
+  el.classList.remove('num-tick');
+  void el.offsetWidth;
+  el.classList.add('num-tick');
 }
 
 // ---------------------------------------------------------------------
 // 2. 실행 & 휴식 화면 (#/run)
 // ---------------------------------------------------------------------
-export function renderRunView(container, { core, data, session, elapsedMs, isPaused, restTotalMs, onTogglePause, onGoHome, onGoDone, onUndoSet, onRestartWorkout, onCancelWorkout }) {
+export function renderRunView(container, {
+  core,
+  data,
+  session,
+  elapsedMs,
+  isPaused,
+  restTotalMs,
+  onTogglePause,
+  onGoHome,
+  onGoDone,
+  onUndoSet,
+  onRestartWorkout,
+  onCancelWorkout
+}) {
+  closeGifLightbox();
   container.innerHTML = '';
 
   const state = session.current();
@@ -172,18 +372,25 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
   const routine = data.routines.find((r) => r.id === routineId);
   const dayNum = routine ? routine.day : 1;
   const supersetCtx = getSupersetContext(step, routine, data.exercisesById);
+  const paused = typeof session.isPaused === 'function' ? session.isPaused() : Boolean(isPaused);
+  const canBack = typeof session.canGoBack === 'function'
+    ? session.canGoBack()
+    : (typeof session.canUndo === 'function' && session.canUndo());
+  const preview = resolveNextPreview(state, next, data.exercisesById);
 
   const appRoot = document.getElementById('app-container');
   if (appRoot) appRoot.dataset.day = String(dayNum);
 
   const layout = document.createElement('div');
-  layout.className = step.mode === 'time' ? 'run-layout is-time-mode' : 'run-layout';
+  layout.className = 'run-layout'
+    + (step.mode === 'time' ? ' is-time-mode' : '')
+    + (phase === 'rest' ? ' is-rest-phase' : '');
   layout.dataset.day = String(dayNum);
 
-  // 공통 메뉴 버튼 핸들러 (B3 수정: 실행·휴식 모두 접근 가능)
+  // ⋯ 메뉴 시트 (처음부터·운동 취소는 여기서만, 기존 확인 절차 유지)
   const openMenu = () => {
     openRunMenuSheet({
-      isPaused,
+      isPaused: paused,
       canSkipStep: phase !== 'rest',
       onTogglePause,
       onSkipStep: () => {
@@ -191,163 +398,186 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
         else session.skipRest();
       },
       onFinishEarly: onGoDone,
-      canUndo: typeof session.canGoBack === 'function' ? session.canGoBack() : (typeof session.canUndo === 'function' && session.canUndo()),
+      canUndo: canBack,
       onUndo: onUndoSet,
       setCount: typeof session.completedSets === 'function' ? session.completedSets().length : 0,
       onRestart: onRestartWorkout,
       onCancel: onCancelWorkout
     });
   };
-  // v2.4.1(Claude): 화면에 늘 보이는 '이전 단계' · '운동 취소'
-  const makeUndoBtn = () => {
-    const row = document.createElement('div');
-    row.className = 'run-quick-actions';
-    const back = document.createElement('button');
-    back.type = 'button';
-    back.className = 'btn-text run-quick-back';
-    back.textContent = '← 이전 단계';
-    const canBack = typeof session.canGoBack === 'function' && session.canGoBack();
-    back.disabled = !canBack;
-    back.addEventListener('click', () => onUndoSet && onUndoSet());
-    const cancel = document.createElement('button');
-    cancel.type = 'button';
-    cancel.className = 'btn-text btn-text-warn run-quick-cancel';
-    cancel.textContent = '운동 취소';
-    cancel.addEventListener('click', () => {
-      const n = typeof session.completedSets === 'function' ? session.completedSets().length : 0;
-      openConfirmSheet({
-        title: '이 운동을 취소할까요?',
-        body: n > 0 ? `지금까지 한 ${n}세트는 기록에 남지 않아요.` : '기록 없이 홈으로 돌아갑니다.',
-        confirmLabel: '취소하고 홈으로',
-        danger: true,
-        onConfirm: () => onCancelWorkout && onCancelWorkout()
-      });
-    });
-    const restart = document.createElement('button');
-    restart.type = 'button';
-    restart.className = 'btn-text run-quick-restart';
-    restart.textContent = '처음부터';
-    restart.addEventListener('click', () => {
-      const n = typeof session.completedSets === 'function' ? session.completedSets().length : 0;
-      openConfirmSheet({
-        title: '처음부터 다시 할까요?',
-        body: n > 0 ? `지금까지 한 ${n}세트는 기록에 남지 않고, 이 루틴을 처음부터 시작합니다.` : '이 루틴을 처음부터 시작합니다.',
-        confirmLabel: '처음부터 다시',
-        danger: true,
-        onConfirm: () => onRestartWorkout && onRestartWorkout()
-      });
-    });
-    row.append(back, restart, cancel);
-    return row;
+
+  // 공통 '← 이전 단계' 작은 글자 버튼 (처음부터·운동 취소는 노출 금지)
+  const createPrevStepButton = () => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn-text run-prev-btn';
+    btn.textContent = '← 이전 단계';
+    btn.disabled = !canBack;
+    btn.addEventListener('click', () => onUndoSet && onUndoSet());
+    return btn;
   };
 
-  // [휴식 상태]
+  // 일시정지 상태 배지 (session.isPaused() 기반, 홈→이어하기 후에도 일치)
+  const createPausedPill = () => {
+    const pill = document.createElement('button');
+    pill.type = 'button';
+    pill.className = 'run-paused-pill';
+    pill.textContent = '일시정지됨 · 탭하여 재개';
+    pill.addEventListener('click', () => onTogglePause && onTogglePause());
+    return pill;
+  };
+
+  // ===================================================================
+  // [휴식 상태: phase === 'rest']
+  // ===================================================================
   if (phase === 'rest') {
+    const restInfo = resolveRestInfo(state, step, next, supersetCtx);
+
     const topbar = document.createElement('div');
     topbar.className = 'run-topbar';
 
     const left = document.createElement('div');
     left.className = 'run-topbar-left';
-    const restTitle = document.createElement('span');
-    restTitle.className = 'run-topbar-title';
-    restTitle.textContent = routine ? routine.name : '휴식';
-    left.appendChild(restTitle);
+
+    const homeBtn = document.createElement('button');
+    homeBtn.type = 'button';
+    homeBtn.className = 'btn-icon';
+    homeBtn.setAttribute('aria-label', '홈으로');
+    homeBtn.appendChild(createSvgIcon('back'));
+    homeBtn.addEventListener('click', onGoHome);
+
+    const routineTitle = document.createElement('span');
+    routineTitle.className = 'run-topbar-title';
+    routineTitle.textContent = routine ? routine.name : '휴식';
+
+    left.append(homeBtn, routineTitle);
 
     const right = document.createElement('div');
     right.className = 'run-topbar-right';
-    const curName = document.createElement('span');
-    curName.className = 'rest-next-caption';
-    curName.textContent = ex ? ex.name : '';
+
+    const elapsedEl = document.createElement('span');
+    elapsedEl.id = 'run-elapsed-text';
+    elapsedEl.className = 'run-elapsed';
+    elapsedEl.textContent = formatElapsed(elapsedMs);
+
     const menuBtn = document.createElement('button');
     menuBtn.type = 'button';
     menuBtn.className = 'btn-icon';
     menuBtn.setAttribute('aria-label', '운동 메뉴');
     menuBtn.appendChild(createSvgIcon('menu'));
     menuBtn.addEventListener('click', openMenu);
-    right.append(curName, menuBtn);
 
+    right.append(elapsedEl, menuBtn);
     topbar.append(left, right);
 
     const body = document.createElement('div');
     body.className = 'rest-body';
 
-    // 상단 PlateBar (현재 종목의 완료된 세트 수)
-    body.appendChild(
-      createPlateBar({
-        completed: step.setIndex,
-        total: step.setTotal,
-        showCurrent: false,
-        showCount: false,
-        animateLast: true
-      })
-    );
+    // 상단 보조 줄: 이전 단계 + 일시정지 배지
+    const topSub = document.createElement('div');
+    topSub.className = 'rest-sub-row';
+    topSub.appendChild(createPrevStepButton());
+    if (paused) topSub.appendChild(createPausedPill());
+    body.appendChild(topSub);
 
-    // 왼쪽 정렬 큰 카운트다운 (112px)
+    // 휴식 종류 큰 제목 (restInfo.kind)
+    if (restInfo.kind !== 'end') {
+      const kindGroup = document.createElement('div');
+      kindGroup.className = 'rest-kind-group';
+
+      const kindTitle = document.createElement('h1');
+      kindTitle.className = 'rest-kind-title';
+      if (restInfo.kind === 'switch') {
+        kindTitle.textContent = '동작 전환';
+      } else if (restInfo.kind === 'round') {
+        kindTitle.textContent = '라운드 휴식';
+      } else {
+        kindTitle.textContent = '다음 운동 준비';
+      }
+      kindGroup.appendChild(kindTitle);
+
+      if (restInfo.kind === 'round' && restInfo.totalRounds) {
+        const doneRounds = Math.max(1, restInfo.round ? restInfo.round - 1 : (step.setIndex || 1));
+        const roundSub = document.createElement('p');
+        roundSub.className = 'rest-round-sub';
+        roundSub.textContent = `${doneRounds}바퀴 완료 / 총 ${restInfo.totalRounds}바퀴`;
+        kindGroup.appendChild(roundSub);
+      }
+
+      body.appendChild(kindGroup);
+    }
+
+    // 큰 카운트다운 (--n-timer 128px) + 아래 얇은 진행 막대(원판 색)
+    const timerBlock = document.createElement('div');
+    timerBlock.className = 'rest-timer-block';
+
     const timerEl = document.createElement('div');
     timerEl.id = 'live-timer-text';
-    timerEl.className = 'rest-timer-num';
+    timerEl.className = paused ? 'rest-timer-num is-paused' : 'rest-timer-num';
     timerEl.textContent = formatTimerShort(remainingMs);
-    body.appendChild(timerEl);
+    timerBlock.appendChild(timerEl);
 
-    // 짧은 안내 문구 (T17-G: 슈퍼세트 짝 전환 · 다음 바퀴 시작 표시)
-    const guide = document.createElement('p');
-    guide.className = 'rest-guide-text';
-    const isSameBlockNext = Boolean(
-      supersetCtx.isSuperset &&
-      next &&
-      step.blockIndex !== undefined &&
-      next.blockIndex === step.blockIndex
-    );
-    if (isSameBlockNext) {
-      if ((next.setIndex || 1) > (step.setIndex || 1)) {
-        guide.textContent = `${next.setIndex}바퀴째 시작`;
-      } else if (next.exerciseId !== step.exerciseId) {
-        guide.textContent = '짝 운동으로 넘어가요';
-      } else {
-        guide.textContent = '다음 세트를 준비하며 숨을 고르세요.';
-      }
-    } else {
-      guide.textContent = next && next.exerciseId !== step.exerciseId
-        ? '다음 종목을 준비하며 숨을 고르세요.'
-        : '다음 세트를 준비하며 숨을 고르세요.';
-    }
-    body.appendChild(guide);
-    const undoRest = makeUndoBtn();
-    if (undoRest) body.appendChild(undoRest);
+    const barTrack = document.createElement('div');
+    barTrack.className = 'rest-progress-track';
+    const barFill = document.createElement('div');
+    barFill.id = 'rest-progress-fill';
+    barFill.className = 'rest-progress-fill';
+    const ratio = restTotalMs > 0 ? Math.max(0, Math.min(100, (remainingMs / restTotalMs) * 100)) : 0;
+    barFill.style.width = `${ratio}%`;
+    barTrack.appendChild(barFill);
+    timerBlock.appendChild(barTrack);
 
-    // 다음 종목 썸네일 미리보기
-    if (next && data.exercisesById[next.exerciseId]) {
-      const nextEx = data.exercisesById[next.exerciseId];
-      const nextBox = document.createElement('div');
-      nextBox.className = 'rest-next-box';
-      nextBox.appendChild(createThumb(nextEx, 'rest-next-thumb'));
+    body.appendChild(timerBlock);
+
+    // 다음 운동 카드 (nextPreview 기반: 썸네일·이름·'한 손 7kg'·'10–12회')
+    if (preview) {
+      const nextCard = document.createElement('section');
+      nextCard.className = 'rest-next-card';
+      nextCard.setAttribute('aria-label', '다음 운동');
+
+      nextCard.appendChild(createPreviewThumb(preview, 'rest-next-thumb'));
 
       const nextInfo = document.createElement('div');
       nextInfo.className = 'rest-next-info';
 
       const cap = document.createElement('span');
       cap.className = 'rest-next-caption';
-      cap.textContent = '다음';
+      cap.textContent = '다음 운동';
 
       const nm = document.createElement('span');
       nm.className = 'rest-next-name';
-      nm.textContent = isSameBlockNext ? getSupersetDisplayName(nextEx, next.exerciseId) : nextEx.name;
+      nm.textContent = preview.name;
 
-      const tgt = document.createElement('div');
-      tgt.className = 'rest-next-target';
-      if (next.mode === 'time') {
-        tgt.innerHTML = buildTimeTargetHtml(next.durationSec, next.perSide, 'rest-next-target-num', 'stepper-unit', 'stepper-unit');
-      } else {
-        const repsStr = formatRepsRange(next.reps);
-        tgt.innerHTML = `<span class="rest-next-target-num">${repsStr}</span><span class="stepper-unit">회</span>`;
+      const metaRow = document.createElement('div');
+      metaRow.className = 'rest-next-meta';
+
+      // 5.9 규칙: weightKg가 null이면 숫자와 라벨을 함께 숨김
+      if (preview.weightKg != null) {
+        const weightBadge = document.createElement('span');
+        weightBadge.className = 'rest-next-weight';
+        weightBadge.textContent = preview.weightLabel
+          ? `${preview.weightLabel} ${preview.weightKg}kg`
+          : `${preview.weightKg}kg`;
+        metaRow.appendChild(weightBadge);
       }
 
-      nextInfo.append(cap, nm, tgt);
-      nextBox.appendChild(nextInfo);
-      body.appendChild(nextBox);
+      const targetBadge = document.createElement('span');
+      targetBadge.className = 'rest-next-target';
+      if (preview.mode === 'time') {
+        const dur = formatDurationKo(preview.durationSec || 30);
+        targetBadge.textContent = preview.perSide ? `좌우 각 ${dur}` : dur;
+      } else {
+        const repsStr = formatRepsRange(preview.reps);
+        targetBadge.textContent = preview.perSide ? `${repsStr}회 · 좌우 각각` : `${repsStr}회`;
+      }
+      metaRow.appendChild(targetBadge);
+
+      nextInfo.append(cap, nm, metaRow);
+      nextCard.appendChild(nextInfo);
+      body.appendChild(nextCard);
     }
 
-    // [+15초] [건너뛰기]
+    // 하단 엄지 영역: [+15초](보조) · [바로 넘어가기](주) 64px
     const sticky = document.createElement('div');
     sticky.className = 'sticky-bottom-bar';
 
@@ -356,35 +586,27 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
 
     const addBtn = document.createElement('button');
     addBtn.type = 'button';
-    addBtn.className = 'btn-secondary';
+    addBtn.className = 'btn-secondary rest-btn-add';
     addBtn.textContent = '+15초';
     addBtn.addEventListener('click', () => session.addRest(15));
 
     const skipBtn = document.createElement('button');
     skipBtn.type = 'button';
-    skipBtn.className = 'btn-secondary';
-    skipBtn.textContent = '건너뛰기';
+    skipBtn.className = 'btn-primary rest-btn-skip';
+    skipBtn.textContent = '바로 넘어가기';
     skipBtn.addEventListener('click', () => session.skipRest());
 
     actions.append(addBtn, skipBtn);
     sticky.appendChild(actions);
 
-    // 맨 아래 남은 시간 막대
-    const barTrack = document.createElement('div');
-    barTrack.className = 'rest-bottom-bar';
-    const barFill = document.createElement('div');
-    barFill.id = 'rest-progress-fill';
-    barFill.className = 'rest-bottom-fill';
-    const ratio = restTotalMs > 0 ? Math.max(0, Math.min(100, (remainingMs / restTotalMs) * 100)) : 0;
-    barFill.style.width = `${ratio}%`;
-    barTrack.appendChild(barFill);
-
-    layout.append(topbar, body, sticky, barTrack);
+    layout.append(topbar, body, sticky);
     container.appendChild(layout);
     return;
   }
 
-  // [운동 실행 상태: ready 또는 work]
+  // ===================================================================
+  // [운동 실행 상태: phase === 'ready' 또는 'work']
+  // ===================================================================
   const topbar = document.createElement('div');
   topbar.className = 'run-topbar';
 
@@ -422,7 +644,7 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
   right.append(elapsedEl, menuBtn);
   topbar.append(left, right);
 
-  // 2px 진행바
+  // 2px 전체 루틴 진행바
   const progressTrack = document.createElement('div');
   progressTrack.className = 'run-progress-track';
   const progressFill = document.createElement('div');
@@ -434,66 +656,108 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
   const body = document.createElement('div');
   body.className = 'run-body';
 
-  // GIF 라이트박스
-  body.appendChild(
-    createGifPlayer({
-      gifUrl: ex?.media?.gifUrl,
-      posterUrl: ex?.media?.posterUrl,
-      alt: ex?.media?.alt || ex?.name,
-      exerciseName: ex?.name
-    })
-  );
+  // 1) GIF 라이트박스 (최대 --gif-max-h 34vh, 원본 비율, 누르면 확대+자세 보기)
+  const gifWrap = document.createElement('div');
+  gifWrap.className = 'run-gif-stage';
 
-  // 종목명 (T17-G: superset이면 종목 이름 바로 위에 짝·바퀴 한 줄 표시)
-  const titleGroup = document.createElement('div');
-  titleGroup.className = 'exercise-header-group';
+  const gifPlayer = createGifPlayer({
+    gifUrl: ex?.media?.gifUrl,
+    posterUrl: ex?.media?.posterUrl,
+    alt: ex?.media?.alt || ex?.name,
+    exerciseName: ex?.name
+  });
+  gifPlayer.setAttribute('aria-label', `${ex?.name || '운동'} 자세 크게 보기`);
 
-  const supersetStrip = createSupersetStrip(supersetCtx, step);
-  if (supersetStrip) {
-    titleGroup.appendChild(supersetStrip);
-  }
+  // 캡처 단계에서 클릭·키보드 가로채기 → 확대 라이트박스 열기
+  const handleOpenLightbox = (e) => {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    openGifLightbox({ ex, supersetCtx, dayNum });
+  };
+  gifPlayer.addEventListener('click', handleOpenLightbox, true);
+  gifPlayer.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      handleOpenLightbox(e);
+    }
+  }, true);
 
+  gifWrap.appendChild(gifPlayer);
+  body.appendChild(gifWrap);
+
+  // 2) 이름 위 작은 '← 이전 단계' 버튼 + (일시정지 시 배지)
+  const headerGroup = document.createElement('div');
+  headerGroup.className = 'exercise-header-group';
+
+  const prevRow = document.createElement('div');
+  prevRow.className = 'run-prev-row';
+  prevRow.appendChild(createPrevStepButton());
+  if (paused) prevRow.appendChild(createPausedPill());
+  headerGroup.appendChild(prevRow);
+
+  // 3) 이름 (2줄까지) + '통증' 칩 (48px 높이)
   const titleRow = document.createElement('div');
   titleRow.className = 'exercise-title-row';
+
+  const titleMain = document.createElement('div');
+  titleMain.className = 'exercise-title-main';
+
   const exTitle = document.createElement('h1');
   exTitle.className = 'exercise-title';
   exTitle.textContent = ex ? ex.name : step.exerciseId;
-  titleRow.appendChild(exTitle);
+  titleMain.appendChild(exTitle);
 
   if (step.label) {
     const badge = document.createElement('span');
     badge.className = 'exercise-label-badge';
     badge.textContent = step.label;
-    titleRow.appendChild(badge);
+    titleMain.appendChild(badge);
   }
-  titleGroup.appendChild(titleRow);
-  titleGroup.appendChild(makeUndoBtn());
-  body.appendChild(titleGroup);
 
-  // v2.8 세트 표시 정리(Canva 시안): 세트 진행 줄 1개 + 횟수 카드 1개(숫자 한 번만)
-  const setUnit = supersetCtx.isSuperset ? '바퀴' : '세트';
-  body.appendChild(createSetProgress(step.setIndex || 1, step.setTotal || 1, setUnit));
+  const painChip = document.createElement('button');
+  painChip.type = 'button';
+  painChip.className = 'pain-chip';
+  painChip.textContent = '통증';
+  painChip.setAttribute('aria-label', '통증 대처 및 대체 동작 보기');
+  painChip.addEventListener('click', () => {
+    openPainSheet({
+      exercise: ex,
+      exercisesById: data.exercisesById,
+      onSwap: (altId) => session.swapExercise(altId)
+    });
+  });
 
+  titleRow.append(titleMain, painChip);
+  headerGroup.appendChild(titleRow);
+  body.appendChild(headerGroup);
+
+  // 4) 진행 표시 한 번만 ('슈퍼세트 2 / 4바퀴' 또는 '2 / 4 세트')
+  body.appendChild(createRunProgressRow(step, supersetCtx));
+
+  // 5) 세트 카드 하나 (횟수형 / 시간형 통합 카드)
   let curWeight = null;
   let curReps = step.reps ? step.reps[1] : 12;
 
-  if (step.mode === 'time') {
-    const timeBlock = document.createElement('div');
-    timeBlock.className = 'work-timer-block';
+  const setCard = document.createElement('section');
+  setCard.className = 'set-card';
 
+  if (step.mode === 'time') {
     const totalSec = step.perSide ? (step.durationSec || 30) * 2 : (step.durationSec || 30);
     const displayMs = phase === 'work' ? remainingMs : totalSec * 1000;
 
+    const timerRow = document.createElement('div');
+    timerRow.className = 'set-card-timer-row';
+
     const timerEl = document.createElement('div');
     timerEl.id = 'live-timer-text';
-    timerEl.className = 'work-timer-num';
+    timerEl.className = paused ? 'set-card-time-num is-paused' : 'set-card-time-num';
     timerEl.textContent = formatTimerShort(displayMs);
-    timeBlock.appendChild(timerEl);
+    timerRow.appendChild(timerEl);
+    setCard.appendChild(timerRow);
 
     const cap = document.createElement('div');
-    cap.className = 'rep-card-caption';
+    cap.className = 'set-card-caption';
     cap.textContent = `목표 ${step.perSide ? '좌우 각 ' : ''}${formatDurationKo(step.durationSec || 30)}`;
-    timeBlock.appendChild(cap);
+    setCard.appendChild(cap);
 
     if (step.perSide && phase === 'work') {
       const halfMs = (step.durationSec || 0) * 1000;
@@ -509,161 +773,136 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
       switchBanner.setAttribute('aria-live', 'assertive');
       switchBanner.textContent = '반대쪽으로 바꾸세요';
 
-      timeBlock.append(sideLabel, switchBanner);
+      setCard.append(sideLabel, switchBanner);
     }
-
-    body.appendChild(timeBlock);
   } else {
     const loadType = ex?.load?.type || 'bodyweight';
     const isDumbbell = loadType.includes('dumbbell');
     const isPlate = loadType === 'plate';
+    const isBall = loadType === 'ball' || loadType === 'yogaball';
     const weightSteps = isDumbbell ? [5, 7, 10] : isPlate ? [5, 10, 20] : [];
 
     if (weightSteps.length > 0) {
       curWeight = weightSteps.includes(step.weightKg) ? step.weightKg : weightSteps[0];
+    } else if (isBall && step.weightKg != null) {
+      curWeight = step.weightKg;
     }
 
-    const card = document.createElement('div');
-    card.className = 'rep-card';
-
-    const row = document.createElement('div');
-    row.className = 'rep-card-row';
-    const mkBtn = (label, text, fn) => {
+    const mkRoundBtn = (label, text, cls, fn) => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'rep-round-btn';
+      b.className = cls;
       b.setAttribute('aria-label', label);
       b.textContent = text;
       b.addEventListener('click', fn);
       return b;
     };
-    const val = document.createElement('div');
-    val.className = 'rep-card-val';
-    val.innerHTML = '<span class="rep-card-num"></span><span class="rep-card-unit">회</span>';
-    const numEl = val.querySelector('.rep-card-num');
+
+    // 위 줄: 횟수(--n-reps 88px) ± 64px 원 버튼
+    const repsRow = document.createElement('div');
+    repsRow.className = 'set-card-reps-row';
+
+    const valWrap = document.createElement('div');
+    valWrap.className = 'set-card-reps-val';
+
+    const numEl = document.createElement('span');
+    numEl.className = 'set-card-reps-num';
     numEl.textContent = String(curReps);
-    row.append(
-      mkBtn('횟수 줄이기', '−', () => { curReps = Math.max(1, curReps - 1); numEl.textContent = String(curReps); }),
-      val,
-      mkBtn('횟수 늘리기', '+', () => { curReps += 1; numEl.textContent = String(curReps); })
-    );
-    card.appendChild(row);
+
+    const unitEl = document.createElement('span');
+    unitEl.className = 'set-card-reps-unit';
+    unitEl.textContent = '회';
+
+    valWrap.append(numEl, unitEl);
+
+    const repsDecBtn = mkRoundBtn('횟수 줄이기', '−', 'set-round-btn', () => {
+      if (curReps <= 1) return;
+      curReps -= 1;
+      numEl.textContent = String(curReps);
+      repsDecBtn.disabled = curReps <= 1;
+      flashNumericChange(numEl);
+    });
+    repsDecBtn.disabled = curReps <= 1;
+
+    const repsIncBtn = mkRoundBtn('횟수 늘리기', '+', 'set-round-btn', () => {
+      curReps += 1;
+      numEl.textContent = String(curReps);
+      repsDecBtn.disabled = curReps <= 1;
+      flashNumericChange(numEl);
+    });
+
+    repsRow.append(repsDecBtn, valWrap, repsIncBtn);
+    setCard.appendChild(repsRow);
 
     const cap = document.createElement('div');
-    cap.className = 'rep-card-caption';
+    cap.className = 'set-card-caption';
     cap.textContent = `목표 ${formatRepsRange(step.reps)}회${step.perSide ? ' · 좌우 각각' : ''}`;
-    card.appendChild(cap);
+    setCard.appendChild(cap);
 
-    if (weightSteps.length > 0 && curWeight !== null) {
+    // 아래 줄: 무게(--n-weight 40px) ±, 앞 라벨 '한 손'/'무게' (밴드·맨몸·무게 없음은 숨김)
+    if (curWeight !== null) {
       const wRow = document.createElement('div');
-      wRow.className = 'rep-card-weight';
-      const wVal = document.createElement('span');
-      wVal.className = 'rep-card-weight-val';
-      const setW = () => { wVal.textContent = `${curWeight}kg`; };
-      setW();
-      const cycle = (dir) => {
-        const idx = weightSteps.indexOf(curWeight);
-        // 홈트-12(B5): 끝에서 멈춘다(10kg에서 +를 눌러도 5kg으로 돌아가지 않음)
-        curWeight = weightSteps[Math.max(0, Math.min(weightSteps.length - 1, idx + dir))];
-        setW();
-        wDec.disabled = curWeight === weightSteps[0];
-        wInc.disabled = curWeight === weightSteps[weightSteps.length - 1];
-      };
-      const wDec = mkBtn('무게 줄이기', '−', () => cycle(-1));
-      const wInc = mkBtn('무게 늘리기', '+', () => cycle(1));
-      wDec.classList.add('rep-round-btn-sm');
-      wDec.disabled = curWeight === weightSteps[0];
-      wInc.disabled = curWeight === weightSteps[weightSteps.length - 1];
-      wInc.classList.add('rep-round-btn-sm');
+      wRow.className = 'set-card-weight-row';
+
       const wLabel = document.createElement('span');
-      wLabel.className = 'rep-card-weight-label';
-      wLabel.textContent = '무게';
-      wRow.append(wLabel, wDec, wVal, wInc);
-      card.appendChild(wRow);
-    }
+      wLabel.className = 'set-card-weight-label';
+      wLabel.textContent = isDumbbell ? '한 손' : '무게';
 
-    body.appendChild(card);
-  }
+      const wValWrap = document.createElement('div');
+      wValWrap.className = 'set-card-weight-val';
 
-  // 자세 보기 · 통증 있음 줄
-  const utilRow = document.createElement('div');
-  utilRow.className = 'utility-row';
+      const wNum = document.createElement('span');
+      wNum.className = 'set-card-weight-num';
+      wNum.textContent = String(curWeight);
 
-  const cuesPanel = document.createElement('div');
-  cuesPanel.className = 'cues-panel';
-  if (supersetCtx.isSuperset && supersetCtx.uniqueCount >= 2) {
-    const others = supersetCtx.exercises
-      .filter((item) => !item.isCurrent)
-      .map((item) => item.displayName);
-    if (others.length > 0) {
-      const noteEl = document.createElement('p');
-      noteEl.className = 'cue-superset-note';
-      if (others.length === 1) {
-        noteEl.textContent = `이 운동은 ${others[0]}${withGwaWa(others[0])} 번갈아 해요. 한 바퀴 = 두 운동 1세트씩.`;
+      const wUnit = document.createElement('span');
+      wUnit.className = 'set-card-weight-unit';
+      wUnit.textContent = 'kg';
+
+      wValWrap.append(wNum, wUnit);
+
+      if (weightSteps.length > 0) {
+        const wControls = document.createElement('div');
+        wControls.className = 'set-card-weight-controls';
+
+        const updateWeight = (dir) => {
+          const idx = weightSteps.indexOf(curWeight);
+          const nextIdx = Math.max(0, Math.min(weightSteps.length - 1, idx + dir));
+          if (nextIdx === idx) return;
+          curWeight = weightSteps[nextIdx];
+          wNum.textContent = String(curWeight);
+          wDecBtn.disabled = curWeight === weightSteps[0];
+          wIncBtn.disabled = curWeight === weightSteps[weightSteps.length - 1];
+          flashNumericChange(wNum);
+        };
+
+        const wDecBtn = mkRoundBtn('무게 줄이기', '−', 'set-round-btn set-round-btn-sm', () => updateWeight(-1));
+        const wIncBtn = mkRoundBtn('무게 늘리기', '+', 'set-round-btn set-round-btn-sm', () => updateWeight(1));
+        wDecBtn.disabled = curWeight === weightSteps[0];
+        wIncBtn.disabled = curWeight === weightSteps[weightSteps.length - 1];
+
+        wControls.append(wDecBtn, wValWrap, wIncBtn);
+        wRow.append(wLabel, wControls);
       } else {
-        const lastOther = others[others.length - 1];
-        noteEl.textContent = `이 운동은 ${others.join(', ')}${withGwaWa(lastOther)} 차례로 해요. 한 바퀴 = 각 운동 1세트씩.`;
+        wRow.append(wLabel, wValWrap);
       }
-      cuesPanel.appendChild(noteEl);
+
+      setCard.appendChild(wRow);
     }
   }
-  if (ex?.phaseCues) {
-    cuesPanel.insertAdjacentHTML(
-      'beforeend',
-      `
-      <div class="cue-item"><span class="cue-phase">시작</span><span>${ex.phaseCues.start}</span></div>
-      <div class="cue-item"><span class="cue-phase">수축·이완</span><span>${ex.phaseCues.active}</span></div>
-      <div class="cue-item"><span class="cue-phase">최대 범위</span><span>${ex.phaseCues.peak}</span></div>
-      <div class="cue-item"><span class="cue-phase">복귀</span><span>${ex.phaseCues.return}</span></div>
-    `
-    );
-  }
-  if (ex?.progression) {
-    const progBlock = document.createElement('div');
-    progBlock.className = 'progression-block';
-    const progTitle = document.createElement('span');
-    progTitle.className = 'progression-title';
-    progTitle.textContent = '다음 단계';
-    const progText = document.createElement('span');
-    progText.className = 'progression-text';
-    progText.textContent = ex.progression;
-    progBlock.append(progTitle, progText);
-    cuesPanel.appendChild(progBlock);
+
+  body.appendChild(setCard);
+
+  // 6) 다음 동작 한 줄: '다음 · 엎드려 로우' (shortName 우선)
+  if (preview) {
+    const nextLine = document.createElement('div');
+    nextLine.className = 'run-next-line';
+    const nextDisplay = getShortDisplayName(preview, preview.exerciseId);
+    nextLine.textContent = `다음 · ${nextDisplay}`;
+    body.appendChild(nextLine);
   }
 
-  // v2.6: 자세 보기 안에 참고 영상 링크(새 창, 운동 진행에는 영향 없음)
-  if (ex) cuesPanel.appendChild(createVideoLink(ex, 'btn-secondary btn-secondary-compact'));
-
-  const cueBtn = document.createElement('button');
-  cueBtn.type = 'button';
-  cueBtn.className = 'btn-text';
-  const cueText = document.createElement('span');
-  cueText.textContent = '자세 보기';
-  let cueIcon = createSvgIcon('chevron-down');
-  cueBtn.append(cueText, cueIcon);
-  cueBtn.addEventListener('click', () => {
-    const isOpen = cuesPanel.classList.toggle('open');
-    const nextIcon = createSvgIcon(isOpen ? 'chevron-up' : 'chevron-down');
-    cueBtn.replaceChild(nextIcon, cueIcon);
-    cueIcon = nextIcon;
-  });
-
-  const painBtn = document.createElement('button');
-  painBtn.type = 'button';
-  painBtn.className = 'btn-text btn-text-warn';
-  painBtn.textContent = '통증 있음';
-  painBtn.addEventListener('click', () => {
-    openPainSheet({
-      exercise: ex,
-      exercisesById: data.exercisesById,
-      onSwap: (altId) => session.swapExercise(altId)
-    });
-  });
-
-  utilRow.append(cueBtn, painBtn);
-  body.append(utilRow, cuesPanel);
-
-  // 하단 고정 주 버튼
+  // 하단 고정 주 버튼 (엄지 영역 64px)
   const sticky = document.createElement('div');
   sticky.className = 'sticky-bottom-bar';
 

@@ -1,5 +1,12 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-13 — 홈트-15~18 Gemini 화면 v3 통합 (홈트-19 Claude)
+- 납품 4개 ZIP(홈트-15 홈은 07:41 마지막 판)을 각자 맡은 파일만 바뀐 것 확인 후 반영: home.js/css, run.js/css, done.js/css, history·library·goals·insights.js + history·progress.css. index.html·app.js·core 변경 없음. confirm/alert 없음, 토큰 밖 색 없음, innerHTML에 템플릿 값 없음.
+- 통합 중 고침(Claude 파일): 동작 상세 '내 목표'가 운동 화면 세트 카드 규칙(rep-card-*·rep-round-btn)을 빌려 쓰는데 v3 run.css에서 사라져 버튼이 깨짐 → style.css 끝에 .lib-target 안에서만 쓰는 규칙 추가. sw ht2-14.
+- 확인: validate 통과, test 40. Playwright 1~7일 390 + 1·3·7일 320·360·430 끝까지 오류 0·가로 넘침 0. 운동·휴식·시간형 화면은 320×700에서도 세로 스크롤 없음. 기록 있는 홈: 다음 차례(하체 A)·주간 줄(월1·수2·토1, 이번 주 3/7) 맞음. B3 data-day·B4 배너·B6 '재개' 유지. 완료 저장 → 기록 1건(세트·메모·통증) 후 홈 '하체 A 시작'. 인바디 시트 입력 6칸, 기록 내보내기 파일 받기 정상.
+- 알려진 기존 문제(v3 전부터): 이어하기 후 걸린 시간 표시가 0부터 다시 셈. 시트가 열린 채 주소가 바뀌면 시트가 남음.
+- 남음: PR → 사용자 'main 병합 승인' → 배포·실제 주소 확인.
+
 ## 2026-12-13 — 홈트-13 화면별 파일 나누기·v3 토큰 (Claude) + 홈트-14 core 통합 (ChatGPT 납품)
 - 홈트-13: js/ui/views.js(1,928줄)를 home·run·done·history·calendar.js와 공통 날짜 함수 common.js로 옮김(views.js는 다시 내보내기만, app.js 수정 없음). css/style.css는 공통만 남기고 css/screens/home·run·done·history·progress.css로 옮김(원래 순서 유지, index.html 링크 5줄). sw ht2-13(캐시 목록에 새 파일 11개).
 - 확인(나누기): 나누기 전 커밋을 다른 포트로 띄워 22개 화면 상태(홈·펼침·운동 6단계·메뉴·완료·7일차 시간형·취소 시트·기록·달력·동작 목록·상세 3탭·벽 스쿼트·목표)의 모든 요소 계산된 스타일을 비교 → 390×844·320×700 모두 차이 0. 줄 단위로도 빠진 CSS 0.

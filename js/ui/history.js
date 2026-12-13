@@ -1,4 +1,4 @@
-// 기록 화면 (홈트-13에서 views.js에서 옮김, 이후 담당: 홈트-18 Gemini)
+// 기록 화면 (홈트-18 Gemini — UI v3 "Iron & Chalk 프리미엄")
 import { openConfirmSheet } from './components.js';
 import { toKstDateString } from './common.js';
 import { createMuscleRadar } from './insights.js';
@@ -6,13 +6,20 @@ import { createMuscleRadar } from './insights.js';
 // ---------------------------------------------------------------------
 // 4. 기록 화면 (#/history)
 // ---------------------------------------------------------------------
-export function renderHistoryView(container, { core, data, focusRecordId = null, onStartFirst, onResetAll }) {
+export function renderHistoryView(container, {
+  core,
+  data,
+  focusRecordId = null,
+  onStartFirst,
+  onResetAll,
+  initialStatus = ''
+}) {
   container.innerHTML = '';
 
   const layout = document.createElement('div');
   layout.className = 'history-layout';
 
-  // 상단 헤더 + 백업 버튼
+  // 상단 헤더 + 백업·초기화 버튼 (기존 위치 유지)
   const header = document.createElement('header');
   header.className = 'history-header';
 
@@ -25,29 +32,33 @@ export function renderHistoryView(container, { core, data, focusRecordId = null,
 
   const statusBox = document.createElement('div');
   statusBox.className = 'status-message';
-  statusBox.style.display = 'none';
+  statusBox.setAttribute('role', 'status');
+  statusBox.setAttribute('aria-live', 'polite');
+  statusBox.style.display = initialStatus ? 'block' : 'none';
+  if (initialStatus) statusBox.textContent = initialStatus;
 
   const showStatus = (msg) => {
     statusBox.textContent = msg;
     statusBox.style.display = 'block';
   };
 
-  // v2.4.1(Claude): 초기화 — 기록 화면 위쪽에 늘 보임, 두 번 확인
+  // 초기화: 두 단계 확인 시트 유지 + UI v3 안내 문구 반영
   const resetBtn = document.createElement('button');
   resetBtn.type = 'button';
   resetBtn.className = 'btn-secondary-compact history-reset-btn';
   resetBtn.textContent = '초기화';
   resetBtn.addEventListener('click', () => {
-    const n = (core.getRecords() || []).length;
     openConfirmSheet({
-      title: '모든 기록을 지울까요?',
-      body: `운동 기록 ${n}개와 진행 중인 운동이 모두 지워지고 되돌릴 수 없어요. 필요하면 먼저 '내보내기'로 백업하세요.`,
+      title: '운동 기록을 초기화할까요?',
+      body: '운동 기록과 진행 중인 운동이 지워집니다. 인바디와 개인 목표는 유지됩니다.',
       confirmLabel: '다음',
+      cancelLabel: '취소',
       danger: true,
       onConfirm: () => openConfirmSheet({
         title: '정말 초기화할까요?',
-        body: '마지막 확인입니다. 소리·진동 설정은 남습니다.',
+        body: '운동 기록과 진행 중인 운동이 지워집니다. 인바디와 개인 목표는 유지됩니다.',
         confirmLabel: '모두 지우기',
+        cancelLabel: '취소',
         danger: true,
         onConfirm: () => onResetAll && onResetAll()
       })
@@ -67,6 +78,7 @@ export function renderHistoryView(container, { core, data, focusRecordId = null,
     a.download = `ht-backup-${today}.json`;
     a.click();
     URL.revokeObjectURL(url);
+    showStatus('백업 파일을 저장했어요.');
   });
 
   const fileInput = document.createElement('input');
@@ -78,8 +90,13 @@ export function renderHistoryView(container, { core, data, focusRecordId = null,
     if (!file) return;
     try {
       const res = await core.importBackup(file);
-      renderHistoryView(container, { core, data, onStartFirst });
-      alert(`${res.added}개 추가, ${res.skipped}개 건너뜀`);
+      renderHistoryView(container, {
+        core,
+        data,
+        onStartFirst,
+        onResetAll,
+        initialStatus: `백업을 가져왔어요. ${res.added}개 추가, ${res.skipped}개 건너뜀.`
+      });
     } catch (_) {
       showStatus('백업 파일 형식이 다릅니다. 이 앱에서 내보낸 .json 파일을 골라 주세요.');
     }
@@ -94,6 +111,9 @@ export function renderHistoryView(container, { core, data, focusRecordId = null,
   actions.append(exportBtn, importBtn, resetBtn, fileInput);
   header.append(title, actions);
   layout.append(header, statusBox);
+
+  const body = document.createElement('div');
+  body.className = 'history-body';
 
   const records = core.getRecords();
   if (!records || records.length === 0) {
@@ -112,84 +132,137 @@ export function renderHistoryView(container, { core, data, focusRecordId = null,
     startBtn.addEventListener('click', onStartFirst);
 
     empty.append(msg, startBtn);
-    layout.appendChild(empty);
-    // v2.11.1: 기록이 없어도 사용 근육 그래프 틀을 보여 준다(사용자 화면에서 안 보여 혼동).
-    layout.appendChild(createMuscleRadar(data.exercisesById));
+    body.appendChild(empty);
+
+    // 빈 기록에도 사용 근육 그래프 틀 표시
+    body.appendChild(createMuscleRadar(data.exercisesById));
+    layout.appendChild(body);
     container.appendChild(layout);
     return;
   }
 
-  // v2.11: 사용 근육 그래프 (사용자 요청)
-  layout.appendChild(createMuscleRadar(data.exercisesById));
+  // 1) 사용 근육 그래프 카드
+  body.appendChild(createMuscleRadar(data.exercisesById));
 
-  const list = document.createElement('section');
+  // 2) 최근 운동 목록
+  const listSection = document.createElement('section');
+  listSection.className = 'history-recent-section';
+
+  const listHeader = document.createElement('div');
+  listHeader.className = 'history-section-head';
+
+  const listTitle = document.createElement('h2');
+  listTitle.className = 'history-section-title';
+  listTitle.textContent = '최근 운동';
+
+  const listCount = document.createElement('span');
+  listCount.className = 'history-section-count';
+  listCount.textContent = `${records.length}회`;
+
+  listHeader.append(listTitle, listCount);
+  listSection.appendChild(listHeader);
+
+  const list = document.createElement('div');
   list.className = 'history-list';
 
-  // 홈트-12(B1·B2): 최신 기록이 위로, 날짜는 한국 시간 끝난 날
+  // 최신 기록이 위로, 날짜는 한국 시간 끝난 날 (홈트-12 유지)
   const recTime = (r) => Date.parse(r.endedAt || r.startedAt) || 0;
-  records.map((r, i) => [r, i]).sort((x, y) => recTime(y[0]) - recTime(x[0]) || y[1] - x[1]).map(([r]) => r).forEach((rec) => {
-    const routine = data.routines.find((r) => r.id === rec.routineId);
-    const dayNum = routine ? routine.day : 1;
-    const dateStr = (rec.endedAt || rec.startedAt) ? toKstDateString(new Date(rec.endedAt || rec.startedAt)) : '';
-    const durMin =
-      rec.startedAt && rec.endedAt
+  records
+    .map((r, i) => [r, i])
+    .sort((x, y) => recTime(y[0]) - recTime(x[0]) || y[1] - x[1])
+    .map(([r]) => r)
+    .forEach((rec) => {
+      const routine = data.routines.find((r) => r.id === rec.routineId);
+      const dayNum = routine ? routine.day : 1;
+      const dateStr = (rec.endedAt || rec.startedAt)
+        ? toKstDateString(new Date(rec.endedAt || rec.startedAt))
+        : '';
+      const durMin = rec.startedAt && rec.endedAt
         ? Math.max(1, Math.round((new Date(rec.endedAt) - new Date(rec.startedAt)) / 60000))
         : 0;
-    const painSum = rec.pain
-      ? (rec.pain.finger || 0) + (rec.pain.rightKnee || 0) + (rec.pain.toe || 0) + (rec.pain.shoulder || 0)
-      : 0;
+      const painSum = rec.pain
+        ? (rec.pain.finger || 0) + (rec.pain.rightKnee || 0) + (rec.pain.toe || 0) + (rec.pain.shoulder || 0)
+        : 0;
 
-    const wrap = document.createElement('div');
-    wrap.className = 'history-row-wrap';
-    wrap.dataset.day = String(dayNum);
+      const wrap = document.createElement('div');
+      wrap.className = 'history-row-wrap';
+      wrap.dataset.day = String(dayNum);
 
-    const row = document.createElement('button');
-    row.type = 'button';
-    row.className = 'history-row';
-    row.innerHTML = `
-      <span class="history-day-num">${dayNum}</span>
-      <div class="history-main">
-        <span class="history-routine-name">${routine ? routine.name : rec.routineId}</span>
-        <span class="history-date">${dateStr}</span>
-      </div>
-      <div class="history-side">
-        <span>${durMin ? `${durMin}분` : `${(rec.sets || []).length}세트`}</span>
-        <span>통증 ${painSum}</span>
-      </div>
-    `;
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'history-row';
+      row.setAttribute('aria-expanded', 'false');
 
-    const detail = document.createElement('div');
-    detail.className = 'history-detail';
-    (rec.sets || []).forEach((s) => {
-      const ex = data.exercisesById[s.exerciseId];
-      const line = document.createElement('div');
-      const loadStr = s.weightKg ? `${s.weightKg}kg ` : '';
-      const valStr = s.reps ? `${s.reps}회` : `${s.durationSec || 0}초`;
-      line.textContent = `${ex ? ex.name : s.exerciseId} ${s.setIndex}세트 ${loadStr}${valStr}`;
-      detail.appendChild(line);
-    });
-    if (rec.memo) {
-      const memoEl = document.createElement('div');
-      memoEl.textContent = `메모: ${rec.memo}`;
-      detail.appendChild(memoEl);
-    }
+      const dayEl = document.createElement('span');
+      dayEl.className = 'history-day-num';
+      dayEl.textContent = String(dayNum);
 
-    row.addEventListener('click', () => {
-      detail.classList.toggle('open');
-    });
+      const mainEl = document.createElement('div');
+      mainEl.className = 'history-main';
 
-    if (focusRecordId && rec.id === focusRecordId) {
-      detail.classList.add('open');
-      requestAnimationFrame(() => {
-        wrap.scrollIntoView({ block: 'center' });
+      const nameEl = document.createElement('span');
+      nameEl.className = 'history-routine-name';
+      nameEl.textContent = routine ? routine.name : (rec.routineId || '이전 루틴');
+
+      const dateEl = document.createElement('span');
+      dateEl.className = 'history-date';
+      dateEl.textContent = dateStr;
+
+      mainEl.append(nameEl, dateEl);
+
+      const sideEl = document.createElement('div');
+      sideEl.className = 'history-side';
+
+      const durEl = document.createElement('span');
+      durEl.className = 'history-dur';
+      durEl.textContent = durMin ? `${durMin}분` : `${(rec.sets || []).length}세트`;
+
+      const painEl = document.createElement('span');
+      painEl.className = painSum > 0 ? 'history-pain has-pain' : 'history-pain';
+      painEl.textContent = `통증 ${painSum}`;
+
+      sideEl.append(durEl, painEl);
+      row.append(dayEl, mainEl, sideEl);
+
+      const detail = document.createElement('div');
+      detail.className = 'history-detail';
+
+      (rec.sets || []).forEach((s) => {
+        const ex = data.exercisesById[s.exerciseId];
+        const line = document.createElement('div');
+        line.className = 'history-detail-line';
+        const loadStr = s.weightKg ? `${s.weightKg}kg ` : '';
+        const valStr = s.reps ? `${s.reps}회` : `${s.durationSec || 0}초`;
+        line.textContent = `${ex ? ex.name : s.exerciseId} ${s.setIndex}세트 ${loadStr}${valStr}`;
+        detail.appendChild(line);
       });
-    }
 
-    wrap.append(row, detail);
-    list.appendChild(wrap);
-  });
+      if (rec.memo) {
+        const memoEl = document.createElement('div');
+        memoEl.className = 'history-detail-memo';
+        memoEl.textContent = `메모: ${rec.memo}`;
+        detail.appendChild(memoEl);
+      }
 
-  layout.appendChild(list);
+      row.addEventListener('click', () => {
+        const isOpen = detail.classList.toggle('open');
+        row.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
 
+      if (focusRecordId && rec.id === focusRecordId) {
+        detail.classList.add('open');
+        row.setAttribute('aria-expanded', 'true');
+        requestAnimationFrame(() => {
+          wrap.scrollIntoView({ block: 'center' });
+        });
+      }
+
+      wrap.append(row, detail);
+      list.appendChild(wrap);
+    });
+
+  listSection.appendChild(list);
+  body.appendChild(listSection);
+  layout.appendChild(body);
   container.appendChild(layout);
 }

@@ -1,5 +1,5 @@
-/* 기록·달력 화면 (#/history, #/calendar) — 홈트-18 Gemini(달력 부분은 그대로)
-   홈트-13(2026-12-13): css/style.css에서 옮김. tokens.css 변수만 사용. */
+/* 기록·달력 화면 (#/history, #/calendar) — 홈트-18 Gemini (UI v3, 달력 부분 유지)
+   tokens.css 변수만 사용. */
 
 /* ---------------------------------------------------------------------
    4. 기록 화면 (#/history)
@@ -16,6 +16,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--s-2);
 }
 
@@ -26,14 +27,26 @@
 
 .history-backup-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--s-2);
 }
 
-.history-empty {
-  padding: var(--s-7) var(--s-4);
+.history-body {
+  padding: var(--s-4);
   display: flex;
   flex-direction: column;
-  gap: var(--s-5);
+  gap: var(--s-4);
+  padding-bottom: var(--s-7);
+}
+
+.history-empty {
+  padding: var(--s-5) var(--s-4);
+  background-color: var(--c-graphite);
+  border: var(--line-card);
+  border-radius: var(--r-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
   align-items: flex-start;
 }
 
@@ -42,9 +55,34 @@
   color: var(--c-chalk-2);
 }
 
+.history-recent-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.history-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 var(--s-1);
+}
+
+.history-section-title {
+  font-size: var(--t-title);
+  font-weight: 600;
+  color: var(--c-chalk);
+}
+
+.history-section-count {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+}
+
 .history-list {
   display: flex;
   flex-direction: column;
+  border-top: 1px solid var(--c-line);
 }
 
 .history-row-wrap {
@@ -55,10 +93,10 @@
   width: 100%;
   background: transparent;
   border: none;
-  padding: var(--s-4);
+  padding: var(--s-4) var(--s-2);
   display: flex;
   align-items: center;
-  gap: var(--s-4);
+  gap: var(--s-3);
   text-align: left;
   cursor: pointer;
   min-height: var(--touch-primary);
@@ -90,6 +128,7 @@
   font-size: var(--t-body);
   font-weight: 600;
   color: var(--c-chalk);
+  overflow-wrap: anywhere;
 }
 
 .history-date {
@@ -107,11 +146,22 @@
   flex-shrink: 0;
 }
 
+.history-dur {
+  font-family: var(--font-num);
+  font-size: var(--t-small);
+  color: var(--c-chalk);
+}
+
+.history-pain.has-pain {
+  color: var(--c-warn);
+  font-weight: 600;
+}
+
 .history-detail {
   display: none;
   flex-direction: column;
   gap: var(--s-2);
-  padding: 0 var(--s-4) var(--s-4) var(--s-7);
+  padding: 0 var(--s-3) var(--s-4) var(--s-7);
   font-size: var(--t-caption);
   color: var(--c-chalk-2);
 }
@@ -120,8 +170,13 @@
   display: flex;
 }
 
+.history-detail-memo {
+  color: var(--c-chalk);
+  padding-top: var(--s-1);
+}
+
 /* =====================================================================
-   T15-G: 월간 달력 화면 (#/calendar)
+   T15-G: 월간 달력 화면 (#/calendar) — 기존 스타일 그대로 유지
    ===================================================================== */
 .calendar-layout {
   display: flex;
@@ -412,12 +467,13 @@ button.calendar-cell:active {
   font-size: var(--t-caption);
   color: var(--c-chalk-2);
 }
+
 .history-reset {
   display: flex;
   justify-content: center;
-  padding: var(--s-6, 32px) 0 var(--s-4, 24px);
+  padding: var(--s-6) 0 var(--s-4);
 }
-.history-reset-btn { color: var(--c-warn); }
-/* v2.4.1: 기록 머리 버튼이 좁은 화면에서 잘리지 않게 줄바꿈 */
-.history-header { flex-wrap: wrap; row-gap: var(--s-2); }
-.history-backup-actions { flex-wrap: wrap; gap: var(--s-2); }
+
+.history-reset-btn {
+  color: var(--c-warn);
+}
