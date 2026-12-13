@@ -1354,7 +1354,7 @@ textarea:focus-visible {
   text-align: center;
 }
 
-.side-switch-banner.visible {
+.side-switch-banner.show {
   display: block;
 }
 

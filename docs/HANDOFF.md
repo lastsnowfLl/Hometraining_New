@@ -1,5 +1,16 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-13 — 홈트-12 UI v3 앞 오류 6건 수정 (사용자 요청 예외, Claude)
+- 사용자: "ChatGPT가 발견한 오류 우선 검증 및 수정". T21 검수 문서 B1~B6을 코드로 재현해 확인 후 수정. 다른 담당 파일(views.js·session.js·style.css·app.js)을 고쳤으므로 사용자 요청 예외로 기록.
+- B1 다음 차례: records[0](가장 옛 기록) 대신 endedAt이 가장 늦은 기록 기준(views.js pickNextRoutine).
+- B2 기록 날짜: UTC 날짜 대신 끝난 시각의 한국 날짜, 기록 목록 최신 순(views.js 기록·달력).
+- B3 완료 화면 제목·색: session에 routineId getter 추가(session.js) → 완료 화면이 그날 이름·색으로 나옴.
+- B4 좌우 바꾸기 배너: CSS .visible → .show(app.js가 붙이는 이름과 맞춤, style.css).
+- B5 무게 버튼: 끝에서 순환하지 않고 멈춤, 끝에서 버튼 비활성(views.js).
+- B6 이어하기 일시정지: session.isPaused() 추가, 이어하기 때 화면 상태를 세션에 맞춤(session.js·app.js).
+- 확인: validate 통과, test 33, Playwright 1~7일 390×844·1·7일 320×700 끝까지 오류 0·넘침 0. B1 다음 차례 '유산소와 코어'(1·2일 기록 후), B2 06:00 KST 운동 날짜 정상·최신 순, B3 1·3·7일 제목·data-day 일치, B4 7일차 좌우 바뀔 때 배너 표시 후 2.5초 뒤 사라짐, B5 7→10→10kg·+ 비활성, B6 휴식 중 일시정지→새로고침→이어하기 후 메뉴 '재개'.
+- 남음: 홈트-13(토큰·파일 분리), 홈트-14(GPT core) 시작 가능.
+
 ## 2026-12-13 — sw.js 새 버전 설치 때 HTTP 캐시 건너뛰기 (ht2-12)
 - 사용자: v2.11.1 배포 후 "안보이는데". 원인: 설치 때 c.add()가 브라우저 HTTP 캐시(GitHub Pages max-age 10분)를 거쳐, 10분 안에 연속 배포하면 옛 views.js가 새 캐시(ht2-11)에 저장됨.
 - 수정: 설치 저장과 앱 파일 첫 저장을 cache:'reload'로 받음. VERSION ht2-12.

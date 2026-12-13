@@ -149,6 +149,13 @@ function build(a, by) {
   }
   const session = {
     current: state,
+    // 홈트-12(B3·B6): 완료 화면과 이어하기용 읽기 전용 값. 저장 형식은 그대로.
+    get routineId() {
+      return a.routineId;
+    },
+    isPaused() {
+      return !!a.paused;
+    },
     // 완료 세트의 복사본을 반환한다.
     completedSets() {
       return a.sets.map(set => ({

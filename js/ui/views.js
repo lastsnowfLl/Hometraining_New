@@ -177,7 +177,11 @@ function pickNextRoutine(routines, records) {
   if (!routines || routines.length === 0) return null;
   const day1 = routines.find((r) => r.day === 1) || routines[0];
   if (!records || records.length === 0) return day1;
-  const latest = records[0];
+  // 홈트-12(B1): 기록은 뒤에 붙으므로 끝난 시각이 가장 늦은 기록(같으면 나중에 추가한 것)을 쓴다.
+  let latest = null;
+  for (const r of records) {
+    if (!latest || (Date.parse(r.endedAt) || 0) >= (Date.parse(latest.endedAt) || 0)) latest = r;
+  }
   const lastRoutine = routines.find((r) => r.id === latest.routineId);
   if (!lastRoutine) return day1;
   const maxDay = routines.reduce((m, r) => Math.max(m, r.day || 0), 7);
@@ -1041,12 +1045,17 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
       setW();
       const cycle = (dir) => {
         const idx = weightSteps.indexOf(curWeight);
-        curWeight = weightSteps[(idx + dir + weightSteps.length) % weightSteps.length];
+        // 홈트-12(B5): 끝에서 멈춘다(10kg에서 +를 눌러도 5kg으로 돌아가지 않음)
+        curWeight = weightSteps[Math.max(0, Math.min(weightSteps.length - 1, idx + dir))];
         setW();
+        wDec.disabled = curWeight === weightSteps[0];
+        wInc.disabled = curWeight === weightSteps[weightSteps.length - 1];
       };
       const wDec = mkBtn('무게 줄이기', '−', () => cycle(-1));
       const wInc = mkBtn('무게 늘리기', '+', () => cycle(1));
       wDec.classList.add('rep-round-btn-sm');
+      wDec.disabled = curWeight === weightSteps[0];
+      wInc.disabled = curWeight === weightSteps[weightSteps.length - 1];
       wInc.classList.add('rep-round-btn-sm');
       const wLabel = document.createElement('span');
       wLabel.className = 'rep-card-weight-label';
@@ -1434,10 +1443,12 @@ export function renderHistoryView(container, { core, data, focusRecordId = null,
   const list = document.createElement('section');
   list.className = 'history-list';
 
-  records.forEach((rec) => {
+  // 홈트-12(B1·B2): 최신 기록이 위로, 날짜는 한국 시간 끝난 날
+  const recTime = (r) => Date.parse(r.endedAt || r.startedAt) || 0;
+  records.map((r, i) => [r, i]).sort((x, y) => recTime(y[0]) - recTime(x[0]) || y[1] - x[1]).map(([r]) => r).forEach((rec) => {
     const routine = data.routines.find((r) => r.id === rec.routineId);
     const dayNum = routine ? routine.day : 1;
-    const dateStr = (rec.startedAt || '').slice(0, 10);
+    const dateStr = (rec.endedAt || rec.startedAt) ? toKstDateString(new Date(rec.endedAt || rec.startedAt)) : '';
     const durMin =
       rec.startedAt && rec.endedAt
         ? Math.max(1, Math.round((new Date(rec.endedAt) - new Date(rec.startedAt)) / 60000))
@@ -1637,7 +1648,7 @@ function fallbackMonthCalendar(records, routines, year, month) {
   const routineMap = new Map((routines || []).map((r) => [r.id, r]));
 
   (records || []).forEach((rec) => {
-    const dStr = (rec.startedAt || rec.endedAt || '').slice(0, 10);
+    const dStr = (rec.endedAt || rec.startedAt) ? toKstDateString(new Date(rec.endedAt || rec.startedAt)) : '';
     if (!dStr) return;
     const rt = routineMap.get(rec.routineId);
     const entry = {
