@@ -15,9 +15,9 @@ await test('completedSets returns defensive copies before finish and after recov
 await test('warmup and cooldown rules',()=>routines.forEach(r=>{
  const first=r.blocks[0], last=r.blocks.at(-1), steps=c.flattenRoutine(r,by);
  assert.equal(first.format,'straight'); assert.equal(last.format,'straight');
- const expected = [1,4,6].includes(r.day) ? [[25,8],[20,8],[19,8],[17,15],[18,12]] : [2,5].includes(r.day) ? [[25,10],[20,10],[12,12],[27,10]] : r.day===7 ? [[25,10],[20,10],[19,10],[18,12]] : [[25,8],[20,8],[16,300]];
+ const expected = [1,4,6].includes(r.day) ? [[25,8],[20,8],[24,0],[19,8],[17,15],[18,12]] : [2,5].includes(r.day) ? [[25,10],[20,10],[12,12],[27,10]] : r.day===7 ? [[25,10],[20,10],[19,10],[18,12]] : [[25,8],[20,8],[16,300]];
  assert.deepEqual(first.items.map(i=>i.exerciseId),expected.map(([n])=>exercises[n-1].id));
- first.items.forEach((i,j)=>{assert.equal(i.sets,1);assert.equal(i.restSec,0);if(expected[j][0]===16)assert.equal(i.durationSec,300);else assert.deepEqual(i.reps,[expected[j][1],expected[j][1]]);});
+ first.items.forEach((i,j)=>{assert.equal(i.sets,1);assert.equal(i.restSec,0);if(expected[j][0]===16)assert.equal(i.durationSec,300);else if(expected[j][0]===24)assert(i.durationSec>=60);else assert.deepEqual(i.reps,[expected[j][1],expected[j][1]]);});
  if(r.day!==3)assert(!steps.some(s=>s.exerciseId===exercises[15].id));
  assert.equal(last.type,'cooldown');assert(new Set(last.items.map(i=>i.exerciseId)).size>=2);
  assert(last.items.every(i=>by[i.exerciseId].category=== "cooldown"));
@@ -208,10 +208,10 @@ await test('T21 nextPreview: equipment, copies, timed and empty', () => {
   for (const n of [17,55]) assert.equal(preview(n,null).weightLabel, null);
   assert.equal(c.nextPreview(null,by), null);
   const steps = c.flattenRoutine(routines[0],by);
-  const p = c.nextPreview(steps[5],by);
+  const p = c.nextPreview(steps[6],by);
   assert.equal(p.gifUrl, by[p.exerciseId].media.gifUrl);
   p.reps[0] = 999;
-  assert.equal(steps[5].reps[0],8);
+  assert.equal(steps[6].reps[0],8);
   const last = c.nextPreview(steps.at(-1),by);
   assert.equal(last.durationSec,steps.at(-1).durationSec);
   assert.equal(last.reps,null);

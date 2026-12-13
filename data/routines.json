@@ -31,6 +31,12 @@
               ]
             },
             {
+              "exerciseId": "ex_24_massage_ball_upper_back",
+              "restSec": 0,
+              "durationSec": 90,
+              "sets": 1
+            },
+            {
               "exerciseId": "ex_19_seated_thoracic_rotation",
               "sets": 1,
               "restSec": 0,
@@ -215,15 +221,9 @@
               "sets": 1
             },
             {
-              "exerciseId": "ex_24_massage_ball_upper_back",
-              "restSec": 0,
-              "durationSec": 90,
-              "sets": 1
-            },
-            {
               "exerciseId": "ex_42_block_chest_opener",
               "restSec": 0,
-              "durationSec": 60,
+              "durationSec": 90,
               "sets": 1
             }
           ]
@@ -660,6 +660,12 @@
               ]
             },
             {
+              "exerciseId": "ex_24_massage_ball_upper_back",
+              "restSec": 0,
+              "durationSec": 90,
+              "sets": 1
+            },
+            {
               "exerciseId": "ex_19_seated_thoracic_rotation",
               "sets": 1,
               "restSec": 0,
@@ -835,15 +841,9 @@
               "sets": 1
             },
             {
-              "exerciseId": "ex_24_massage_ball_upper_back",
-              "restSec": 0,
-              "durationSec": 90,
-              "sets": 1
-            },
-            {
               "exerciseId": "ex_42_block_chest_opener",
               "restSec": 0,
-              "durationSec": 60,
+              "durationSec": 90,
               "sets": 1
             }
           ]
@@ -1090,6 +1090,12 @@
               ]
             },
             {
+              "exerciseId": "ex_24_massage_ball_upper_back",
+              "restSec": 0,
+              "durationSec": 90,
+              "sets": 1
+            },
+            {
               "exerciseId": "ex_19_seated_thoracic_rotation",
               "sets": 1,
               "restSec": 0,
@@ -1271,15 +1277,9 @@
               "sets": 1
             },
             {
-              "exerciseId": "ex_24_massage_ball_upper_back",
-              "restSec": 0,
-              "durationSec": 90,
-              "sets": 1
-            },
-            {
               "exerciseId": "ex_42_block_chest_opener",
               "restSec": 0,
-              "durationSec": 60,
+              "durationSec": 90,
               "sets": 1
             }
           ]
