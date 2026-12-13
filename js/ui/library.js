@@ -111,7 +111,7 @@ function createTargetEditor(ex) {
     note.textContent = custom
       ? `${ex.perSide ? '좌우 각각 · ' : ''}내가 정한 목표예요. 모든 루틴의 이 운동에 다음 운동부터 적용돼요.`
       : `${ex.perSide ? '좌우 각각 · ' : ''}지금은 루틴마다 정해진 기본 목표를 써요. −/+로 바꾸면 저장돼요.`;
-    reset.hidden = !custom;
+    reset.style.display = custom ? '' : 'none';
   };
   const change = (dir) => {
     value = Math.min(max, Math.max(min, value + dir * step));
