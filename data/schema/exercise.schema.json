@@ -111,7 +111,8 @@
             "ex_57_wall_slide_squat",
             "ex_58_wall_sit_90",
             "ex_59_band_quadruped_kickback",
-            "ex_60_bodyweight_quadruped_kickback"
+            "ex_60_bodyweight_quadruped_kickback",
+            "ex_61_peanut_ball_neck_release"
           ]
         },
         "name": {
@@ -491,7 +492,8 @@
                       "ex_57_wall_slide_squat",
                       "ex_58_wall_sit_90",
                       "ex_59_band_quadruped_kickback",
-                      "ex_60_bodyweight_quadruped_kickback"
+                      "ex_60_bodyweight_quadruped_kickback",
+                      "ex_61_peanut_ball_neck_release"
                     ]
                   }
                 ]

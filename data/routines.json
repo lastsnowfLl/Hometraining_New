@@ -1347,6 +1347,12 @@
               "sets": 1
             },
             {
+              "exerciseId": "ex_61_peanut_ball_neck_release",
+              "restSec": 0,
+              "durationSec": 60,
+              "sets": 1
+            },
+            {
               "exerciseId": "ex_39_massage_ball_glute",
               "restSec": 0,
               "durationSec": 60,

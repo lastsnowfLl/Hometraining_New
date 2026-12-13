@@ -187,6 +187,7 @@ const VIDEO_QUERIES = {
   ex_19_seated_thoracic_rotation: '앉아서 흉추 회전 스트레칭',
   ex_20_standing_hip_circle: '서서 고관절 돌리기 스트레칭',
   ex_24_massage_ball_upper_back: '땅콩볼 흉추 마사지',
+  ex_61_peanut_ball_neck_release: '땅콩볼 목 마사지',
   ex_25_supine_heel_slide: '힐 슬라이드 운동',
   ex_27_band_terminal_knee_extension: 'TKE 밴드 무릎 운동',
   ex_31_strap_hanging_knee_raise: '앱 스트랩 행잉 니 레이즈',

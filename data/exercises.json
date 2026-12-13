@@ -5317,6 +5317,83 @@
         "url": null
       },
       "progression": "허리 꺾임 없이 좌우 최대 횟수를 2회 연속 달성하면 밴드 킥백으로 바꾸거나 정점 멈춤을 2초로 늘린다."
+    },
+    {
+      "id": "ex_61_peanut_ball_neck_release",
+      "name": "땅콩볼 목 뒤 풀기",
+      "shortName": "땅콩볼 목풀기",
+      "nameEn": "Peanut Ball Neck Release",
+      "category": "cooldown",
+      "pattern": "stretch",
+      "muscles": {
+        "primary": [
+          "back"
+        ],
+        "secondary": []
+      },
+      "equipment": [
+        "peanut-ball",
+        "mat"
+      ],
+      "mode": "time",
+      "perSide": false,
+      "load": {
+        "type": "none",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 1,
+        "reps": null,
+        "durationSec": 60,
+        "restSec": 0
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1.5,
+        "peakHoldSec": 2,
+        "returnSec": 1.5
+      },
+      "phaseCues": {
+        "start": "누워서 땅콩볼 가운데 홈을 뒤통수 아래(목과 머리 경계)에 대고 무릎을 세운다.",
+        "active": "머리 무게를 땅콩볼에 맡기고 턱을 아주 작게 당긴다(고개 끄덕이듯).",
+        "peak": "편하게 숨쉬며 고개를 좌우로 작게 돌려 뭉친 곳에서 멈춘다.",
+        "return": "턱을 풀고 머리를 가운데로 돌아온다."
+      },
+      "rom": "고개 끄덕임·좌우 돌림 모두 작게(약 15° 이내), 목을 뒤로 젖히지 않음",
+      "safety": {
+        "finger": "none",
+        "knee": "none",
+        "shoulder": "none",
+        "impact": false,
+        "toeLoad": false
+      },
+      "painModifications": [],
+      "guide": {
+        "setup": [
+          "누워서 무릎을 세우고 발바닥 전체를 바닥에 둔다.",
+          "땅콩볼 가운데 홈에 목뼈를 맞춰 뒤통수 아래에 둔다."
+        ],
+        "keyCues": [
+          "머리 무게만 싣고 손이나 힘으로 누르지 않는다.",
+          "움직임은 아주 작게, 천천히 한다.",
+          "어지럽거나 손이 저리면 바로 멈추고 공을 뺀다."
+        ],
+        "mistakes": [
+          "목을 뒤로 젖히거나 크게 돌림",
+          "목뼈 위에 공을 바로 올림"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_61_peanut_ball_neck_release.gif",
+        "posterUrl": "assets/gifs/ex_61_peanut_ball_neck_release.jpg",
+        "loopDurationSec": 5.5,
+        "camera": "완전 측면",
+        "alt": "뒤통수 아래에 땅콩볼을 두고 누워 고개를 작게 끄덕이고 돌리는 동작"
+      },
+      "source": {
+        "title": "땅콩볼 목 뒤(후두하근) 풀기 · 사용자 요청(2026-12-14)",
+        "url": null
+      }
     }
   ]
 }

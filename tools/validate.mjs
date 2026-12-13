@@ -42,7 +42,7 @@ const IDS = [
   'ex_52_knee_up_under_clap',
   'ex_53_knee_up_arms_up',
   'ex_54_overhead_knee_up', // v2.8 사용자 평소 니업 4종
-  'ex_55_floor_push_up', 'ex_56_wall_sit_shallow', 'ex_57_wall_slide_squat', 'ex_58_wall_sit_90', 'ex_59_band_quadruped_kickback', 'ex_60_bodyweight_quadruped_kickback', // v2.9 / v2.12 바닥 킥백 푸시업·벽 스쿼트 3종
+  'ex_55_floor_push_up', 'ex_56_wall_sit_shallow', 'ex_57_wall_slide_squat', 'ex_58_wall_sit_90', 'ex_59_band_quadruped_kickback', 'ex_60_bodyweight_quadruped_kickback', 'ex_61_peanut_ball_neck_release', // v2.9 / v2.12 바닥 킥백 푸시업·벽 스쿼트 3종
 ];
 const WARMUP_IDS = [...IDS.slice(16, 20), 'ex_25_supine_heel_slide']; // 준비운동
 const LOWER_PREP = ['ex_25_supine_heel_slide', 'ex_20_standing_hip_circle'];   // 바이크보다 먼저 할 하체 준비
