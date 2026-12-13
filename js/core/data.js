@@ -18,7 +18,7 @@ pull-vertical curl hinge knee-extension anti-rotation",
   muscles: "chest back shoulders rear-delts triceps biceps glutes hamstrings quads core cardio",
   equipment: "dumbbell barbell-plate ez-bar flat-bench incline-bench pullup-bar pushup-bar \
 pullup-band resistance-band thera-band hip-band massage-ball bike mat \
-ab-straps bodyweight yoga-block yoga-strap stretch-band snpe-belt weight-ball",
+ab-straps bodyweight yoga-block foam-roller yoga-strap stretch-band snpe-belt weight-ball",
   load: "dumbbell-pair dumbbell-single plate band bodyweight none",
   finger: "none low medium",
   knee: "none shallow moderate",

@@ -3634,9 +3634,9 @@
     },
     {
       "id": "ex_42_block_chest_opener",
-      "name": "블럭 위에 누워 가슴 열기 (마무리)",
-      "shortName": "블럭 가슴열기",
-      "nameEn": "Block Chest Opener",
+      "name": "폼롤러 위에 누워 가슴 열기 (마무리)",
+      "shortName": "폼롤러 가슴열기",
+      "nameEn": "Foam Roller Chest Opener",
       "category": "cooldown",
       "pattern": "stretch",
       "muscles": {
@@ -3647,7 +3647,7 @@
         "secondary": []
       },
       "equipment": [
-        "yoga-block",
+        "foam-roller",
         "mat"
       ],
       "mode": "time",
@@ -3669,10 +3669,10 @@
         "returnSec": 1
       },
       "phaseCues": {
-        "start": "240g 블럭은 날개뼈 아래 세로로, 420g은 머리 아래 둔다.",
-        "active": "천천히 기대어 팔을 어깨 높이 아래로 벌린다.",
-        "peak": "손등을 바닥에 두고 편하게 숨쉰다.",
-        "return": "팔을 몸 옆으로 모으고 옆으로 돌아 일어난다."
+        "start": "세로로 놓은 폼롤러에 머리부터 엉덩이까지 눕고, 무릎을 세워 발바닥을 바닥에 둔다.",
+        "active": "천천히 숨을 내쉬며 팔을 어깨 높이 아래로 양옆에 벌린다.",
+        "peak": "손바닥을 위로 하고 팔 무게를 내려놓은 채 편하게 숨쉰다.",
+        "return": "팔을 몸 옆으로 모으고 옆으로 굴러 내려와 일어난다."
       },
       "rom": "팔 어깨 높이 미만, 목 중립",
       "safety": {
@@ -3685,20 +3685,21 @@
       "painModifications": [
         {
           "area": "shoulder",
-          "action": "팔을 몸에 가깝게 두고 블럭 높이를 낮춘다. 통증이 있으면 멈춘다.",
+          "action": "팔을 몸에 가깝게 두거나 팔꿈치를 굽혀 배 위에 올린다. 통증이 있으면 멈춘다.",
           "alternativeId": null
         }
       ],
       "guide": {
         "setup": [
-          "240g 블럭은 날개뼈 아래 세로로, 420g은 머리 아래 둔다."
+          "폼롤러를 매트에 세로로 놓고 머리부터 엉덩이까지 올라가 눕는다.",
+          "무릎은 세우고 발바닥 전체를 바닥에 둔다."
         ],
         "keyCues": [
-          "머리 받침을 안정시키고 턱이 과하게 들리지 않게 한다.",
+          "머리가 폼롤러 위에 놓여 목이 뒤로 꺾이지 않게 한다.",
           "팔의 무게를 편안하게 내려놓고 억지로 바닥에 누르지 않는다."
         ],
         "mistakes": [
-          "머리가 받침에서 벗어나 목이 뒤로 꺾임",
+          "머리가 폼롤러 밖으로 나가 목이 뒤로 꺾임",
           "팔을 어깨보다 높게 벌려 가슴을 억지로 늘림"
         ]
       },
@@ -3707,10 +3708,10 @@
         "posterUrl": "assets/gifs/ex_42_block_chest_opener.jpg",
         "loopDurationSec": 5.5,
         "camera": "완전 측면",
-        "alt": "날개뼈 아래 세로로 놓인 240g 블럭과 머리 아래 420g 블럭에 기대어 팔을 낮게 벌린 모습"
+        "alt": "매트에 세로로 놓은 폼롤러 위에 등뼈를 따라 눕고 팔을 양옆으로 낮게 벌린 모습"
       },
       "source": {
-        "title": "ARCHITECTURE v2.5 · T20-C",
+        "title": "폼롤러 가슴 열기 · 사용자 요청(2026-12-14)",
         "url": null
       }
     },
