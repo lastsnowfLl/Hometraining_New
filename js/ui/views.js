@@ -12,6 +12,7 @@ import {
   formatElapsed,
   formatRepsRange
 } from './components.js';
+import { createVideoLink } from './library.js';
 
 const WEEKDAY_LABELS = ['월', '화', '수', '목', '금', '토', '일'];
 const DAY_FULL_NAMES = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
@@ -442,8 +443,10 @@ export function renderHomeView(container, { core, data, activeSession, onStartRo
         lastBlockType = grp.blockType;
       }
 
-      const item = document.createElement('div');
-      item.className = 'preview-item';
+      // v2.6: 이름을 누르면 운동 시작 없이 동작 상세로 이동
+      const item = document.createElement('a');
+      item.className = 'preview-item preview-item-link';
+      item.href = `#/exercise?id=${encodeURIComponent(ex.id)}`;
       item.appendChild(createThumb(ex, 'preview-thumb'));
 
       const nameEl = document.createElement('span');
@@ -1092,6 +1095,9 @@ export function renderRunView(container, { core, data, session, elapsedMs, isPau
     progBlock.append(progTitle, progText);
     cuesPanel.appendChild(progBlock);
   }
+
+  // v2.6: 자세 보기 안에 참고 영상 링크(새 창, 운동 진행에는 영향 없음)
+  if (ex) cuesPanel.appendChild(createVideoLink(ex, 'btn-secondary btn-secondary-compact'));
 
   const cueBtn = document.createElement('button');
   cueBtn.type = 'button';
