@@ -5492,9 +5492,9 @@
     },
     {
       "id": "ex_63_bench_supported_one_arm_row",
-      "name": "벤치 짚고 한 팔 덤벨 로우",
-      "shortName": "한팔 로우",
-      "nameEn": "Bench-Supported One-Arm Dumbbell Row",
+      "name": "벤치 원암 덤벨 로우",
+      "shortName": "원암 로우",
+      "nameEn": "Bench One-Arm Dumbbell Row",
       "category": "strength",
       "pattern": "pull-horizontal",
       "muscles": {
@@ -5532,15 +5532,15 @@
         "returnSec": 2
       },
       "phaseCues": {
-        "start": "두 발은 바닥에 둔 채 한 손바닥으로 평벤치를 짚고 상체를 숙여 반대 손에 덤벨을 든다.",
+        "start": "덤벨 반대쪽 무릎과 손을 평벤치에 올리고, 다른 발은 바닥에 둔 채 덤벨을 든다.",
         "active": "숨을 내쉬며 팔꿈치를 엉덩이 쪽으로 당겨 덤벨을 올린다.",
         "peak": "날개뼈를 모은 채 잠깐 멈춘다.",
         "return": "2초 동안 팔이 펴질 때까지 천천히 내린다. 횟수를 마치면 반대쪽."
       },
-      "rom": "팔꿈치를 몸통 옆까지 당김, 무릎은 살짝만 굽힘(무릎을 벤치에 올리지 않음)",
+      "rom": "팔꿈치를 몸통 옆까지 당김, 벤치 위 무릎 약 90°",
       "safety": {
         "finger": "low",
-        "knee": "none",
+        "knee": "moderate",
         "shoulder": "none",
         "impact": false,
         "toeLoad": false
@@ -5550,12 +5550,17 @@
           "area": "finger",
           "action": "덤벨을 꽉 쥐지 말고 손바닥 전체로 감싸며, 아프면 5kg로 낮추거나 벤트 오버 밴드 로우로 바꾼다.",
           "alternativeId": "ex_04_bent_over_band_row"
+        },
+        {
+          "area": "rightKnee",
+          "action": "오른쪽 무릎이 불편하면 벤치에 올리지 말고 두 발을 바닥에 둔 채 손만 벤치를 짚고 한다.",
+          "alternativeId": null
         }
       ],
       "guide": {
         "setup": [
-          "평벤치 옆에 서서 한 손바닥으로 벤치를 짚는다(무릎은 바닥에 두 발).",
-          "등은 평평하게, 상체는 바닥과 거의 평행하게 숙인다."
+          "덤벨 반대쪽 무릎과 손바닥을 평벤치에 올린다(정강이는 벤치 위에 눕힘).",
+          "다른 발은 바닥에 두고 등은 평평하게, 상체는 바닥과 거의 평행하게 숙인다."
         ],
         "keyCues": [
           "팔이 아니라 팔꿈치를 엉덩이 쪽으로 당긴다.",
@@ -5572,7 +5577,7 @@
         "posterUrl": "assets/gifs/ex_63_bench_supported_one_arm_row.jpg",
         "loopDurationSec": 4.0,
         "camera": "완전 측면",
-        "alt": "한 손으로 평벤치를 짚고 숙인 자세에서 반대 손 덤벨을 엉덩이 쪽으로 당기는 동작"
+        "alt": "한쪽 무릎과 손을 평벤치에 올리고 숙인 자세에서 반대 손 덤벨을 엉덩이 쪽으로 당기는 동작"
       },
       "source": {
         "title": "평일 인클라인 벤치 대체 동작 · 사용자 요청(2026-12-14)",
