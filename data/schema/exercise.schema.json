@@ -109,7 +109,9 @@
             "ex_55_floor_push_up",
             "ex_56_wall_sit_shallow",
             "ex_57_wall_slide_squat",
-            "ex_58_wall_sit_90"
+            "ex_58_wall_sit_90",
+            "ex_59_band_quadruped_kickback",
+            "ex_60_bodyweight_quadruped_kickback"
           ]
         },
         "name": {
@@ -485,7 +487,9 @@
                       "ex_55_floor_push_up",
                       "ex_56_wall_sit_shallow",
                       "ex_57_wall_slide_squat",
-                      "ex_58_wall_sit_90"
+                      "ex_58_wall_sit_90",
+                      "ex_59_band_quadruped_kickback",
+                      "ex_60_bodyweight_quadruped_kickback"
                     ]
                   }
                 ]

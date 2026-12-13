@@ -89,7 +89,8 @@ function createChoicePicker(ex, exercisesById, onPick) {
       return b;
     }));
     const n = exercisesById[cur]?.name || cur;
-    note.textContent = `하체 날(2·5일차)에는 '${n}'을 해요. 다음 운동부터 적용돼요.`;
+    const days = CHOICE_DAYS[slot] || '하체 날';
+    note.textContent = `${days}에는 '${n}'을 해요. 다음 운동부터 적용돼요.`;
   };
   box.append(h, list, note);
   render();
@@ -169,12 +170,20 @@ function createTargetEditor(ex) {
   return box;
 }
 
+// 사용자 요청 예외(Claude, 2026-12-13): 선택 그룹마다 하는 날이 달라 안내 문구를 나눔
+const CHOICE_DAYS = {
+  ex_56_wall_sit_shallow: '하체 날(2·5일차)',
+  ex_59_band_quadruped_kickback: '하체 A 날(2일차)'
+};
+
 const VIDEO_QUERIES = {
   ex_03_standing_squeeze_press: '스벤드 프레스 가슴 운동',
   ex_06_superman_pull_down: '엎드려 맨몸 랫풀다운 슈퍼맨',
   ex_09_dead_bug_hold: '토닝볼 데드버그',
   ex_10_incline_push_up: '벽 푸시업',
   ex_15_prone_bench_kickback: '벤치 엎드려 글루트 킥백',
+  ex_59_band_quadruped_kickback: '밴드로 하는 킥백',
+  ex_60_bodyweight_quadruped_kickback: '맨몸 글루트 킥백',
   ex_19_seated_thoracic_rotation: '앉아서 흉추 회전 스트레칭',
   ex_20_standing_hip_circle: '서서 고관절 돌리기 스트레칭',
   ex_24_massage_ball_upper_back: '벽 마사지볼 등 마사지',

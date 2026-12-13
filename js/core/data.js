@@ -10,7 +10,7 @@ wall_chest_stretch massage_ball_upper_back supine_heel_slide \
 band_good_morning band_terminal_knee_extension seated_band_lat_pulldown \
 band_curl band_pallof_press strap_hanging_knee_raise \
 incline_db_press chest_supported_db_row lying_db_triceps_extension seated_db_hammer_curl \
-db_romanian_deadlift side_plank supine_spinal_twist massage_ball_glute block_pelvic_tilt block_supported_bridge block_chest_opener strap_supine_leg_open strap_behind_back_chest_open band_seated_no_money snpe_belt_bridge snpe_prone_leg_lift snpe_chair_pose snpe_wall_posture_hold snpe_spine_rock standing_bicycle_crunch knee_up_under_clap knee_up_arms_up overhead_knee_up floor_push_up wall_sit_shallow wall_slide_squat wall_sit_90".split(" ").map((s, i) => `ex_${String(i + 1).padStart(2, "0")}_${s}`);
+db_romanian_deadlift side_plank supine_spinal_twist massage_ball_glute block_pelvic_tilt block_supported_bridge block_chest_opener strap_supine_leg_open strap_behind_back_chest_open band_seated_no_money snpe_belt_bridge snpe_prone_leg_lift snpe_chair_pose snpe_wall_posture_hold snpe_spine_rock standing_bicycle_crunch knee_up_under_clap knee_up_arms_up overhead_knee_up floor_push_up wall_sit_shallow wall_slide_squat wall_sit_90 band_quadruped_kickback bodyweight_quadruped_kickback".split(" ").map((s, i) => `ex_${String(i + 1).padStart(2, "0")}_${s}`);
 const allowed = {
   category: "warmup strength conditioning cooldown",
   pattern: "push-horizontal push-vertical pull-horizontal raise bridge hip-abduction hip-extension core cardio mobility stretch release \
@@ -106,7 +106,8 @@ export async function loadData() {
 // v2.8: targetOf(id)가 {reps} 또는 {durationSec}을 주면 사용자가 정한 목표로 바꾼다.
 // v2.9: 루틴의 한 자리에서 사용자가 고를 수 있는 종목들. 키는 루틴에 적힌 기본 종목.
 export const CHOICE_GROUPS = {
-  ex_56_wall_sit_shallow: ["ex_56_wall_sit_shallow", "ex_57_wall_slide_squat", "ex_58_wall_sit_90"]
+  ex_56_wall_sit_shallow: ["ex_56_wall_sit_shallow", "ex_57_wall_slide_squat", "ex_58_wall_sit_90"],
+  ex_59_band_quadruped_kickback: ["ex_59_band_quadruped_kickback", "ex_60_bodyweight_quadruped_kickback"] // v2.12 바닥 킥백 밴드/맨몸
 };
 // v2.9: 종목이 속한 선택 그룹의 기본 종목 id(없으면 null).
 export function choiceSlotOf(exerciseId) {

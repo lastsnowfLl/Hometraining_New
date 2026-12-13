@@ -5114,6 +5114,199 @@
         "url": null
       },
       "progression": "30초가 쉬우면 45초까지 늘린다."
+    },
+    {
+      "id": "ex_59_band_quadruped_kickback",
+      "name": "밴드 글루트 킥백",
+      "shortName": "밴드 킥백",
+      "nameEn": "Band Quadruped Glute Kickback",
+      "category": "strength",
+      "pattern": "hip-extension",
+      "muscles": {
+        "primary": [
+          "glutes"
+        ],
+        "secondary": [
+          "hamstrings",
+          "core"
+        ]
+      },
+      "equipment": [
+        "thera-band",
+        "mat"
+      ],
+      "mode": "reps",
+      "perSide": true,
+      "load": {
+        "type": "band",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 3,
+        "reps": [
+          12,
+          15
+        ],
+        "durationSec": null,
+        "restSec": 60
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1,
+        "peakHoldSec": 1,
+        "returnSec": 2
+      },
+      "phaseCues": {
+        "start": "네발 자세에서 긴 밴드를 한 발바닥에 걸고, 양 끝을 손바닥으로 매트에 누른다.",
+        "active": "밴드를 건 다리를 뒤로 밀어 차며 뻗는다.",
+        "peak": "허벅지가 몸통과 일직선(골반이 평평)이 되면 1초 멈춘다. 허리는 꺾지 않는다.",
+        "return": "천천히 무릎을 당겨 시작 자세로 돌아오고, 횟수를 마치면 반대쪽을 한다."
+      },
+      "rom": "고관절 신전은 허벅지가 몸통과 일직선이 될 때까지, 지지 무릎 90°",
+      "safety": {
+        "finger": "none",
+        "knee": "moderate",
+        "impact": false,
+        "toeLoad": false,
+        "shoulder": "none"
+      },
+      "painModifications": [
+        {
+          "area": "rightKnee",
+          "action": "매트를 두 겹으로 접거나 수건을 깔아 무릎 아래를 푹신하게 한다. 오른무릎으로 버틸 때 아프면 그 쪽 세트는 빼고 중단한다.",
+          "alternativeId": null
+        },
+        {
+          "area": "finger",
+          "action": "밴드 끝을 손가락으로 쥐지 말고 손바닥 아래에 깔아 눌러 고정한다.",
+          "alternativeId": null
+        },
+        {
+          "area": "toe",
+          "action": "버티는 발은 발등을 매트에 눕혀 발가락이 꺾이지 않게 한다.",
+          "alternativeId": null
+        }
+      ],
+      "guide": {
+        "setup": [
+          "매트 위 네발 자세: 손은 어깨 아래, 무릎은 골반 아래.",
+          "고리 없는 긴 밴드를 한 발바닥에 걸고 양 끝을 손바닥으로 매트에 누른다."
+        ],
+        "keyCues": [
+          "골반이 평평해질 때까지만 다리를 뒤로 뻗는다.",
+          "허리를 꺾지 않고 엉덩이 힘으로 민다.",
+          "버티는 발은 발등을 매트에 눕힌다."
+        ],
+        "mistakes": [
+          "다리를 너무 높이 들어 허리가 꺾임",
+          "골반이 옆으로 돌아감"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_59_band_quadruped_kickback.gif",
+        "posterUrl": "assets/gifs/ex_59_band_quadruped_kickback.jpg",
+        "loopDurationSec": 4.5,
+        "camera": "완전 측면",
+        "alt": "네발 자세에서 발에 건 긴 밴드를 손으로 누르고 한 다리를 뒤로 차서 뻗는 동작"
+      },
+      "source": {
+        "title": "밴드로 하는 킥백 (다이어터 주양 영상 참고) · 사용자 요청",
+        "url": null
+      },
+      "progression": "허리 꺾임 없이 좌우 최대 횟수를 2회 연속 달성하면 밴드를 더 짧게 잡거나 정점 멈춤을 2초로 늘린다."
+    },
+    {
+      "id": "ex_60_bodyweight_quadruped_kickback",
+      "name": "맨몸 글루트 킥백",
+      "shortName": "맨몸 킥백",
+      "nameEn": "Bodyweight Glute Kickback",
+      "category": "strength",
+      "pattern": "hip-extension",
+      "muscles": {
+        "primary": [
+          "glutes"
+        ],
+        "secondary": [
+          "hamstrings",
+          "core"
+        ]
+      },
+      "equipment": [
+        "mat"
+      ],
+      "mode": "reps",
+      "perSide": true,
+      "load": {
+        "type": "bodyweight",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 3,
+        "reps": [
+          12,
+          15
+        ],
+        "durationSec": null,
+        "restSec": 60
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1,
+        "peakHoldSec": 1,
+        "returnSec": 2
+      },
+      "phaseCues": {
+        "start": "네발 자세: 손은 어깨 아래, 무릎은 골반 아래, 등은 평평하게 둔다.",
+        "active": "한쪽 무릎을 90°로 굽힌 채 발뒤꿈치로 천장을 밀듯 다리를 들어 올린다.",
+        "peak": "허벅지가 몸통 높이에 오면 1초 멈춘다. 골반이 돌아가거나 허리가 꺾이지 않게 한다.",
+        "return": "천천히 무릎을 내리고, 횟수를 마치면 반대쪽을 한다."
+      },
+      "rom": "고관절 신전은 허벅지가 몸통과 일직선이 될 때까지, 지지 무릎 90°",
+      "safety": {
+        "finger": "none",
+        "knee": "moderate",
+        "impact": false,
+        "toeLoad": false,
+        "shoulder": "none"
+      },
+      "painModifications": [
+        {
+          "area": "rightKnee",
+          "action": "매트를 두 겹으로 접거나 수건을 깔아 무릎 아래를 푹신하게 한다. 오른무릎으로 버틸 때 아프면 그 쪽 세트는 빼고 중단한다.",
+          "alternativeId": null
+        },
+        {
+          "area": "toe",
+          "action": "버티는 발은 발등을 매트에 눕혀 발가락이 꺾이지 않게 한다.",
+          "alternativeId": null
+        }
+      ],
+      "guide": {
+        "setup": [
+          "매트 위 네발 자세: 손은 어깨 아래, 무릎은 골반 아래.",
+          "등은 평평하게, 버티는 발은 발등을 매트에 눕힌다."
+        ],
+        "keyCues": [
+          "골반을 고정한 채 발뒤꿈치로 천장을 민다.",
+          "엉덩이 높이까지만 들어 허리가 꺾이지 않게 한다."
+        ],
+        "mistakes": [
+          "다리를 너무 높이 들어 허리가 꺾임",
+          "골반이 옆으로 돌아감"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_60_bodyweight_quadruped_kickback.gif",
+        "posterUrl": "assets/gifs/ex_60_bodyweight_quadruped_kickback.jpg",
+        "loopDurationSec": 4.5,
+        "camera": "완전 측면",
+        "alt": "네발 자세에서 무릎을 굽힌 채 발뒤꿈치로 천장을 밀며 한 다리를 들어 올리는 동작"
+      },
+      "source": {
+        "title": "맨몸 글루트 킥백 (운동메이트 영상 참고) · 사용자 요청",
+        "url": null
+      },
+      "progression": "허리 꺾임 없이 좌우 최대 횟수를 2회 연속 달성하면 밴드 킥백으로 바꾸거나 정점 멈춤을 2초로 늘린다."
     }
   ]
 }

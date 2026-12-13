@@ -42,7 +42,7 @@ const IDS = [
   'ex_52_knee_up_under_clap',
   'ex_53_knee_up_arms_up',
   'ex_54_overhead_knee_up', // v2.8 사용자 평소 니업 4종
-  'ex_55_floor_push_up', 'ex_56_wall_sit_shallow', 'ex_57_wall_slide_squat', 'ex_58_wall_sit_90', // v2.9 푸시업·벽 스쿼트 3종
+  'ex_55_floor_push_up', 'ex_56_wall_sit_shallow', 'ex_57_wall_slide_squat', 'ex_58_wall_sit_90', 'ex_59_band_quadruped_kickback', 'ex_60_bodyweight_quadruped_kickback', // v2.9 / v2.12 바닥 킥백 푸시업·벽 스쿼트 3종
 ];
 const WARMUP_IDS = [...IDS.slice(16, 20), 'ex_25_supine_heel_slide']; // 준비운동
 const LOWER_PREP = ['ex_25_supine_heel_slide', 'ex_20_standing_hip_circle'];   // 바이크보다 먼저 할 하체 준비
@@ -298,9 +298,9 @@ if (!partial) {
   if (slingDays > 3) err('ex_31_strap_hanging_knee_raise', `주 ${slingDays}회 — 어깨 보호를 위해 주 3회까지입니다`);
   const used = new Set(routines.flatMap((r) => (r.blocks ?? []).flatMap((b) => (b.items ?? []).map((i) => i.exerciseId))));
   // v2.7 (2026-12-13): 사용자 요청으로 루틴에서 뺀 종목. '동작' 탭에서는 계속 볼 수 있다.
-  const EXCLUDED_FROM_ROUTINES = ['ex_49_snpe_wall_posture_hold', 'ex_08_alternating_lateral_raise']; // v2.10 사용자: 사레레 부상 위험으로 뺌
+  const EXCLUDED_FROM_ROUTINES = ['ex_49_snpe_wall_posture_hold', 'ex_08_alternating_lateral_raise', 'ex_15_prone_bench_kickback']; // v2.10 / v2.12 벤치가 낮아 바닥 킥백으로 사용자: 사레레 부상 위험으로 뺌
   // v2.9 루틴에 직접 없어도 되는 종목: 바닥 푸시업이 아플 때 바꾸는 인클라인 푸시업, 벽 스쿼트 선택지(사용자가 고름)
-  const OPTIONAL_IN_ROUTINES = ['ex_10_incline_push_up', 'ex_57_wall_slide_squat', 'ex_58_wall_sit_90'];
+  const OPTIONAL_IN_ROUTINES = ['ex_10_incline_push_up', 'ex_57_wall_slide_squat', 'ex_58_wall_sit_90', 'ex_60_bodyweight_quadruped_kickback'];
   for (const id of IDS) if (!used.has(id) && !EXCLUDED_FROM_ROUTINES.includes(id) && !OPTIONAL_IN_ROUTINES.includes(id)) err(id, '어느 루틴에도 쓰이지 않습니다');
   for (const id of EXCLUDED_FROM_ROUTINES) if (used.has(id)) err(id, '사용자 요청으로 루틴에서 뺀 종목입니다');
 }
