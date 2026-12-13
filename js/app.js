@@ -7,6 +7,7 @@ import {
   renderHistoryView
 } from './ui/views.js';
 import { formatTimerShort, formatElapsed } from './ui/components.js';
+import { renderExerciseListView, renderExerciseDetailView } from './ui/library.js';
 
 let core = null;
 let data = null;
@@ -102,7 +103,8 @@ function updateNavBar(path) {
   const items = navBar.querySelectorAll('.nav-item');
   items.forEach((el) => {
     const target = el.dataset.route;
-    const isActive = path === target || (path === '' && target === '/home');
+    const isActive = path === target || (path === '' && target === '/home')
+      || (path === '/exercise' && target === '/exercises');
     el.classList.toggle('active', isActive);
     if (isActive) el.setAttribute('aria-current', 'page');
     else el.removeAttribute('aria-current');
@@ -427,6 +429,26 @@ function renderCurrentRoute() {
 
   const { path, params } = parseHash();
   updateNavBar(path);
+
+  // v2.6 동작 사전 (사용자 요청 예외, Claude)
+  if (path === '/exercises') {
+    renderExerciseListView(container, { data });
+    window.scrollTo(0, 0);
+    return;
+  }
+
+  if (path === '/exercise') {
+    renderExerciseDetailView(container, {
+      data,
+      exerciseId: params.get('id'),
+      onBack: () => {
+        if (window.history.length > 1) window.history.back();
+        else window.location.hash = '#/exercises';
+      }
+    });
+    window.scrollTo(0, 0);
+    return;
+  }
 
   if (path === '/calendar') {
     renderCalendarView(container, {

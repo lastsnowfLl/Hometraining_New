@@ -1871,3 +1871,123 @@ button.calendar-cell:active {
   font-size: var(--t-small);
   min-height: 48px;
 }
+
+/* ---------------------------------------------------------------------
+   v2.6 동작 사전 (#/exercises, #/exercise) — Claude, 사용자 요청 예외
+   --------------------------------------------------------------------- */
+.lib-body {
+  padding: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  padding-bottom: var(--s-7);
+}
+
+.lib-search {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 0 var(--s-4);
+  background-color: var(--c-steel);
+  color: var(--c-chalk);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-input);
+  font-size: var(--t-body);
+  font-family: var(--font-ui);
+}
+
+.lib-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.lib-section-title {
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-chalk-2);
+}
+
+.lib-row {
+  text-decoration: none;
+  color: inherit;
+  border-bottom: 1px solid var(--c-line);
+  min-height: var(--touch-min);
+}
+
+.lib-thumb {
+  width: 48px;
+  height: 48px;
+}
+
+.lib-row-texts {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lib-row .preview-target {
+  display: block;
+  text-align: left;
+  font-size: var(--t-caption);
+  color: var(--c-chalk-3);
+}
+
+.lib-arrow {
+  color: var(--c-chalk-3);
+  font-size: var(--t-title);
+  padding: 0 var(--s-1);
+}
+
+.lib-empty,
+.lib-note {
+  color: var(--c-chalk-2);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+}
+
+.lib-detail-header {
+  justify-content: flex-start;
+}
+
+.lib-detail-title {
+  font-size: var(--t-title);
+  line-height: var(--lh-tight);
+}
+
+.lib-meta {
+  color: var(--c-chalk-2);
+  font-size: var(--t-small);
+  line-height: var(--lh-body);
+}
+
+.lib-list {
+  margin: 0;
+  padding-left: var(--s-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+  color: var(--c-chalk);
+}
+
+.lib-steps {
+  list-style: none;
+  padding-left: 0;
+}
+
+.lib-steps li {
+  display: flex;
+  gap: var(--s-3);
+}
+
+.video-link {
+  text-decoration: none;
+}
+
+.preview-item-link {
+  text-decoration: none;
+  color: inherit;
+}
