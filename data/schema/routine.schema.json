@@ -145,7 +145,17 @@
                           "ex_36_db_romanian_deadlift",
                           "ex_37_side_plank",
                           "ex_38_supine_spinal_twist",
-                          "ex_39_massage_ball_glute"
+                          "ex_39_massage_ball_glute",
+                          "ex_40_block_pelvic_tilt",
+                          "ex_41_block_supported_bridge",
+                          "ex_42_block_chest_opener",
+                          "ex_43_strap_supine_leg_open",
+                          "ex_44_strap_behind_back_chest_open",
+                          "ex_45_band_seated_no_money",
+                          "ex_46_snpe_belt_bridge",
+                          "ex_47_snpe_prone_leg_lift",
+                          "ex_48_snpe_chair_pose",
+                          "ex_49_snpe_wall_posture_hold"
                         ]
                       },
                       "sets": {

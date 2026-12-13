@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-12",
+  "updatedAt": "2026-12-13",
   "routines": [
     {
       "id": "day1_upper_a",
@@ -180,6 +180,28 @@
           ]
         },
         {
+          "type": "main",
+          "format": "superset",
+          "rounds": 2,
+          "restAfterRoundSec": 15,
+          "label": "자세",
+          "items": [
+            {
+              "exerciseId": "ex_49_snpe_wall_posture_hold",
+              "restSec": 10,
+              "durationSec": 45
+            },
+            {
+              "exerciseId": "ex_44_strap_behind_back_chest_open",
+              "restSec": 0,
+              "reps": [
+                10,
+                12
+              ]
+            }
+          ]
+        },
+        {
           "type": "cooldown",
           "format": "straight",
           "items": [
@@ -193,6 +215,12 @@
               "exerciseId": "ex_24_massage_ball_upper_back",
               "restSec": 0,
               "durationSec": 90,
+              "sets": 1
+            },
+            {
+              "exerciseId": "ex_42_block_chest_opener",
+              "restSec": 0,
+              "durationSec": 60,
               "sets": 1
             }
           ]
@@ -324,7 +352,7 @@
         {
           "type": "main",
           "format": "superset",
-          "rounds": 3,
+          "rounds": 2,
           "restAfterRoundSec": 45,
           "items": [
             {
@@ -343,6 +371,31 @@
           ]
         },
         {
+          "type": "main",
+          "format": "superset",
+          "rounds": 2,
+          "restAfterRoundSec": 15,
+          "label": "SNPE",
+          "items": [
+            {
+              "exerciseId": "ex_46_snpe_belt_bridge",
+              "restSec": 10,
+              "reps": [
+                12,
+                15
+              ]
+            },
+            {
+              "exerciseId": "ex_47_snpe_prone_leg_lift",
+              "restSec": 0,
+              "reps": [
+                10,
+                12
+              ]
+            }
+          ]
+        },
+        {
           "type": "cooldown",
           "format": "straight",
           "items": [
@@ -354,6 +407,12 @@
             },
             {
               "exerciseId": "ex_22_supine_hamstring_band_stretch",
+              "restSec": 0,
+              "durationSec": 45,
+              "sets": 1
+            },
+            {
+              "exerciseId": "ex_43_strap_supine_leg_open",
               "restSec": 0,
               "durationSec": 45,
               "sets": 1
@@ -437,7 +496,7 @@
         {
           "type": "main",
           "format": "superset",
-          "rounds": 3,
+          "rounds": 2,
           "restAfterRoundSec": 45,
           "items": [
             {
@@ -462,6 +521,28 @@
               "reps": [
                 12,
                 12
+              ]
+            }
+          ]
+        },
+        {
+          "type": "main",
+          "format": "superset",
+          "rounds": 2,
+          "restAfterRoundSec": 15,
+          "label": "자세",
+          "items": [
+            {
+              "exerciseId": "ex_48_snpe_chair_pose",
+              "restSec": 10,
+              "durationSec": 30
+            },
+            {
+              "exerciseId": "ex_40_block_pelvic_tilt",
+              "restSec": 0,
+              "reps": [
+                12,
+                15
               ]
             }
           ]
@@ -650,7 +731,7 @@
         {
           "type": "main",
           "format": "superset",
-          "rounds": 3,
+          "rounds": 2,
           "restAfterRoundSec": 45,
           "items": [
             {
@@ -672,6 +753,28 @@
           ]
         },
         {
+          "type": "main",
+          "format": "superset",
+          "rounds": 2,
+          "restAfterRoundSec": 15,
+          "label": "자세",
+          "items": [
+            {
+              "exerciseId": "ex_49_snpe_wall_posture_hold",
+              "restSec": 10,
+              "durationSec": 45
+            },
+            {
+              "exerciseId": "ex_44_strap_behind_back_chest_open",
+              "restSec": 0,
+              "reps": [
+                10,
+                12
+              ]
+            }
+          ]
+        },
+        {
           "type": "cooldown",
           "format": "straight",
           "items": [
@@ -685,6 +788,12 @@
               "exerciseId": "ex_24_massage_ball_upper_back",
               "restSec": 0,
               "durationSec": 90,
+              "sets": 1
+            },
+            {
+              "exerciseId": "ex_42_block_chest_opener",
+              "restSec": 0,
+              "durationSec": 60,
               "sets": 1
             }
           ]
@@ -838,6 +947,31 @@
           ]
         },
         {
+          "type": "main",
+          "format": "superset",
+          "rounds": 2,
+          "restAfterRoundSec": 15,
+          "label": "SNPE",
+          "items": [
+            {
+              "exerciseId": "ex_46_snpe_belt_bridge",
+              "restSec": 10,
+              "reps": [
+                12,
+                15
+              ]
+            },
+            {
+              "exerciseId": "ex_47_snpe_prone_leg_lift",
+              "restSec": 0,
+              "reps": [
+                10,
+                12
+              ]
+            }
+          ]
+        },
+        {
           "type": "cooldown",
           "format": "straight",
           "items": [
@@ -849,6 +983,12 @@
             },
             {
               "exerciseId": "ex_22_supine_hamstring_band_stretch",
+              "restSec": 0,
+              "durationSec": 45,
+              "sets": 1
+            },
+            {
+              "exerciseId": "ex_43_strap_supine_leg_open",
               "restSec": 0,
               "durationSec": 45,
               "sets": 1
@@ -1034,6 +1174,28 @@
           ]
         },
         {
+          "type": "main",
+          "format": "superset",
+          "rounds": 2,
+          "restAfterRoundSec": 15,
+          "label": "자세",
+          "items": [
+            {
+              "exerciseId": "ex_49_snpe_wall_posture_hold",
+              "restSec": 10,
+              "durationSec": 45
+            },
+            {
+              "exerciseId": "ex_44_strap_behind_back_chest_open",
+              "restSec": 0,
+              "reps": [
+                10,
+                12
+              ]
+            }
+          ]
+        },
+        {
           "type": "cooldown",
           "format": "straight",
           "items": [
@@ -1047,6 +1209,12 @@
               "exerciseId": "ex_24_massage_ball_upper_back",
               "restSec": 0,
               "durationSec": 90,
+              "sets": 1
+            },
+            {
+              "exerciseId": "ex_42_block_chest_opener",
+              "restSec": 0,
+              "durationSec": 60,
               "sets": 1
             }
           ]
@@ -1136,13 +1304,70 @@
                 15
               ],
               "sets": 1
+            },
+            {
+              "exerciseId": "ex_45_band_seated_no_money",
+              "restSec": 0,
+              "reps": [
+                12,
+                15
+              ],
+              "sets": 1
+            },
+            {
+              "exerciseId": "ex_40_block_pelvic_tilt",
+              "restSec": 0,
+              "reps": [
+                12,
+                15
+              ],
+              "sets": 1
+            },
+            {
+              "exerciseId": "ex_41_block_supported_bridge",
+              "restSec": 0,
+              "durationSec": 60,
+              "sets": 1
+            },
+            {
+              "exerciseId": "ex_43_strap_supine_leg_open",
+              "restSec": 0,
+              "durationSec": 45,
+              "sets": 1
+            },
+            {
+              "exerciseId": "ex_44_strap_behind_back_chest_open",
+              "restSec": 0,
+              "reps": [
+                10,
+                12
+              ],
+              "sets": 1
+            },
+            {
+              "exerciseId": "ex_46_snpe_belt_bridge",
+              "restSec": 0,
+              "reps": [
+                12,
+                15
+              ],
+              "sets": 1
+            },
+            {
+              "exerciseId": "ex_47_snpe_prone_leg_lift",
+              "restSec": 0,
+              "reps": [
+                10,
+                12
+              ],
+              "sets": 1
             }
           ]
         },
         {
           "type": "main",
           "format": "superset",
-          "rounds": 2,
+          "rounds": 1,
           "restAfterRoundSec": 20,
           "items": [
             {
@@ -1181,6 +1406,12 @@
               "exerciseId": "ex_21_supine_figure4_stretch",
               "restSec": 0,
               "durationSec": 45,
+              "sets": 1
+            },
+            {
+              "exerciseId": "ex_41_block_supported_bridge",
+              "restSec": 0,
+              "durationSec": 60,
               "sets": 1
             }
           ]
