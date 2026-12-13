@@ -101,7 +101,11 @@
             "ex_47_snpe_prone_leg_lift",
             "ex_48_snpe_chair_pose",
             "ex_49_snpe_wall_posture_hold",
-            "ex_50_snpe_spine_rock"
+            "ex_50_snpe_spine_rock",
+            "ex_51_standing_bicycle_crunch",
+            "ex_52_knee_up_under_clap",
+            "ex_53_knee_up_arms_up",
+            "ex_54_overhead_knee_up"
           ]
         },
         "name": {
@@ -469,7 +473,11 @@
                       "ex_47_snpe_prone_leg_lift",
                       "ex_48_snpe_chair_pose",
                       "ex_49_snpe_wall_posture_hold",
-                      "ex_50_snpe_spine_rock"
+                      "ex_50_snpe_spine_rock",
+                      "ex_51_standing_bicycle_crunch",
+                      "ex_52_knee_up_under_clap",
+                      "ex_53_knee_up_arms_up",
+                      "ex_54_overhead_knee_up"
                     ]
                   }
                 ]

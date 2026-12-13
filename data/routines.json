@@ -490,9 +490,50 @@
             {
               "exerciseId": "ex_16_stationary_bike",
               "restSec": 0,
-              "durationSec": 1320,
+              "durationSec": 1020,
               "label": "대화 가능한 강도",
               "sets": 1
+            }
+          ]
+        },
+        {
+          "type": "main",
+          "format": "superset",
+          "rounds": 1,
+          "restAfterRoundSec": 0,
+          "label": "니업",
+          "items": [
+            {
+              "exerciseId": "ex_51_standing_bicycle_crunch",
+              "restSec": 15,
+              "reps": [
+                50,
+                50
+              ]
+            },
+            {
+              "exerciseId": "ex_52_knee_up_under_clap",
+              "restSec": 15,
+              "reps": [
+                50,
+                50
+              ]
+            },
+            {
+              "exerciseId": "ex_53_knee_up_arms_up",
+              "restSec": 15,
+              "reps": [
+                50,
+                50
+              ]
+            },
+            {
+              "exerciseId": "ex_54_overhead_knee_up",
+              "restSec": 0,
+              "reps": [
+                50,
+                50
+              ]
             }
           ]
         },

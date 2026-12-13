@@ -38,6 +38,10 @@ const IDS = [
   'ex_48_snpe_chair_pose',
   'ex_49_snpe_wall_posture_hold',
   'ex_50_snpe_spine_rock', // v2.7 사용자 요청: SNPE 구르기 변형(작게 흔들기)
+  'ex_51_standing_bicycle_crunch',
+  'ex_52_knee_up_under_clap',
+  'ex_53_knee_up_arms_up',
+  'ex_54_overhead_knee_up', // v2.8 사용자 평소 니업 4종
 ];
 const WARMUP_IDS = [...IDS.slice(16, 20), 'ex_25_supine_heel_slide']; // 준비운동
 const LOWER_PREP = ['ex_25_supine_heel_slide', 'ex_20_standing_hip_circle'];   // 바이크보다 먼저 할 하체 준비
@@ -92,7 +96,7 @@ for (const ex of exercises) {
   const w = ex.id ?? '(id 없음)';
   if (byId.has(ex.id)) err(w, 'id가 중복됩니다');
   byId.set(ex.id, ex);
-  if (!IDS.includes(ex.id)) err(w, '매핑표(50종)에 없는 id입니다');
+  if (!IDS.includes(ex.id)) err(w, '매핑표(54종)에 없는 id입니다');
   if (WARMUP_IDS.includes(ex.id) && ex.category !== 'warmup') err(w, 'ex_17~ex_20, ex_25는 category가 warmup이어야 합니다');
   if (COOLDOWN_IDS.includes(ex.id) && ex.category !== 'cooldown') err(w, 'ex_21~ex_24는 category가 cooldown이어야 합니다');
   const text = JSON.stringify(ex);

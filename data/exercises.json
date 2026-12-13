@@ -4394,6 +4394,366 @@
         "url": null
       },
       "progression": "처음 2주는 10회 2세트. 쿵 떨어지지 않고 편하게 되면 세트당 15회까지 늘린다."
+    },
+    {
+      "id": "ex_51_standing_bicycle_crunch",
+      "name": "스탠딩 바이시클 크런치",
+      "shortName": "바이시클",
+      "nameEn": "Standing Bicycle Crunch",
+      "category": "conditioning",
+      "pattern": "core",
+      "muscles": {
+        "primary": [
+          "core"
+        ],
+        "secondary": [
+          "cardio"
+        ]
+      },
+      "equipment": [
+        "bodyweight"
+      ],
+      "mode": "reps",
+      "perSide": false,
+      "load": {
+        "type": "bodyweight",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 1,
+        "reps": [
+          50,
+          50
+        ],
+        "durationSec": null,
+        "restSec": 20
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 0.5,
+        "peakHoldSec": 0.3,
+        "returnSec": 0.7
+      },
+      "phaseCues": {
+        "start": "발을 골반 너비로 서서 양손을 귀 옆에 가볍게 댄다.",
+        "active": "오른 무릎을 올리며 상체를 돌려 왼 팔꿈치를 무릎 쪽으로 가져간다.",
+        "peak": "옆구리를 조이고 잠깐 멈춘다.",
+        "return": "제자리로 돌아와 반대쪽으로 번갈아 한다."
+      },
+      "rom": "점프 없이 한 발씩 번갈아, 무릎은 허리 높이까지",
+      "safety": {
+        "finger": "none",
+        "knee": "moderate",
+        "impact": false,
+        "toeLoad": false,
+        "shoulder": "none"
+      },
+      "painModifications": [
+        {
+          "area": "rightKnee",
+          "action": "무릎을 허리 높이보다 낮게 올리고 천천히 한다. 통증이 있으면 멈춘다.",
+          "alternativeId": null
+        }
+      ],
+      "guide": {
+        "setup": [
+          "발 전체로 서고 양손은 손끝만 귀 옆에 가볍게 댄다."
+        ],
+        "keyCues": [
+          "팔꿈치보다 무릎을 올리는 데 집중한다.",
+          "허리를 숙이지 말고 몸통을 돌린다.",
+          "양쪽을 합쳐 50회를 센다."
+        ],
+        "mistakes": [
+          "손으로 머리를 잡아당김",
+          "점프하듯 발을 구름"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_51_standing_bicycle_crunch.gif",
+        "posterUrl": "assets/gifs/ex_51_standing_bicycle_crunch.jpg",
+        "loopDurationSec": 2.0,
+        "camera": "전면 45°",
+        "alt": "선 채로 무릎을 올리며 반대쪽 팔꿈치를 무릎 쪽으로 비트는 동작"
+      },
+      "source": {
+        "title": "사용자 평소 루틴(제자리 니업 4종 각 50회) · v2.8",
+        "url": null
+      },
+      "progression": "50회가 편하면 속도를 조금 올리되 점프는 하지 않는다."
+    },
+    {
+      "id": "ex_52_knee_up_under_clap",
+      "name": "니업 언더클랩",
+      "shortName": "언더클랩",
+      "nameEn": "Knee Up Under Clap",
+      "category": "conditioning",
+      "pattern": "cardio",
+      "muscles": {
+        "primary": [
+          "cardio"
+        ],
+        "secondary": [
+          "core"
+        ]
+      },
+      "equipment": [
+        "bodyweight"
+      ],
+      "mode": "reps",
+      "perSide": false,
+      "load": {
+        "type": "bodyweight",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 1,
+        "reps": [
+          50,
+          50
+        ],
+        "durationSec": null,
+        "restSec": 20
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 0.5,
+        "peakHoldSec": 0.3,
+        "returnSec": 0.7
+      },
+      "phaseCues": {
+        "start": "발을 골반 너비로 서서 팔을 옆으로 편하게 둔다.",
+        "active": "한쪽 무릎을 허리 높이로 올린다.",
+        "peak": "올린 허벅지 아래에서 손뼉을 한 번 친다.",
+        "return": "발을 내리고 반대쪽으로 번갈아 한다."
+      },
+      "rom": "점프 없이 한 발씩 번갈아, 무릎은 허리 높이까지",
+      "safety": {
+        "finger": "none",
+        "knee": "moderate",
+        "impact": false,
+        "toeLoad": false,
+        "shoulder": "none"
+      },
+      "painModifications": [
+        {
+          "area": "rightKnee",
+          "action": "무릎을 허리 높이보다 낮게 올리고 천천히 한다. 통증이 있으면 멈춘다.",
+          "alternativeId": null
+        }
+      ],
+      "guide": {
+        "setup": [
+          "발 전체로 서고 점프 없이 한 발씩 번갈아 한다."
+        ],
+        "keyCues": [
+          "무릎을 올릴 때 배에 힘을 준다.",
+          "손뼉은 손바닥으로 가볍게 친다.",
+          "양쪽을 합쳐 50회를 센다."
+        ],
+        "mistakes": [
+          "허리를 굽혀 손을 무릎 쪽으로 내림",
+          "디딤발이 발끝으로 들림"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_52_knee_up_under_clap.gif",
+        "posterUrl": "assets/gifs/ex_52_knee_up_under_clap.jpg",
+        "loopDurationSec": 2.0,
+        "camera": "전면 45°",
+        "alt": "선 채로 무릎을 허리 높이로 올리고 허벅지 아래에서 손뼉을 치는 동작"
+      },
+      "source": {
+        "title": "사용자 평소 루틴(제자리 니업 4종 각 50회) · v2.8",
+        "url": null
+      },
+      "progression": "50회가 편하면 속도를 조금 올리되 점프는 하지 않는다."
+    },
+    {
+      "id": "ex_53_knee_up_arms_up",
+      "name": "만세 니업",
+      "shortName": "만세 니업",
+      "nameEn": "Knee Up Arms Up",
+      "category": "conditioning",
+      "pattern": "cardio",
+      "muscles": {
+        "primary": [
+          "cardio"
+        ],
+        "secondary": [
+          "core",
+          "shoulders"
+        ]
+      },
+      "equipment": [
+        "bodyweight"
+      ],
+      "mode": "reps",
+      "perSide": false,
+      "load": {
+        "type": "bodyweight",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 1,
+        "reps": [
+          50,
+          50
+        ],
+        "durationSec": null,
+        "restSec": 20
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 0.5,
+        "peakHoldSec": 0.3,
+        "returnSec": 0.7
+      },
+      "phaseCues": {
+        "start": "발을 골반 너비로 서서 팔을 옆에 둔다.",
+        "active": "한쪽 무릎을 올리며 두 팔을 만세하듯 머리 위로 뻗는다.",
+        "peak": "가슴을 펴고 잠깐 멈춘다.",
+        "return": "팔을 내리며 발을 내리고 반대쪽으로 번갈아 한다."
+      },
+      "rom": "점프 없이 한 발씩 번갈아, 무릎은 허리 높이까지",
+      "safety": {
+        "finger": "none",
+        "knee": "moderate",
+        "impact": false,
+        "toeLoad": false,
+        "shoulder": "caution"
+      },
+      "painModifications": [
+        {
+          "area": "rightKnee",
+          "action": "무릎을 허리 높이보다 낮게 올리고 천천히 한다. 통증이 있으면 멈춘다.",
+          "alternativeId": null
+        },
+        {
+          "area": "shoulder",
+          "action": "팔을 어깨 높이까지만 올린다. 아프면 니업 언더클랩으로 바꾼다.",
+          "alternativeId": "ex_52_knee_up_under_clap"
+        }
+      ],
+      "guide": {
+        "setup": [
+          "발 전체로 서고 점프 없이 한 발씩 번갈아 한다."
+        ],
+        "keyCues": [
+          "팔을 올릴 때 어깨를 으쓱하지 않는다.",
+          "무릎과 팔이 함께 올라가게 박자를 맞춘다.",
+          "양쪽을 합쳐 50회를 센다."
+        ],
+        "mistakes": [
+          "허리를 뒤로 젖히며 팔을 올림",
+          "어깨가 아픈데 끝까지 올림"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_53_knee_up_arms_up.gif",
+        "posterUrl": "assets/gifs/ex_53_knee_up_arms_up.jpg",
+        "loopDurationSec": 2.0,
+        "camera": "전면 45°",
+        "alt": "선 채로 무릎을 올리며 두 팔을 만세하듯 머리 위로 뻗는 동작"
+      },
+      "source": {
+        "title": "사용자 평소 루틴(제자리 니업 4종 각 50회) · v2.8",
+        "url": null
+      },
+      "progression": "50회가 편하면 속도를 조금 올리되 점프는 하지 않는다."
+    },
+    {
+      "id": "ex_54_overhead_knee_up",
+      "name": "오버헤드 니업",
+      "shortName": "오버헤드",
+      "nameEn": "Overhead Knee Up",
+      "category": "conditioning",
+      "pattern": "cardio",
+      "muscles": {
+        "primary": [
+          "cardio"
+        ],
+        "secondary": [
+          "core",
+          "shoulders"
+        ]
+      },
+      "equipment": [
+        "bodyweight"
+      ],
+      "mode": "reps",
+      "perSide": false,
+      "load": {
+        "type": "bodyweight",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 1,
+        "reps": [
+          50,
+          50
+        ],
+        "durationSec": null,
+        "restSec": 20
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 0.5,
+        "peakHoldSec": 0.3,
+        "returnSec": 0.7
+      },
+      "phaseCues": {
+        "start": "발을 골반 너비로 서서 두 손을 머리 위로 모아 뻗는다.",
+        "active": "한쪽 무릎을 올리며 모은 팔을 무릎 쪽으로 당겨 내린다.",
+        "peak": "배를 조이고 잠깐 멈춘다.",
+        "return": "팔을 다시 머리 위로 뻗으며 반대쪽으로 번갈아 한다."
+      },
+      "rom": "점프 없이 한 발씩 번갈아, 무릎은 허리 높이까지",
+      "safety": {
+        "finger": "none",
+        "knee": "moderate",
+        "impact": false,
+        "toeLoad": false,
+        "shoulder": "caution"
+      },
+      "painModifications": [
+        {
+          "area": "rightKnee",
+          "action": "무릎을 허리 높이보다 낮게 올리고 천천히 한다. 통증이 있으면 멈춘다.",
+          "alternativeId": null
+        },
+        {
+          "area": "shoulder",
+          "action": "팔을 어깨 높이에서 시작한다. 아프면 니업 언더클랩으로 바꾼다.",
+          "alternativeId": "ex_52_knee_up_under_clap"
+        }
+      ],
+      "guide": {
+        "setup": [
+          "발 전체로 서고 점프 없이 한 발씩 번갈아 한다."
+        ],
+        "keyCues": [
+          "팔을 내릴 때 배를 조여 상체를 살짝 만다.",
+          "두 손바닥끼리 가볍게 댄다.",
+          "양쪽을 합쳐 50회를 센다."
+        ],
+        "mistakes": [
+          "허리를 크게 숙여 팔만 내림",
+          "반동으로 팔을 휘두름"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_54_overhead_knee_up.gif",
+        "posterUrl": "assets/gifs/ex_54_overhead_knee_up.jpg",
+        "loopDurationSec": 2.0,
+        "camera": "전면 45°",
+        "alt": "선 채로 머리 위로 모은 팔을 내리며 무릎을 올려 가까이 모으는 동작"
+      },
+      "source": {
+        "title": "사용자 평소 루틴(제자리 니업 4종 각 50회) · v2.8",
+        "url": null
+      },
+      "progression": "50회가 편하면 속도를 조금 올리되 점프는 하지 않는다."
     }
   ]
 }

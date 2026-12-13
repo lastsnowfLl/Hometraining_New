@@ -163,7 +163,11 @@ const VIDEO_QUERIES = {
   ex_47_snpe_prone_leg_lift: 'SNPE 엎드려 다리 들기',
   ex_48_snpe_chair_pose: 'SNPE 의자 자세',
   ex_49_snpe_wall_posture_hold: 'SNPE 벽 바른자세',
-  ex_50_snpe_spine_rock: 'SNPE 구르기'
+  ex_50_snpe_spine_rock: 'SNPE 구르기',
+  ex_51_standing_bicycle_crunch: '스탠딩 바이시클 크런치',
+  ex_52_knee_up_under_clap: '니업 언더클랩',
+  ex_53_knee_up_arms_up: '만세 니업 제자리 운동',
+  ex_54_overhead_knee_up: '오버헤드 니업'
 };
 
 function section(title) {
