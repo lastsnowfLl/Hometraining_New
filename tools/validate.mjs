@@ -279,8 +279,10 @@ for (const r of routines) {
   if (complete) {
     const e = estimate(r);
     report.push(`  ${r.id}: 약 ${e.minutes}분 (준비 ${e.warmupMin}분, 마무리 ${e.cooldownMin}분)`);
+    // v2.8 사용자 요청 '시간에 너무 제한을 두지마': 시간 범위는 오류가 아니라 참고 알림만. 너무 짧은 루틴만 막는다.
     const [lo, hi] = recovery ? [30, 40] : [55, 65];
-    if (e.minutes < lo || e.minutes > hi) (partial ? warn : err)(w, `예상 시간 ${e.minutes}분 — ${lo}~${hi}분이어야 합니다`);
+    if (e.minutes < 20) err(w, `예상 시간 ${e.minutes}분 — 너무 짧습니다`);
+    else if (e.minutes < lo || e.minutes > hi) warn(w, `예상 시간 ${e.minutes}분 (참고 범위 ${lo}~${hi}분, 사용자 요청으로 제한 없음)`);
     if (e.warmupMin < 4) err(w, `준비운동이 ${e.warmupMin}분 — 4분 이상이어야 합니다`);
     if (e.cooldownMin < 3) err(w, `마무리운동이 ${e.cooldownMin}분 — 3분 이상이어야 합니다`);
   } else {
