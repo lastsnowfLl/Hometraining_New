@@ -5776,6 +5776,99 @@
         "url": null
       },
       "progression": "머리 위 동작이 통증 없이 안정적일 때만 최대 횟수 2회 연속 달성 후 부하를 한 단계 올린다."
+    },
+    {
+      "id": "ex_66_prone_y_raise",
+      "name": "엎드려 Y자 팔 들기",
+      "shortName": "엎드려 Y들기",
+      "nameEn": "Prone Y Raise",
+      "category": "warmup",
+      "pattern": "mobility",
+      "muscles": {
+        "primary": [
+          "rear-delts",
+          "back"
+        ],
+        "secondary": [
+          "shoulders"
+        ]
+      },
+      "equipment": [
+        "mat"
+      ],
+      "mode": "reps",
+      "perSide": false,
+      "load": {
+        "type": "bodyweight",
+        "suggestedKg": null
+      },
+      "defaults": {
+        "sets": 1,
+        "reps": [
+          10,
+          12
+        ],
+        "durationSec": null,
+        "restSec": 0
+      },
+      "tempo": {
+        "startHoldSec": 0.5,
+        "activeSec": 1,
+        "peakHoldSec": 1,
+        "returnSec": 1.5
+      },
+      "phaseCues": {
+        "start": "매트에 엎드려 이마 밑에 수건을 두고, 두 팔을 머리 위로 Y자로 뻗어 엄지가 천장을 향하게 한다.",
+        "active": "숨을 내쉬며 날개뼈를 아래로 모으고 두 팔을 바닥에서 한 뼘 정도 들어 올린다.",
+        "peak": "팔을 든 채 1초 멈춘다. 목과 허리는 들지 않는다.",
+        "return": "천천히 팔을 바닥에 내려놓는다."
+      },
+      "rom": "팔은 바닥에서 한 뼘 이내로만 들고, 머리 위 Y자(약 120°)를 유지",
+      "safety": {
+        "finger": "none",
+        "knee": "none",
+        "shoulder": "caution",
+        "impact": false,
+        "toeLoad": false
+      },
+      "painModifications": [
+        {
+          "area": "shoulder",
+          "action": "팔을 Y자 대신 옆으로 벌린 T자로 두고 드는 높이를 줄인다. 어깨 앞이 아프면 중단한다.",
+          "alternativeId": null
+        },
+        {
+          "area": "toe",
+          "action": "엎드릴 때 발등을 매트에 눕혀 발가락이 꺾이지 않게 한다.",
+          "alternativeId": null
+        }
+      ],
+      "guide": {
+        "setup": [
+          "매트에 엎드려 이마 밑에 수건을 둔다.",
+          "두 팔을 머리 위로 Y자로 뻗고 엄지는 천장 쪽."
+        ],
+        "keyCues": [
+          "팔이 아니라 날개뼈를 아래로 당겨 든다.",
+          "목은 바닥을 보게 두고 허리를 젖히지 않는다.",
+          "작게, 천천히 든다."
+        ],
+        "mistakes": [
+          "허리와 고개를 함께 들어 올림",
+          "어깨를 귀 쪽으로 으쓱함"
+        ]
+      },
+      "media": {
+        "gifUrl": "assets/gifs/ex_66_prone_y_raise.gif",
+        "posterUrl": "assets/gifs/ex_66_prone_y_raise.jpg",
+        "loopDurationSec": 4.0,
+        "camera": "완전 측면",
+        "alt": "매트에 엎드려 Y자로 뻗은 두 팔을 바닥에서 조금 들어 올리는 동작"
+      },
+      "source": {
+        "title": "어깨 앞 통증 시 외회전 대체 · 사용자 요청(2026-12-14)",
+        "url": null
+      }
     }
   ]
 }

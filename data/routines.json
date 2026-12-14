@@ -55,12 +55,12 @@
               ]
             },
             {
-              "exerciseId": "ex_18_band_external_rotation",
+              "exerciseId": "ex_66_prone_y_raise",
               "sets": 1,
               "restSec": 0,
               "reps": [
-                12,
-                12
+                10,
+                10
               ]
             }
           ]
@@ -684,39 +684,30 @@
               ]
             },
             {
-              "exerciseId": "ex_18_band_external_rotation",
+              "exerciseId": "ex_66_prone_y_raise",
               "sets": 1,
               "restSec": 0,
               "reps": [
-                12,
-                12
+                10,
+                10
               ]
             }
           ]
         },
         {
           "type": "main",
-          "format": "superset",
-          "rounds": 4,
-          "restAfterRoundSec": 75,
           "items": [
             {
-              "exerciseId": "ex_07_seated_arnold_press",
-              "restSec": 15,
-              "reps": [
-                8,
-                10
-              ]
-            },
-            {
               "exerciseId": "ex_33_chest_supported_db_row",
-              "restSec": 0,
+              "restSec": 60,
               "reps": [
                 10,
                 12
-              ]
+              ],
+              "sets": 4
             }
-          ]
+          ],
+          "format": "straight"
         },
         {
           "type": "main",
@@ -724,7 +715,7 @@
           "items": [
             {
               "exerciseId": "ex_05_incline_reverse_fly",
-              "sets": 4,
+              "sets": 5,
               "restSec": 60,
               "reps": [
                 12,
@@ -1114,12 +1105,12 @@
               ]
             },
             {
-              "exerciseId": "ex_18_band_external_rotation",
+              "exerciseId": "ex_66_prone_y_raise",
               "sets": 1,
               "restSec": 0,
               "reps": [
-                12,
-                12
+                10,
+                10
               ]
             }
           ]
@@ -1326,12 +1317,12 @@
               ]
             },
             {
-              "exerciseId": "ex_18_band_external_rotation",
+              "exerciseId": "ex_66_prone_y_raise",
               "sets": 1,
               "restSec": 0,
               "reps": [
-                12,
-                12
+                10,
+                10
               ]
             }
           ]
@@ -1359,28 +1350,10 @@
               "sets": 1
             },
             {
-              "exerciseId": "ex_18_band_external_rotation",
-              "restSec": 0,
-              "reps": [
-                12,
-                12
-              ],
-              "sets": 1
-            },
-            {
               "exerciseId": "ex_17_band_pull_apart",
               "restSec": 0,
               "reps": [
                 15,
-                15
-              ],
-              "sets": 1
-            },
-            {
-              "exerciseId": "ex_45_band_seated_no_money",
-              "restSec": 0,
-              "reps": [
-                12,
                 15
               ],
               "sets": 1

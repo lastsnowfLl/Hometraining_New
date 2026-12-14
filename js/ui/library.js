@@ -205,6 +205,7 @@ const VIDEO_QUERIES = {
   ex_63_bench_supported_one_arm_row: '원암 덤벨 로우',
   ex_64_seated_bent_over_reverse_fly: '시티드 벤트오버 리버스 플라이',
   ex_65_flat_bench_arnold_press: '시티드 아놀드 프레스 덤벨',
+  ex_66_prone_y_raise: '엎드려 Y 레이즈',
   ex_25_supine_heel_slide: '힐 슬라이드 운동',
   ex_27_band_terminal_knee_extension: 'TKE 밴드 무릎 운동',
   ex_31_strap_hanging_knee_raise: '앱 스트랩 행잉 니 레이즈',

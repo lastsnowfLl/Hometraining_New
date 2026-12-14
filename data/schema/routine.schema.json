@@ -171,7 +171,8 @@
                           "ex_62_flat_bench_db_press",
                           "ex_63_bench_supported_one_arm_row",
                           "ex_64_seated_bent_over_reverse_fly",
-                          "ex_65_flat_bench_arnold_press"
+                          "ex_65_flat_bench_arnold_press",
+                          "ex_66_prone_y_raise"
                         ]
                       },
                       "sets": {
