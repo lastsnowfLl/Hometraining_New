@@ -67,7 +67,7 @@ const ENUM = {
   format: ['straight', 'superset'],
 };
 const TOE_REQUIRED = ['ex_10_incline_push_up', 'ex_16_stationary_bike', 'ex_55_floor_push_up'];
-const TOE_ALLOWED = ['ex_55_floor_push_up']; // v2.9 사용자: '푸쉬업 다 가능해'
+const TOE_ALLOWED = ['ex_55_floor_push_up', 'ex_59_band_quadruped_kickback', 'ex_60_bodyweight_quadruped_kickback']; // v2.9 사용자: '푸쉬업 다 가능해' / v2.16 엄지발가락은 아래로 꺾을 때만 아픔(위로는 괜찮음) → 킥백은 발가락 세워 짚기
 
 const errors = [];
 const warns = [];
