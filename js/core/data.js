@@ -1,4 +1,5 @@
 // 운동 ID와 허용값 및 루틴 실행 순서를 관리한다.
+import { getSettings } from "./storage.js";
 const ids = "floor_press close_grip_floor_press standing_squeeze_press bent_over_band_row \
 incline_reverse_fly superman_pull_down seated_arnold_press \
 alternating_lateral_raise dead_bug_hold incline_push_up banded_plate_hip_thrust \
@@ -10,7 +11,8 @@ wall_chest_stretch massage_ball_upper_back supine_heel_slide \
 band_good_morning band_terminal_knee_extension seated_band_lat_pulldown \
 band_curl band_pallof_press strap_hanging_knee_raise \
 incline_db_press chest_supported_db_row lying_db_triceps_extension seated_db_hammer_curl \
-db_romanian_deadlift side_plank supine_spinal_twist massage_ball_glute block_pelvic_tilt block_supported_bridge block_chest_opener strap_supine_leg_open strap_behind_back_chest_open band_seated_no_money snpe_belt_bridge snpe_prone_leg_lift snpe_chair_pose snpe_wall_posture_hold snpe_spine_rock standing_bicycle_crunch knee_up_under_clap knee_up_arms_up overhead_knee_up floor_push_up wall_sit_shallow wall_slide_squat wall_sit_90 band_quadruped_kickback bodyweight_quadruped_kickback peanut_ball_neck_release flat_bench_db_press bench_supported_one_arm_row seated_bent_over_reverse_fly flat_bench_arnold_press prone_y_raise".split(" ").map((s, i) => `ex_${String(i + 1).padStart(2, "0")}_${s}`);
+db_romanian_deadlift side_plank supine_spinal_twist massage_ball_glute block_pelvic_tilt block_supported_bridge block_chest_opener strap_supine_leg_open strap_behind_back_chest_open band_seated_no_money snpe_belt_bridge snpe_prone_leg_lift snpe_chair_pose snpe_wall_posture_hold snpe_spine_rock standing_bicycle_crunch knee_up_under_clap knee_up_arms_up overhead_knee_up floor_push_up wall_sit_shallow wall_slide_squat wall_sit_90 band_quadruped_kickback bodyweight_quadruped_kickback peanut_ball_neck_release flat_bench_db_press bench_supported_one_arm_row seated_bent_over_reverse_fly flat_bench_arnold_press prone_y_raise \
+db_goblet_box_squat seated_band_leg_extension band_shrug prone_band_leg_curl incline_db_curl mat_reverse_crunch wall_single_leg_db_rdl seated_band_leg_curl".split(" ").map((s, i) => `ex_${String(i + 1).padStart(2, "0")}_${s}`);
 const allowed = {
   category: "warmup strength conditioning cooldown",
   pattern: "push-horizontal push-vertical pull-horizontal raise bridge hip-abduction hip-extension core cardio mobility stretch release \
@@ -80,9 +82,9 @@ export async function loadData() {
       && Number.isFinite(e.defaults.durationSec)
       && e.defaults.durationSec > 0, `${w}.defaults`);
   }
-  const routineIds = ["day1_upper_a", "day2_lower_a", "day3_cardio_core", "day4_upper_b",
-    "day5_lower_b", "day6_upper_c", "day7_stretch"];
-  const kinds = ["strength", "strength", "cardio", "strength", "strength", "strength", "recovery"];
+  // v3.0 (2026-12-15 사용자 선택 '7일 루틴을 축분할로 교체'): 축분할 D1~D6. D5·D6은 선택하는 날.
+  const routineIds = AXIS_ROUTINE_IDS;
+  const kinds = ["strength", "strength", "strength", "strength", "recovery", "strength"];
   check(Array.isArray(routines) && routines.length === routineIds.length
     && new Set(routines.map(r => r.id)).size === routineIds.length, "routine IDs");
   for (const r of routines) {
@@ -90,17 +92,69 @@ export async function loadData() {
     check(i >= 0 && r.day === i + 1 && r.kind === kinds[i], `${r.id}.kind/day`);
   }
   for (const r of routines)
-    for (const b of r.blocks) {
-      one("type", b.type, r.id);
-      one("format", b.format, r.id);
-      for (const i of b.items)
-        check(!!exercisesById[i.exerciseId], `${r.id}.${i.exerciseId}`);
+    for (const [w, blocks] of [["", r.blocks], ...Object.entries(r.weekBlocks ?? {})]) {
+      check(w === "" || AXIS_WEEK_TYPES.includes(w), `${r.id}.weekBlocks.${w}`);
+      for (const b of blocks) {
+        one("type", b.type, r.id);
+        one("format", b.format, r.id);
+        for (const i of b.items)
+          check(!!exercisesById[i.exerciseId] && (!i.weekdayAlt || !!exercisesById[i.weekdayAlt]), `${r.id}.${i.exerciseId}`);
+      }
     }
+  const pos = axisPosition(getSettings().axisStart);
   return {
     exercises,
     exercisesById,
-    routines
+    routines: routines.map(r => resolveAxisRoutine(r, pos)),
+    axis: pos
   };
+}
+// ---------- v3.0 축분할 12주 ----------
+// 12주 = (3주 + 디로딩 1주) × 3사이클. 주차 유형은 스트렝스 → 볼륨 → 30회 채우기 → 디로딩.
+// 사이클 1·2·3은 종목과 횟수가 같고 RPE만 7·8·9로 오른다(채우기는 늘 RPE 9). 12주차는 완전 휴식 주.
+export const AXIS_ROUTINE_IDS = ["axis_d1", "axis_d2", "axis_d3", "axis_d4", "axis_d5", "axis_d6"];
+export const AXIS_WEEK_TYPES = ["strength", "volume", "effective", "deload"];
+export const AXIS_WEEK_NAMES = { strength: "스트렝스", volume: "볼륨", effective: "30회 채우기", deload: "디로딩" };
+const DAY_MS = 86400000;
+// 한국 시간 기준 날짜 문자열(YYYY-MM-DD).
+function kstDate(d = new Date()) {
+  return new Date(+d + 9 * 3600000).toISOString().slice(0, 10);
+}
+// 그 날짜가 속한 주의 월요일(한국 시간).
+export function axisMonday(d = new Date()) {
+  const day = kstDate(d), t = Date.parse(`${day}T00:00:00Z`), dow = new Date(t).getUTCDay();
+  return new Date(t - ((dow + 6) % 7) * DAY_MS).toISOString().slice(0, 10);
+}
+// 시작 월요일(axisStart)과 오늘로 12주 중 위치를 구한다. 시작일이 없으면 이번 주가 1주차.
+// 12주가 끝나면 1주차부터 다시 시작한다.
+export function axisPosition(axisStart, now = new Date()) {
+  const start = /^\d{4}-\d{2}-\d{2}$/.test(axisStart ?? "") ? Date.parse(`${axisStart}T00:00:00Z`) : Date.parse(`${axisMonday(now)}T00:00:00Z`);
+  const days = Math.floor((Date.parse(`${kstDate(now)}T00:00:00Z`) - start) / DAY_MS);
+  const week = (Math.max(0, Math.floor(days / 7)) % 12) + 1;
+  const cycle = Math.ceil(week / 4), type = AXIS_WEEK_TYPES[(week - 1) % 4];
+  return { week, cycle, type, typeName: AXIS_WEEK_NAMES[type], rest: week === 12, start: axisStart ?? null };
+}
+// 세트 배지 글자: RPE는 사이클마다 +1(최대 9), 채우기는 'N회 채우기 · RPE 9'.
+function axisLabel(i, cycle) {
+  const parts = [];
+  if (i.fill) parts.push(`${i.fill}회 채우기`);
+  if (i.note) parts.push(i.note);
+  if (Number.isInteger(i.rpe)) parts.push(`RPE ${i.fill ? 9 : Math.min(9, i.rpe + cycle - 1)}`);
+  return parts.join(" · ");
+}
+// 주차에 맞는 blocks를 고르고 focus 앞에 'N주차 유형'을 붙인다(화면 파일은 그대로 둔다).
+export function resolveAxisRoutine(r, pos) {
+  if (!r.weekBlocks) return r;
+  const { weekBlocks, ...rest } = r;
+  const blocks = (weekBlocks[pos.type] ?? r.blocks).map(b => ({
+    ...b,
+    items: b.items.map(i => {
+      const label = axisLabel(i, pos.cycle);
+      return label ? { ...i, label } : { ...i };
+    })
+  }));
+  const head = pos.rest ? `${pos.week}주차 쉬는 주` : `${pos.week}주차 ${pos.typeName}`;
+  return { ...rest, focus: `${head} · ${r.focus}`, blocks, axis: pos };
 }
 // 루틴을 실제 실행 순서의 세트 목록으로 펼친다.
 // v2.8: targetOf(id)가 {reps} 또는 {durationSec}을 주면 사용자가 정한 목표로 바꾼다.
@@ -115,7 +169,8 @@ export const WEEKDAY_SWAPS = {
   ex_32_incline_db_press: "ex_62_flat_bench_db_press",
   ex_33_chest_supported_db_row: "ex_63_bench_supported_one_arm_row",
   ex_05_incline_reverse_fly: "ex_64_seated_bent_over_reverse_fly",
-  ex_07_seated_arnold_press: "ex_65_flat_bench_arnold_press"
+  ex_07_seated_arnold_press: "ex_65_flat_bench_arnold_press",
+  ex_71_incline_db_curl: "ex_35_seated_db_hammer_curl" // v3.0 축분할 D3
 };
 export function isWeekend(date = new Date()) {
   const d = date.getDay();
@@ -135,7 +190,8 @@ export function flattenRoutine(routine, exercisesById, lastSetOf = () => null, t
   // v2.9: 선택형 자리는 사용자가 고른 종목으로 바꾸고, 기본 종목의 횟수·시간 대신 고른 종목의 기본값을 쓴다.
   const pick = i0 => {
     // v2.14: 평일 대체(swapOf)는 루틴의 횟수·세트를 그대로 두고 종목만 바꾼다.
-    const s = swapOf(i0.exerciseId);
+    // v3.0: 루틴 항목에 weekdayAlt가 있으면 평일 대체를 그 종목으로 한다(D4 원암 로우 중복 방지).
+    const s0 = swapOf(i0.exerciseId), s = s0 && i0.weekdayAlt ? i0.weekdayAlt : s0;
     const i = s && exercisesById[s] ? { ...i0, exerciseId: s } : i0;
     const c = CHOICE_GROUPS[i.exerciseId] ? choiceOf(i.exerciseId) : null;
     if (!c || c === i.exerciseId || !CHOICE_GROUPS[i.exerciseId].includes(c) || !exercisesById[c]) return i;

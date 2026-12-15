@@ -1,5 +1,15 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-15 — v3.0 7일 루틴 → 축분할 12주 D1~D6 교체 (사용자 선택 "지금 7일 루틴을 축분할로 교체", Claude)
+- 근거: 드라이브 02_결과물/축분할 최종본 구글 시트(12주 714행). 12주 = (스트렝스·볼륨·30회 채우기·디로딩) × 3사이클, 사이클마다 RPE 7·8·9(채우기는 9), 12주차는 쉬는 주. D5(회복+자전거)·D6(보조+니업)은 선택하는 날.
+- data/routines.json(ChatGPT 파일, 사용자 요청 예외): day1~7 → axis_d1~d6. blocks = 스트렝스 주, weekBlocks.volume/effective/deload = 다른 주. 항목에 rpe(사이클 1 기준)·fill(N회 채우기)·note·weekdayAlt(D4 엎드려 로우 평일 → 벤트 오버 밴드 로우, 원암 로우 중복 방지). D1~D4·D6 끝에 존2 실내자전거 20분(finisher), SNPE 브릿지 2세트로 SNPE 습관 유지. 생성 스크립트: 프로젝트 파일 axis-split/gen_routines.py + tm.mjs(targetMinutes).
+- data/exercises.json: 새 종목 ex_67~74(고블릿 박스 스쿼트·앉아 밴드 레그 익스텐션·밴드 슈러그·엎드려 밴드 레그 컬·인클라인 덤벨 컬·매트 리버스 크런치·벽 짚고 싱글레그 RDL·앉아 밴드 레그 컬)는 Claude 임시 데이터 → GPT T31-C 납품으로 바꿀 것. 그림은 Gemini T32-G(아직 없음, 화면은 GIF 없을 때 글자 대체).
+- js/core/data.js(ChatGPT 파일, 사용자 요청 예외): ID 8개, AXIS_ROUTINE_IDS, axisPosition·axisMonday·resolveAxisRoutine — loadData가 settings.axisStart(시작 주 월요일, 한국 시간)로 주차를 구해 blocks를 고르고 focus 앞에 'N주차 유형', 세트 배지(label)에 RPE·채우기 표시. WEEKDAY_SWAPS ex_71→ex_35, flattenRoutine이 weekdayAlt 반영. session.js: 첫 startSession 때 axisStart 저장. 화면 파일은 바꾸지 않음.
+- 검사기 v3: 루틴 id·kind, weekBlocks 각각 검사, 자전거는 finisher 블록 허용, targetMinutes 자유(20 이상), 안 쓰는 종목은 알림, ex_70 발가락 세움 허용. 스키마 2개 갱신. test.mjs: 종목 74·루틴 6, 옛 루틴에 묶인 시험을 새 루틴(D2 힙 쓰러스트→RDL 등)·시험용 슈퍼세트로 바꿈, v3 시험 3개(주차 계산·RPE/채우기 배지·평일 대체·첫 시작일 저장) 추가 → ALL PASS 44. sw ht2-21.
+- 예상 시간: D1 약 97분, D2 81, D3 92~95, D4 82, D5 70, D6 78(디로딩 44). 사용자 요청대로 줄이지 않음.
+- 화면 확인(크롬): 홈 '1주차 스트렝스 · 허벅지 앞·가슴·팔', 운동 화면 배지 '내리기 3~4초 · RPE 7', 시작 주를 바꾸면 '3주차 30회 채우기'·1세트 30회. pageerror 0.
+- 남은 일: T31-C·T32-G 검수와 반영(GIF, 미디어 캐시 올리기), 주간 목표 '/7' 표시(stats.js)는 그대로, 시작 주를 바꾸는 화면 없음(필요하면 다음에). main 병합·배포는 사용자 "main 병합 승인" 후.
+
 ## 2026-12-14 22:10 — 그림 9장 검수·반영: 엎드려 Y 들기 + 킥백 발가락 세움 (사용자 "검수해줘", Claude)
 - 작업보드 14번(ex_66 3장, 다시)·15번(ex_59·ex_60 킥백 6장) Gemini 납품 검수 통과: 매트에 닿는 발은 모두 발가락 세워 짚기(발등 안 닿음), ex_66은 다른 그림과 같은 회색 해부학 화풍·검은 머리 남성, 팔 Y자·수건 유지. 킥백 몸·밴드 위치는 이전 그림과 같고 양말이 맨발로 바뀜(9장 모두 맨발이라 일관). 밴드 킥백 start의 움직이는 발은 매트에서 떠 있음.
 - 2048px → 1024px(LANCZOS)로 assets/frames에 저장, make_gif: ex_66 4.0초 277KB, ex_59 4.5초 593KB, ex_60 4.5초 479KB. 미디어 캐시 gifs-12→gifs-13.

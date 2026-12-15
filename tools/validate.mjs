@@ -42,7 +42,10 @@ const IDS = [
   'ex_52_knee_up_under_clap',
   'ex_53_knee_up_arms_up',
   'ex_54_overhead_knee_up', // v2.8 사용자 평소 니업 4종
-  'ex_55_floor_push_up', 'ex_56_wall_sit_shallow', 'ex_57_wall_slide_squat', 'ex_58_wall_sit_90', 'ex_59_band_quadruped_kickback', 'ex_60_bodyweight_quadruped_kickback', 'ex_61_peanut_ball_neck_release', 'ex_62_flat_bench_db_press', 'ex_63_bench_supported_one_arm_row', 'ex_64_seated_bent_over_reverse_fly', 'ex_65_flat_bench_arnold_press', 'ex_66_prone_y_raise', // v2.9 / v2.12 바닥 킥백 푸시업·벽 스쿼트 3종
+  'ex_55_floor_push_up', 'ex_56_wall_sit_shallow', 'ex_57_wall_slide_squat', 'ex_58_wall_sit_90', 'ex_59_band_quadruped_kickback', 'ex_60_bodyweight_quadruped_kickback', 'ex_61_peanut_ball_neck_release', 'ex_62_flat_bench_db_press', 'ex_63_bench_supported_one_arm_row', 'ex_64_seated_bent_over_reverse_fly', 'ex_65_flat_bench_arnold_press', 'ex_66_prone_y_raise', // v2.9 / v2.12 …
+  // v3.0 축분할 12주 새 종목 8개
+  'ex_67_db_goblet_box_squat', 'ex_68_seated_band_leg_extension', 'ex_69_band_shrug', 'ex_70_prone_band_leg_curl',
+  'ex_71_incline_db_curl', 'ex_72_mat_reverse_crunch', 'ex_73_wall_single_leg_db_rdl', 'ex_74_seated_band_leg_curl', // v2.9 / v2.12 바닥 킥백 푸시업·벽 스쿼트 3종
 ];
 const WARMUP_IDS = [...IDS.slice(16, 20), 'ex_25_supine_heel_slide']; // 준비운동
 const LOWER_PREP = ['ex_25_supine_heel_slide', 'ex_20_standing_hip_circle'];   // 바이크보다 먼저 할 하체 준비
@@ -51,8 +54,10 @@ const COOLDOWN_IDS = [...IDS.slice(20, 24), 'ex_41_block_supported_bridge', 'ex_
 const SNPE_IDS = ['ex_46_snpe_belt_bridge', 'ex_47_snpe_prone_leg_lift', 'ex_48_snpe_chair_pose', 'ex_49_snpe_wall_posture_hold', 'ex_50_snpe_spine_rock']; // v2.5, v2.7
 const PROP_IDS = IDS.slice(39); // v2.5 새 종목 ex_40~ex_49
 const BANNED_WORDS = ['큐브바이크', '큐바이크', '엑사이더', '커프', '스퀀즈'];
-const ROUTINE_IDS = ['day1_upper_a', 'day2_lower_a', 'day3_cardio_core', 'day4_upper_b', 'day5_lower_b', 'day6_upper_c', 'day7_stretch'];   // v2.0 7일 순환
-const KIND_OF = { day1_upper_a: 'strength', day2_lower_a: 'strength', day3_cardio_core: 'cardio', day4_upper_b: 'strength', day5_lower_b: 'strength', day6_upper_c: 'strength', day7_stretch: 'recovery' };
+// v3.0 (2026-12-15 사용자 선택): 7일 순환 → 축분할 D1~D6(D5·D6 선택). 주차 유형별 blocks는 weekBlocks에 있다.
+const ROUTINE_IDS = ['axis_d1', 'axis_d2', 'axis_d3', 'axis_d4', 'axis_d5', 'axis_d6'];
+const KIND_OF = { axis_d1: 'strength', axis_d2: 'strength', axis_d3: 'strength', axis_d4: 'strength', axis_d5: 'recovery', axis_d6: 'strength' };
+const WEEK_TYPES = ['volume', 'effective', 'deload'];
 const ENUM = {
   category: ['warmup', 'strength', 'conditioning', 'cooldown'],
   pattern: ['push-horizontal', 'push-vertical', 'pull-horizontal', 'pull-vertical', 'raise', 'curl', 'bridge', 'hinge', 'knee-extension', 'hip-abduction', 'hip-extension', 'core', 'anti-rotation', 'cardio', 'mobility', 'stretch', 'release'],
@@ -67,7 +72,7 @@ const ENUM = {
   format: ['straight', 'superset'],
 };
 const TOE_REQUIRED = ['ex_10_incline_push_up', 'ex_16_stationary_bike', 'ex_55_floor_push_up'];
-const TOE_ALLOWED = ['ex_55_floor_push_up', 'ex_59_band_quadruped_kickback', 'ex_60_bodyweight_quadruped_kickback']; // v2.9 사용자: '푸쉬업 다 가능해' / v2.16 엄지발가락은 아래로 꺾을 때만 아픔(위로는 괜찮음) → 킥백은 발가락 세워 짚기
+const TOE_ALLOWED = ['ex_55_floor_push_up', 'ex_59_band_quadruped_kickback', 'ex_60_bodyweight_quadruped_kickback', 'ex_70_prone_band_leg_curl']; // v3.0 엎드려 레그 컬도 발가락 세워 짚기 // v2.9 사용자: '푸쉬업 다 가능해' / v2.16 엄지발가락은 아래로 꺾을 때만 아픔(위로는 괜찮음) → 킥백은 발가락 세워 짚기
 
 const errors = [];
 const warns = [];
@@ -237,15 +242,28 @@ function estimate(r) {
 }
 
 const report = [];
+// v3.0: 루틴 하나에 주차 유형별 blocks가 있으면 각각을 따로 검사한다.
+const variants = [];
 for (const r of routines) {
-  const w = r.id ?? '(루틴 id 없음)';
+  variants.push({ ...r, variant: '' });
+  for (const [k, b] of Object.entries(r.weekBlocks ?? {})) {
+    if (!WEEK_TYPES.includes(k)) err(r.id, `weekBlocks.${k}는 volume·effective·deload 중 하나여야 합니다`);
+    variants.push({ ...r, blocks: b, variant: k });
+  }
+  for (const b of [r.blocks, ...Object.values(r.weekBlocks ?? {})]) for (const blk of b ?? []) for (const it of blk.items ?? []) {
+    if (it.weekdayAlt && !knownId(it.weekdayAlt)) err(r.id, `weekdayAlt ${it.weekdayAlt}가 없는 종목입니다`);
+    if (it.rpe !== undefined && !(Number.isInteger(it.rpe) && it.rpe >= 1 && it.rpe <= 10)) err(r.id, 'rpe는 1~10 정수입니다');
+    if (it.fill !== undefined && !(Array.isArray(it.reps) && it.reps[0] === it.fill && it.reps[1] === it.fill)) err(r.id, `fill(${it.fill})과 reps가 같아야 합니다`);
+  }
+}
+for (const r of variants) {
+  const w = (r.id ?? '(루틴 id 없음)') + (r.variant ? `/${r.variant}` : '');
   const recovery = r.kind === 'recovery';
   if (!ROUTINE_IDS.includes(r.id)) err(w, '정해진 루틴 id가 아닙니다');
   else {
     if (r.day !== ROUTINE_IDS.indexOf(r.id) + 1) err(w, `day는 ${ROUTINE_IDS.indexOf(r.id) + 1}이어야 합니다`);
     if (r.kind !== KIND_OF[r.id]) err(w, `kind는 ${KIND_OF[r.id]}이어야 합니다`);
-    const tm = recovery ? 35 : 60;
-    if (r.targetMinutes !== tm) err(w, `targetMinutes는 ${tm}입니다`);
+    if (!(Number.isInteger(r.targetMinutes) && r.targetMinutes >= 20)) err(w, 'targetMinutes는 20 이상 정수입니다');
   }
   if (/day\s*\d|·/i.test(r.name ?? '')) err(w, 'name에 "Day n ·"를 붙이지 않습니다');
   if (len(r.focus) > 14) warn(w, `focus가 14자를 넘습니다 (${len(r.focus)}자)`);
@@ -260,8 +278,8 @@ for (const r of routines) {
   const lowerLast = Math.max(...LOWER_PREP.map((id) => warm.indexOf(id)));
   if (bikeAt !== -1 && lowerLast > bikeAt) err(w, '하체 준비(ex_25, ex_20)는 바이크보다 먼저 와야 합니다');
   if ([1, 4, 6].includes(r.day) && !warm.some((id, i) => UPPER_PREP.includes(id) && i > bikeAt)) err(w, '상체 날은 바이크 뒤에 어깨·등 준비(ex_17~ex_19) 1종 이상이 필요합니다');
-  if (r.kind !== 'cardio' && r.blocks.some((b) => (b.items ?? []).some((i) => i.exerciseId === 'ex_16_stationary_bike'))) err(w, '실내자전거는 유산소 날(cardio)에만 넣습니다(v2.1)');
-  if (r.kind === 'strength' && r.blocks.some((b) => b.type === 'finisher')) err(w, '근력 날에는 피니셔 블록을 넣지 않습니다(v2.0)');
+  // v3.0 축분할: 매 운동 뒤 존2 실내자전거 20분이 원본 처방이라 근력 날에도 finisher 블록으로 넣는다.
+  if (r.blocks.some((b) => b.type !== 'finisher' && b.type !== 'warmup' && (b.items ?? []).some((i) => i.exerciseId === 'ex_16_stationary_bike'))) err(w, '실내자전거는 준비 또는 마무리 유산소(finisher) 블록에만 넣습니다');
   if (kinds(last, COOLDOWN_IDS) < 2) err(w, '마무리 블록에 마무리 종목(ex_21~ex_24, ex_41~ex_43) 중 2종 이상이 필요합니다');
   const ids = (r.blocks ?? []).flatMap((b) => (b.items ?? []).map((i) => i.exerciseId));                // 규칙 12 (v2.5)
   if (r.kind !== 'recovery' && !ids.some((id) => SNPE_IDS.includes(id))) err(w, '근력·유산소 날은 SNPE 종목(ex_46~ex_49) 1종 이상이 필요합니다');
@@ -280,15 +298,15 @@ for (const r of routines) {
   }
   if (complete) {
     const e = estimate(r);
-    report.push(`  ${r.id}: 약 ${e.minutes}분 (준비 ${e.warmupMin}분, 마무리 ${e.cooldownMin}분)`);
+    report.push(`  ${w}: 약 ${e.minutes}분 (준비 ${e.warmupMin}분, 마무리 ${e.cooldownMin}분)`);
     // v2.8 사용자 요청 '시간에 너무 제한을 두지마': 시간 범위는 오류가 아니라 참고 알림만. 너무 짧은 루틴만 막는다.
-    const [lo, hi] = recovery ? [30, 40] : [55, 65];
+    const [lo, hi] = [r.targetMinutes - 15, r.targetMinutes + 5];
     if (e.minutes < 20) err(w, `예상 시간 ${e.minutes}분 — 너무 짧습니다`);
     else if (e.minutes < lo || e.minutes > hi) warn(w, `예상 시간 ${e.minutes}분 (참고 범위 ${lo}~${hi}분, 사용자 요청으로 제한 없음)`);
     if (e.warmupMin < 4) err(w, `준비운동이 ${e.warmupMin}분 — 4분 이상이어야 합니다`);
     if (e.cooldownMin < 3) err(w, `마무리운동이 ${e.cooldownMin}분 — 3분 이상이어야 합니다`);
   } else {
-    report.push(`  ${r.id}: 종목 데이터가 일부만 있어 시간 계산을 건너뜀`);
+    report.push(`  ${w}: 종목 데이터가 일부만 있어 시간 계산을 건너뜀`);
   }
 }
 
@@ -296,12 +314,13 @@ for (const r of routines) {
 if (!partial) {
   const slingDays = routines.filter((r) => (r.blocks ?? []).some((b) => (b.items ?? []).some((i) => i.exerciseId === 'ex_31_strap_hanging_knee_raise'))).length;
   if (slingDays > 3) err('ex_31_strap_hanging_knee_raise', `주 ${slingDays}회 — 어깨 보호를 위해 주 3회까지입니다`);
-  const used = new Set(routines.flatMap((r) => (r.blocks ?? []).flatMap((b) => (b.items ?? []).map((i) => i.exerciseId))));
+  const used = new Set(variants.flatMap((r) => (r.blocks ?? []).flatMap((b) => (b.items ?? []).flatMap((i) => [i.exerciseId, i.weekdayAlt].filter(Boolean)))));
   // v2.7 (2026-12-13): 사용자 요청으로 루틴에서 뺀 종목. '동작' 탭에서는 계속 볼 수 있다.
   const EXCLUDED_FROM_ROUTINES = ['ex_49_snpe_wall_posture_hold', 'ex_08_alternating_lateral_raise', 'ex_15_prone_bench_kickback', 'ex_18_band_external_rotation', 'ex_45_band_seated_no_money', 'ex_07_seated_arnold_press']; // v2.10 / v2.12 벤치가 낮아 바닥 킥백으로 사용자: 사레레 부상 위험으로 뺌
   // v2.9 루틴에 직접 없어도 되는 종목: 바닥 푸시업이 아플 때 바꾸는 인클라인 푸시업, 벽 스쿼트 선택지(사용자가 고름)
-  const OPTIONAL_IN_ROUTINES = ['ex_10_incline_push_up', 'ex_57_wall_slide_squat', 'ex_58_wall_sit_90', 'ex_59_band_quadruped_kickback', 'ex_62_flat_bench_db_press', 'ex_63_bench_supported_one_arm_row', 'ex_64_seated_bent_over_reverse_fly', 'ex_65_flat_bench_arnold_press'];
-  for (const id of IDS) if (!used.has(id) && !EXCLUDED_FROM_ROUTINES.includes(id) && !OPTIONAL_IN_ROUTINES.includes(id)) err(id, '어느 루틴에도 쓰이지 않습니다');
+  const OPTIONAL_IN_ROUTINES = ['ex_10_incline_push_up', 'ex_35_seated_db_hammer_curl', 'ex_57_wall_slide_squat', 'ex_58_wall_sit_90', 'ex_59_band_quadruped_kickback', 'ex_62_flat_bench_db_press', 'ex_63_bench_supported_one_arm_row', 'ex_64_seated_bent_over_reverse_fly', 'ex_65_flat_bench_arnold_press'];
+  // v3.0: 축분할로 바꾸며 쓰지 않게 된 옛 종목은 '동작' 탭에 남기므로 오류가 아니라 알림으로만 보여 준다.
+  for (const id of IDS) if (!used.has(id) && !EXCLUDED_FROM_ROUTINES.includes(id) && !OPTIONAL_IN_ROUTINES.includes(id)) warn(id, '어느 루틴에도 쓰이지 않습니다(동작 탭에만 있음)');
   for (const id of EXCLUDED_FROM_ROUTINES) if (used.has(id)) err(id, '사용자 요청으로 루틴에서 뺀 종목입니다');
 }
 
