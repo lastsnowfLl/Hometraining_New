@@ -117,7 +117,15 @@
             "ex_63_bench_supported_one_arm_row",
             "ex_64_seated_bent_over_reverse_fly",
             "ex_65_flat_bench_arnold_press",
-            "ex_66_prone_y_raise"
+            "ex_66_prone_y_raise",
+            "ex_67_db_goblet_box_squat",
+            "ex_68_seated_band_leg_extension",
+            "ex_69_band_shrug",
+            "ex_70_prone_band_leg_curl",
+            "ex_71_incline_db_curl",
+            "ex_72_mat_reverse_crunch",
+            "ex_73_wall_single_leg_db_rdl",
+            "ex_74_seated_band_leg_curl"
           ]
         },
         "name": {
@@ -503,7 +511,15 @@
                       "ex_63_bench_supported_one_arm_row",
                       "ex_64_seated_bent_over_reverse_fly",
                       "ex_65_flat_bench_arnold_press",
-                      "ex_66_prone_y_raise"
+                      "ex_66_prone_y_raise",
+                      "ex_67_db_goblet_box_squat",
+                      "ex_68_seated_band_leg_extension",
+                      "ex_69_band_shrug",
+                      "ex_70_prone_band_leg_curl",
+                      "ex_71_incline_db_curl",
+                      "ex_72_mat_reverse_crunch",
+                      "ex_73_wall_single_leg_db_rdl",
+                      "ex_74_seated_band_leg_curl"
                     ]
                   }
                 ]

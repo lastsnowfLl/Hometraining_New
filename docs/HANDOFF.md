@@ -1,5 +1,26 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-15 21:3x — T32-G(Gemini 새 종목 그림 24장) 검수·GIF (사용자 "검수해줘", Claude)
+- 통과 6종 18장: ex_67 고블릿 박스 스쿼트(벤치에 앉는 깊이, 무릎 90° 안쪽), ex_68 앉아 밴드 레그 익스텐션, ex_70 엎드려 밴드 레그 컬(발가락 세워 짚음), ex_71 인클라인 덤벨 컬, ex_72 매트 리버스 크런치, ex_73 벽 짚고 싱글레그 RDL. 화풍·인물 기존 그림과 같음.
+- 다시 그리기(작업보드_축분할 축분할-8b): ex_69 밴드 슈러그는 start·peak 차이 1.8%로 어깨가 거의 안 올라감 → peak만 어깨를 귀 쪽으로 크게. ex_74 앉아 밴드 레그 컬은 동작은 맞지만 강조색이 허벅지 앞(대퇴사두)에 칠해짐 → 허벅지 뒤(햄스트링)로 3장 다시. 지금은 받은 그림으로 임시 GIF.
+- 축분할-8b 검수(2026-12-15 21:3x KST): ex_74 3장 통과(강조색 허벅지 뒤, peak 무릎 약 90°) → 프레임 교체·GIF 다시 조립(5.0초 619KB), sw ht2-23·gifs-15. ex_69 peak는 두 번째도 start와 차이 1.6%(어깨 높이 거의 같음) → 반려, 축분할-8c(Gemini)로 start·active·peak 3장을 한 번에 다시 요청. ex_69는 계속 임시 GIF.
+- 축분할-8c 검수(2026-12-15 22:0x KST): ex_69 3장(21:47 판) 통과. peak에서 목이 짧아지고 어깨가 귀 쪽으로 올라간 게 보임(start 대비 차이 9.9%). 세 장이 따로 그려져 선이 조금씩 달라 겹침이 생기므로 active·peak를 다리 기준으로 맞추고(active 1.02배), 템포를 1,0.4,1,0.6(3.0초 416KB)로 전환을 짧게 함. sw ht2-24·gifs-16. 새 종목 8개 그림 모두 확정.
+- 2048→1024px로 assets/frames 저장, make_gif 8개(425KB~1.3MB, ex_67·73은 1MB 넘음). 미디어 캐시 gifs-13→14, sw ht2-22. validate 통과, test ALL PASS 44, GIF 8개 브라우저 로드 확인.
+
+## 2026-12-15 — T31-C(GPT 새 종목 8개 데이터) 검수 통과·반영 (Claude)
+- 드라이브 02_결과물/축분할 T31-C_새종목8.json: 8종 모두 필수 필드·ID·enum 맞음, ex_70만 toeLoad true(발가락 세워 짚기), 무릎 90° 이하·악력 낮음·머리 위 프레스 없음 확인. Claude 임시 데이터를 그대로 바꿈.
+- 바뀐 값: ex_68·ex_70 기본 15~20회, ex_67 load dumbbell-single 10kg, ex_73 5kg. validate 통과, test ALL PASS 44.
+
+## 2026-12-15 — v3.0 7일 루틴 → 축분할 12주 D1~D6 교체 (사용자 선택 "지금 7일 루틴을 축분할로 교체", Claude)
+- 근거: 드라이브 02_결과물/축분할 최종본 구글 시트(12주 714행). 12주 = (스트렝스·볼륨·30회 채우기·디로딩) × 3사이클, 사이클마다 RPE 7·8·9(채우기는 9), 12주차는 쉬는 주. D5(회복+자전거)·D6(보조+니업)은 선택하는 날.
+- data/routines.json(ChatGPT 파일, 사용자 요청 예외): day1~7 → axis_d1~d6. blocks = 스트렝스 주, weekBlocks.volume/effective/deload = 다른 주. 항목에 rpe(사이클 1 기준)·fill(N회 채우기)·note·weekdayAlt(D4 엎드려 로우 평일 → 벤트 오버 밴드 로우, 원암 로우 중복 방지). D1~D4·D6 끝에 존2 실내자전거 20분(finisher), SNPE 브릿지 2세트로 SNPE 습관 유지. 생성 스크립트: 프로젝트 파일 axis-split/gen_routines.py + tm.mjs(targetMinutes).
+- data/exercises.json: 새 종목 ex_67~74(고블릿 박스 스쿼트·앉아 밴드 레그 익스텐션·밴드 슈러그·엎드려 밴드 레그 컬·인클라인 덤벨 컬·매트 리버스 크런치·벽 짚고 싱글레그 RDL·앉아 밴드 레그 컬)는 Claude 임시 데이터 → GPT T31-C 납품으로 바꿀 것. 그림은 Gemini T32-G(아직 없음, 화면은 GIF 없을 때 글자 대체).
+- js/core/data.js(ChatGPT 파일, 사용자 요청 예외): ID 8개, AXIS_ROUTINE_IDS, axisPosition·axisMonday·resolveAxisRoutine — loadData가 settings.axisStart(시작 주 월요일, 한국 시간)로 주차를 구해 blocks를 고르고 focus 앞에 'N주차 유형', 세트 배지(label)에 RPE·채우기 표시. WEEKDAY_SWAPS ex_71→ex_35, flattenRoutine이 weekdayAlt 반영. session.js: 첫 startSession 때 axisStart 저장. 화면 파일은 바꾸지 않음.
+- 검사기 v3: 루틴 id·kind, weekBlocks 각각 검사, 자전거는 finisher 블록 허용, targetMinutes 자유(20 이상), 안 쓰는 종목은 알림, ex_70 발가락 세움 허용. 스키마 2개 갱신. test.mjs: 종목 74·루틴 6, 옛 루틴에 묶인 시험을 새 루틴(D2 힙 쓰러스트→RDL 등)·시험용 슈퍼세트로 바꿈, v3 시험 3개(주차 계산·RPE/채우기 배지·평일 대체·첫 시작일 저장) 추가 → ALL PASS 44. sw ht2-21.
+- 예상 시간: D1 약 97분, D2 81, D3 92~95, D4 82, D5 70, D6 78(디로딩 44). 사용자 요청대로 줄이지 않음.
+- 화면 확인(크롬): 홈 '1주차 스트렝스 · 허벅지 앞·가슴·팔', 운동 화면 배지 '내리기 3~4초 · RPE 7', 시작 주를 바꾸면 '3주차 30회 채우기'·1세트 30회. pageerror 0.
+- 남은 일: T31-C·T32-G 검수와 반영(GIF, 미디어 캐시 올리기), 주간 목표 '/7' 표시(stats.js)는 그대로, 시작 주를 바꾸는 화면 없음(필요하면 다음에). main 병합·배포는 사용자 "main 병합 승인" 후.
+
 ## 2026-12-14 22:10 — 그림 9장 검수·반영: 엎드려 Y 들기 + 킥백 발가락 세움 (사용자 "검수해줘", Claude)
 - 작업보드 14번(ex_66 3장, 다시)·15번(ex_59·ex_60 킥백 6장) Gemini 납품 검수 통과: 매트에 닿는 발은 모두 발가락 세워 짚기(발등 안 닿음), ex_66은 다른 그림과 같은 회색 해부학 화풍·검은 머리 남성, 팔 Y자·수건 유지. 킥백 몸·밴드 위치는 이전 그림과 같고 양말이 맨발로 바뀜(9장 모두 맨발이라 일관). 밴드 킥백 start의 움직이는 발은 매트에서 떠 있음.
 - 2048px → 1024px(LANCZOS)로 assets/frames에 저장, make_gif: ex_66 4.0초 277KB, ex_59 4.5초 593KB, ex_60 4.5초 479KB. 미디어 캐시 gifs-12→gifs-13.

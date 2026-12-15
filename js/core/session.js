@@ -1,9 +1,9 @@
 // 상태 머신: ready(준비) → work(시간형 운동) → rest(휴식) → 다음 ready 또는 done(완료).
 // 횟수형은 ready에서 완료를 기록하며, 휴식이 없으면 다음 세트로 바로 이동한다.
 // 종료 시각과 진행 상태를 저장하여 새로고침 뒤 복구한다.
-import { loadData, flattenRoutine, weekdaySwapOf } from "./data.js";
+import { loadData, flattenRoutine, weekdaySwapOf, axisMonday } from "./data.js";
 import { createTimer } from "./timer.js";
-import { getRecords, getActive, saveActive, clearActive, addRecord, getTarget, getChoice } from "./storage.js";
+import { getRecords, getActive, saveActive, clearActive, addRecord, getTarget, getChoice, getSettings, saveSettings } from "./storage.js";
 import { lastSetOf } from "./stats.js";
 let live = null;
 
@@ -410,6 +410,9 @@ function build(a, by) {
 }
 // 루틴을 읽고 새 운동 세션을 시작한다.
 export async function startSession(routineId) {
+  // v3.0: 축분할 첫 운동을 시작한 주의 월요일을 12주 시작일로 저장한다.
+  if (!getActive() && !getSettings().axisStart)
+    saveSettings({ axisStart: axisMonday() });
   const { routines, exercisesById } = await loadData(), r = routines.find(x => x.id === routineId);
   if (!r)
     throw new Error("루틴을 찾을 수 없음");
