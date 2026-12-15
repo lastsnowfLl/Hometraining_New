@@ -1,5 +1,7 @@
 # HT2 공통 규격서 v1.4 (홈트 PWA 재제작)
 
+> **v3.2 (2026-12-15): 12주 계획 탭 #/plan(하단 메뉴 '12주', js/ui/plan.js·css/screens/plan.css, Claude 소유·사용자 요청 예외). 축분할 12주(사이클 3 × 4주) 위치·몸 목표·핵심 운동 목표·주차 유형·D1~D6 구성·운동별 12주 무게를 한 화면에. 시작 주는 settings.axisStart.**
+
 > **v3.0-a (2026-12-13): UI v3 준비. 화면별 파일 나누기(js/ui/home·run·done·history·calendar·common.js, css/screens/*.css — 홈트-13), core 계약 추가 restInfo·nextPreview·session.steps()·doneSummary·sameWeightSeries·weekStrip(홈트-14, 5.9절). 담당은 docs/tickets/T21_UI_v3_검수와방향.md 4장.**
 
 > **v2.5.1 (2026-12-13): 실제 상품 구성 반영(블럭은 같은 크기·색으로 구분, 밴드는 6단계 고리형, 스트랩은 245cm 사각 버클). 7장 참고.**

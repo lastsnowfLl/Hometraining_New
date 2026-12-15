@@ -9,6 +9,7 @@ import {
 import { formatTimerShort, formatElapsed } from './ui/components.js';
 import { renderExerciseListView, renderExerciseDetailView } from './ui/library.js';
 import { renderGoalsView } from './ui/goals.js';
+import { renderPlanView } from './ui/plan.js';
 
 let core = null;
 let data = null;
@@ -446,6 +447,13 @@ function renderCurrentRoute() {
   // v2.6 동작 사전 (사용자 요청 예외, Claude)
   if (path === '/exercises') {
     renderExerciseListView(container, { data });
+    window.scrollTo(0, 0);
+    return;
+  }
+
+  // v3.2 12주 계획 페이지 (사용자 요청 예외, Claude)
+  if (path === '/plan') {
+    renderPlanView(container, { core, data });
     window.scrollTo(0, 0);
     return;
   }
