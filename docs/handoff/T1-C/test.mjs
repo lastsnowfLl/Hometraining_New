@@ -16,7 +16,8 @@ await test('warmup and cooldown rules',()=>routines.forEach(r=>{
  const first=r.blocks[0], last=r.blocks.at(-1), steps=c.flattenRoutine(r,by);
  assert.equal(first.format,'straight'); assert.equal(last.format,'straight');
  // v3.0 축분할: D5(회복)는 옛 7일차 준비, 나머지는 상체·하체 공통 준비
- const expected = r.day===5 ? [[25,10],[20,10],[19,10],[66,10]] : [[25,8],[20,8],[24,0],[19,8],[17,15],[66,10]];
+ // v3.1: D1~D4(하체가 들어가는 날)은 하체 준비 2개(ex_12·ex_27)를 더한다.
+ const expected = r.day===5 ? [[25,10],[20,10],[19,10],[66,10]] : r.day===6 ? [[25,8],[20,8],[24,0],[19,8],[17,15],[66,10]] : [[25,8],[20,8],[12,12],[27,10],[24,0],[19,8],[17,15],[66,10]];
  assert.deepEqual(first.items.map(i=>i.exerciseId),expected.map(([n])=>exercises[n-1].id));
  first.items.forEach((i,j)=>{assert.equal(i.sets,1);assert.equal(i.restSec,0);if(expected[j][0]===16)assert.equal(i.durationSec,300);else if(expected[j][0]===24)assert(i.durationSec>=60);else assert.deepEqual(i.reps,[expected[j][1],expected[j][1]]);});
  assert(steps.filter(s=>s.exerciseId===exercises[15].id).every(s=>s.blockType==='finisher'));
@@ -44,7 +45,7 @@ await test('v3.0 eight new strength exercises used and progression',()=>{
 await test('weekly seven and legacy settings',()=>{
  const now=new Date(); const records=Array.from({length:3},()=>({endedAt:now.toISOString(),routineId:'day1_upper_a'}));
  for(const result of [c.weeklyProgress(records,now),c.weeklyProgress(records,4),c.weeklyProgress(records,4,now)]){
-  assert.equal(result.done,3);assert.equal(result.target,7);assert.equal(result.rate,3/7);
+  assert.equal(result.done,3);assert.equal(result.target,4);assert.equal(result.rate,3/4);
  }
  m.set('ht2.settings',JSON.stringify({sound:false,vibrate:true,weeklyTarget:5}));
  assert.deepEqual(c.getSettings(),{sound:false,vibrate:true});
@@ -331,5 +332,23 @@ await test('v3.0 first start saves axis start Monday',async()=>{
   c.saveSettings({axisStart:'2026-01-05'});
   const s2=await c.startSession('axis_d1'); s2.abandon();
   assert.equal(c.getSettings().axisStart,'2026-01-05');
+});
+await test('v3.1 my target stays inside axis week range, ignored on fill',async()=>{
+  const {flattenRoutine}=await import(pathToFileURL(root+'/js/core/data.js'));
+  const byId=Object.fromEntries(exercises.map(e=>[e.id,e]));
+  const mk=it=>({blocks:[{type:'main',format:'straight',items:[it]}]});
+  const id='ex_05_incline_reverse_fly', t=()=>({reps:15});
+  assert.deepEqual(flattenRoutine(mk({exerciseId:id,sets:1,reps:[6,8],rpe:7}),byId,()=>null,t)[0].reps,[8,8]);
+  assert.deepEqual(flattenRoutine(mk({exerciseId:id,sets:1,reps:[30,30],fill:30,rpe:9}),byId,()=>null,t)[0].reps,[30,30]);
+  assert.deepEqual(flattenRoutine(mk({exerciseId:id,sets:1,reps:[12,15]}),byId,()=>null,t)[0].reps,[15,15]);
+});
+await test('v3.1 goals program follows axis start',async()=>{
+  const p=await import(pathToFileURL(root+'/js/core/program.js'));
+  assert.equal(p.thisMonday(new Date('2026-12-15T13:00:00Z')),'2026-12-14');
+  assert.deepEqual(p.programPosition('2026-12-14',new Date('2027-01-12T01:00:00Z')),{week:5,cycle:2,done:false});
+  assert.equal(p.programPosition('2026-12-14',new Date('2027-03-10T01:00:00Z')).done,true);
+  assert.equal(p.CYCLES.length,3);
+  const ids=new Set(routines.flatMap(r=>r.blocks.flatMap(b=>b.items.map(i=>i.exerciseId))));
+  for(const id of [...p.SHOULDER_IDS,...p.PUSH_IDS]) assert(ids.has(id),id+' not in routines');
 });
 console.log('ALL PASS',count);

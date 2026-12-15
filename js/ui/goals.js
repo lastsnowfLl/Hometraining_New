@@ -1,8 +1,8 @@
 // 목표 페이지 (#/goals) — 홈트-18 Gemini (UI v3 "Iron & Chalk 프리미엄")
 import { createSvgIcon, openConfirmSheet, closeSheet } from './components.js';
 import {
-  ABS_FAT_PCT, SHOULDER_IDS, PUSH_IDS, CYCLES, DB_STEPS,
-  programPosition, fatToLose, analyzeChange, nextMeasureDate
+  ABS_FAT_PCT, SHOULDER_IDS, SHOULDER_ALIASES, SHOULDER_GOAL, PUSH_IDS, CYCLES, DB_STEPS,
+  programPosition, thisMonday, fatToLose, analyzeChange, nextMeasureDate
 } from '../core/program.js';
 
 const el = (tag, cls, text) => {
@@ -174,23 +174,23 @@ export function renderGoalsView(container, { core, data }) {
   const last = entries.at(-1);
   const prev = entries.at(-2);
   const settings = core.getSettings();
-  const pos = programPosition(settings.programStart);
+  const pos = programPosition(settings.axisStart); // v3.1: 루틴(축분할)과 같은 시작 주
   const ex = (id) => data.exercisesById[id];
   const nm = nextMeasureDate(entries);
 
   // ===================================================================
-  // 시작 전(시작일 없음): '오늘부터 12주 시작' + 첫 측정 안내를 맨 위에
+  // 시작 전(시작일 없음): '이번 주부터 12주 시작' + 첫 측정 안내를 맨 위에
   // ===================================================================
   if (!pos) {
     const startCard = el('section', 'lib-section goals-card goals-start-card');
     startCard.appendChild(el('h2', 'goals-hero-title', '12주 계획 시작하기'));
     startCard.appendChild(el('p', 'rep-card-caption',
-      '시작하면 오늘이 1주차가 되고, 2주마다 단계별 운동량과 무게를 올려요. 첫 인바디 측정은 아침 같은 시간, 화장실 다녀온 뒤 재면 가장 정확해요.'));
+      '시작하면 이번 주가 축분할 1주차가 되고, 4주마다 강도(RPE 7→8→9)를 올려요. 첫 운동을 시작해도 자동으로 시작돼요. 첫 인바디 측정은 아침 같은 시간, 화장실 다녀온 뒤 재면 가장 정확해요.'));
 
-    const startBtn = el('button', 'btn-primary goals-save', '오늘부터 12주 시작');
+    const startBtn = el('button', 'btn-primary goals-save', '이번 주부터 12주 시작');
     startBtn.type = 'button';
     startBtn.addEventListener('click', () => {
-      core.saveSettings({ programStart: today() });
+      core.saveSettings({ axisStart: thisMonday() });
       rerender();
     });
 
@@ -246,14 +246,14 @@ export function renderGoalsView(container, { core, data }) {
     }
     planCollapse.appendChild(ol);
 
-    const again = el('button', 'btn-text goals-restart', '시작일 다시 정하기(오늘부터)');
+    const again = el('button', 'btn-text goals-restart', '시작 주 다시 정하기(이번 주부터)');
     again.type = 'button';
     again.addEventListener('click', () => openConfirmSheet({
-      title: '오늘부터 다시 1주차로 할까요?',
-      body: '인바디 기록과 내 목표는 그대로 남아요.',
+      title: '이번 주부터 다시 1주차로 할까요?',
+      body: '홈 화면 루틴도 1주차(스트렝스)로 돌아가요. 인바디 기록과 내 목표는 그대로 남아요.',
       confirmLabel: '다시 시작',
       cancelLabel: '취소',
-      onConfirm: () => { core.saveSettings({ programStart: today() }); rerender(); }
+      onConfirm: () => { core.saveSettings({ axisStart: thisMonday() }); rerender(); }
     }));
     planCollapse.appendChild(again);
 
@@ -361,16 +361,23 @@ export function renderGoalsView(container, { core, data }) {
   applyCard.appendChild(el('h2', 'lib-section-title', '목표 적용'));
 
   const records = core.getRecords();
-  const lr = core.lastSetOf ? core.lastSetOf(records, SHOULDER_IDS[0]) : null;
+  // 평일에는 앉아서 숙여 하는 리버스 플라이로 바뀌므로 둘 중 더 최근 기록을 쓴다.
+  const shoulderIds = [SHOULDER_IDS[0], ...(SHOULDER_ALIASES[SHOULDER_IDS[0]] || [])];
+  let lr = null;
+  for (const r of records || []) {
+    for (const x of r.sets || []) {
+      if (shoulderIds.includes(x.exerciseId) && (!lr || Date.parse(x.completedAt) >= Date.parse(lr.completedAt))) lr = x;
+    }
+  }
   applyCard.appendChild(el('p', 'goals-goal-now', lr
-    ? `아놀드 프레스 최근 ${lr.weightKg ?? '-'}kg × ${lr.reps ?? '-'}회`
-    : '아놀드 프레스 기록이 아직 없어요(4일차에 해요).'));
+    ? `리버스 플라이 최근 ${lr.weightKg ?? '-'}kg × ${lr.reps ?? '-'}회`
+    : '리버스 플라이 기록이 아직 없어요(D2에 해요).'));
   applyCard.appendChild(el('p', 'rep-card-caption',
-    `덤벨 ${DB_STEPS.join('·')}kg 순서로 올려요. 아놀드 프레스를 7kg으로 12회 바른 자세로 하는 게 12주 목표예요.`));
+    `덤벨 ${DB_STEPS.join('·')}kg 순서로 올려요. 리버스 플라이를 ${SHOULDER_GOAL.kg}kg으로 ${SHOULDER_GOAL.reps}회 바른 자세로 하는 게 12주 목표예요.`));
 
   if (pos && !pos.done) {
     const cur = CYCLES[pos.cycle - 1];
-    const appliedKey = `${settings.programStart}#${cur.n}`;
+    const appliedKey = `${settings.axisStart}#${cur.n}`;
     const applied = Array.isArray(settings.programApplied) && settings.programApplied.includes(appliedKey);
 
     if (cur.apply && cur.apply.length) {
@@ -424,7 +431,7 @@ export function renderGoalsView(container, { core, data }) {
         applyCard.appendChild(applyBtn);
       }
     } else {
-      applyCard.appendChild(el('p', 'rep-card-caption', `${cur.n}단계에는 자동 횟수 올리기 대상이 없어요.`));
+      applyCard.appendChild(el('p', 'rep-card-caption', '횟수와 무게는 홈 화면 루틴이 주차마다 정해요. 동작 탭의 \'내 목표\' 횟수는 그 주 횟수 범위 안에서만 적용돼요(30회 채우기 주에는 적용 안 함).'));
     }
   } else if (!pos) {
     applyCard.appendChild(el('p', 'rep-card-caption', '12주 계획을 시작하면 단계별 목표를 한 번에 적용할 수 있어요.'));

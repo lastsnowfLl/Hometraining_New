@@ -30,8 +30,9 @@ export function weeklyProgress(records, now = new Date(), legacyNow = new Date()
   }));
   return {
     done: days.length,
-    target: 7,
-    rate: days.length / 7,
+    // v3.1: 축분할은 필수 4일(D1~D4), D5·D6은 선택이라 주간 목표를 4로 둔다.
+    target: 4,
+    rate: Math.min(1, days.length / 4),
     days
   };
 }
