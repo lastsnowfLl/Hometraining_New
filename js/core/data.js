@@ -185,6 +185,17 @@ export function choiceSlotOf(exerciseId) {
     if (ids.includes(exerciseId)) return slot;
   return null;
 }
+// v3.1: '내 목표' 횟수와 축분할 처방을 같이 쓴다. 30회 채우기(fill)는 목표를 무시하고,
+// RPE가 있는 축분할 항목은 목표를 그 주의 반복 범위 안으로 맞춘다(예: 목표 15, 1주차 6~8 → 8).
+function targetReps(tr, i, d) {
+  const base = i.reps ?? d.reps;
+  if (!(Number.isInteger(tr) && tr > 0) || i.fill) return base;
+  if (Number.isInteger(i.rpe) && Array.isArray(base)) {
+    const v = Math.min(base[1], Math.max(base[0], tr));
+    return [v, v];
+  }
+  return [tr, tr];
+}
 export function flattenRoutine(routine, exercisesById, lastSetOf = () => null, targetOf = () => null, choiceOf = () => null, swapOf = () => null) {
   const steps = [];
   // v2.9: 선택형 자리는 사용자가 고른 종목으로 바꾸고, 기본 종목의 횟수·시간 대신 고른 종목의 기본값을 쓴다.
@@ -214,7 +225,7 @@ export function flattenRoutine(routine, exercisesById, lastSetOf = () => null, t
         setIndex,
         setTotal,
         mode: e.mode,
-        reps: e.mode === "reps" ? (Number.isInteger(t.reps) && t.reps > 0 ? [t.reps, t.reps] : (i.reps ?? d.reps)) : null,
+        reps: e.mode === "reps" ? targetReps(t.reps, i, d) : null,
         durationSec: e.mode === "time" ? (Number.isInteger(t.durationSec) && t.durationSec > 0 ? t.durationSec : (i.durationSec ?? d.durationSec)) : null,
         weightKg: i.weightKg ?? lastSetOf(e.id)?.weightKg ?? e.load.suggestedKg,
         perSide: e.perSide,

@@ -33,6 +33,24 @@
               ]
             },
             {
+              "exerciseId": "ex_12_banded_glute_bridge",
+              "sets": 1,
+              "restSec": 0,
+              "reps": [
+                12,
+                12
+              ]
+            },
+            {
+              "exerciseId": "ex_27_band_terminal_knee_extension",
+              "sets": 1,
+              "restSec": 0,
+              "reps": [
+                10,
+                10
+              ]
+            },
+            {
               "exerciseId": "ex_24_massage_ball_upper_back",
               "restSec": 0,
               "durationSec": 90,
@@ -288,6 +306,24 @@
                 ]
               },
               {
+                "exerciseId": "ex_12_banded_glute_bridge",
+                "sets": 1,
+                "restSec": 0,
+                "reps": [
+                  12,
+                  12
+                ]
+              },
+              {
+                "exerciseId": "ex_27_band_terminal_knee_extension",
+                "sets": 1,
+                "restSec": 0,
+                "reps": [
+                  10,
+                  10
+                ]
+              },
+              {
                 "exerciseId": "ex_24_massage_ball_upper_back",
                 "restSec": 0,
                 "durationSec": 90,
@@ -517,6 +553,24 @@
                 "reps": [
                   8,
                   8
+                ]
+              },
+              {
+                "exerciseId": "ex_12_banded_glute_bridge",
+                "sets": 1,
+                "restSec": 0,
+                "reps": [
+                  12,
+                  12
+                ]
+              },
+              {
+                "exerciseId": "ex_27_band_terminal_knee_extension",
+                "sets": 1,
+                "restSec": 0,
+                "reps": [
+                  10,
+                  10
                 ]
               },
               {
@@ -754,6 +808,24 @@
                 "reps": [
                   8,
                   8
+                ]
+              },
+              {
+                "exerciseId": "ex_12_banded_glute_bridge",
+                "sets": 1,
+                "restSec": 0,
+                "reps": [
+                  12,
+                  12
+                ]
+              },
+              {
+                "exerciseId": "ex_27_band_terminal_knee_extension",
+                "sets": 1,
+                "restSec": 0,
+                "reps": [
+                  10,
+                  10
                 ]
               },
               {
@@ -1021,6 +1093,24 @@
               ]
             },
             {
+              "exerciseId": "ex_12_banded_glute_bridge",
+              "sets": 1,
+              "restSec": 0,
+              "reps": [
+                12,
+                12
+              ]
+            },
+            {
+              "exerciseId": "ex_27_band_terminal_knee_extension",
+              "sets": 1,
+              "restSec": 0,
+              "reps": [
+                10,
+                10
+              ]
+            },
+            {
               "exerciseId": "ex_24_massage_ball_upper_back",
               "restSec": 0,
               "durationSec": 90,
@@ -1255,6 +1345,24 @@
                 ]
               },
               {
+                "exerciseId": "ex_12_banded_glute_bridge",
+                "sets": 1,
+                "restSec": 0,
+                "reps": [
+                  12,
+                  12
+                ]
+              },
+              {
+                "exerciseId": "ex_27_band_terminal_knee_extension",
+                "sets": 1,
+                "restSec": 0,
+                "reps": [
+                  10,
+                  10
+                ]
+              },
+              {
                 "exerciseId": "ex_24_massage_ball_upper_back",
                 "restSec": 0,
                 "durationSec": 90,
@@ -1457,6 +1565,24 @@
                 ]
               },
               {
+                "exerciseId": "ex_12_banded_glute_bridge",
+                "sets": 1,
+                "restSec": 0,
+                "reps": [
+                  12,
+                  12
+                ]
+              },
+              {
+                "exerciseId": "ex_27_band_terminal_knee_extension",
+                "sets": 1,
+                "restSec": 0,
+                "reps": [
+                  10,
+                  10
+                ]
+              },
+              {
                 "exerciseId": "ex_24_massage_ball_upper_back",
                 "restSec": 0,
                 "durationSec": 90,
@@ -1653,6 +1779,24 @@
                 "reps": [
                   8,
                   8
+                ]
+              },
+              {
+                "exerciseId": "ex_12_banded_glute_bridge",
+                "sets": 1,
+                "restSec": 0,
+                "reps": [
+                  12,
+                  12
+                ]
+              },
+              {
+                "exerciseId": "ex_27_band_terminal_knee_extension",
+                "sets": 1,
+                "restSec": 0,
+                "reps": [
+                  10,
+                  10
                 ]
               },
               {
@@ -1899,6 +2043,24 @@
               ]
             },
             {
+              "exerciseId": "ex_12_banded_glute_bridge",
+              "sets": 1,
+              "restSec": 0,
+              "reps": [
+                12,
+                12
+              ]
+            },
+            {
+              "exerciseId": "ex_27_band_terminal_knee_extension",
+              "sets": 1,
+              "restSec": 0,
+              "reps": [
+                10,
+                10
+              ]
+            },
+            {
               "exerciseId": "ex_24_massage_ball_upper_back",
               "restSec": 0,
               "durationSec": 90,
@@ -2002,6 +2164,17 @@
                 12
               ],
               "rpe": 7,
+              "restSec": 90
+            },
+            {
+              "exerciseId": "ex_55_floor_push_up",
+              "sets": 2,
+              "reps": [
+                8,
+                12
+              ],
+              "rpe": 7,
+              "note": "내려갈 때 3초",
               "restSec": 90
             },
             {
@@ -2147,6 +2320,24 @@
                 ]
               },
               {
+                "exerciseId": "ex_12_banded_glute_bridge",
+                "sets": 1,
+                "restSec": 0,
+                "reps": [
+                  12,
+                  12
+                ]
+              },
+              {
+                "exerciseId": "ex_27_band_terminal_knee_extension",
+                "sets": 1,
+                "restSec": 0,
+                "reps": [
+                  10,
+                  10
+                ]
+              },
+              {
                 "exerciseId": "ex_24_massage_ball_upper_back",
                 "restSec": 0,
                 "durationSec": 90,
@@ -2218,6 +2409,16 @@
                 "reps": [
                   8,
                   12
+                ],
+                "rpe": 7,
+                "restSec": 90
+              },
+              {
+                "exerciseId": "ex_55_floor_push_up",
+                "sets": 3,
+                "reps": [
+                  10,
+                  15
                 ],
                 "rpe": 7,
                 "restSec": 90
@@ -2363,6 +2564,24 @@
                 ]
               },
               {
+                "exerciseId": "ex_12_banded_glute_bridge",
+                "sets": 1,
+                "restSec": 0,
+                "reps": [
+                  12,
+                  12
+                ]
+              },
+              {
+                "exerciseId": "ex_27_band_terminal_knee_extension",
+                "sets": 1,
+                "restSec": 0,
+                "reps": [
+                  10,
+                  10
+                ]
+              },
+              {
                 "exerciseId": "ex_24_massage_ball_upper_back",
                 "restSec": 0,
                 "durationSec": 90,
@@ -2433,6 +2652,17 @@
               },
               {
                 "exerciseId": "ex_62_flat_bench_db_press",
+                "sets": 1,
+                "fill": 30,
+                "reps": [
+                  30,
+                  30
+                ],
+                "rpe": 9,
+                "restSec": 90
+              },
+              {
+                "exerciseId": "ex_55_floor_push_up",
                 "sets": 1,
                 "fill": 30,
                 "reps": [
@@ -2584,6 +2814,24 @@
                 ]
               },
               {
+                "exerciseId": "ex_12_banded_glute_bridge",
+                "sets": 1,
+                "restSec": 0,
+                "reps": [
+                  12,
+                  12
+                ]
+              },
+              {
+                "exerciseId": "ex_27_band_terminal_knee_extension",
+                "sets": 1,
+                "restSec": 0,
+                "reps": [
+                  10,
+                  10
+                ]
+              },
+              {
                 "exerciseId": "ex_24_massage_ball_upper_back",
                 "restSec": 0,
                 "durationSec": 90,
@@ -2682,6 +2930,16 @@
               {
                 "exerciseId": "ex_62_flat_bench_db_press",
                 "sets": 1,
+                "reps": [
+                  8,
+                  12
+                ],
+                "rpe": 7,
+                "restSec": 90
+              },
+              {
+                "exerciseId": "ex_55_floor_push_up",
+                "sets": 2,
                 "reps": [
                   8,
                   12
@@ -2838,6 +3096,24 @@
               "reps": [
                 8,
                 8
+              ]
+            },
+            {
+              "exerciseId": "ex_12_banded_glute_bridge",
+              "sets": 1,
+              "restSec": 0,
+              "reps": [
+                12,
+                12
+              ]
+            },
+            {
+              "exerciseId": "ex_27_band_terminal_knee_extension",
+              "sets": 1,
+              "restSec": 0,
+              "reps": [
+                10,
+                10
               ]
             },
             {
@@ -3076,6 +3352,24 @@
                 ]
               },
               {
+                "exerciseId": "ex_12_banded_glute_bridge",
+                "sets": 1,
+                "restSec": 0,
+                "reps": [
+                  12,
+                  12
+                ]
+              },
+              {
+                "exerciseId": "ex_27_band_terminal_knee_extension",
+                "sets": 1,
+                "restSec": 0,
+                "reps": [
+                  10,
+                  10
+                ]
+              },
+              {
                 "exerciseId": "ex_24_massage_ball_upper_back",
                 "restSec": 0,
                 "durationSec": 90,
@@ -3266,6 +3560,24 @@
                 "reps": [
                   8,
                   8
+                ]
+              },
+              {
+                "exerciseId": "ex_12_banded_glute_bridge",
+                "sets": 1,
+                "restSec": 0,
+                "reps": [
+                  12,
+                  12
+                ]
+              },
+              {
+                "exerciseId": "ex_27_band_terminal_knee_extension",
+                "sets": 1,
+                "restSec": 0,
+                "reps": [
+                  10,
+                  10
                 ]
               },
               {
@@ -3466,6 +3778,24 @@
                 "reps": [
                   8,
                   8
+                ]
+              },
+              {
+                "exerciseId": "ex_12_banded_glute_bridge",
+                "sets": 1,
+                "restSec": 0,
+                "reps": [
+                  12,
+                  12
+                ]
+              },
+              {
+                "exerciseId": "ex_27_band_terminal_knee_extension",
+                "sets": 1,
+                "restSec": 0,
+                "reps": [
+                  10,
+                  10
                 ]
               },
               {
@@ -4014,6 +4344,16 @@
               "rpe": 7,
               "restSec": 45,
               "note": "선택 보조"
+            },
+            {
+              "exerciseId": "ex_55_floor_push_up",
+              "sets": 3,
+              "reps": [
+                10,
+                15
+              ],
+              "rpe": 7,
+              "restSec": 60
             },
             {
               "exerciseId": "ex_09_dead_bug_hold",
