@@ -1,5 +1,9 @@
 # 진행 상황 (HANDOFF)
 
+## 2026-12-15 — T31-C(GPT 새 종목 8개 데이터) 검수 통과·반영 (Claude)
+- 드라이브 02_결과물/축분할 T31-C_새종목8.json: 8종 모두 필수 필드·ID·enum 맞음, ex_70만 toeLoad true(발가락 세워 짚기), 무릎 90° 이하·악력 낮음·머리 위 프레스 없음 확인. Claude 임시 데이터를 그대로 바꿈.
+- 바뀐 값: ex_68·ex_70 기본 15~20회, ex_67 load dumbbell-single 10kg, ex_73 5kg. validate 통과, test ALL PASS 44.
+
 ## 2026-12-15 — v3.0 7일 루틴 → 축분할 12주 D1~D6 교체 (사용자 선택 "지금 7일 루틴을 축분할로 교체", Claude)
 - 근거: 드라이브 02_결과물/축분할 최종본 구글 시트(12주 714행). 12주 = (스트렝스·볼륨·30회 채우기·디로딩) × 3사이클, 사이클마다 RPE 7·8·9(채우기는 9), 12주차는 쉬는 주. D5(회복+자전거)·D6(보조+니업)은 선택하는 날.
 - data/routines.json(ChatGPT 파일, 사용자 요청 예외): day1~7 → axis_d1~d6. blocks = 스트렝스 주, weekBlocks.volume/effective/deload = 다른 주. 항목에 rpe(사이클 1 기준)·fill(N회 채우기)·note·weekdayAlt(D4 엎드려 로우 평일 → 벤트 오버 밴드 로우, 원암 로우 중복 방지). D1~D4·D6 끝에 존2 실내자전거 20분(finisher), SNPE 브릿지 2세트로 SNPE 습관 유지. 생성 스크립트: 프로젝트 파일 axis-split/gen_routines.py + tm.mjs(targetMinutes).
