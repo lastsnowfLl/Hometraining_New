@@ -7,6 +7,7 @@
 >
 > **v2.10 (2026-12-13): 목표 페이지 #/goals(하단 메뉴 '목표'). 인바디 2주 기록 ht2.body, 12주 6단계 계획(js/core/program.js), settings.programStart·programApplied.**
 
+> **v2.16 (2026-12-15): 12주 계획 탭 #/plan(하단 메뉴 '12주', js/ui/plan.js·css/screens/plan.css, Claude 소유·사용자 요청 예외). 핵심 목표 운동을 아놀드 → 리버스 플라이(ex_05/ex_64)+벤치 덤벨 프레스(ex_32/ex_62)+푸시업으로(program.js FOCUS_GROUPS, twelveWeekTarget, lastSetOfAny).**
 > **v2.15 (2026-12-14): 오른쪽 어깨 앞 통증 → 외회전 ex_18·ex_45 루틴 제외, 준비운동은 ex_66 엎드려 Y 들기. 4일차 아놀드 ex_07 제외·리버스 플라이 5세트. 66종.**
 > **v2.14 (2026-12-14): 인클라인 벤치는 주말 전용 → data.js WEEKDAY_SWAPS로 평일 시작 운동은 ex_32→62, ex_33→63, ex_05→64, ex_07→65 자동 대체(flattenRoutine swapOf). 65종.**
 > **v2.13 (2026-12-14): 장비 foam-roller·peanut-ball 추가. ex_42 가슴 열기 → 폼롤러, ex_24 등 위쪽 풀기 → 땅콩볼(ID 유지). 7일차 마무리의 두 번째 땅콩볼을 폼롤러 가슴 열기로(중복 제거). ex_61 땅콩볼 목 뒤 풀기 추가(7일차) → 61종. 상체 날(1·4·6) 땅콩볼 등 풀기는 준비운동으로, 마무리 폼롤러 가슴 열기 90초.**

@@ -1,0 +1,258 @@
+/* ---------------------------------------------------------------------
+   12주 계획 (#/plan) — v2.16, 2026-12-15 사용자 요청 예외로 Claude 작성
+   색·간격·글자는 tokens.css 변수만 쓴다. 카드·단계 목록은 progress.css의 goals-* 재사용.
+   --------------------------------------------------------------------- */
+
+/* 12주 막대: 12칸, 2주마다 조금 띄워 6단계가 보이게 */
+.plan-weeks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--s-1);
+}
+
+.plan-week {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-plate);
+  background-color: var(--c-steel);
+  border: 1px solid var(--c-line);
+  color: var(--c-chalk-3);
+  font-size: var(--t-caption);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-week.is-cycle-end {
+  margin-right: var(--s-1);
+}
+
+.plan-week:last-child {
+  margin-right: 0;
+}
+
+.plan-week.is-done {
+  background-color: var(--c-line);
+  color: var(--c-chalk-2);
+}
+
+.plan-week.is-now {
+  background-color: var(--plate-4);
+  border-color: var(--plate-4);
+  color: var(--plate-4-ink);
+}
+
+/* 막대 아래 6단계 이름(2칸마다 하나) */
+.plan-stage-names {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--s-1);
+  font-size: var(--t-caption);
+  line-height: 1.25;
+  color: var(--c-chalk-3);
+  text-align: center;
+  word-break: keep-all;
+}
+
+.plan-stage-names .is-now {
+  color: var(--c-chalk);
+  font-weight: 700;
+}
+
+.plan-goal-list li + li {
+  margin-top: var(--s-1);
+}
+
+.plan-body-line {
+  font-size: var(--t-small);
+  line-height: 1.45;
+  color: var(--c-chalk);
+}
+
+/* 지금 → 12주 목표 줄 */
+.plan-target-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.plan-target-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-2) 0;
+  border-top: 1px solid var(--c-line);
+}
+
+.plan-target-row:first-child {
+  border-top: 0;
+}
+
+.plan-target-name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--c-chalk);
+}
+
+.plan-target-sub {
+  font-size: var(--t-caption);
+  font-weight: 400;
+  color: var(--c-chalk-2);
+}
+
+.plan-target-val {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-target-now {
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+}
+
+.plan-target-goal {
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-chalk);
+}
+
+/* 단계 목록: 지난 단계는 흐리게 */
+.goals-cycle.is-past {
+  opacity: 0.6;
+}
+
+/* 7일 루틴 */
+.plan-days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.plan-day {
+  position: relative;
+  padding: var(--s-3);
+  padding-left: calc(var(--s-3) + 4px);
+  background-color: var(--c-iron);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-button);
+  overflow: hidden;
+}
+
+.plan-day::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background-color: var(--plate);
+}
+
+.plan-day-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.plan-day-chip {
+  font-size: var(--t-caption);
+  font-weight: 700;
+  color: var(--c-chalk-2);
+}
+
+.plan-day-name {
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--c-chalk);
+}
+
+.plan-day-min {
+  margin-left: auto;
+  font-size: var(--t-caption);
+  color: var(--c-chalk-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-day-next {
+  display: inline-block;
+  margin-top: var(--s-1);
+  padding: 2px var(--s-2);
+  border-radius: var(--r-plate);
+  background-color: var(--plate);
+  color: var(--plate-ink);
+  font-size: var(--t-caption);
+  font-weight: 700;
+}
+
+.plan-day-ex {
+  margin-top: var(--s-1);
+  font-size: var(--t-caption);
+  line-height: 1.5;
+  color: var(--c-chalk-2);
+  word-break: keep-all;
+}
+
+/* 운동별 목표: 날짜별 접기 */
+.plan-details {
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-button);
+  background-color: var(--c-iron);
+  overflow: hidden;
+}
+
+.plan-details-sum {
+  min-height: var(--touch-min);
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-left: 4px solid var(--plate);
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--c-chalk);
+  cursor: pointer;
+  list-style: none;
+}
+
+.plan-details-sum::-webkit-details-marker {
+  display: none;
+}
+
+.plan-details-sum::after {
+  content: '열기';
+  margin-left: auto;
+  font-size: var(--t-caption);
+  font-weight: 400;
+  color: var(--c-chalk-2);
+}
+
+.plan-details[open] .plan-details-sum::after {
+  content: '접기';
+}
+
+.plan-details .plan-target-list {
+  padding: 0 var(--s-3) var(--s-2);
+}

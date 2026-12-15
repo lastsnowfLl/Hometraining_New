@@ -1,8 +1,8 @@
 // 목표 페이지 (#/goals) — 홈트-18 Gemini (UI v3 "Iron & Chalk 프리미엄")
 import { createSvgIcon, openConfirmSheet, closeSheet } from './components.js';
 import {
-  ABS_FAT_PCT, SHOULDER_IDS, PUSH_IDS, CYCLES, DB_STEPS,
-  programPosition, fatToLose, analyzeChange, nextMeasureDate
+  ABS_FAT_PCT, SHOULDER_IDS, FOCUS_GROUPS, CYCLES, DB_STEPS,
+  programPosition, fatToLose, analyzeChange, nextMeasureDate, lastSetOfAny
 } from '../core/program.js';
 
 const el = (tag, cls, text) => {
@@ -141,7 +141,9 @@ function buildTargetChanges(cur, core, data) {
     for (const r of data.routines || []) {
       for (const b of r.blocks || []) {
         for (const it of b.items || []) {
-          if (it.exerciseId === id && Array.isArray(it.reps)) {
+          // v2.16: 평일 대체 종목(ex_62·ex_64)은 원래 자리의 횟수 범위를 쓴다.
+          const same = it.exerciseId === id || core.WEEKDAY_SWAPS?.[it.exerciseId] === id;
+          if (same && Array.isArray(it.reps)) {
             routineMax = Math.max(routineMax, it.reps[1]);
           }
         }
@@ -361,12 +363,12 @@ export function renderGoalsView(container, { core, data }) {
   applyCard.appendChild(el('h2', 'lib-section-title', '목표 적용'));
 
   const records = core.getRecords();
-  const lr = core.lastSetOf ? core.lastSetOf(records, SHOULDER_IDS[0]) : null;
+  const lr = lastSetOfAny(records, SHOULDER_IDS);
   applyCard.appendChild(el('p', 'goals-goal-now', lr
-    ? `아놀드 프레스 최근 ${lr.weightKg ?? '-'}kg × ${lr.reps ?? '-'}회`
-    : '아놀드 프레스 기록이 아직 없어요(4일차에 해요).'));
+    ? `리버스 플라이 최근 ${lr.weightKg ?? '-'}kg × ${lr.reps ?? '-'}회`
+    : '리버스 플라이 기록이 아직 없어요(1·4일차에 해요).'));
   applyCard.appendChild(el('p', 'rep-card-caption',
-    `덤벨 ${DB_STEPS.join('·')}kg 순서로 올려요. 아놀드 프레스를 7kg으로 12회 바른 자세로 하는 게 12주 목표예요.`));
+    `덤벨 ${DB_STEPS.join('·')}kg 순서로 올려요. 운동별 12주 목표는 아래 메뉴의 '12주' 탭에서 볼 수 있어요.`));
 
   if (pos && !pos.done) {
     const cur = CYCLES[pos.cycle - 1];
@@ -433,13 +435,14 @@ export function renderGoalsView(container, { core, data }) {
   // 대상 운동 바로가기 링크
   const links = el('p', 'rep-card-caption');
   links.textContent = '대상 운동: ';
-  [...SHOULDER_IDS, ...PUSH_IDS].forEach((id, k) => {
+  const linkIds = FOCUS_GROUPS.map((g) => g.ids[0]);
+  linkIds.forEach((id, k) => {
     const a = document.createElement('a');
     a.href = `#/exercise?id=${id}`;
     a.className = 'goals-link';
     a.textContent = ex(id)?.shortName || id;
     links.appendChild(a);
-    if (k < SHOULDER_IDS.length + PUSH_IDS.length - 1) links.appendChild(document.createTextNode(', '));
+    if (k < linkIds.length - 1) links.appendChild(document.createTextNode(', '));
   });
   applyCard.appendChild(links);
   body.appendChild(applyCard);

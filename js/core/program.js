@@ -4,13 +4,26 @@
 
 // 복근이 보이기 시작하는 체지방률(남성 일반 범위 10~12%의 위쪽 값).
 export const ABS_FAT_PCT = 12;
-// 어깨 운동. 사이드 레터럴은 사용자 요청(부상 위험)으로 뺐다(2026-12-13).
-// 아놀드 프레스(앞·옆 삼각근)와 리버스 플라이(뒤 삼각근)로 어깨 둘레를 키운다.
+// 12주 핵심 목표 운동. 사이드 레터럴은 사용자 요청(부상 위험)으로 뺐다(2026-12-13).
+// 아놀드 프레스는 오른쪽 어깨 앞 통증으로 루틴에서 빠져(2026-12-14) 사용자 선택에 따라
+// 리버스 플라이(뒤 어깨) + 벤치 덤벨 프레스(가슴·어깨 앞)로 바꿨다(2026-12-15).
+// 평일에는 인클라인 벤치를 못 써서 자동 대체 종목(ex_64, ex_62)이 나오므로 함께 묶는다.
 export const SHOULDER_IDS = [
-  "ex_07_seated_arnold_press",
-  "ex_05_incline_reverse_fly"
+  "ex_05_incline_reverse_fly",
+  "ex_64_seated_bent_over_reverse_fly"
+];
+export const PRESS_IDS = [
+  "ex_32_incline_db_press",
+  "ex_62_flat_bench_db_press"
 ];
 export const PUSH_IDS = ["ex_55_floor_push_up"];
+export const FOCUS_IDS = [...SHOULDER_IDS, ...PRESS_IDS, ...PUSH_IDS];
+// 화면에 보여 줄 핵심 목표 묶음(첫 id가 대표).
+export const FOCUS_GROUPS = [
+  { label: "리버스 플라이", ids: SHOULDER_IDS, why: "뒤 어깨 · 둥근 어깨 펴기" },
+  { label: "벤치 덤벨 프레스", ids: PRESS_IDS, why: "가슴 · 어깨 앞(불편하면 무게 유지)" },
+  { label: "푸시업", ids: PUSH_IDS, why: "가슴 · 팔 · 몸통 버티기" }
+];
 // 집에 있는 덤벨 무게 단계.
 export const DB_STEPS = [5, 7, 10];
 
@@ -24,27 +37,27 @@ export const CYCLES = [
   },
   {
     n: 2, weeks: "3~4주", title: "횟수 늘리기",
-    train: ["어깨 운동 2가지(아놀드 프레스, 리버스 플라이)와 푸시업의 목표를 2회씩 올려요.", "무게는 그대로예요."],
+    train: ["리버스 플라이·벤치 덤벨 프레스·푸시업의 목표를 2회씩 올려요.", "무게는 그대로예요."],
     food: "하루 300kcal 덜 먹어요(간식·음료 하나 줄이기).",
-    reps: 2, apply: [...SHOULDER_IDS, ...PUSH_IDS]
+    reps: 2, apply: FOCUS_IDS
   },
   {
     n: 3, weeks: "5~6주", title: "무게 올리기",
-    train: ["목표 횟수를 모든 세트에서 채운 덤벨 운동은 5kg → 7kg으로 올려요.", "무게를 올린 운동은 횟수를 기본값부터 다시 시작해요(내 목표 '기본값으로')."],
+    train: ["목표 횟수를 모든 세트에서 채운 덤벨 운동은 한 단계(5→7kg, 7→10kg) 올려요.", "무게를 올린 운동은 횟수를 기본값부터 다시 시작해요(내 목표 '기본값으로')."],
     food: "하루 300kcal 덜 먹기 유지. 근육이 줄면 200kcal로 줄여요.",
     reps: 0, apply: []
   },
   {
     n: 4, weeks: "7~8주", title: "천천히 내리기",
-    train: ["어깨 운동은 내릴 때 3초에 걸쳐 천천히 내려요(같은 무게·횟수라도 더 힘들어요).", "푸시업도 내려갈 때 3초."],
+    train: ["리버스 플라이·벤치 프레스는 내릴 때 3초에 걸쳐 천천히 내려요(같은 무게·횟수라도 더 힘들어요).", "푸시업도 내려갈 때 3초."],
     food: "체지방률이 2주에 0.3%p도 안 줄면 하루 200kcal 더 줄여요.",
     reps: 0, apply: []
   },
   {
     n: 5, weeks: "9~10주", title: "다시 횟수 늘리기",
-    train: ["올린 무게에서 어깨 운동·푸시업 목표를 2회씩 올려요.", "7kg에서 자세가 무너지거나 어깨가 불편하면 무게를 올리지 말고 횟수만 늘려요."],
+    train: ["올린 무게에서 리버스 플라이·벤치 프레스·푸시업 목표를 2회씩 올려요.", "자세가 무너지거나 오른쪽 어깨 앞이 불편하면 무게를 올리지 말고 횟수만 늘려요."],
     food: "단백질 100g 유지, 줄인 양 유지.",
-    reps: 2, apply: [...SHOULDER_IDS, ...PUSH_IDS]
+    reps: 2, apply: FOCUS_IDS
   },
   {
     n: 6, weeks: "11~12주", title: "정리와 회복",
@@ -106,4 +119,48 @@ export function nextMeasureDate(entries) {
   if (!last) return null;
   const d = new Date(toDate(last.date).getTime() + 14 * DAY);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+// ---------------------------------------------------------------------
+// v2.16 12주 탭 (2026-12-15, 사용자 요청 예외로 Claude 작성)
+// 운동 하나의 '지금'과 '12주 끝 목표'를 CYCLES 규칙으로 계산한다.
+//  - 덤벨: 3단계에서 한 단계 무게 올리기. 핵심 운동은 올린 무게로 범위 위쪽~+2회(5단계).
+//  - 덤벨이 이미 10kg이면 무게 대신 횟수(+2회).
+//  - 푸시업(핵심): 2·5단계에서 +2회씩.
+//  - 원판 등 그 밖의 무게 운동: 무게 그대로 범위 위쪽 횟수를 모든 세트에서.
+// range: 루틴에 적힌 횟수 범위 [아래, 위], last: 최근 기록 {weightKg, reps} 또는 null.
+// ---------------------------------------------------------------------
+export function twelveWeekTarget(exercise, range, last = null) {
+  const [lo, hi] = range;
+  const focus = FOCUS_IDS.includes(exercise.id);
+  const type = exercise.load?.type;
+  const startKg = Number.isFinite(last?.weightKg) && last.weightKg > 0
+    ? last.weightKg : (exercise.load?.suggestedKg ?? null);
+  const now = { kg: startKg, reps: [lo, hi], fromRecord: !!last };
+  if (type === "dumbbell-pair" || type === "dumbbell-single") {
+    const next = DB_STEPS.find(k => k > (startKg ?? 0));
+    if (next) return { now, goal: { kg: next, reps: focus ? [hi, hi + 2] : [lo, hi] }, how: "무게 한 단계" };
+    return { now, goal: { kg: startKg, reps: [hi + 2, hi + 2] }, how: "덤벨이 10kg까지라 횟수로" };
+  }
+  if (focus) return { now, goal: { kg: startKg, reps: [hi + 4, hi + 4] }, how: "2주기마다 +2회" };
+  return { now, goal: { kg: startKg, reps: [hi, hi] }, how: "모든 세트 위쪽 횟수" };
+}
+
+// 12주 시작일·끝날(YYYY-MM-DD).
+export function programRange(startDate) {
+  if (!startDate) return null;
+  const end = new Date(toDate(startDate).getTime() + 83 * DAY);
+  return { start: startDate, end: `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, "0")}-${String(end.getDate()).padStart(2, "0")}` };
+}
+
+
+// 여러 종목(예: 주말 원래 종목과 평일 대체 종목) 중 가장 최근 세트 {weightKg, reps}.
+export function lastSetOfAny(records, ids) {
+  let latest = null;
+  for (const s of Array.isArray(records) ? records : [])
+    for (const x of s.sets ?? [])
+      if (ids.includes(x.exerciseId)
+        && (!latest || Date.parse(x.completedAt) >= Date.parse(latest.completedAt)))
+        latest = x;
+  return latest ? { weightKg: latest.weightKg ?? null, reps: latest.reps ?? null, exerciseId: latest.exerciseId } : null;
 }
